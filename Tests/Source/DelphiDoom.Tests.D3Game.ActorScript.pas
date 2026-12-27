@@ -90,7 +90,7 @@ implementation
 uses
   System.IOUtils, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory, DelphiDoom.DoomScript.Types,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types, DelphiDoom.Tests.Shared.Files,
-  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.FakeNavigator, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.FakeNavigator, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Avoid.Types, DelphiDoom.Aas.D3.Avoid.Intf,
   DelphiDoom.D3Game.AI.AvoidBody, DelphiDoom.D3Game.Physics.Monster,
   DelphiDoom.Tests.D3Game.SyntheticData;
@@ -623,7 +623,7 @@ var
 begin
   LBody := TD3AvoidBody.Create(FComposition.Game.GetClip, AI('ai1'),
     AI('ai1').GetPhysics as TD3PhysicsMonster);
-  LBounds := TGeoBounds.Make(TGeoVec3.Make(-500, 0, -100), TGeoVec3.Make(500, 2000, 200));
+  LBounds := TGeoBounds.Make(TIdVec3.Create(-500, 0, -100), TIdVec3.Create(500, 2000, 200));
   LWalker := AI('walker1');
   Assert.IsTrue(Lists(LWalker), 'a living actor');
   Assert.IsFalse(Lists(AI('ai1')), 'itself');

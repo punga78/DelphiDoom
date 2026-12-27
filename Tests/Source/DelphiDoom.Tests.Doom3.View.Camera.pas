@@ -12,7 +12,7 @@ unit DelphiDoom.Tests.Doom3.View.Camera;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.Doom3.View.Types, DelphiDoom.Doom3.View.Camera;
+  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Doom3.View.Types, DelphiDoom.Doom3.View.Camera;
 
 type
   /// <summary>The free camera</summary>
@@ -21,7 +21,7 @@ type
   TTestD3ViewCamera = class
   strict private
     function Moved(const AYaw: Single; const AInput: TD3ViewInput; const ASeconds: Double): TD3ViewPose;
-    procedure CheckVector(const AExpected, AActual: TGeoVec3);
+    procedure CheckVector(const AExpected, AActual: TIdVec3);
   public
     [Test]
     procedure DovrebbeAndareAvantiLungoXConImbardataZero;
@@ -52,7 +52,7 @@ begin
   end;
 end;
 
-procedure TTestD3ViewCamera.CheckVector(const AExpected, AActual: TGeoVec3);
+procedure TTestD3ViewCamera.CheckVector(const AExpected, AActual: TIdVec3);
 begin
   Assert.AreEqual(Double(AExpected.X), Double(AActual.X), 0.001);
   Assert.AreEqual(Double(AExpected.Y), Double(AActual.Y), 0.001);
@@ -65,8 +65,8 @@ var
 begin
   LInput := Default(TD3ViewInput);
   LInput.Forward := 1;
-  CheckVector(TGeoVec3.Make(D3_VIEW_SPEED * 0.5, 0, 0), Moved(0, LInput, 0.5).Position);
-  CheckVector(TGeoVec3.Make(0, D3_VIEW_SPEED, 0), Moved(90, LInput, 1).Position);
+  CheckVector(TIdVec3.Create(D3_VIEW_SPEED * 0.5, 0, 0), Moved(0, LInput, 0.5).Position);
+  CheckVector(TIdVec3.Create(0, D3_VIEW_SPEED, 0), Moved(90, LInput, 1).Position);
 end;
 
 procedure TTestD3ViewCamera.DovrebbeAndareADestraVersoMenoY;
@@ -75,7 +75,7 @@ var
 begin
   LInput := Default(TD3ViewInput);
   LInput.Right := 1;
-  CheckVector(TGeoVec3.Make(0, -D3_VIEW_SPEED, 0), Moved(0, LInput, 1).Position);
+  CheckVector(TIdVec3.Create(0, -D3_VIEW_SPEED, 0), Moved(0, LInput, 1).Position);
 end;
 
 procedure TTestD3ViewCamera.DovrebbeCorrereESalireConMaiuscESpazio;
@@ -85,7 +85,7 @@ begin
   LInput := Default(TD3ViewInput);
   LInput.Up := 1;
   LInput.Fast := True;
-  CheckVector(TGeoVec3.Make(0, 0, D3_VIEW_SPEED * D3_VIEW_FAST_FACTOR), Moved(0, LInput, 1).Position);
+  CheckVector(TIdVec3.Create(0, 0, D3_VIEW_SPEED * D3_VIEW_FAST_FACTOR), Moved(0, LInput, 1).Position);
 end;
 
 procedure TTestD3ViewCamera.DovrebbeGirareADestraColMouseELimitareLoSguardo;

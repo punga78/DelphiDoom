@@ -96,7 +96,6 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3,
   DelphiDoom.Models.Types,
   DelphiDoom.Models.Md5.Types;
 
@@ -217,7 +216,7 @@ begin
   LVertices := TransformVerts(AJoints);
   Result := TGeoBounds.Cleared;
   for LIndex := 0 to High(LVertices) do
-    Result.AddPoint(TGeoVec3.Make(LVertices[LIndex].X, LVertices[LIndex].Y, LVertices[LIndex].Z));
+    Result.AddPoint(TIdVec3.Create(LVertices[LIndex].X, LVertices[LIndex].Y, LVertices[LIndex].Z));
 end;
 
 function TMd5Mesh.NearestJoint(const AFirst, ASecond, AThird: Integer): Integer;

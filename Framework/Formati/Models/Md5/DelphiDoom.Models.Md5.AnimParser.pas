@@ -49,7 +49,6 @@ uses
   DelphiDoom.IdLib.Text.Token,
   DelphiDoom.IdLib.Text.Lexer,
   DelphiDoom.MathCore.Float.CQuat,
-  DelphiDoom.Geometry.Vec3,
   DelphiDoom.Geometry.Bounds,
   DelphiDoom.Models.Md5.Types,
   DelphiDoom.Models.Md5.JointQuat,
@@ -79,7 +78,7 @@ var
   LTriple: array[0..2] of Single;
   LCQuat: TIdCQuat;
   LDelta: TIdVec3;
-  LMins, LMaxs: TGeoVec3;
+  LMins, LMaxs: TIdVec3;
 begin
   LLexer := TIdLexer.Create(LEXFL_ALLOWPATHNAMES or LEXFL_NOSTRINGESCAPECHARS or LEXFL_NOSTRINGCONCAT);
   try
@@ -150,9 +149,9 @@ begin
     for LIndex := 0 to LFrames - 1 do
     begin
       LLexer.Parse1DMatrix(3, LTriple);
-      LMins := TGeoVec3.Make(LTriple[0], LTriple[1], LTriple[2]);
+      LMins := TIdVec3.Create(LTriple[0], LTriple[1], LTriple[2]);
       LLexer.Parse1DMatrix(3, LTriple);
-      LMaxs := TGeoVec3.Make(LTriple[0], LTriple[1], LTriple[2]);
+      LMaxs := TIdVec3.Create(LTriple[0], LTriple[1], LTriple[2]);
       LBounds[LIndex] := TGeoBounds.Make(LMins, LMaxs);
     end;
     LLexer.ExpectTokenString('}');

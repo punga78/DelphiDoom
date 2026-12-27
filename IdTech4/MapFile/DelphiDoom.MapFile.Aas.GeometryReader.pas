@@ -22,7 +22,7 @@ unit DelphiDoom.MapFile.Aas.GeometryReader;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Aas.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Aas.Types;
 
 type
   /// <summary>
@@ -45,7 +45,7 @@ type
     ///   Reads the body of the <c>vertices</c> section, one line "N ( x y z )" per vertex; the leading number
     ///   is ignored.
     /// </summary>
-    class function ReadVertices(const ALexer: TIdLexer): TArray<TGeoVec3>; static;
+    class function ReadVertices(const ALexer: TIdLexer): TArray<TIdVec3>; static;
     /// <summary>
     ///   Reads the body of the <c>edges</c> section, one line "N ( v0 v1 )" per edge (two vertex numbers).
     /// </summary>
@@ -81,7 +81,7 @@ begin
     begin
       ALexer.ParseInt;
       ALexer.Parse1DMatrix(4, LValues);
-      LPlane := TGeoPlane.Make(TGeoVec3.Make(LValues[0], LValues[1], LValues[2]), LValues[3]);
+      LPlane := TGeoPlane.Make(TIdVec3.Create(LValues[0], LValues[1], LValues[2]), LValues[3]);
       LList.Add(LPlane);
     end;
     TAasParse.EndSection(ALexer);
@@ -91,20 +91,20 @@ begin
   end;
 end;
 
-class function TAasGeometryReader.ReadVertices(const ALexer: TIdLexer): TArray<TGeoVec3>;
+class function TAasGeometryReader.ReadVertices(const ALexer: TIdLexer): TArray<TIdVec3>;
 var
   LCount, LIndex: Integer;
-  LList: TList<TGeoVec3>;
+  LList: TList<TIdVec3>;
   LValues: array[0..2] of Single;
 begin
   LCount := TAasParse.BeginSection(ALexer, 'vertices');
-  LList := TList<TGeoVec3>.Create;
+  LList := TList<TIdVec3>.Create;
   try
     for LIndex := 0 to LCount - 1 do
     begin
       ALexer.ParseInt;
       ALexer.Parse1DMatrix(3, LValues);
-      LList.Add(TGeoVec3.Make(LValues[0], LValues[1], LValues[2]));
+      LList.Add(TIdVec3.Create(LValues[0], LValues[1], LValues[2]));
     end;
     TAasParse.EndSection(ALexer);
     Result := LList.ToArray;

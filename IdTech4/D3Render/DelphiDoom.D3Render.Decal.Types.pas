@@ -20,7 +20,7 @@ unit DelphiDoom.D3Render.Decal.Types;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds;
 
 const
   /// <summary>
@@ -53,7 +53,7 @@ type
   ///   from, the two texture axes, the material by name with how its decals fade, and how the decal is made
   /// </summary>
   TD3DecalProjectionInfo = record
-    ProjectionOrigin: TGeoVec3;
+    ProjectionOrigin: TIdVec3;
     ProjectionBounds: TGeoBounds;
     BoundingPlanes: array[0..D3_NUM_DECAL_BOUNDING_PLANES - 1] of TGeoPlane;
     FadePlanes: TD3DecalFadePlanes;
@@ -96,7 +96,7 @@ type
   TD3OverlayGeometry = record
     Id: Integer;
     MaterialName: AnsiString;
-    Verts: TArray<TGeoVec3>;
+    Verts: TArray<TIdVec3>;
     St: TArray<TD3OverlayTexCoord>;
     Indexes: TArray<Integer>;
     Bounds: TGeoBounds;

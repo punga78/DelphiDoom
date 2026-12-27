@@ -45,7 +45,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.Math,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding,
   DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.FogMaterial.Intf,
   DelphiDoom.D3Render.LightDef, DelphiDoom.D3Render.AreaTree, DelphiDoom.D3Render.ViewSetup,
@@ -79,7 +79,7 @@ type
     NumAreas: Integer;
     Nodes: TArray<TD3AreaNode>;
     Views: TArray<TArray<Single>>;
-    Windings: TArray<TArray<TGeoVec3>>;
+    Windings: TArray<TArray<TIdVec3>>;
   end;
 
 { TFogMaterial }
@@ -116,9 +116,9 @@ begin
   Result := StrToFloat(AText, TFormatSettings.Invariant);
 end;
 
-function Vec(const AParts: TArray<string>; const AFirst: Integer): TGeoVec3;
+function Vec(const AParts: TArray<string>; const AFirst: Integer): TIdVec3;
 begin
-  Result := TGeoVec3.Make(Num(AParts[AFirst]), Num(AParts[AFirst + 1]), Num(AParts[AFirst + 2]));
+  Result := TIdVec3.Create(Num(AParts[AFirst]), Num(AParts[AFirst + 1]), Num(AParts[AFirst + 2]));
 end;
 
 function LoadScenario(const AFileName: string): TScenario;
@@ -127,7 +127,7 @@ var
   LLine: string;
   LParts: TArray<string>;
   LNode: TD3AreaNode;
-  LPoints: TArray<TGeoVec3>;
+  LPoints: TArray<TIdVec3>;
   LIndex: Integer;
 begin
   Result := Default(TScenario);
@@ -201,7 +201,7 @@ begin
   Result := Format('%s %d %s %s %s %s', [ATag, AIndex, Bits(APlane.A), Bits(APlane.B), Bits(APlane.C), Bits(APlane.D)]);
 end;
 
-function VecText(const ATag: string; const AVector: TGeoVec3): string;
+function VecText(const ATag: string; const AVector: TIdVec3): string;
 begin
   Result := Format('%s %s %s %s', [ATag, Bits(AVector.X), Bits(AVector.Y), Bits(AVector.Z)]);
 end;
@@ -216,7 +216,7 @@ var
   LYaw, LSin, LCos: Single;
 begin
   Result := Default(TD3RenderView);
-  Result.ViewOrigin := TGeoVec3.Make(AView[0], AView[1], AView[2]);
+  Result.ViewOrigin := TIdVec3.Create(AView[0], AView[1], AView[2]);
   Result.InitialViewAreaOrigin := Result.ViewOrigin;
   // DEG2RAD in single precision, then the sine and cosine of the x87 rounded to single
   LYaw := AView[3] * Single(Pi / 180);
@@ -249,7 +249,7 @@ var
   LSetup: TD3ViewSetup;
   LWinding: TGeoWinding;
   LWindings: TObjectList<TGeoWinding>;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LIndexes: TArray<Integer>;
 begin
   LLight := CreateLight(AScenario);

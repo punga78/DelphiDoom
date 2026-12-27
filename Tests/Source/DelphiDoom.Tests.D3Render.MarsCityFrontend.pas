@@ -21,7 +21,7 @@ unit DelphiDoom.Tests.D3Render.MarsCityFrontend;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Decl.Intf,
+  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Decl.Intf,
   DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.MapFile.Entity, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
@@ -38,7 +38,7 @@ type
     class var FGeometryWorld: ID3RenderWorld;
     class var FGeometryScenes: ID3RenderScenes;
     class var FDecls: IDeclManager;
-    class var FStart: TGeoVec3;
+    class var FStart: TIdVec3;
     class var FTried: Boolean;
     class var FSaveFolder: string;
     class var FNumLights: Integer;
@@ -85,8 +85,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, System.Zip, System.Math, Winapi.Windows,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Settings.Intf, DelphiDoom.D3Render.Materials.Intf,
+  System.SysUtils, System.Classes, System.IOUtils, System.Zip, System.Math, Winapi.Windows, DelphiDoom.D3Render.Settings.Intf, DelphiDoom.D3Render.Materials.Intf,
   DelphiDoom.D3Render.Material.Intf, DelphiDoom.Tests.D3Render.LightFlowParity, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Wad.Fs.Types, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Types, DelphiDoom.MapFile.Factory,
   DelphiDoom.MapFile.Map, DelphiDoom.D3Render.ScreenRect,
@@ -117,9 +116,9 @@ begin
   SetString(Result, PAnsiChar(@LBytes[0]), Length(LBytes));
 end;
 
-function ToGeo(const AVector: TIdVec3): TGeoVec3;
+function ToGeo(const AVector: TIdVec3): TIdVec3;
 begin
-  Result := TGeoVec3.Make(AVector.X, AVector.Y, AVector.Z);
+  Result := TIdVec3.Create(AVector.X, AVector.Y, AVector.Z);
 end;
 
 { TTestD3RenderMarsCityFrontend }
@@ -202,7 +201,7 @@ begin
       else
       begin
         LRadius := LEntity.Epairs.GetFloat('light', '300');
-        LParms.LightRadius := TGeoVec3.Make(LRadius, LRadius, LRadius);
+        LParms.LightRadius := TIdVec3.Create(LRadius, LRadius, LRadius);
       end;
       if LEntity.Epairs.GetMatrix('light_rotation', '1 0 0 0 1 0 0 0 1', LMatrix) or
         LEntity.Epairs.GetMatrix('rotation', '1 0 0 0 1 0 0 0 1', LMatrix) then
@@ -334,7 +333,7 @@ end;
 
 function TTestD3RenderMarsCityFrontend.View(const AYaw: Single): TD3RenderView;
 var
-  LEye: TGeoVec3;
+  LEye: TIdVec3;
 begin
   LEye := FStart;
   LEye.Z := LEye.Z + EYE_HEIGHT;
@@ -690,7 +689,7 @@ const
   DECAL_ANGLE = 1.0;
 var
   LDecals: ID3RenderDecals;
-  LEye: TGeoVec3;
+  LEye: TIdVec3;
   LStep, LHandle, LHit, LBlocks, LTriangles, LDuplicates, LWorldIndexes, LDrawn, LGuis, LSubviews: Integer;
   LPlainGuis, LSubviewScenes: Integer;
   LStats: TD3DecalStats;
@@ -704,7 +703,7 @@ var
   LKind: TD3SubviewKind;
 
   // idGameLocal::ProjectDecal (TD3DecalWinding of IdTech4\D3Game) on the world, or on one entity (AHandle >= 0)
-  procedure GameDecal(const AHandle: Integer; const AOrigin, ADir: TGeoVec3; const ADepth: Single;
+  procedure GameDecal(const AHandle: Integer; const AOrigin, ADir: TIdVec3; const ADepth: Single;
     const AParallel: Boolean; const ASize: Single);
   var
     LProjection: TD3DecalProjection;
@@ -722,15 +721,15 @@ var
   procedure ProjectBoth(const AHandle: Integer);
   begin
     // the decal of a func_fx at the feet: along the gravity, depth 8, an fx size of 32
-    GameDecal(AHandle, FStart, TGeoVec3.Make(0, 0, -1), 8, True, 32);
+    GameDecal(AHandle, FStart, TIdVec3.Create(0, 0, -1), 8, True, 32);
     // a projectile hitting at 512 units along +y at the height of the eye: along -normal, depth 8, size 64, not
     // parallel (from the hit point)
-    GameDecal(AHandle, TGeoVec3.Make(LEye.X, LEye.Y + 512, LEye.Z), TGeoVec3.Make(0, 1, 0), 8, False, 64);
+    GameDecal(AHandle, TIdVec3.Create(LEye.X, LEye.Y + 512, LEye.Z), TIdVec3.Create(0, 1, 0), 8, False, 64);
     // the splat of a moveable that lands (Moveable.cpp: along the gravity, 128 deep, 96 wide) and a wide one of
     // 1024 under the feet, enough to reach the areas around the start (an entity in two of them gets the decal
     // twice)
-    GameDecal(AHandle, FStart, TGeoVec3.Make(0, 0, -1066), 128, True, 96);
-    GameDecal(AHandle, FStart, TGeoVec3.Make(0, 0, -1), 24, True, 1024);
+    GameDecal(AHandle, FStart, TIdVec3.Create(0, 0, -1066), 128, True, 96);
+    GameDecal(AHandle, FStart, TIdVec3.Create(0, 0, -1), 24, True, 1024);
   end;
 
 begin
@@ -837,7 +836,7 @@ begin
   Result := FloatToStrF(AValue, ffGeneral, 9, 0, TFormatSettings.Invariant);
 end;
 
-function VecText(const AKey: string; const AVector: TGeoVec3): string;
+function VecText(const AKey: string; const AVector: TIdVec3): string;
 begin
   Result := AKey + ' ' + FloatText(AVector.X) + ' ' + FloatText(AVector.Y) + ' ' + FloatText(AVector.Z);
 end;

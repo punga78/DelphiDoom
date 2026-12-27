@@ -19,7 +19,7 @@ unit DelphiDoom.Tests.D3Render.Decals;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
+  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Render.Decals.Intf,
   DelphiDoom.Tests.D3Render.FakeMaterials;
 
@@ -96,13 +96,13 @@ type
 // a quad at x facing -x (toward the eye), y 40 .. 88, z 8 .. 56, with its triangles
 function WallModel(const AMaterial: AnsiString; const AX: Single): ID3RenderModel;
 var
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LIndexes: TArray<Integer>;
   LTri: ID3TriSurface;
   LSurface: TD3ModelSurface;
 begin
-  LVerts := [TGeoVec3.Make(AX, 40, 8), TGeoVec3.Make(AX, 40, 56), TGeoVec3.Make(AX, 88, 8),
-    TGeoVec3.Make(AX, 88, 56)];
+  LVerts := [TIdVec3.Create(AX, 40, 8), TIdVec3.Create(AX, 40, 56), TIdVec3.Create(AX, 88, 8),
+    TIdVec3.Create(AX, 88, 56)];
   LIndexes := [0, 2, 1, 2, 3, 1];
   LTri := TD3TriSurface.Create(LVerts, LIndexes, LIndexes, nil, False);
   LSurface.MaterialName := AMaterial;
@@ -115,14 +115,14 @@ end;
 // two quads like WallModel at x = 120 and x = 136 in one surface
 function TwoWallsModel: ID3RenderModel;
 var
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LIndexes: TArray<Integer>;
   LTri: ID3TriSurface;
   LSurface: TD3ModelSurface;
 begin
-  LVerts := [TGeoVec3.Make(120, 40, 8), TGeoVec3.Make(120, 40, 56), TGeoVec3.Make(120, 88, 8),
-    TGeoVec3.Make(120, 88, 56), TGeoVec3.Make(136, 40, 8), TGeoVec3.Make(136, 40, 56), TGeoVec3.Make(136, 88, 8),
-    TGeoVec3.Make(136, 88, 56)];
+  LVerts := [TIdVec3.Create(120, 40, 8), TIdVec3.Create(120, 40, 56), TIdVec3.Create(120, 88, 8),
+    TIdVec3.Create(120, 88, 56), TIdVec3.Create(136, 40, 8), TIdVec3.Create(136, 40, 56), TIdVec3.Create(136, 88, 8),
+    TIdVec3.Create(136, 88, 56)];
   LIndexes := [0, 2, 1, 2, 3, 1, 4, 6, 5, 6, 7, 5];
   LTri := TD3TriSurface.Create(LVerts, LIndexes, LIndexes, nil, False);
   LSurface.MaterialName := SWall;
@@ -210,7 +210,7 @@ var
   LView: TD3RenderView;
 begin
   // low over the floor of area 0, looking along +x
-  LView := TD3RenderSample.View(TGeoVec3.Make(64, 64, 32), 0);
+  LView := TD3RenderSample.View(TIdVec3.Create(64, 64, 32), 0);
   LView.Time := ATime;
   Result := FScenes.RenderScene(LView);
 end;
@@ -228,10 +228,10 @@ end;
 procedure TTestD3RenderDecals.ProjectOnWall(const AX: Single);
 begin
   // a square of 16 behind the wall (its plane faces -x), from 20 units in front of the wall, parallel
-  FDecals.ProjectDecalOntoWorld([TGeoTexturedPoint.Make(TGeoVec3.Make(AX + 12, 56, 24), 0, 0),
-    TGeoTexturedPoint.Make(TGeoVec3.Make(AX + 12, 72, 24), 1, 0),
-    TGeoTexturedPoint.Make(TGeoVec3.Make(AX + 12, 72, 40), 1, 1),
-    TGeoTexturedPoint.Make(TGeoVec3.Make(AX + 12, 56, 40), 0, 1)], TGeoVec3.Make(AX - 20, 64, 32), True, 4, SDecal,
+  FDecals.ProjectDecalOntoWorld([TGeoTexturedPoint.Make(TIdVec3.Create(AX + 12, 56, 24), 0, 0),
+    TGeoTexturedPoint.Make(TIdVec3.Create(AX + 12, 72, 24), 1, 0),
+    TGeoTexturedPoint.Make(TIdVec3.Create(AX + 12, 72, 40), 1, 1),
+    TGeoTexturedPoint.Make(TIdVec3.Create(AX + 12, 56, 40), 0, 1)], TIdVec3.Create(AX - 20, 64, 32), True, 4, SDecal,
     0);
 end;
 
@@ -304,7 +304,7 @@ begin
   ProjectOnWall(100);
   Assert.IsTrue(FWorld.Defs.GetRenderEntity(LWall, LParms));
   // the same model somewhere else: the marks move with the entity
-  LParms.Origin := TGeoVec3.Make(-4, 0, 0);
+  LParms.Origin := TIdVec3.Create(-4, 0, 0);
   FWorld.Defs.UpdateEntityDef(LWall, LParms);
   Assert.IsTrue(FDecals.DecalStats(LWall).Indexes > 0);
   // another model: they go
@@ -330,17 +330,17 @@ begin
   LParms.Axis := TGeoMat3.Identity;
   LHandle := FWorld.Defs.AddEntityDef(LParms);
   Assert.AreEqual(2, Integer(Length(FWorld.Defs.EntityAreas(LHandle))));
-  LWinding := [TGeoTexturedPoint.Make(TGeoVec3.Make(140, 56, 24), 0, 0),
-    TGeoTexturedPoint.Make(TGeoVec3.Make(140, 72, 24), 1, 0),
-    TGeoTexturedPoint.Make(TGeoVec3.Make(140, 72, 40), 1, 1),
-    TGeoTexturedPoint.Make(TGeoVec3.Make(140, 56, 40), 0, 1)];
-  FDecals.ProjectDecal(LHandle, LWinding, TGeoVec3.Make(108, 64, 32), True, 4, SDecal, 0);
+  LWinding := [TGeoTexturedPoint.Make(TIdVec3.Create(140, 56, 24), 0, 0),
+    TGeoTexturedPoint.Make(TIdVec3.Create(140, 72, 24), 1, 0),
+    TGeoTexturedPoint.Make(TIdVec3.Create(140, 72, 40), 1, 1),
+    TGeoTexturedPoint.Make(TIdVec3.Create(140, 56, 40), 0, 1)];
+  FDecals.ProjectDecal(LHandle, LWinding, TIdVec3.Create(108, 64, 32), True, 4, SDecal, 0);
   LSingle := FDecals.DecalStats(LHandle).Indexes;
   Assert.IsTrue(LSingle > 0);
   FDecals.RemoveDecals(LHandle);
   // the projection touches areas 0 and 1 and the entity is in both: it gets the decal twice, as in the original
   // (ProjectDecalOntoWorld does not remember the entities it has done)
-  FDecals.ProjectDecalOntoWorld(LWinding, TGeoVec3.Make(108, 64, 32), True, 4, SDecal, 0);
+  FDecals.ProjectDecalOntoWorld(LWinding, TIdVec3.Create(108, 64, 32), True, 4, SDecal, 0);
   Assert.AreEqual(2 * LSingle, FDecals.DecalStats(LHandle).Indexes);
 end;
 
@@ -463,7 +463,7 @@ begin
   // turned half round about z through x = 100: the mirror faces +x, away from the eye
   Assert.IsTrue(FWorld.Defs.GetRenderEntity(LMirror, LParms));
   LParms.Axis := TGeoMat3.Make(-1, 0, 0, 0, -1, 0, 0, 0, 1);
-  LParms.Origin := TGeoVec3.Make(200, 128, 0);
+  LParms.Origin := TIdVec3.Create(200, 128, 0);
   FWorld.Defs.UpdateEntityDef(LMirror, LParms);
   Assert.AreEqual(0, Integer(Length(Render(0).Subviews)));
 end;

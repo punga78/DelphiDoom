@@ -107,7 +107,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.Geometry.TraceModel, DelphiDoom.Geometry.Vec3,
+  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.MathCore.Float.Angles, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types;
 

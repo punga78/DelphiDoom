@@ -33,7 +33,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Mat3,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Mat3,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.SurfaceModel,
   DelphiDoom.D3Render.EntityHandles.Intf, DelphiDoom.D3Game.FxRenderModels.Intf, DelphiDoom.D3Game.FxRenderModels,
   DelphiDoom.Tests.D3Game.MapRig;
@@ -67,10 +67,10 @@ begin
     Assert.AreEqual(1, LModels.GetMissing);
     SetLength(LSurfaces, 1);
     LSurfaces[0].MaterialName := 'textures/a';
-    LSurfaces[0].Bounds := TGeoBounds.Make(TGeoVec3.Make(-8, -8, -8), TGeoVec3.Make(8, 8, 8));
+    LSurfaces[0].Bounds := TGeoBounds.Make(TIdVec3.Create(-8, -8, -8), TIdVec3.Create(8, 8, 8));
     LParms := Default(TD3RenderEntityParms);
     LParms.Model := TD3SurfaceModel.Create(SRigModel, LSurfaces);
-    LParms.Origin := TGeoVec3.Make(0, -200, 16);
+    LParms.Origin := TIdVec3.Create(0, -200, 16);
     LParms.Axis := TGeoMat3.Make(1, 0, 0, 0, 1, 0, 0, 0, 1);
     LHandle := LModels.AddEntityDef(LParms);
     Assert.IsTrue(Supports(LRig.Game.RenderWorld, ID3RenderEntityHandles, LHandles));

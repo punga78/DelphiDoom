@@ -17,7 +17,7 @@ unit DelphiDoom.Tests.Aas.D3.AvoidScenario;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Aas.D3.Avoid.Types, DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.Aas.D3.Avoid.PathNode;
 
 type
@@ -36,19 +36,19 @@ type
   strict private
     FBounds: TGeoBounds;
     FAbsBounds: TGeoBounds;
-    FOrigin: TGeoVec3;
-    FVelocity: TGeoVec3;
+    FOrigin: TIdVec3;
+    FVelocity: TIdVec3;
     FModels: TList<TModel>;
   public
-    constructor Create(const AStart, AVelocity: TGeoVec3);
+    constructor Create(const AStart, AVelocity: TIdVec3);
     destructor Destroy; override;
     /// <summary>Kinds: 0 moveable, 1 alive actor, 2 dead actor, 3 something else, 7 an alive actor like 1, 4 actor moving along +x, 5 the entity to ignore, 6 the walker</summary>
     procedure AddModel(const AKind: Integer; const AModel: TAvoidClipModel);
     function GetBounds: TGeoBounds;
     function GetAbsBounds: TGeoBounds;
-    function GetGravityNormal: TGeoVec3;
-    function GetOrigin: TGeoVec3;
-    function GetLinearVelocity: TGeoVec3;
+    function GetGravityNormal: TIdVec3;
+    function GetOrigin: TIdVec3;
+    function GetLinearVelocity: TIdVec3;
     function ObstaclesTouchingBounds(const ABounds: TGeoBounds): TArray<TAvoidClipModel>;
   end;
 
@@ -93,7 +93,7 @@ type
     procedure Warning(const AMessage: string);
   end;
 
-function Bits3(const ATag: string; const AValue: TGeoVec3): string;
+function Bits3(const ATag: string; const AValue: TIdVec3): string;
 begin
   Result := ' ' + ATag + ' ' + D3VectorBits(AValue);
 end;
@@ -131,15 +131,15 @@ end;
 
 { TScenarioBody }
 
-constructor TScenarioBody.Create(const AStart, AVelocity: TGeoVec3);
+constructor TScenarioBody.Create(const AStart, AVelocity: TIdVec3);
 begin
   inherited Create;
   FModels := TList<TModel>.Create;
-  FBounds := TGeoBounds.Make(TGeoVec3.Make(-16, -16, 0), TGeoVec3.Make(16, 16, 72));
+  FBounds := TGeoBounds.Make(TIdVec3.Create(-16, -16, 0), TIdVec3.Create(16, 16, 72));
   FOrigin := AStart;
   FAbsBounds := TGeoBounds.Make(
-    TGeoVec3.Make(AStart.X + FBounds.Mins.X, AStart.Y + FBounds.Mins.Y, AStart.Z + FBounds.Mins.Z),
-    TGeoVec3.Make(AStart.X + FBounds.Maxs.X, AStart.Y + FBounds.Maxs.Y, AStart.Z + FBounds.Maxs.Z));
+    TIdVec3.Create(AStart.X + FBounds.Mins.X, AStart.Y + FBounds.Mins.Y, AStart.Z + FBounds.Mins.Z),
+    TIdVec3.Create(AStart.X + FBounds.Maxs.X, AStart.Y + FBounds.Maxs.Y, AStart.Z + FBounds.Maxs.Z));
   FVelocity := AVelocity;
 end;
 
@@ -168,17 +168,17 @@ begin
   Result := FAbsBounds;
 end;
 
-function TScenarioBody.GetGravityNormal: TGeoVec3;
+function TScenarioBody.GetGravityNormal: TIdVec3;
 begin
-  Result := TGeoVec3.Make(0, 0, -1);
+  Result := TIdVec3.Create(0, 0, -1);
 end;
 
-function TScenarioBody.GetOrigin: TGeoVec3;
+function TScenarioBody.GetOrigin: TIdVec3;
 begin
   Result := FOrigin;
 end;
 
-function TScenarioBody.GetLinearVelocity: TGeoVec3;
+function TScenarioBody.GetLinearVelocity: TIdVec3;
 begin
   Result := FVelocity;
 end;
@@ -266,7 +266,7 @@ var
   LBody: TScenarioBody;
   LBodyIntf: IAvoidBody;
   LPath: TAvoidPath;
-  LStart, LSeek, LVelocity, LPoint, LOrigin, LDelta: TGeoVec3;
+  LStart, LSeek, LVelocity, LPoint, LOrigin, LDelta: TIdVec3;
   LK, LI, LN, LA, LKind, LAx: Integer;
   LX, LY, LT, LOX, LOY, LHX, LHY, LHZ, LR: Single;
   LModel: TAvoidClipModel;
@@ -278,17 +278,17 @@ begin
     begin
       LX := 16.0 + Single(Rnd mod 3840) * 0.125;
       LY := 16.0 + Single(Rnd mod 1280) * 0.125;
-      LStart := TGeoVec3.Make(LX, LY, 1.0);
+      LStart := TIdVec3.Create(LX, LY, 1.0);
       LX := 16.0 + Single(Rnd mod 3840) * 0.125;
       LY := 16.0 + Single(Rnd mod 1280) * 0.125;
-      LSeek := TGeoVec3.Make(LX, LY, 1.0);
+      LSeek := TIdVec3.Create(LX, LY, 1.0);
       LA := Rnd mod 3;
       if LA = 0 then
-        LVelocity := TGeoVec3.Make(0, 0, 0)
+        LVelocity := TIdVec3.Create(0, 0, 0)
       else if LA = 1 then
-        LVelocity := TGeoVec3.Make(60, 0, 0)
+        LVelocity := TIdVec3.Create(60, 0, 0)
       else
-        LVelocity := TGeoVec3.Make(-60, 0, 0);
+        LVelocity := TIdVec3.Create(-60, 0, 0);
       LBody := TScenarioBody.Create(LStart, LVelocity);
       LBodyIntf := LBody;
       LN := Rnd mod 8;
@@ -308,7 +308,7 @@ begin
         LPoint.Z := LStart.Z + LDelta.Z;
         LOX := LPoint.X + Single(Integer(Rnd mod 641) - 320) * 0.125;
         LOY := LPoint.Y + Single(Integer(Rnd mod 641) - 320) * 0.125;
-        LOrigin := TGeoVec3.Make(LOX, LOY, 0.0);
+        LOrigin := TIdVec3.Create(LOX, LOY, 0.0);
         LHX := 8.0 + Single(Rnd mod 129) * 0.125;
         LHY := 8.0 + Single(Rnd mod 129) * 0.125;
         LHZ := 16.0 + Single(Rnd mod 65);
@@ -320,10 +320,10 @@ begin
         LModel.EntityId := 100 + LI;
         if LKind = 5 then
           LModel.EntityId := 2;
-        LModel.Bounds := TGeoBounds.Make(TGeoVec3.Make(-LHX, -LHY, 0), TGeoVec3.Make(LHX, LHY, LHZ));
+        LModel.Bounds := TGeoBounds.Make(TIdVec3.Create(-LHX, -LHY, 0), TIdVec3.Create(LHX, LHY, LHZ));
         LModel.Origin := LOrigin;
-        LModel.AbsBounds := TGeoBounds.Make(TGeoVec3.Make(LOrigin.X - LR, LOrigin.Y - LR, 0.0),
-          TGeoVec3.Make(LOrigin.X + LR, LOrigin.Y + LR, LHZ));
+        LModel.AbsBounds := TGeoBounds.Make(TIdVec3.Create(LOrigin.X - LR, LOrigin.Y - LR, 0.0),
+          TIdVec3.Create(LOrigin.X + LR, LOrigin.Y + LR, LHZ));
         LModel.Axis := TGeoMat3.Make(AXC[LAx], AXS[LAx], 0.0, -AXS[LAx], AXC[LAx], 0.0, 0.0, 0.0, 1.0);
         LBody.AddModel(LKind, LModel);
       end;
@@ -351,7 +351,7 @@ var
   LSX, LSY, LGX, LGY, LCX, LCY, LHX, LHY, LDX, LDY, LScale: Single;
   LLX, LLY: array[0..3] of Single;
   LPath: TAvoidPath;
-  LSeekPos: TGeoVec3;
+  LSeekPos: TIdVec3;
   LOk, LBlocked: Boolean;
 begin
   LSet := TAvoidObstacleSet.Create(TScenarioLog.Create(FOutput));
@@ -359,7 +359,7 @@ begin
     for LK := 0 to ACount - 1 do
     begin
       LN := 1 + Integer(Rnd mod 6);
-      LClipBounds := TGeoBounds.Make(TGeoVec3.Make(0, 0, -100), TGeoVec3.Make(520, 200, 100));
+      LClipBounds := TGeoBounds.Make(TIdVec3.Create(0, 0, -100), TIdVec3.Create(520, 200, 100));
       LExpMins := TIdVec2.Create(-17.0, -17.0);
       LExpMaxs := TIdVec2.Create(17.0, 17.0);
       LSX := 16.0 + Single(Rnd mod 3840) * 0.125;
@@ -419,8 +419,8 @@ begin
         DumpTree(LTree.Root, 0, True);
         LDX := Single(Integer(Rnd mod 21) - 10);
         LDY := Single(Integer(Rnd mod 21) - 10);
-        LSeekPos := TGeoVec3.Make(0, 0, 0);
-        LOk := LOptimizer.FindOptimalPath(LTree.Root, 5.0, TGeoVec3.Make(LDX, LDY, 0.0), LSeekPos);
+        LSeekPos := TIdVec3.Create(0, 0, 0);
+        LOk := LOptimizer.FindOptimalPath(LTree.Root, 5.0, TIdVec3.Create(LDX, LDY, 0.0), LSeekPos);
         Emit(Format('FO %d %d', [LK, BoolInt(LOk)]) + Bits3('S', LSeekPos));
         LTree.FreeTree;
         Emit(Format('FT %d %d', [LK, LTree.AllocCount]));
@@ -453,12 +453,12 @@ begin
     LGravity := 100.0 + Single(Rnd mod 900);
     LZVel := Single(Rnd mod 700) - 300.0;
     FillChar(LBallistics, SizeOf(LBallistics), 0);
-    LN := TAvoidBallistics.Solve(TGeoVec3.Make(LS0, LS1, LS2), TGeoVec3.Make(LE0, LE1, LE2), LSpeed, LGravity,
+    LN := TAvoidBallistics.Solve(TIdVec3.Create(LS0, LS1, LS2), TIdVec3.Create(LE0, LE1, LE2), LSpeed, LGravity,
       LBallistics);
     LLine := Format('BA %d %d', [LK, LN]);
     for LI := 0 to LN - 1 do
       LLine := LLine + ' ' + D3Bits(LBallistics[LI].Angle) + ' ' + D3Bits(LBallistics[LI].Time);
-    LLine := LLine + ' ' + D3Bits(TAvoidBallistics.HeightForTrajectory(TGeoVec3.Make(LS0, LS1, LS2), LZVel, LGravity));
+    LLine := LLine + ' ' + D3Bits(TAvoidBallistics.HeightForTrajectory(TIdVec3.Create(LS0, LS1, LS2), LZVel, LGravity));
     Emit(LLine);
   end;
 end;

@@ -68,7 +68,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
+  DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
   DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.AF.Body,
   DelphiDoom.Tests.D3Game.PusherModelFake;
 
@@ -175,8 +175,8 @@ function TD3PushBodyScenarioRunner.CreateModel: TD3ClipModel;
 var
   LTraceModel: TTraceModel;
 begin
-  LTraceModel := TTraceModel.CreateBox(TGeoBounds.Make(TGeoVec3.Make(-BOX_SIZE, -BOX_SIZE, -BOX_SIZE),
-    TGeoVec3.Make(BOX_SIZE, BOX_SIZE, BOX_SIZE)));
+  LTraceModel := TTraceModel.CreateBox(TGeoBounds.Make(TIdVec3.Create(-BOX_SIZE, -BOX_SIZE, -BOX_SIZE),
+    TIdVec3.Create(BOX_SIZE, BOX_SIZE, BOX_SIZE)));
   try
     Result := TD3ClipModel.Create(FCollision, LTraceModel);
   finally

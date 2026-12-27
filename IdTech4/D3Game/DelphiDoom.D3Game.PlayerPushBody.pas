@@ -88,7 +88,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert;
 
 constructor TD3PlayerPushBody.Create(const APhysics: TD3PhysicsPlayer; const AClip: TD3Clip; const AEntity: TObject);
 begin
@@ -182,7 +182,7 @@ procedure TD3PlayerPushBody.ClipTranslation(var AResults: TCollisionTrace; const
   const AModel: ID3PushClipModel);
 var
   LOwn, LOther: TD3ClipModel;
-  LStart: TGeoVec3;
+  LStart: TIdVec3;
 begin
   LOwn := FPhysics.GetClipModel;
   LStart := LOwn.Origin;

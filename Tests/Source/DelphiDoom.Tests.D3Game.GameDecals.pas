@@ -71,8 +71,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Random, DelphiDoom.D3Render.Frontend.Types,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Math.Random, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Render.DynamicModel.Intf, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.TriSurface.Intf,
   DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Render.SurfaceModel, DelphiDoom.D3Game.Types;
@@ -112,13 +111,13 @@ type
 // a quad at x = -50 facing -x, y and z from -20 to 20, with its triangles
 function WallModel: ID3RenderModel;
 var
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LIndexes: TArray<Integer>;
   LTri: ID3TriSurface;
   LSurface: TD3ModelSurface;
 begin
-  LVerts := [TGeoVec3.Make(-50, -20, -20), TGeoVec3.Make(-50, -20, 20), TGeoVec3.Make(-50, 20, -20),
-    TGeoVec3.Make(-50, 20, 20)];
+  LVerts := [TIdVec3.Create(-50, -20, -20), TIdVec3.Create(-50, -20, 20), TIdVec3.Create(-50, 20, -20),
+    TIdVec3.Create(-50, 20, 20)];
   LIndexes := [0, 2, 1, 2, 3, 1];
   LTri := TD3TriSurface.Create(LVerts, LIndexes, LIndexes, nil, False);
   LSurface.MaterialName := 'textures/wall';

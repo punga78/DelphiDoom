@@ -71,8 +71,7 @@ type
 implementation
 
 uses
-  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
+  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
   DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert;
 

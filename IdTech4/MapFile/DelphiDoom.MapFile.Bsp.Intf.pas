@@ -14,7 +14,7 @@ unit DelphiDoom.MapFile.Bsp.Intf;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MathCore.Patch.Intf,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MathCore.Patch.Intf,
   DelphiDoom.MapFile.Bsp.Types, DelphiDoom.MapFile.Bsp.RenderTypes;
 
 type
@@ -301,7 +301,7 @@ type
     ///   and the log gets "WARNING: light grid mismatch". A size that is not positive is an
     ///   EBspFileException (the original divides by it)
     /// </summary>
-    function Load(const AWorldBounds: TGeoBounds; const AGridSize: TGeoVec3; const ALump: TBytes;
+    function Load(const AWorldBounds: TGeoBounds; const AGridSize: TIdVec3; const ALump: TBytes;
       const AShift: Integer): TBspLightGrid;
   end;
 

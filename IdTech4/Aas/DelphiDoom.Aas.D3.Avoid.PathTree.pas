@@ -66,7 +66,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Winding2D, DelphiDoom.Geometry.FloatMath,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Winding2D, DelphiDoom.Geometry.FloatMath,
   DelphiDoom.Aas.D3.Avoid.Obstacle;
 
 resourcestring
@@ -114,7 +114,7 @@ end;
 function TAvoidPathTree.LineIntersectsPath(const AStart, AEnd: TIdVec2; const ANode: TAvoidPathNode): Boolean;
 var
   LD0, LD1, LD2, LD3: Single;
-  LPlane1, LPlane2: TGeoVec3;
+  LPlane1, LPlane2: TIdVec3;
   LNode: TAvoidPathNode;
 begin
   LNode := ANode;

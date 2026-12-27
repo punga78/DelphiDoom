@@ -50,7 +50,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Builder,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Builder,
   DelphiDoom.Collision.Factory, DelphiDoom.Tests.Collision.Support;
 
 const
@@ -93,7 +93,7 @@ begin
   Result.Material := AMaterial;
   SetLength(Result.Positions, 8);
   for LIndex := 0 to 7 do
-    Result.Positions[LIndex] := TGeoVec3.Make(LSign[(LIndex and 1) <> 0], LSign[(LIndex and 2) <> 0],
+    Result.Positions[LIndex] := TIdVec3.Create(LSign[(LIndex and 1) <> 0], LSign[(LIndex and 2) <> 0],
       LSign[(LIndex and 4) <> 0]);
   SetLength(Result.Indexes, Length(CUBE_INDEXES));
   for LIndex := 0 to High(CUBE_INDEXES) do

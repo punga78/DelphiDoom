@@ -87,7 +87,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.MoverBinary,
   DelphiDoom.D3Game.Trigger, DelphiDoom.D3Game.Trigger.Hurt, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Shared.Golden,
   DelphiDoom.Tests.D3Game.ClipScenario;

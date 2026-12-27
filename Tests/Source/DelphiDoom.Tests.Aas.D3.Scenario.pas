@@ -45,7 +45,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Aas.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Aas.Types,
   DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.MapFile.Aas.Area, DelphiDoom.MapFile.Aas.Reachability,
   DelphiDoom.Aas.D3.Types, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Factory, DelphiDoom.Tests.Aas.D3.Support;
 
@@ -79,7 +79,7 @@ type
     property Asked: Integer read FAsked;
   end;
 
-function B(const AValue: TGeoVec3): string;
+function B(const AValue: TIdVec3): string;
 begin
   Result := D3VectorBits(AValue);
 end;
@@ -179,7 +179,7 @@ var
   LNum, LA, LB, LTime: Integer;
   LReach: TAasReachability;
   LOk: Boolean;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
   LTo, LNumber: Integer;
 begin
   LNum := FNavigator.AasFile.NumAreas;
@@ -232,7 +232,7 @@ end;
 procedure TD3ScenarioRunner.Paths;
 var
   LNum, LA, LB, LV, LEndArea: Integer;
-  LOrigin, LGoal, LEndPos: TGeoVec3;
+  LOrigin, LGoal, LEndPos: TIdVec3;
   LPath: TAasPath;
   LOk: Boolean;
   LNumber: Integer;
@@ -283,7 +283,7 @@ end;
 procedure TD3ScenarioRunner.Goals;
 var
   LNum, LA, LB, LM, LO, LModulus: Integer;
-  LOrigin, LTarget, LCenter: TGeoVec3;
+  LOrigin, LTarget, LCenter: TIdVec3;
   LCallback: TModuloCallback;
   LCallbackIntf: IAasAreaCallback;
   LObstacles: TArray<TAasObstacle>;
@@ -313,11 +313,11 @@ begin
         begin
           SetLength(LObstacles, 1);
           LCenter := FNavigator.AreaCenter((LA * 2) mod (LNum - 1) + 1);
-          LObstacles[0].AbsBounds.Mins := TGeoVec3.Make(LCenter.X - 10, LCenter.Y - 10, LCenter.Z);
-          LObstacles[0].AbsBounds.Maxs := TGeoVec3.Make(LCenter.X + 10, LCenter.Y + 10, LCenter.Z + 40);
+          LObstacles[0].AbsBounds.Mins := TIdVec3.Create(LCenter.X - 10, LCenter.Y - 10, LCenter.Z);
+          LObstacles[0].AbsBounds.Maxs := TIdVec3.Create(LCenter.X + 10, LCenter.Y + 10, LCenter.Z + 40);
         end;
         LGoal.AreaNum := -5;
-        LGoal.Origin := TGeoVec3.Make(1, 2, 3);
+        LGoal.Origin := TIdVec3.Create(1, 2, 3);
         if LM = 2 then
           LOk := FNavigator.FindNearestGoal(LGoal, LA, LOrigin, LTarget, TRAVEL[2], LObstacles, LCallbackIntf)
         else
@@ -338,11 +338,11 @@ var
   LEdges: TArray<Integer>;
   LLine: string;
   LVertex0, LVertex1: Integer;
-  LStart, LEnd: TGeoVec3;
+  LStart, LEnd: TIdVec3;
 begin
   LNum := FNavigator.AasFile.NumAreas;
-  LAll := TGeoBounds.Make(TGeoVec3.Make(-10000, -10000, -10000), TGeoVec3.Make(10000, 10000, 10000));
-  LSmall := TGeoBounds.Make(TGeoVec3.Make(-10000, -10000, -10000), TGeoVec3.Make(10, 10, 10000));
+  LAll := TGeoBounds.Make(TIdVec3.Create(-10000, -10000, -10000), TIdVec3.Create(10000, 10000, 10000));
+  LSmall := TGeoBounds.Make(TIdVec3.Create(-10000, -10000, -10000), TIdVec3.Create(10, 10, 10000));
   for LA := 1 to LNum - 1 do
     for LK := 0 to 1 do
     begin
@@ -373,7 +373,7 @@ end;
 procedure TD3ScenarioRunner.Obstacles;
 var
   LNum, LIndex: Integer;
-  LCenter: TGeoVec3;
+  LCenter: TIdVec3;
   LBounds: TGeoBounds;
   LOk: Boolean;
   LHandle: array[0..2] of Integer;
@@ -385,8 +385,8 @@ begin
     if (FNavigator.AasFile.Areas[LIndex].Contents and AREACONTENTS_CLUSTERPORTAL) = 0 then
       Continue;
     LCenter := FNavigator.AreaCenter(LIndex);
-    LBounds := TGeoBounds.Make(TGeoVec3.Make(LCenter.X - 2, LCenter.Y - 2, LCenter.Z),
-      TGeoVec3.Make(LCenter.X + 2, LCenter.Y + 2, LCenter.Z + 8));
+    LBounds := TGeoBounds.Make(TIdVec3.Create(LCenter.X - 2, LCenter.Y - 2, LCenter.Z),
+      TIdVec3.Create(LCenter.X + 2, LCenter.Y + 2, LCenter.Z + 8));
     LOk := FNavigator.SetAreaState(LBounds, AREACONTENTS_CLUSTERPORTAL, True);
     Emit(Format('SAS %d %d', [LIndex, BoolInt(LOk)]));
     Changes('SD');
@@ -397,15 +397,15 @@ begin
     Changes('SE');
     Routes('RE2', 0, 7);
   end;
-  LBounds := TGeoBounds.Make(TGeoVec3.Make(-5000, -5000, 500), TGeoVec3.Make(-4000, -4000, 600));
+  LBounds := TGeoBounds.Make(TIdVec3.Create(-5000, -5000, 500), TIdVec3.Create(-4000, -4000, 600));
   Emit(Format('SAN %d', [BoolInt(FNavigator.SetAreaState(LBounds, AREACONTENTS_CLUSTERPORTAL, True))]));
   // AddObstacle calls SetObstacleState( obstacle, true ) and RemoveObstacle calls it with false: the original
   // wraps the unsigned char count and ends with reachabilities that stay invalid, and so does this
   for LIndex := 0 to 2 do
   begin
     LCenter := FNavigator.AreaCenter(1 + (LIndex * 5) mod (LNum - 1));
-    LBounds := TGeoBounds.Make(TGeoVec3.Make(LCenter.X - 40, LCenter.Y - 40, LCenter.Z),
-      TGeoVec3.Make(LCenter.X + 40, LCenter.Y + 40, LCenter.Z + 60));
+    LBounds := TGeoBounds.Make(TIdVec3.Create(LCenter.X - 40, LCenter.Y - 40, LCenter.Z),
+      TIdVec3.Create(LCenter.X + 40, LCenter.Y + 40, LCenter.Z + 60));
     LHandle[LIndex] := FNavigator.AddObstacle(LBounds);
     Emit(Format('AO %d %d', [LIndex, LHandle[LIndex]]));
     Changes('OA');
@@ -442,8 +442,8 @@ begin
   Routes('RT', 0, 1);
   Routes('RT', 1, 2);
   Routes('RT', 2, 2);
-  Emit(Format('RT0 %d', [BoolInt(FNavigator.RouteToGoalArea(0, TGeoVec3.Make(0, 0, 0), 1, TRAVEL[0], LTime, LReach))]));
-  Emit(Format('RTN %d', [BoolInt(FNavigator.RouteToGoalArea(1, TGeoVec3.Make(0, 0, 0), FNavigator.AasFile.NumAreas,
+  Emit(Format('RT0 %d', [BoolInt(FNavigator.RouteToGoalArea(0, TIdVec3.Create(0, 0, 0), 1, TRAVEL[0], LTime, LReach))]));
+  Emit(Format('RTN %d', [BoolInt(FNavigator.RouteToGoalArea(1, TIdVec3.Create(0, 0, 0), FNavigator.AasFile.NumAreas,
     TRAVEL[0], LTime, LReach))]));
   Emit(Format('TT %d %d', [FNavigator.TravelTimeToGoalArea(1, FNavigator.AreaCenter(1), 2, TRAVEL[0]),
     FNavigator.TravelTimeToGoalArea(2, FNavigator.AreaCenter(2), 2, TRAVEL[0])]));

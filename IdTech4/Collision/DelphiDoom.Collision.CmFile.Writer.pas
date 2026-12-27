@@ -19,7 +19,7 @@ unit DelphiDoom.Collision.CmFile.Writer;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.Model,
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Model,
   DelphiDoom.Collision.Model.Node;
 
 const
@@ -44,7 +44,7 @@ type
     function CountPolygonMemory(AModel: TCollisionModel): Integer;
     function CountBrushMemory(AModel: TCollisionModel): Integer;
     class function FloatText(AValue: Single): string; static;
-    class function Vec3Text(const AVector: TGeoVec3): string; static;
+    class function Vec3Text(const AVector: TIdVec3): string; static;
   public
     /// <summary>
     ///   Creates a writer with an empty output buffer; <c>WriteHeader</c> and <c>WriteModel</c> append to it.
@@ -104,7 +104,7 @@ begin
     Delete(Result, Length(Result), 1);
 end;
 
-class function TCollisionFileWriter.Vec3Text(const AVector: TGeoVec3): string;
+class function TCollisionFileWriter.Vec3Text(const AVector: TIdVec3): string;
 begin
   Result := FloatText(AVector.X) + ' ' + FloatText(AVector.Y) + ' ' + FloatText(AVector.Z);
 end;

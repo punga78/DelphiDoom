@@ -91,7 +91,7 @@ implementation
 
 uses
   System.SysUtils, System.Math, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Geometry.TraceModel, DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.Types, DelphiDoom.DoomScript.EventDef,
+  DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.Types;
 

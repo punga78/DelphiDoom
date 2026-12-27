@@ -105,9 +105,9 @@ type
 implementation
 
 uses
-  DelphiDoom.Collision.Q3.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Decl.Q3Shader.Types;
+  DelphiDoom.Collision.Q3.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Decl.Q3Shader.Types;
 
-function ToVec(const AValue: TGeoVec3): TQ3Vec3;
+function ToVec(const AValue: TIdVec3): TQ3Vec3;
 begin
   Result[0] := AValue.X;
   Result[1] := AValue.Y;

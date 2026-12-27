@@ -112,7 +112,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
+  DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
   DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Sphere, DelphiDoom.Geometry.Bounds;
 
 const
@@ -120,7 +120,7 @@ const
 
 function UnitBox: TGeoBounds;
 begin
-  Result := TGeoBounds.Make(TGeoVec3.Make(-1, -2, -3), TGeoVec3.Make(1, 2, 3));
+  Result := TGeoBounds.Make(TIdVec3.Create(-1, -2, -3), TIdVec3.Create(1, 2, 3));
 end;
 
 procedure TTestGeometryBounds.DovrebbeAvereLeStesseDimensioniDelCpp;
@@ -152,9 +152,9 @@ end;
 procedure TTestGeometryBounds.GetCenterDovrebbeDareIlPuntoMedio;
 var
   LBounds: TGeoBounds;
-  LCenter: TGeoVec3;
+  LCenter: TIdVec3;
 begin
-  LBounds := TGeoBounds.Make(TGeoVec3.Make(0, 2, -4), TGeoVec3.Make(4, 6, 0));
+  LBounds := TGeoBounds.Make(TIdVec3.Create(0, 2, -4), TIdVec3.Create(4, 6, 0));
   LCenter := LBounds.GetCenter;
   Assert.AreEqual<Single>(2, LCenter.X);
   Assert.AreEqual<Single>(4, LCenter.Y);
@@ -166,7 +166,7 @@ var
   LBounds: TGeoBounds;
 begin
   LBounds := UnitBox;
-  Assert.IsTrue(LBounds.AddPoint(TGeoVec3.Make(5, 0, -7)));
+  Assert.IsTrue(LBounds.AddPoint(TIdVec3.Create(5, 0, -7)));
   Assert.AreEqual<Single>(5, LBounds.Maxs.X);
   Assert.AreEqual<Single>(-7, LBounds.Mins.Z);
   Assert.AreEqual<Single>(2, LBounds.Maxs.Y);
@@ -177,7 +177,7 @@ var
   LBounds: TGeoBounds;
 begin
   LBounds := UnitBox;
-  Assert.IsFalse(LBounds.AddPoint(TGeoVec3.Make(0, 0, 0)));
+  Assert.IsFalse(LBounds.AddPoint(TIdVec3.Create(0, 0, 0)));
   Assert.IsTrue(LBounds.Compare(UnitBox));
 end;
 
@@ -186,7 +186,7 @@ var
   LBounds: TGeoBounds;
 begin
   LBounds := UnitBox;
-  Assert.IsTrue(LBounds.AddBounds(TGeoBounds.Make(TGeoVec3.Make(0, -5, 0), TGeoVec3.Make(9, 1, 1))));
+  Assert.IsTrue(LBounds.AddBounds(TGeoBounds.Make(TIdVec3.Create(0, -5, 0), TIdVec3.Create(9, 1, 1))));
   Assert.AreEqual<Single>(-1, LBounds.Mins.X);
   Assert.AreEqual<Single>(-5, LBounds.Mins.Y);
   Assert.AreEqual<Single>(9, LBounds.Maxs.X);
@@ -198,14 +198,14 @@ var
   LBounds: TGeoBounds;
 begin
   LBounds := UnitBox;
-  Assert.IsFalse(LBounds.AddBounds(TGeoBounds.Make(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(1, 1, 1))));
+  Assert.IsFalse(LBounds.AddBounds(TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(1, 1, 1))));
 end;
 
 procedure TTestGeometryBounds.TranslateDovrebbeSpostareIlBox;
 var
   LMoved: TGeoBounds;
 begin
-  LMoved := UnitBox.Translate(TGeoVec3.Make(10, 0, -1));
+  LMoved := UnitBox.Translate(TIdVec3.Create(10, 0, -1));
   Assert.AreEqual<Single>(9, LMoved.Mins.X);
   Assert.AreEqual<Single>(11, LMoved.Maxs.X);
   Assert.AreEqual<Single>(2, LMoved.Maxs.Z);
@@ -216,30 +216,30 @@ var
   LBounds: TGeoBounds;
 begin
   LBounds := UnitBox;
-  LBounds.TranslateSelf(TGeoVec3.Make(1, 1, 1));
+  LBounds.TranslateSelf(TIdVec3.Create(1, 1, 1));
   Assert.AreEqual<Single>(0, LBounds.Mins.X);
   Assert.AreEqual<Single>(4, LBounds.Maxs.Z);
 end;
 
 procedure TTestGeometryBounds.ContainsPointDovrebbeIncludereIlBordo;
 begin
-  Assert.IsTrue(UnitBox.ContainsPoint(TGeoVec3.Make(1, 2, 3)));
-  Assert.IsTrue(UnitBox.ContainsPoint(TGeoVec3.Make(-1, -2, -3)));
-  Assert.IsTrue(UnitBox.ContainsPoint(TGeoVec3.Make(0, 0, 0)));
+  Assert.IsTrue(UnitBox.ContainsPoint(TIdVec3.Create(1, 2, 3)));
+  Assert.IsTrue(UnitBox.ContainsPoint(TIdVec3.Create(-1, -2, -3)));
+  Assert.IsTrue(UnitBox.ContainsPoint(TIdVec3.Create(0, 0, 0)));
 end;
 
 procedure TTestGeometryBounds.ContainsPointDovrebbeEscludereUnPuntoFuori;
 begin
-  Assert.IsFalse(UnitBox.ContainsPoint(TGeoVec3.Make(1.01, 0, 0)));
-  Assert.IsFalse(UnitBox.ContainsPoint(TGeoVec3.Make(0, -2.01, 0)));
-  Assert.IsFalse(UnitBox.ContainsPoint(TGeoVec3.Make(0, 0, 3.01)));
+  Assert.IsFalse(UnitBox.ContainsPoint(TIdVec3.Create(1.01, 0, 0)));
+  Assert.IsFalse(UnitBox.ContainsPoint(TIdVec3.Create(0, -2.01, 0)));
+  Assert.IsFalse(UnitBox.ContainsPoint(TIdVec3.Create(0, 0, 3.01)));
 end;
 
 procedure TTestGeometryBounds.IntersectsBoundsDovrebbeIncludereIlContatto;
 var
   LTouching: TGeoBounds;
 begin
-  LTouching := TGeoBounds.Make(TGeoVec3.Make(1, 0, 0), TGeoVec3.Make(2, 1, 1));
+  LTouching := TGeoBounds.Make(TIdVec3.Create(1, 0, 0), TIdVec3.Create(2, 1, 1));
   Assert.IsTrue(UnitBox.IntersectsBounds(LTouching));
 end;
 
@@ -247,7 +247,7 @@ procedure TTestGeometryBounds.IntersectsBoundsDovrebbeDareFalsoSeDisgiunti;
 var
   LFar: TGeoBounds;
 begin
-  LFar := TGeoBounds.Make(TGeoVec3.Make(0, 0, 3.5), TGeoVec3.Make(1, 1, 4));
+  LFar := TGeoBounds.Make(TIdVec3.Create(0, 0, 3.5), TIdVec3.Create(1, 1, 4));
   Assert.IsFalse(UnitBox.IntersectsBounds(LFar));
 end;
 
@@ -291,7 +291,7 @@ end;
 procedure TTestGeometryBounds.GetRadiusDalCentroDovrebbeUsareLEstremoPiuLontano;
 begin
   // dal punto (1, 0, 0): x al massimo 2, y 2, z 3 -> sqrt(4 + 4 + 9)
-  Assert.AreEqual(Sqrt(17.0), UnitBox.GetRadius(TGeoVec3.Make(1, 0, 0)), CTolerance);
+  Assert.AreEqual(Sqrt(17.0), UnitBox.GetRadius(TIdVec3.Create(1, 0, 0)), CTolerance);
 end;
 
 procedure TTestGeometryBounds.GetVolumeDovrebbeMoltiplicareLeDimensioni;
@@ -313,7 +313,7 @@ procedure TTestGeometryBounds.IntersectDovrebbeDareLaSovrapposizione;
 var
   LOverlap: TGeoBounds;
 begin
-  LOverlap := UnitBox.Intersect(TGeoBounds.Make(TGeoVec3.Make(0, -9, 1), TGeoVec3.Make(5, 1, 9)));
+  LOverlap := UnitBox.Intersect(TGeoBounds.Make(TIdVec3.Create(0, -9, 1), TIdVec3.Create(5, 1, 9)));
   Assert.AreEqual<Single>(0, LOverlap.Mins.X);
   Assert.AreEqual<Single>(-2, LOverlap.Mins.Y);
   Assert.AreEqual<Single>(1, LOverlap.Mins.Z);
@@ -326,7 +326,7 @@ procedure TTestGeometryBounds.IntersectDiBoxDisgiuntiDovrebbeEssereCapovolto;
 var
   LOverlap: TGeoBounds;
 begin
-  LOverlap := UnitBox.Intersect(TGeoBounds.Make(TGeoVec3.Make(5, 5, 5), TGeoVec3.Make(6, 6, 6)));
+  LOverlap := UnitBox.Intersect(TGeoBounds.Make(TIdVec3.Create(5, 5, 5), TIdVec3.Create(6, 6, 6)));
   Assert.IsTrue(LOverlap.IsCleared);
 end;
 
@@ -335,7 +335,7 @@ var
   LBounds: TGeoBounds;
 begin
   LBounds := UnitBox;
-  LBounds.IntersectSelf(TGeoBounds.Make(TGeoVec3.Make(-0.5, -9, -9), TGeoVec3.Make(9, 0.5, 9)));
+  LBounds.IntersectSelf(TGeoBounds.Make(TIdVec3.Create(-0.5, -9, -9), TIdVec3.Create(9, 0.5, 9)));
   Assert.AreEqual<Single>(-0.5, LBounds.Mins.X);
   Assert.AreEqual<Single>(0.5, LBounds.Maxs.Y);
   Assert.AreEqual<Single>(3, LBounds.Maxs.Z);
@@ -388,23 +388,23 @@ end;
 
 procedure TTestGeometryBounds.LineIntersectionDovrebbeTrovareUnSegmentoCheAttraversa;
 begin
-  Assert.IsTrue(UnitBox.LineIntersection(TGeoVec3.Make(-5, 0, 0), TGeoVec3.Make(5, 0, 0)));
-  Assert.IsTrue(UnitBox.LineIntersection(TGeoVec3.Make(-5, -5, -5), TGeoVec3.Make(5, 5, 5)));
+  Assert.IsTrue(UnitBox.LineIntersection(TIdVec3.Create(-5, 0, 0), TIdVec3.Create(5, 0, 0)));
+  Assert.IsTrue(UnitBox.LineIntersection(TIdVec3.Create(-5, -5, -5), TIdVec3.Create(5, 5, 5)));
 end;
 
 procedure TTestGeometryBounds.LineIntersectionDovrebbeDareFalsoSeIlSegmentoNonArriva;
 begin
   // il segmento si ferma prima del box
-  Assert.IsFalse(UnitBox.LineIntersection(TGeoVec3.Make(-5, 0, 0), TGeoVec3.Make(-2, 0, 0)));
+  Assert.IsFalse(UnitBox.LineIntersection(TIdVec3.Create(-5, 0, 0), TIdVec3.Create(-2, 0, 0)));
   // passa accanto al box
-  Assert.IsFalse(UnitBox.LineIntersection(TGeoVec3.Make(-5, 5, 0), TGeoVec3.Make(5, 5, 0)));
+  Assert.IsFalse(UnitBox.LineIntersection(TIdVec3.Create(-5, 5, 0), TIdVec3.Create(5, 5, 0)));
 end;
 
 procedure TTestGeometryBounds.RayIntersectionDaDentroDovrebbeDareScalaZero;
 var
   LScale: Single;
 begin
-  Assert.IsTrue(UnitBox.RayIntersection(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(1, 0, 0), LScale));
+  Assert.IsTrue(UnitBox.RayIntersection(TIdVec3.Create(0, 0, 0), TIdVec3.Create(1, 0, 0), LScale));
   Assert.AreEqual<Single>(0, LScale);
 end;
 
@@ -412,7 +412,7 @@ procedure TTestGeometryBounds.RayIntersectionDaFuoriDovrebbeDareLaScalaDiIngress
 var
   LScale: Single;
 begin
-  Assert.IsTrue(UnitBox.RayIntersection(TGeoVec3.Make(-5, 0, 0), TGeoVec3.Make(2, 0, 0), LScale));
+  Assert.IsTrue(UnitBox.RayIntersection(TIdVec3.Create(-5, 0, 0), TIdVec3.Create(2, 0, 0), LScale));
   // x = -5 + 2 * scale = -1
   Assert.AreEqual(2, LScale, CTolerance);
 end;
@@ -422,7 +422,7 @@ var
   LScale: Single;
 begin
   // il raggio vale in entrambe le direzioni: il box e' dietro la partenza
-  Assert.IsTrue(UnitBox.RayIntersection(TGeoVec3.Make(5, 0, 0), TGeoVec3.Make(1, 0, 0), LScale));
+  Assert.IsTrue(UnitBox.RayIntersection(TIdVec3.Create(5, 0, 0), TIdVec3.Create(1, 0, 0), LScale));
   Assert.AreEqual(-4, LScale, CTolerance);
 end;
 
@@ -430,14 +430,14 @@ procedure TTestGeometryBounds.RayIntersectionCheMancaDovrebbeDareFalso;
 var
   LScale: Single;
 begin
-  Assert.IsFalse(UnitBox.RayIntersection(TGeoVec3.Make(-5, 5, 0), TGeoVec3.Make(1, 0, 0), LScale));
+  Assert.IsFalse(UnitBox.RayIntersection(TIdVec3.Create(-5, 5, 0), TIdVec3.Create(1, 0, 0), LScale));
 end;
 
 procedure TTestGeometryBounds.FromPointsDovrebbeDareIlBoxMinimo;
 var
   LBounds: TGeoBounds;
 begin
-  LBounds.FromPoints([TGeoVec3.Make(1, 5, -2), TGeoVec3.Make(-3, 0, 4), TGeoVec3.Make(2, 2, 2)]);
+  LBounds.FromPoints([TIdVec3.Create(1, 5, -2), TIdVec3.Create(-3, 0, 4), TIdVec3.Create(2, 2, 2)]);
   Assert.AreEqual<Single>(-3, LBounds.Mins.X);
   Assert.AreEqual<Single>(0, LBounds.Mins.Y);
   Assert.AreEqual<Single>(-2, LBounds.Mins.Z);
@@ -458,7 +458,7 @@ procedure TTestGeometryBounds.FromPointTranslationDovrebbeCoprireIlSegmento;
 var
   LBounds: TGeoBounds;
 begin
-  LBounds.FromPointTranslation(TGeoVec3.Make(1, 1, 1), TGeoVec3.Make(2, -3, 0));
+  LBounds.FromPointTranslation(TIdVec3.Create(1, 1, 1), TIdVec3.Create(2, -3, 0));
   Assert.AreEqual<Single>(1, LBounds.Mins.X);
   Assert.AreEqual<Single>(3, LBounds.Maxs.X);
   Assert.AreEqual<Single>(-2, LBounds.Mins.Y);
@@ -471,7 +471,7 @@ procedure TTestGeometryBounds.FromTransformedBoundsDovrebbeSpostareERuotare;
 var
   LBounds: TGeoBounds;
 begin
-  LBounds.FromTransformedBounds(UnitBox, TGeoVec3.Make(10, 0, 0), TGeoMat3.RotationAboutZ(90));
+  LBounds.FromTransformedBounds(UnitBox, TIdVec3.Create(10, 0, 0), TGeoMat3.RotationAboutZ(90));
   Assert.AreEqual(8, LBounds.Mins.X, CTolerance);
   Assert.AreEqual(12, LBounds.Maxs.X, CTolerance);
   Assert.AreEqual(-1, LBounds.Mins.Y, CTolerance);
@@ -482,8 +482,8 @@ procedure TTestGeometryBounds.FromBoundsTranslationDovrebbeCoprireIlMovimento;
 var
   LBounds: TGeoBounds;
 begin
-  LBounds.FromBoundsTranslation(UnitBox, TGeoVec3.Make(0, 0, 0), TGeoMat3.Identity,
-    TGeoVec3.Make(10, 0, 0));
+  LBounds.FromBoundsTranslation(UnitBox, TIdVec3.Create(0, 0, 0), TGeoMat3.Identity,
+    TIdVec3.Create(10, 0, 0));
   Assert.AreEqual(-1, LBounds.Mins.X, CTolerance);
   Assert.AreEqual(11, LBounds.Maxs.X, CTolerance);
   Assert.AreEqual(2, LBounds.Maxs.Y, CTolerance);
@@ -491,7 +491,7 @@ end;
 
 procedure TTestGeometryBounds.ToPointsDovrebbeDareGliOttoVertici;
 var
-  LPoints: array[0..7] of TGeoVec3;
+  LPoints: array[0..7] of TIdVec3;
   LIndex: Integer;
   LBounds: TGeoBounds;
 begin
@@ -515,7 +515,7 @@ procedure TTestGeometryBounds.ToSphereDovrebbeDareCentroERaggio;
 var
   LSphere: TGeoSphere;
 begin
-  LSphere := TGeoBounds.Make(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(2, 2, 2)).ToSphere;
+  LSphere := TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(2, 2, 2)).ToSphere;
   Assert.AreEqual<Single>(1, LSphere.Origin.X);
   Assert.AreEqual(Sqrt(3.0), LSphere.Radius, CTolerance);
 end;
@@ -525,7 +525,7 @@ var
   LMin: Single;
   LMax: Single;
 begin
-  UnitBox.AxisProjection(TGeoVec3.Make(0, 1, 0), LMin, LMax);
+  UnitBox.AxisProjection(TIdVec3.Create(0, 1, 0), LMin, LMax);
   Assert.AreEqual(-2, LMin, CTolerance);
   Assert.AreEqual(2, LMax, CTolerance);
 end;
@@ -535,7 +535,7 @@ var
   LMin: Single;
   LMax: Single;
 begin
-  UnitBox.AxisProjection(TGeoVec3.Make(10, 0, 0), TGeoMat3.Identity, TGeoVec3.Make(1, 0, 0), LMin, LMax);
+  UnitBox.AxisProjection(TIdVec3.Create(10, 0, 0), TGeoMat3.Identity, TIdVec3.Create(1, 0, 0), LMin, LMax);
   Assert.AreEqual(9, LMin, CTolerance);
   Assert.AreEqual(11, LMax, CTolerance);
 end;

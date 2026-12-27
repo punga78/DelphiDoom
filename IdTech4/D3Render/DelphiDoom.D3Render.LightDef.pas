@@ -21,7 +21,7 @@ unit DelphiDoom.D3Render.LightDef;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding,
   DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Material.Intf,
   DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.LightProjection;
 
@@ -41,10 +41,10 @@ type
     FIndex: Integer;
     FParms: TD3RenderLightParms;
     FModelMatrix: TD3Matrix4;
-    FGlobalLightOrigin: TGeoVec3;
+    FGlobalLightOrigin: TIdVec3;
     FAreaNum: Integer;
     FHasVolume: Boolean;
-    FCorners: array[0..7] of TGeoVec3;
+    FCorners: array[0..7] of TIdVec3;
     FFrustum: array[0..5] of TGeoPlane;
     FWindings: array[0..5] of TGeoWinding;
     FAreas: TList<Integer>;
@@ -53,7 +53,7 @@ type
     FLightHasMoved: Boolean;
     FShadowFrustums: TArray<TD3ShadowFrustum>;
     FLightProject: TD3LightProject;
-    FFrustumVerts: TArray<TGeoVec3>;
+    FFrustumVerts: TArray<TIdVec3>;
     FFrustumIndexes: TArray<Integer>;
     FFrustumTrisBounds: TGeoBounds;
     FFoggedPortals: TList<Integer>;
@@ -61,7 +61,7 @@ type
     procedure DerivePointVolume;
     procedure DeriveProjectedVolume;
     function GetLightProject(AIndex: Integer): TGeoPlane;
-    function GetCorner(AIndex: Integer): TGeoVec3;
+    function GetCorner(AIndex: Integer): TIdVec3;
     function GetFrustumPlane(AIndex: Integer): TGeoPlane;
     function GetFrustumWinding(AIndex: Integer): TGeoWinding;
   public
@@ -80,13 +80,13 @@ type
     /// <summary>The model matrix from the axis and origin of the parameters</summary>
     property ModelMatrix: TD3Matrix4 read FModelMatrix;
     /// <summary>Where the light comes from (globalLightOrigin)</summary>
-    property GlobalLightOrigin: TGeoVec3 read FGlobalLightOrigin;
+    property GlobalLightOrigin: TIdVec3 read FGlobalLightOrigin;
     /// <summary>The area of the light origin, -1 if none (set by the world)</summary>
     property AreaNum: Integer read FAreaNum write FAreaNum;
     /// <summary>The volume was derived (true after <c>Derive</c>, for point and projected lights)</summary>
     property HasVolume: Boolean read FHasVolume;
     /// <summary>A corner of the box of a point light, 0..7</summary>
-    property Corners[AIndex: Integer]: TGeoVec3 read GetCorner;
+    property Corners[AIndex: Integer]: TIdVec3 read GetCorner;
     /// <summary>A plane of the volume, 0..5, positive side out</summary>
     property FrustumPlanes[AIndex: Integer]: TGeoPlane read GetFrustumPlane;
     /// <summary>A face of the volume, 0..5, on the plane of the same index (owned); nil for a degenerate face</summary>
@@ -97,7 +97,7 @@ type
     ///   The vertices of the volume (frustumTris): the eight corners of a point light, the vertices of every face of
     ///   R_PolytopeSurface for a projected light
     /// </summary>
-    property FrustumVerts: TArray<TGeoVec3> read FFrustumVerts;
+    property FrustumVerts: TArray<TIdVec3> read FFrustumVerts;
     /// <summary>The triangles of the volume of a projected light (frustumTris), none for a point light</summary>
     property FrustumIndexes: TArray<Integer> read FFrustumIndexes;
     /// <summary>
@@ -165,7 +165,7 @@ begin
   end;
 end;
 
-function TD3RenderLightLocal.GetCorner(AIndex: Integer): TGeoVec3;
+function TD3RenderLightLocal.GetCorner(AIndex: Integer): TIdVec3;
 begin
   Result := FCorners[AIndex];
 end;
@@ -208,14 +208,14 @@ end;
 
 procedure TD3RenderLightLocal.Derive;
 var
-  LDirection: TGeoVec3;
+  LDirection: TIdVec3;
   LIndex: Integer;
   LProject: TD3LightProject;
   LFrustum: TD3LightFrustumPlanes;
 begin
   // set the projection, in the space of the light
   if not FParms.PointLight then
-    LProject := TD3LightProjection.SetLightProject(TGeoVec3.Make(0, 0, 0), FParms.Target, FParms.Right, FParms.Up,
+    LProject := TD3LightProjection.SetLightProject(TIdVec3.Create(0, 0, 0), FParms.Target, FParms.Right, FParms.Up,
       FParms.Start, FParms.EndPoint)
   else
     LProject := TD3LightProjection.PointLightProject(FParms.LightRadius);
@@ -230,7 +230,7 @@ begin
   if FParms.Parallel then
   begin
     LDirection := FParms.LightCenter;
-    if LDirection.NormalizeSelf = 0 then
+    if LDirection.Normalize = 0 then
     begin
       // make point straight up if not specified
       LDirection.Z := 1;
@@ -271,7 +271,7 @@ end;
 
 procedure TD3RenderLightLocal.DerivePointVolume;
 var
-  LLocal: TGeoVec3;
+  LLocal: TIdVec3;
   LIndex, LPoint: Integer;
 begin
   for LIndex := 0 to 7 do

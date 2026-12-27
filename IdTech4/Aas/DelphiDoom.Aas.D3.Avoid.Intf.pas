@@ -18,7 +18,7 @@ unit DelphiDoom.Aas.D3.Avoid.Intf;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Avoid.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Avoid.Types;
 
 type
   /// <summary>
@@ -33,11 +33,11 @@ type
     /// <summary>idPhysics::GetAbsBounds</summary>
     function GetAbsBounds: TGeoBounds;
     /// <summary>idPhysics::GetGravityNormal</summary>
-    function GetGravityNormal: TGeoVec3;
+    function GetGravityNormal: TIdVec3;
     /// <summary>idPhysics::GetOrigin</summary>
-    function GetOrigin: TGeoVec3;
+    function GetOrigin: TIdVec3;
     /// <summary>idPhysics::GetLinearVelocity</summary>
-    function GetLinearVelocity: TGeoVec3;
+    function GetLinearVelocity: TIdVec3;
     /// <summary>
     ///   The obstacles that touch the bounds (idClip::ClipModelsTouchingBounds with the clip mask of the body,
     ///   then the choices of idAI::GetObstacles that depend on the entities): see <c>TAvoidClipModel</c>

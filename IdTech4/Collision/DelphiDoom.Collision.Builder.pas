@@ -96,7 +96,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Vec3,
+  System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.DrawVert, DelphiDoom.Geometry.FloatMath, DelphiDoom.IdLib.Math.Vec2,
   DelphiDoom.MapFile.Primitive, DelphiDoom.MapFile.BrushSide, DelphiDoom.MapFile.Types,
   DelphiDoom.Collision.Model.Types, DelphiDoom.Collision.Model.Polygon,
@@ -355,9 +355,9 @@ var
   LDot: Single;
   LWinding: TGeoWinding;
   LPlane: TGeoPlane;
-  LD1: TGeoVec3;
-  LD2: TGeoVec3;
-  LMesh: array of TGeoVec3;
+  LD1: TIdVec3;
+  LD2: TIdVec3;
+  LMesh: array of TIdVec3;
   LCount: Integer;
 begin
   LCount := AMesh.NumVertices;
@@ -610,8 +610,8 @@ begin
   end
   else
   begin
-    LBounds.Mins := TGeoVec3.Make(-256, -256, -256);
-    LBounds.Maxs := TGeoVec3.Make(256, 256, 256);
+    LBounds.Mins := TIdVec3.Create(-256, -256, -256);
+    LBounds.Maxs := TIdVec3.Create(256, 256, 256);
   end;
 
   // different models do not share edges and vertices with each other, so clear the hash

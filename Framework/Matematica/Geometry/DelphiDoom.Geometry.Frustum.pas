@@ -24,16 +24,16 @@ unit DelphiDoom.Geometry.Frustum;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Sphere, DelphiDoom.Geometry.Box,
   DelphiDoom.Geometry.Winding;
 
 type
   /// <summary>The eight corners of a frustum (or of a box)</summary>
-  TGeoFrustumPoints = array[0..7] of TGeoVec3;
+  TGeoFrustumPoints = array[0..7] of TIdVec3;
 
   /// <summary>The four vectors from the origin to the corners of the far plane</summary>
-  TGeoFrustumCorners = array[0..3] of TGeoVec3;
+  TGeoFrustumCorners = array[0..3] of TIdVec3;
 
   /// <summary>The six planes of a frustum, pointing outwards</summary>
   TGeoFrustumPlanes = array[0..5] of TGeoPlane;
@@ -49,7 +49,7 @@ type
   ///   frustum half changed when it fails.
   /// </summary>
   TGeoFrustum = record
-    Origin: TGeoVec3;
+    Origin: TIdVec3;
     Axis: TGeoMat3;
     DNear: Single;
     DFar: Single;
@@ -61,36 +61,36 @@ type
     procedure ToIndexPoints(out AIndexPoints: TGeoFrustumPoints);
     procedure ToIndexPointsAndCornerVecs(out AIndexPoints: TGeoFrustumPoints; out ACornerVecs: TGeoFrustumCorners);
     procedure AxisProjection(const AIndexPoints: TGeoFrustumPoints; const ACornerVecs: TGeoFrustumCorners;
-      const ADir: TGeoVec3; out AMin, AMax: Single); overload;
-    function CullLocalBox(const ALocalOrigin, AExtents: TGeoVec3; const ALocalAxis: TGeoMat3): Boolean;
+      const ADir: TIdVec3; out AMin, AMax: Single); overload;
+    function CullLocalBox(const ALocalOrigin, AExtents: TIdVec3; const ALocalAxis: TGeoMat3): Boolean;
     function CullLocalFrustum(const ALocalFrustum: TGeoFrustum; const AIndexPoints: TGeoFrustumPoints;
       const ACornerVecs: TGeoFrustumCorners): Boolean;
-    function CullLocalWinding(const APoints: TArray<TGeoVec3>; var APointCull: TArray<Integer>): Boolean;
+    function CullLocalWinding(const APoints: TArray<TIdVec3>; var APointCull: TArray<Integer>): Boolean;
     function BoundsCullLocalFrustum(const ABounds: TGeoBounds; const ALocalFrustum: TGeoFrustum;
       const AIndexPoints: TGeoFrustumPoints; const ACornerVecs: TGeoFrustumCorners): Boolean;
-    function LocalLineIntersection(const AStart, AEnd: TGeoVec3): Boolean;
-    function LocalRayIntersection(const AStart, ADir: TGeoVec3; out AScale1, AScale2: Single): Boolean;
+    function LocalLineIntersection(const AStart, AEnd: TIdVec3): Boolean;
+    function LocalRayIntersection(const AStart, ADir: TIdVec3; out AScale1, AScale2: Single): Boolean;
     function LocalFrustumIntersectsFrustum(const APoints: TGeoFrustumPoints; ATestFirstSide: Boolean): Boolean;
     function LocalFrustumIntersectsBounds(const APoints: TGeoFrustumPoints; const ABounds: TGeoBounds): Boolean;
-    procedure AddLocalLineToProjectionBoundsSetCull(const AStart, AEnd: TGeoVec3;
+    procedure AddLocalLineToProjectionBoundsSetCull(const AStart, AEnd: TIdVec3;
       out AStartCull, AEndCull: Integer; var ABounds: TGeoBounds);
-    procedure AddLocalLineToProjectionBoundsUseCull(const AStart, AEnd: TGeoVec3;
+    procedure AddLocalLineToProjectionBoundsUseCull(const AStart, AEnd: TIdVec3;
       AStartCull, AEndCull: Integer; var ABounds: TGeoBounds);
-    function AddLocalCapsToProjectionBounds(const AEndPoints: array of TGeoVec3;
-      const AEndPointCull: array of Integer; const APoint: TGeoVec3; APointCull, APointClip: Integer;
+    function AddLocalCapsToProjectionBounds(const AEndPoints: array of TIdVec3;
+      const AEndPointCull: array of Integer; const APoint: TIdVec3; APointCull, APointClip: Integer;
       var AProjectionBounds: TGeoBounds): Boolean;
-    function BoundsRayIntersection(const ABounds: TGeoBounds; const AStart, ADir: TGeoVec3;
+    function BoundsRayIntersection(const ABounds: TGeoBounds; const AStart, ADir: TIdVec3;
       out AScale1, AScale2: Single): Boolean;
     procedure ClipFrustumToBox(const ABox: TGeoBox; var AClipFractions: array of Single;
       var AClipPlanes: array of Integer);
     function ClipLine(const ALocalPoints, APoints: TGeoFrustumPoints; AStartIndex, AEndIndex: Integer;
-      var AStart, AEnd: TGeoVec3; var AStartClip, AEndClip: Integer): Boolean;
+      var AStart, AEnd: TIdVec3; var AStartClip, AEndClip: Integer): Boolean;
     class function SignBitSet(AValue: Single): Integer; static; inline;
     class function SignBitNotSet(AValue: Single): Integer; static; inline;
     class function NotZero(AValue: Single): Boolean; static; inline;
-    class procedure SwapPoints(var ALeft, ARight: TGeoVec3); static; inline;
-    class function VectorToMat3(const AVector: TGeoVec3): TGeoMat3; static;
-    class procedure BoxToPoints(const ACenter, AExtents: TGeoVec3; const AAxis: TGeoMat3;
+    class procedure SwapPoints(var ALeft, ARight: TIdVec3); static; inline;
+    class function VectorToMat3(const AVector: TIdVec3): TGeoMat3; static;
+    class procedure BoxToPoints(const ACenter, AExtents: TIdVec3; const AAxis: TGeoMat3;
       out APoints: TGeoFrustumPoints); static;
   public
     /// <summary>Origin zero, axis the identity, every distance 0 (not valid)</summary>
@@ -98,7 +98,7 @@ type
     /// <summary>
     /// Sets the apex of the frustum.
     /// </summary>
-    procedure SetOrigin(const AOrigin: TGeoVec3);
+    procedure SetOrigin(const AOrigin: TIdVec3);
     /// <summary>
     /// Sets the axes: rows 0, 1, 2 are forward, left and up; they are not orthonormalised here.
     /// </summary>
@@ -117,7 +117,7 @@ type
     /// <summary>Moves the far plane and scales the left and up sizes with it</summary>
     procedure MoveFarDistance(AFar: Single);
     /// <summary>The centre of the frustum along the forward axis</summary>
-    function GetCenter: TGeoVec3;
+    function GetCenter: TIdVec3;
     /// <summary>
     /// True when the far distance is greater than the near distance.
     /// </summary>
@@ -136,11 +136,11 @@ type
     /// <summary>
     /// Returns a copy with the origin moved by ATranslation.
     /// </summary>
-    function Translate(const ATranslation: TGeoVec3): TGeoFrustum;
+    function Translate(const ATranslation: TIdVec3): TGeoFrustum;
     /// <summary>
     /// Moves the origin by ATranslation in place.
     /// </summary>
-    procedure TranslateSelf(const ATranslation: TGeoVec3);
+    procedure TranslateSelf(const ATranslation: TIdVec3);
     /// <summary>
     /// Returns a copy whose axes are multiplied by ARotation; the origin is left where it is.
     /// </summary>
@@ -160,7 +160,7 @@ type
     /// <summary>
     /// True when the point is certainly outside: before the near plane, beyond the far plane or off a side.
     /// </summary>
-    function CullPoint(const APoint: TGeoVec3): Boolean;
+    function CullPoint(const APoint: TIdVec3): Boolean;
     /// <summary>
     /// Fast cull: True when the bounds are certainly outside. False does not prove an intersection.
     /// </summary>
@@ -186,7 +186,7 @@ type
     /// <summary>
     /// True when the point is inside the frustum; the exact opposite of CullPoint.
     /// </summary>
-    function ContainsPoint(const APoint: TGeoVec3): Boolean;
+    function ContainsPoint(const APoint: TIdVec3): Boolean;
     /// <summary>
     /// Exact test: True when the frustum and the bounds share any volume. It first culls fast, then
     /// tests the frustum edges against the box and the box edges against the frustum.
@@ -212,17 +212,17 @@ type
     /// </summary>
     function IntersectsWinding(const AWinding: TGeoWinding): Boolean;
     /// <summary>True when the segment between start and end meets the frustum</summary>
-    function LineIntersection(const AStart, AEnd: TGeoVec3): Boolean;
+    function LineIntersection(const AStart, AEnd: TIdVec3): Boolean;
     /// <summary>
     ///   The ray meets the frustum at start + dir * scale1 and start + dir * scale2 in both
     ///   directions; scale1 &lt; 0 when the start is inside
     /// </summary>
-    function RayIntersection(const AStart, ADir: TGeoVec3; out AScale1, AScale2: Single): Boolean;
+    function RayIntersection(const AStart, ADir: TIdVec3; out AScale1, AScale2: Single): Boolean;
     /// <summary>
     ///   Builds the frustum that contains the projection of the volume from the origin; false when
     ///   the origin is too close to the volume
     /// </summary>
-    function FromProjection(const ABounds: TGeoBounds; const AProjectionOrigin: TGeoVec3;
+    function FromProjection(const ABounds: TGeoBounds; const AProjectionOrigin: TIdVec3;
       AFar: Single): Boolean; overload;
     /// <summary>
     /// Builds the frustum with apex AProjectionOrigin that encloses the projection of ABox, with far
@@ -230,14 +230,14 @@ type
     /// </summary>
     /// <returns>False (frustum left half changed) when the box centre is at the origin or any corner is
     /// within distance 1 along the view axis.</returns>
-    function FromProjection(const ABox: TGeoBox; const AProjectionOrigin: TGeoVec3;
+    function FromProjection(const ABox: TGeoBox; const AProjectionOrigin: TIdVec3;
       AFar: Single): Boolean; overload;
     /// <summary>
     /// Builds the frustum with apex AProjectionOrigin that encloses the projection of the sphere, with
     /// far distance AFar and a square cross-section (equal half width and half height).
     /// </summary>
     /// <returns>False (near, far set to 0) when the sphere centre is not more than radius + 1 away.</returns>
-    function FromProjection(const ASphere: TGeoSphere; const AProjectionOrigin: TGeoVec3;
+    function FromProjection(const ASphere: TGeoSphere; const AProjectionOrigin: TIdVec3;
       AFar: Single): Boolean; overload;
     // moves the far plane so that it extends just beyond the volume
     /// <summary>
@@ -270,7 +270,7 @@ type
     /// <summary>
     /// The interval the frustum covers along ADir (the dot products of its extreme corners with ADir).
     /// </summary>
-    procedure AxisProjection(const ADir: TGeoVec3; out AMin, AMax: Single); overload;
+    procedure AxisProjection(const ADir: TIdVec3; out AMin, AMax: Single); overload;
     /// <summary>
     /// The bounds of the frustum seen along the three rows of AAxis: X, Y, Z of the result are the
     /// intervals along row 0, 1 and 2.
@@ -344,9 +344,9 @@ begin
   Result := (PCardinal(@AValue)^ and $7FFFFFFF) <> 0;
 end;
 
-class procedure TGeoFrustum.SwapPoints(var ALeft, ARight: TGeoVec3);
+class procedure TGeoFrustum.SwapPoints(var ALeft, ARight: TIdVec3);
 var
-  LTemp: TGeoVec3;
+  LTemp: TIdVec3;
 begin
   LTemp := ALeft;
   ALeft := ARight;
@@ -354,7 +354,7 @@ begin
 end;
 
 // idVec3::ToMat3: the vector as forward axis, a perpendicular left and an up axis
-class function TGeoFrustum.VectorToMat3(const AVector: TGeoVec3): TGeoMat3;
+class function TGeoFrustum.VectorToMat3(const AVector: TIdVec3): TGeoMat3;
 var
   LDist: Single;
 begin
@@ -377,11 +377,11 @@ begin
 end;
 
 // BoxToPoints of Frustum.cpp: the eight corners of a box
-class procedure TGeoFrustum.BoxToPoints(const ACenter, AExtents: TGeoVec3; const AAxis: TGeoMat3;
+class procedure TGeoFrustum.BoxToPoints(const ACenter, AExtents: TIdVec3; const AAxis: TGeoMat3;
   out APoints: TGeoFrustumPoints);
 var
-  LAxisX, LAxisY, LAxisZ: TGeoVec3;
-  LTemp: array[0..3] of TGeoVec3;
+  LAxisX, LAxisY, LAxisZ: TIdVec3;
+  LTemp: array[0..3] of TIdVec3;
 begin
   LAxisX := AAxis.Rows[0] * AExtents.X;
   LAxisY := AAxis.Rows[1] * AExtents.Y;
@@ -413,7 +413,7 @@ begin
   Result.InvFar := 0;
 end;
 
-procedure TGeoFrustum.SetOrigin(const AOrigin: TGeoVec3);
+procedure TGeoFrustum.SetOrigin(const AOrigin: TIdVec3);
 begin
   Origin := AOrigin;
 end;
@@ -457,7 +457,7 @@ begin
   InvFar := 1.0 / AFar;
 end;
 
-function TGeoFrustum.GetCenter: TGeoVec3;
+function TGeoFrustum.GetCenter: TIdVec3;
 begin
   Result := Origin + Axis.Rows[0] * ((DFar - DNear) * 0.5);
 end;
@@ -487,13 +487,13 @@ begin
   InvFar := 1.0 / DFar;
 end;
 
-function TGeoFrustum.Translate(const ATranslation: TGeoVec3): TGeoFrustum;
+function TGeoFrustum.Translate(const ATranslation: TIdVec3): TGeoFrustum;
 begin
   Result := Self;
   Result.Origin := Result.Origin + ATranslation;
 end;
 
-procedure TGeoFrustum.TranslateSelf(const ATranslation: TGeoVec3);
+procedure TGeoFrustum.TranslateSelf(const ATranslation: TIdVec3);
 begin
   Origin := Origin + ATranslation;
 end;
@@ -533,9 +533,9 @@ begin
   Result := PLANESIDE_CROSS;
 end;
 
-function TGeoFrustum.CullPoint(const APoint: TGeoVec3): Boolean;
+function TGeoFrustum.CullPoint(const APoint: TIdVec3): Boolean;
 var
-  LPoint: TGeoVec3;
+  LPoint: TIdVec3;
   LScale: Single;
 begin
   // transform the point to frustum space
@@ -551,10 +551,10 @@ begin
   Result := False;
 end;
 
-function TGeoFrustum.CullLocalBox(const ALocalOrigin, AExtents: TGeoVec3; const ALocalAxis: TGeoMat3): Boolean;
+function TGeoFrustum.CullLocalBox(const ALocalOrigin, AExtents: TIdVec3; const ALocalAxis: TGeoMat3): Boolean;
 var
   LD1, LD2: Single;
-  LTestOrigin: TGeoVec3;
+  LTestOrigin: TIdVec3;
   LTestAxis: TGeoMat3;
 begin
   // near plane
@@ -605,7 +605,7 @@ end;
 
 function TGeoFrustum.CullBounds(const ABounds: TGeoBounds): Boolean;
 var
-  LCenter, LExtents, LLocalOrigin: TGeoVec3;
+  LCenter, LExtents, LLocalOrigin: TIdVec3;
   LLocalAxis: TGeoMat3;
 begin
   LCenter := (ABounds.Mins + ABounds.Maxs) * 0.5;
@@ -618,7 +618,7 @@ end;
 
 function TGeoFrustum.CullBox(const ABox: TGeoBox): Boolean;
 var
-  LLocalOrigin: TGeoVec3;
+  LLocalOrigin: TIdVec3;
   LLocalAxis: TGeoMat3;
 begin
   LLocalOrigin := (ABox.Center - Origin) * Axis.Transpose;
@@ -629,7 +629,7 @@ end;
 function TGeoFrustum.CullSphere(const ASphere: TGeoSphere): Boolean;
 var
   LD, LR, LRadiusSqr, LFarSqr: Single;
-  LCenter: TGeoVec3;
+  LCenter: TIdVec3;
 begin
   LCenter := (ASphere.Origin - Origin) * Axis.Transpose;
   LR := ASphere.Radius;
@@ -727,7 +727,7 @@ begin
   Result := CullLocalFrustum(LLocalFrustum, LIndexPoints, LCornerVecs);
 end;
 
-function TGeoFrustum.CullLocalWinding(const APoints: TArray<TGeoVec3>; var APointCull: TArray<Integer>): Boolean;
+function TGeoFrustum.CullLocalWinding(const APoints: TArray<TIdVec3>; var APointCull: TArray<Integer>): Boolean;
 var
   LIndex, LPointCull, LCulled: Integer;
   LLeftScale, LUpScale: Single;
@@ -755,7 +755,7 @@ end;
 function TGeoFrustum.CullWinding(const AWinding: TGeoWinding): Boolean;
 var
   LIndex: Integer;
-  LLocalPoints: TArray<TGeoVec3>;
+  LLocalPoints: TArray<TIdVec3>;
   LPointCull: TArray<Integer>;
   LTranspose: TGeoMat3;
 begin
@@ -823,9 +823,9 @@ begin
   Result := False;
 end;
 
-function TGeoFrustum.LocalLineIntersection(const AStart, AEnd: TGeoVec3): Boolean;
+function TGeoFrustum.LocalLineIntersection(const AStart, AEnd: TIdVec3): Boolean;
 var
-  LDir: TGeoVec3;
+  LDir: TIdVec3;
   LD1, LD2, LFStart, LFEnd, LLStart, LLEnd, LF, LX: Single;
   LLeftScale, LUpScale: Single;
   LStartInside: Integer;
@@ -944,9 +944,9 @@ begin
   Result := LStartInside <> 0;
 end;
 
-function TGeoFrustum.LocalRayIntersection(const AStart, ADir: TGeoVec3; out AScale1, AScale2: Single): Boolean;
+function TGeoFrustum.LocalRayIntersection(const AStart, ADir: TIdVec3; out AScale1, AScale2: Single): Boolean;
 var
-  LEnd: TGeoVec3;
+  LEnd: TIdVec3;
   LD1, LD2, LFStart, LFEnd, LLStart, LLEnd, LF, LX: Single;
   LLeftScale, LUpScale: Single;
   LStartInside: Integer;
@@ -1079,7 +1079,7 @@ begin
   Result := LStartInside <> 0;
 end;
 
-function TGeoFrustum.ContainsPoint(const APoint: TGeoVec3): Boolean;
+function TGeoFrustum.ContainsPoint(const APoint: TIdVec3): Boolean;
 begin
   Result := not CullPoint(APoint);
 end;
@@ -1123,7 +1123,7 @@ end;
 
 function TGeoFrustum.IntersectsBounds(const ABounds: TGeoBounds): Boolean;
 var
-  LCenter, LExtents, LLocalOrigin: TGeoVec3;
+  LCenter, LExtents, LLocalOrigin: TIdVec3;
   LLocalAxis: TGeoMat3;
   LIndexPoints: TGeoFrustumPoints;
   LCornerVecs: TGeoFrustumCorners;
@@ -1152,7 +1152,7 @@ end;
 
 function TGeoFrustum.IntersectsBox(const ABox: TGeoBox): Boolean;
 var
-  LLocalOrigin: TGeoVec3;
+  LLocalOrigin: TIdVec3;
   LLocalAxis: TGeoMat3;
   LIndexPoints: TGeoFrustumPoints;
   LCornerVecs: TGeoFrustumCorners;
@@ -1187,7 +1187,7 @@ function TGeoFrustum.IntersectsSphere(const ASphere: TGeoSphere): Boolean;
 var
   LIndex, LX, LY, LZ: Integer;
   LScale, LR, LD: Single;
-  LP, LDir: TGeoVec3;
+  LP, LDir: TIdVec3;
   LPoints: TGeoFrustumPoints;
 begin
   if CullSphere(ASphere) then
@@ -1334,7 +1334,7 @@ function TGeoFrustum.IntersectsWinding(const AWinding: TGeoWinding): Boolean;
 var
   LIndex, LNext: Integer;
   LMin, LMax: Single;
-  LLocalPoints: TArray<TGeoVec3>;
+  LLocalPoints: TArray<TIdVec3>;
   LPointCull: TArray<Integer>;
   LIndexPoints: TGeoFrustumPoints;
   LCornerVecs: TGeoFrustumCorners;
@@ -1385,30 +1385,30 @@ begin
   Result := False;
 end;
 
-function TGeoFrustum.LineIntersection(const AStart, AEnd: TGeoVec3): Boolean;
+function TGeoFrustum.LineIntersection(const AStart, AEnd: TIdVec3): Boolean;
 begin
   Result := LocalLineIntersection((AStart - Origin) * Axis.Transpose, (AEnd - Origin) * Axis.Transpose);
 end;
 
-function TGeoFrustum.RayIntersection(const AStart, ADir: TGeoVec3; out AScale1, AScale2: Single): Boolean;
+function TGeoFrustum.RayIntersection(const AStart, ADir: TIdVec3; out AScale1, AScale2: Single): Boolean;
 begin
   if LocalRayIntersection((AStart - Origin) * Axis.Transpose, ADir * Axis.Transpose, AScale1, AScale2) then
     Exit(True);
   Result := AScale1 <= AScale2;
 end;
 
-function TGeoFrustum.FromProjection(const ABounds: TGeoBounds; const AProjectionOrigin: TGeoVec3;
+function TGeoFrustum.FromProjection(const ABounds: TGeoBounds; const AProjectionOrigin: TIdVec3;
   AFar: Single): Boolean;
 begin
-  Result := FromProjection(TGeoBox.Make(ABounds, TGeoVec3.Origin, TGeoMat3.Identity), AProjectionOrigin, AFar);
+  Result := FromProjection(TGeoBox.Make(ABounds, TIdVec3.Create(0, 0, 0), TGeoMat3.Identity), AProjectionOrigin, AFar);
 end;
 
-function TGeoFrustum.FromProjection(const ABox: TGeoBox; const AProjectionOrigin: TGeoVec3;
+function TGeoFrustum.FromProjection(const ABox: TGeoBox; const AProjectionOrigin: TIdVec3;
   AFar: Single): Boolean;
 var
   LIndex, LBestAxis, LPass, LMinX, LMinY, LMaxY, LMinZ, LMaxZ: Integer;
   LValue, LBestValue: Single;
-  LDir: TGeoVec3;
+  LDir: TIdVec3;
   LPoints: TGeoFrustumPoints;
 begin
   DNear := 0;
@@ -1416,14 +1416,14 @@ begin
   InvFar := 0;
 
   LDir := ABox.Center - AProjectionOrigin;
-  if LDir.NormalizeSelf = 0 then
+  if LDir.Normalize = 0 then
     Exit(False);
 
   LBestAxis := 0;
-  LBestValue := TGeoMath.Fabs(ABox.Axis.Rows[0].Dot(LDir));
+  LBestValue := TGeoMath.Fabs(ABox.Axis.Rows[0] * LDir);
   for LIndex := 1 to 2 do
   begin
-    LValue := TGeoMath.Fabs(ABox.Axis.Rows[LIndex].Dot(LDir));
+    LValue := TGeoMath.Fabs(ABox.Axis.Rows[LIndex] * LDir);
     if LValue * ABox.Extents[LBestAxis] * ABox.Extents[LBestAxis] <
       LBestValue * ABox.Extents[LIndex] * ABox.Extents[LIndex] then
     begin
@@ -1435,8 +1435,8 @@ begin
   for LPass := 0 to 1 do
   begin
     Axis.Rows[0] := LDir;
-    Axis.Rows[1] := ABox.Axis.Rows[LBestAxis] - Axis.Rows[0] * ABox.Axis.Rows[LBestAxis].Dot(Axis.Rows[0]);
-    Axis.Rows[1].NormalizeSelf;
+    Axis.Rows[1] := ABox.Axis.Rows[LBestAxis] - Axis.Rows[0] * (ABox.Axis.Rows[LBestAxis] * Axis.Rows[0]);
+    Axis.Rows[1].Normalize;
     Axis.Rows[2] := Axis.Rows[0].Cross(Axis.Rows[1]);
     BoxToPoints((ABox.Center - AProjectionOrigin) * Axis.Transpose, ABox.Extents,
       ABox.Axis * Axis.Transpose, LPoints);
@@ -1468,7 +1468,7 @@ begin
         (TIdMath.ATan16(LPoints[LMinY].Y, LPoints[LMinY].X) + TIdMath.ATan16(LPoints[LMaxY].Y, LPoints[LMaxY].X)));
       LDir := LDir + Axis.Rows[2] * TIdMath.Tan16(0.5 *
         (TIdMath.ATan16(LPoints[LMinZ].Z, LPoints[LMinZ].X) + TIdMath.ATan16(LPoints[LMaxZ].Z, LPoints[LMaxZ].X)));
-      LDir.NormalizeSelf;
+      LDir.Normalize;
     end;
   end;
 
@@ -1483,14 +1483,14 @@ begin
   Result := True;
 end;
 
-function TGeoFrustum.FromProjection(const ASphere: TGeoSphere; const AProjectionOrigin: TGeoVec3;
+function TGeoFrustum.FromProjection(const ASphere: TGeoSphere; const AProjectionOrigin: TIdVec3;
   AFar: Single): Boolean;
 var
-  LDir: TGeoVec3;
+  LDir: TIdVec3;
   LD, LR, LS, LX, LY: Single;
 begin
   LDir := ASphere.Origin - AProjectionOrigin;
-  LD := LDir.NormalizeSelf;
+  LD := LDir.Normalize;
   LR := ASphere.Radius;
   if LD <= LR + 1.0 then
   begin
@@ -1519,7 +1519,7 @@ var
   LMin, LMax, LNewFar: Single;
 begin
   ABounds.AxisProjection(Axis.Rows[0], LMin, LMax);
-  LNewFar := LMax - Axis.Rows[0].Dot(Origin);
+  LNewFar := LMax - (Axis.Rows[0] * Origin);
   if LNewFar <= DNear then
   begin
     MoveFarDistance(DNear + 1.0);
@@ -1534,7 +1534,7 @@ var
   LMin, LMax, LNewFar: Single;
 begin
   ABox.AxisProjection(Axis.Rows[0], LMin, LMax);
-  LNewFar := LMax - Axis.Rows[0].Dot(Origin);
+  LNewFar := LMax - (Axis.Rows[0] * Origin);
   if LNewFar <= DNear then
   begin
     MoveFarDistance(DNear + 1.0);
@@ -1549,7 +1549,7 @@ var
   LMin, LMax, LNewFar: Single;
 begin
   ASphere.AxisProjection(Axis.Rows[0], LMin, LMax);
-  LNewFar := LMax - Axis.Rows[0].Dot(Origin);
+  LNewFar := LMax - (Axis.Rows[0] * Origin);
   if LNewFar <= DNear then
   begin
     MoveFarDistance(DNear + 1.0);
@@ -1564,7 +1564,7 @@ var
   LMin, LMax, LNewFar: Single;
 begin
   AFrustum.AxisProjection(Axis.Rows[0], LMin, LMax);
-  LNewFar := LMax - Axis.Rows[0].Dot(Origin);
+  LNewFar := LMax - (Axis.Rows[0] * Origin);
   if LNewFar <= DNear then
   begin
     MoveFarDistance(DNear + 1.0);
@@ -1577,8 +1577,8 @@ end;
 procedure TGeoFrustum.ToPlanes(out APlanes: TGeoFrustumPlanes);
 var
   LIndex: Integer;
-  LScaled: array[0..1] of TGeoVec3;
-  LPoints: array[0..3] of TGeoVec3;
+  LScaled: array[0..1] of TIdVec3;
+  LPoints: array[0..3] of TIdVec3;
 begin
   APlanes[0].Zero;
   APlanes[0].SetNormal(-Axis.Rows[0]);
@@ -1605,7 +1605,7 @@ end;
 
 procedure TGeoFrustum.ToPoints(out APoints: TGeoFrustumPoints);
 var
-  LScaled: array[0..2] of TGeoVec3;
+  LScaled: array[0..2] of TIdVec3;
 begin
   LScaled[0] := Origin + Axis.Rows[0] * DNear;
   LScaled[1] := Axis.Rows[1] * (DLeft * DNear * InvFar);
@@ -1630,7 +1630,7 @@ end;
 
 procedure TGeoFrustum.ToClippedPoints(const AFractions: array of Single; out APoints: TGeoFrustumPoints);
 var
-  LScaled: array[0..2] of TGeoVec3;
+  LScaled: array[0..2] of TIdVec3;
 begin
   LScaled[0] := Origin + Axis.Rows[0] * DNear;
   LScaled[1] := Axis.Rows[1] * (DLeft * DNear * InvFar);
@@ -1660,7 +1660,7 @@ end;
 
 procedure TGeoFrustum.ToIndexPoints(out AIndexPoints: TGeoFrustumPoints);
 var
-  LScaled: array[0..2] of TGeoVec3;
+  LScaled: array[0..2] of TIdVec3;
 begin
   LScaled[0] := Origin + Axis.Rows[0] * DNear;
   LScaled[1] := Axis.Rows[1] * (DLeft * DNear * InvFar);
@@ -1686,7 +1686,7 @@ end;
 procedure TGeoFrustum.ToIndexPointsAndCornerVecs(out AIndexPoints: TGeoFrustumPoints;
   out ACornerVecs: TGeoFrustumCorners);
 var
-  LScaled: array[0..2] of TGeoVec3;
+  LScaled: array[0..2] of TIdVec3;
 begin
   LScaled[0] := Origin + Axis.Rows[0] * DNear;
   LScaled[1] := Axis.Rows[1] * (DLeft * DNear * InvFar);
@@ -1715,7 +1715,7 @@ begin
 end;
 
 procedure TGeoFrustum.AxisProjection(const AIndexPoints: TGeoFrustumPoints; const ACornerVecs: TGeoFrustumCorners;
-  const ADir: TGeoVec3; out AMin, AMax: Single);
+  const ADir: TIdVec3; out AMin, AMax: Single);
 var
   LDx, LDy, LDz: Single;
   LIndex: Integer;
@@ -1725,15 +1725,15 @@ begin
   LIndex := (SignBitSet(LDy) shl 1) or SignBitSet(LDz);
   LDx := ADir.X * ACornerVecs[LIndex].X + ADir.Y * ACornerVecs[LIndex].Y + ADir.Z * ACornerVecs[LIndex].Z;
   LIndex := LIndex or (SignBitSet(LDx) shl 2);
-  AMin := AIndexPoints[LIndex].Dot(ADir);
+  AMin := AIndexPoints[LIndex] * ADir;
 
   LIndex := (not LIndex) and 3;
   LDx := -ADir.X * ACornerVecs[LIndex].X - ADir.Y * ACornerVecs[LIndex].Y - ADir.Z * ACornerVecs[LIndex].Z;
   LIndex := LIndex or (SignBitSet(LDx) shl 2);
-  AMax := AIndexPoints[LIndex].Dot(ADir);
+  AMax := AIndexPoints[LIndex] * ADir;
 end;
 
-procedure TGeoFrustum.AxisProjection(const ADir: TGeoVec3; out AMin, AMax: Single);
+procedure TGeoFrustum.AxisProjection(const ADir: TIdVec3; out AMin, AMax: Single);
 var
   LIndexPoints: TGeoFrustumPoints;
   LCornerVecs: TGeoFrustumCorners;
@@ -1753,10 +1753,10 @@ begin
   AxisProjection(LIndexPoints, LCornerVecs, AAxis.Rows[2], ABounds.Mins.Z, ABounds.Maxs.Z);
 end;
 
-procedure TGeoFrustum.AddLocalLineToProjectionBoundsSetCull(const AStart, AEnd: TGeoVec3;
+procedure TGeoFrustum.AddLocalLineToProjectionBoundsSetCull(const AStart, AEnd: TIdVec3;
   out AStartCull, AEndCull: Integer; var ABounds: TGeoBounds);
 var
-  LDir, LP: TGeoVec3;
+  LDir, LP: TIdVec3;
   LD1, LD2, LFStart, LFEnd, LLStart, LLEnd, LF: Single;
   LLeftScale, LUpScale: Single;
   LCull1, LCull2: Integer;
@@ -1900,10 +1900,10 @@ begin
   AEndCull := LCull2;
 end;
 
-procedure TGeoFrustum.AddLocalLineToProjectionBoundsUseCull(const AStart, AEnd: TGeoVec3;
+procedure TGeoFrustum.AddLocalLineToProjectionBoundsUseCull(const AStart, AEnd: TIdVec3;
   AStartCull, AEndCull: Integer; var ABounds: TGeoBounds);
 var
-  LDir, LP: TGeoVec3;
+  LDir, LP: TIdVec3;
   LD1, LD2, LFStart, LFEnd, LLStart, LLEnd, LF: Single;
   LLeftScale, LUpScale: Single;
   LClip: Integer;
@@ -2024,13 +2024,13 @@ begin
   end;
 end;
 
-function TGeoFrustum.BoundsRayIntersection(const ABounds: TGeoBounds; const AStart, ADir: TGeoVec3;
+function TGeoFrustum.BoundsRayIntersection(const ABounds: TGeoBounds; const AStart, ADir: TIdVec3;
   out AScale1, AScale2: Single): Boolean;
 var
-  LEnd, LP: TGeoVec3;
+  LEnd, LP: TIdVec3;
   LD1, LD2, LF: Single;
   LIndex, LStartInside: Integer;
-  LBounds: array[0..1] of TGeoVec3;
+  LBounds: array[0..1] of TIdVec3;
 begin
   LBounds[0] := ABounds.Mins;
   LBounds[1] := ABounds.Maxs;
@@ -2107,7 +2107,7 @@ end;
 
 function TGeoFrustum.ProjectionBounds(const ABounds: TGeoBounds; out AProjectionBounds: TGeoBounds): Boolean;
 begin
-  Result := ProjectionBounds(TGeoBox.Make(ABounds, TGeoVec3.Origin, TGeoMat3.Identity), AProjectionBounds);
+  Result := ProjectionBounds(TGeoBox.Make(ABounds, TIdVec3.Create(0, 0, 0), TGeoMat3.Identity), AProjectionBounds);
 end;
 
 function TGeoFrustum.ProjectionBounds(const ABox: TGeoBox; out AProjectionBounds: TGeoBounds): Boolean;
@@ -2116,7 +2116,7 @@ var
   LPointCull: array[0..7] of Integer;
   LScale1, LScale2, LBoxMin, LBoxMax, LBase: Single;
   LPoints: TGeoFrustumPoints;
-  LLocalOrigin: TGeoVec3;
+  LLocalOrigin: TIdVec3;
   LLocalAxis, LLocalScaled: TGeoMat3;
   LBounds: TGeoBounds;
 begin
@@ -2127,7 +2127,7 @@ begin
   if LBounds.ContainsPoint((Origin - ABox.Center) * ABox.Axis.Transpose) then
   begin
     // bounds that cover the whole frustum
-    LBase := Origin.Dot(Axis.Rows[0]);
+    LBase := Origin * Axis.Rows[0];
     ABox.AxisProjection(Axis.Rows[0], LBoxMin, LBoxMax);
     AProjectionBounds.Mins.X := LBoxMin - LBase;
     AProjectionBounds.Maxs.X := LBoxMax - LBase;
@@ -2197,8 +2197,8 @@ begin
         LLocalScaled.Rows[0] - LLocalScaled.Rows[1] - LLocalScaled.Rows[2], LScale1, LScale2);
       if (LScale1 <= LScale2) and (LScale1 >= 0) then
       begin
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale1 * DFar, -1.0, -1.0));
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale2 * DFar, -1.0, -1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale1 * DFar, -1.0, -1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale2 * DFar, -1.0, -1.0));
       end;
     end;
     if ((LOutside and 2) <> 0) and ((LOutside and 4) <> 0) then
@@ -2207,8 +2207,8 @@ begin
         LLocalScaled.Rows[0] - LLocalScaled.Rows[1] + LLocalScaled.Rows[2], LScale1, LScale2);
       if (LScale1 <= LScale2) and (LScale1 >= 0) then
       begin
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale1 * DFar, -1.0, 1.0));
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale2 * DFar, -1.0, 1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale1 * DFar, -1.0, 1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale2 * DFar, -1.0, 1.0));
       end;
     end;
     if ((LOutside and 1) <> 0) and ((LOutside and 8) <> 0) then
@@ -2217,8 +2217,8 @@ begin
         LLocalScaled.Rows[0] + LLocalScaled.Rows[1] - LLocalScaled.Rows[2], LScale1, LScale2);
       if (LScale1 <= LScale2) and (LScale1 >= 0) then
       begin
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale1 * DFar, 1.0, -1.0));
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale2 * DFar, 1.0, -1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale1 * DFar, 1.0, -1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale2 * DFar, 1.0, -1.0));
       end;
     end;
     if ((LOutside and 1) <> 0) and ((LOutside and 2) <> 0) then
@@ -2227,8 +2227,8 @@ begin
         LLocalScaled.Rows[0] + LLocalScaled.Rows[1] + LLocalScaled.Rows[2], LScale1, LScale2);
       if (LScale1 <= LScale2) and (LScale1 >= 0) then
       begin
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale1 * DFar, 1.0, 1.0));
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale2 * DFar, 1.0, 1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale1 * DFar, 1.0, 1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale2 * DFar, 1.0, 1.0));
       end;
     end;
   end;
@@ -2238,7 +2238,7 @@ end;
 function TGeoFrustum.ProjectionBounds(const ASphere: TGeoSphere; out AProjectionBounds: TGeoBounds): Boolean;
 var
   LD, LR, LRadiusSqr, LFarSqr: Single;
-  LCenter: TGeoVec3;
+  LCenter: TIdVec3;
 begin
   AProjectionBounds.Clear;
   LCenter := (ASphere.Origin - Origin) * Axis.Transpose;
@@ -2272,7 +2272,7 @@ var
   LScale1, LScale2, LFrustumMin, LFrustumMax, LBase: Single;
   LLocalFrustum: TGeoFrustum;
   LPoints: TGeoFrustumPoints;
-  LLocalOrigin: TGeoVec3;
+  LLocalOrigin: TIdVec3;
   LLocalScaled: TGeoMat3;
 begin
   FillChar(LPointCull, SizeOf(LPointCull), 0);
@@ -2281,7 +2281,7 @@ begin
   if AFrustum.ContainsPoint(Origin) then
   begin
     // bounds that cover the whole frustum
-    LBase := Origin.Dot(Axis.Rows[0]);
+    LBase := Origin * Axis.Rows[0];
     AFrustum.AxisProjection(Axis.Rows[0], LFrustumMin, LFrustumMax);
     AProjectionBounds.Mins.X := LFrustumMin - LBase;
     AProjectionBounds.Maxs.X := LFrustumMax - LBase;
@@ -2353,8 +2353,8 @@ begin
         LLocalScaled.Rows[0] - LLocalScaled.Rows[1] - LLocalScaled.Rows[2], LScale1, LScale2);
       if (LScale1 <= LScale2) and (LScale1 >= 0) then
       begin
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale1 * DFar, -1.0, -1.0));
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale2 * DFar, -1.0, -1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale1 * DFar, -1.0, -1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale2 * DFar, -1.0, -1.0));
       end;
     end;
     if ((LOutside and 2) <> 0) and ((LOutside and 4) <> 0) then
@@ -2363,8 +2363,8 @@ begin
         LLocalScaled.Rows[0] - LLocalScaled.Rows[1] + LLocalScaled.Rows[2], LScale1, LScale2);
       if (LScale1 <= LScale2) and (LScale1 >= 0) then
       begin
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale1 * DFar, -1.0, 1.0));
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale2 * DFar, -1.0, 1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale1 * DFar, -1.0, 1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale2 * DFar, -1.0, 1.0));
       end;
     end;
     if ((LOutside and 1) <> 0) and ((LOutside and 8) <> 0) then
@@ -2373,8 +2373,8 @@ begin
         LLocalScaled.Rows[0] + LLocalScaled.Rows[1] - LLocalScaled.Rows[2], LScale1, LScale2);
       if (LScale1 <= LScale2) and (LScale1 >= 0) then
       begin
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale1 * DFar, 1.0, -1.0));
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale2 * DFar, 1.0, -1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale1 * DFar, 1.0, -1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale2 * DFar, 1.0, -1.0));
       end;
     end;
     if ((LOutside and 1) <> 0) and ((LOutside and 2) <> 0) then
@@ -2383,8 +2383,8 @@ begin
         LLocalScaled.Rows[0] + LLocalScaled.Rows[1] + LLocalScaled.Rows[2], LScale1, LScale2);
       if (LScale1 <= LScale2) and (LScale1 >= 0) then
       begin
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale1 * DFar, 1.0, 1.0));
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale2 * DFar, 1.0, 1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale1 * DFar, 1.0, 1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale2 * DFar, 1.0, 1.0));
       end;
     end;
   end;
@@ -2395,7 +2395,7 @@ function TGeoFrustum.ProjectionBounds(const AWinding: TGeoWinding; out AProjecti
 var
   LIndex, LP1, LP2, LCulled, LOutside: Integer;
   LScale: Single;
-  LLocalPoints: TArray<TGeoVec3>;
+  LLocalPoints: TArray<TIdVec3>;
   LPointCull: TArray<Integer>;
   LTranspose, LScaled: TGeoMat3;
   LPlane: TGeoPlane;
@@ -2455,16 +2455,16 @@ begin
     // test the outer edges of this frustum for intersection with the winding
     if ((LOutside and 2) <> 0) and ((LOutside and 8) <> 0) then
       if AWinding.RayIntersection(LPlane, Origin, LScaled.Rows[0] - LScaled.Rows[1] - LScaled.Rows[2], LScale) then
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale * DFar, -1.0, -1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale * DFar, -1.0, -1.0));
     if ((LOutside and 2) <> 0) and ((LOutside and 4) <> 0) then
       if AWinding.RayIntersection(LPlane, Origin, LScaled.Rows[0] - LScaled.Rows[1] + LScaled.Rows[2], LScale) then
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale * DFar, -1.0, 1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale * DFar, -1.0, 1.0));
     if ((LOutside and 1) <> 0) and ((LOutside and 8) <> 0) then
       if AWinding.RayIntersection(LPlane, Origin, LScaled.Rows[0] + LScaled.Rows[1] - LScaled.Rows[2], LScale) then
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale * DFar, 1.0, -1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale * DFar, 1.0, -1.0));
     if ((LOutside and 1) <> 0) and ((LOutside and 2) <> 0) then
       if AWinding.RayIntersection(LPlane, Origin, LScaled.Rows[0] + LScaled.Rows[1] + LScaled.Rows[2], LScale) then
-        AProjectionBounds.AddPoint(TGeoVec3.Make(LScale * DFar, 1.0, 1.0));
+        AProjectionBounds.AddPoint(TIdVec3.Create(LScale * DFar, 1.0, 1.0));
   end;
   Result := True;
 end;
@@ -2475,9 +2475,9 @@ var
   LIndex, LSide: Integer;
   LF, LMinF: Single;
   LScaled, LLocalAxis, LTranspose: TGeoMat3;
-  LLocalOrigin: TGeoVec3;
+  LLocalOrigin: TIdVec3;
   LCornerVecs: TGeoFrustumCorners;
-  LBounds: array[0..1] of TGeoVec3;
+  LBounds: array[0..1] of TIdVec3;
 begin
   LTranspose := ABox.Axis.Transpose;
   LLocalOrigin := (Origin - ABox.Center) * LTranspose;
@@ -2526,12 +2526,12 @@ begin
 end;
 
 function TGeoFrustum.ClipLine(const ALocalPoints, APoints: TGeoFrustumPoints; AStartIndex, AEndIndex: Integer;
-  var AStart, AEnd: TGeoVec3; var AStartClip, AEndClip: Integer): Boolean;
+  var AStart, AEnd: TIdVec3; var AStartClip, AEndClip: Integer): Boolean;
 var
   LD1, LD2, LFStart, LFEnd, LLStart, LLEnd, LF, LX: Single;
   LLeftScale, LUpScale, LScale1, LScale2: Single;
   LStartCull, LEndCull: Integer;
-  LLocalStart, LLocalEnd, LLocalDir: TGeoVec3;
+  LLocalStart, LLocalEnd, LLocalDir: TIdVec3;
 begin
   LLeftScale := DLeft * InvFar;
   LUpScale := DUp * InvFar;
@@ -2685,8 +2685,8 @@ begin
   Result := False;
 end;
 
-function TGeoFrustum.AddLocalCapsToProjectionBounds(const AEndPoints: array of TGeoVec3;
-  const AEndPointCull: array of Integer; const APoint: TGeoVec3; APointCull, APointClip: Integer;
+function TGeoFrustum.AddLocalCapsToProjectionBounds(const AEndPoints: array of TIdVec3;
+  const AEndPointCull: array of Integer; const APoint: TIdVec3; APointCull, APointClip: Integer;
   var AProjectionBounds: TGeoBounds): Boolean;
 var
   LFirst, LSecond: Integer;
@@ -2715,9 +2715,9 @@ var
   LS1, LS2, LT1, LT2, LLeftScale, LUpScale: Single;
   LLocalFrustum: TGeoFrustum;
   LClipPoints, LLocalPoints1, LLocalPoints2: TGeoFrustumPoints;
-  LEndPoints: array[0..3] of TGeoVec3;
+  LEndPoints: array[0..3] of TIdVec3;
   LEndPointCull: array[0..3] of Integer;
-  LLocalOrigin1, LLocalOrigin2, LStart, LEnd: TGeoVec3;
+  LLocalOrigin1, LLocalOrigin2, LStart, LEnd: TIdVec3;
   LLocalAxis1, LLocalAxis2, LTranspose: TGeoMat3;
   LClipBounds: TGeoBounds;
   LClipBoxMin, LClipBoxMax, LFrustumMin, LFrustumMax, LBase: Single;
@@ -2748,7 +2748,7 @@ begin
   if AFrustum.ContainsPoint(Origin) then
   begin
     // bounds that cover the whole frustum
-    LBase := Origin.Dot(Axis.Rows[0]);
+    LBase := Origin * Axis.Rows[0];
     AClipBox.AxisProjection(Axis.Rows[0], LClipBoxMin, LClipBoxMax);
     AFrustum.AxisProjection(Axis.Rows[0], LFrustumMin, LFrustumMax);
     AProjectionBounds.Mins.X := Max(LClipBoxMin, LFrustumMin) - LBase;
@@ -2894,8 +2894,8 @@ begin
           LLocalAxis2.Rows[0] - LLocalAxis2.Rows[1] - LLocalAxis2.Rows[2], LT1, LT2);
         if (LT1 <= LT2) and (LT2 > LS1) and (LT1 < LS2) then
         begin
-          AProjectionBounds.AddPoint(TGeoVec3.Make(LS1 * DFar, -1.0, -1.0));
-          AProjectionBounds.AddPoint(TGeoVec3.Make(LS2 * DFar, -1.0, -1.0));
+          AProjectionBounds.AddPoint(TIdVec3.Create(LS1 * DFar, -1.0, -1.0));
+          AProjectionBounds.AddPoint(TIdVec3.Create(LS2 * DFar, -1.0, -1.0));
         end;
       end;
     end;
@@ -2909,8 +2909,8 @@ begin
           LLocalAxis2.Rows[0] - LLocalAxis2.Rows[1] + LLocalAxis2.Rows[2], LT1, LT2);
         if (LT1 <= LT2) and (LT2 > LS1) and (LT1 < LS2) then
         begin
-          AProjectionBounds.AddPoint(TGeoVec3.Make(LS1 * DFar, -1.0, 1.0));
-          AProjectionBounds.AddPoint(TGeoVec3.Make(LS2 * DFar, -1.0, 1.0));
+          AProjectionBounds.AddPoint(TIdVec3.Create(LS1 * DFar, -1.0, 1.0));
+          AProjectionBounds.AddPoint(TIdVec3.Create(LS2 * DFar, -1.0, 1.0));
         end;
       end;
     end;
@@ -2924,8 +2924,8 @@ begin
           LLocalAxis2.Rows[0] + LLocalAxis2.Rows[1] - LLocalAxis2.Rows[2], LT1, LT2);
         if (LT1 <= LT2) and (LT2 > LS1) and (LT1 < LS2) then
         begin
-          AProjectionBounds.AddPoint(TGeoVec3.Make(LS1 * DFar, 1.0, -1.0));
-          AProjectionBounds.AddPoint(TGeoVec3.Make(LS2 * DFar, 1.0, -1.0));
+          AProjectionBounds.AddPoint(TIdVec3.Create(LS1 * DFar, 1.0, -1.0));
+          AProjectionBounds.AddPoint(TIdVec3.Create(LS2 * DFar, 1.0, -1.0));
         end;
       end;
     end;
@@ -2939,8 +2939,8 @@ begin
           LLocalAxis2.Rows[0] + LLocalAxis2.Rows[1] + LLocalAxis2.Rows[2], LT1, LT2);
         if (LT1 <= LT2) and (LT2 > LS1) and (LT1 < LS2) then
         begin
-          AProjectionBounds.AddPoint(TGeoVec3.Make(LS1 * DFar, 1.0, 1.0));
-          AProjectionBounds.AddPoint(TGeoVec3.Make(LS2 * DFar, 1.0, 1.0));
+          AProjectionBounds.AddPoint(TIdVec3.Create(LS1 * DFar, 1.0, 1.0));
+          AProjectionBounds.AddPoint(TIdVec3.Create(LS2 * DFar, 1.0, 1.0));
         end;
       end;
     end;

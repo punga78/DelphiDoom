@@ -45,7 +45,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.InteractionCull;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.InteractionCull;
 
 { TD3LightTrisBuilder }
 
@@ -54,7 +54,7 @@ class function TD3LightTrisBuilder.CreateLightTris(const AModelMatrix: TD3Matrix
   out ALightTris: TD3LightTriangles): Boolean;
 var
   LIndexes, LNew: TArray<Integer>;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LNumIndexes, LIndex, LFace, LI1, LI2, LI3: Integer;
 begin
   ALightTris := Default(TD3LightTriangles);

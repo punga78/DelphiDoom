@@ -70,14 +70,14 @@ implementation
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Rotation,
   DelphiDoom.MathCore.Float.GeometryAdapter, DelphiDoom.MathCore.Float.BoundsRotation,
-  DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
+  DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Mat3,
   DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Sphere,
   DelphiDoom.Geometry.Box;
 
 const
   EPS = 1E-5;
 
-function V(const AX, AY, AZ: Single): TGeoVec3;
+function V(const AX, AY, AZ: Single): TIdVec3;
 begin
   Result.SetValues(AX, AY, AZ);
 end;
@@ -94,7 +94,7 @@ begin
   Result := TGeoMat3.Make(0, 1, 0, -1, 0, 0, 0, 0, 1);
 end;
 
-procedure CheckVec(const AExpected, AActual: TGeoVec3; const AMessage: string = '');
+procedure CheckVec(const AExpected, AActual: TIdVec3; const AMessage: string = '');
 begin
   Assert.AreEqual(Double(AExpected.X), Double(AActual.X), EPS, AMessage + ' x');
   Assert.AreEqual(Double(AExpected.Y), Double(AActual.Y), EPS, AMessage + ' y');
@@ -131,7 +131,7 @@ end;
 procedure TTestGeometryValues.IlPianoDovrebbeIntersecareRaggiSegmentiEPiani;
 var
   LPlaneX, LPlaneY, LParallel: TGeoPlane;
-  LStart, LDir: TGeoVec3;
+  LStart, LDir: TIdVec3;
   LScale: Single;
 begin
   LPlaneX := TGeoPlane.Make(1, 0, 0, -1);
@@ -320,7 +320,7 @@ end;
 procedure TTestGeometryValues.IBoundsDovrebberoSpostarsiRuotarsiEProiettarsi;
 var
   LBounds, LOther, LResult: TGeoBounds;
-  LPoints: array[0..7] of TGeoVec3;
+  LPoints: array[0..7] of TIdVec3;
   LMin, LMax: Single;
 begin
   LBounds := UnitBounds;
@@ -543,8 +543,8 @@ end;
 procedure TTestGeometryValues.LaScatolaDovrebbeDareLeSilhouette;
 var
   LBox: TGeoBox;
-  LSilhouette: array[0..5] of TGeoVec3;
-  LPoints: array[0..7] of TGeoVec3;
+  LSilhouette: array[0..5] of TIdVec3;
+  LPoints: array[0..7] of TIdVec3;
 begin
   LBox := TGeoBox.Make(V(0, 0, 0), V(1, 1, 1), TGeoMat3.Identity);
   LBox.ToPoints(LPoints);

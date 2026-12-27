@@ -39,8 +39,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec2,
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.MathCore.Float.Vec5,
-  DelphiDoom.MathCore.Float.Vec6, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.MathCore.Float.Vec6, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.SaveGame,
   DelphiDoom.D3Game.RestoreGame, DelphiDoom.Tests.D3Game.SaveClasses, DelphiDoom.Tests.Shared.Files;
@@ -62,13 +61,13 @@ type
     FObjects: TList<TD3Class>;
     FMaterials: TObjectList<TCollisionMaterial>;
     class function Bits(const AValue: Single): string; static;
-    class function GeoVec(const AValue: TGeoVec3): string; static;
+    class function GeoVec(const AValue: TIdVec3): string; static;
     class function IdVec(const AValue: TIdVec3): string; static;
     function Num(const AIndex: Integer): Single;
     function Int(const AIndex: Integer): Integer;
     function Word(const AIndex: Integer): string;
     function Vec(const AIndex: Integer): TIdVec3;
-    function Geo(const AIndex: Integer): TGeoVec3;
+    function Geo(const AIndex: Integer): TIdVec3;
     function Obj(const AId: string): TD3Class;
     function Material(const AName: string): TCollisionMaterial;
     function FindMaterial(const AName: AnsiString): TCollisionMaterial;
@@ -136,7 +135,7 @@ begin
   Result := ' ' + IntToHex(PCardinal(@LValue)^, 8);
 end;
 
-class function TD3SaveGameScenarioRunner.GeoVec(const AValue: TGeoVec3): string;
+class function TD3SaveGameScenarioRunner.GeoVec(const AValue: TIdVec3): string;
 begin
   Result := Bits(AValue.X) + Bits(AValue.Y) + Bits(AValue.Z);
 end;
@@ -181,9 +180,9 @@ begin
   Result.Z := Num(AIndex + 2);
 end;
 
-function TD3SaveGameScenarioRunner.Geo(const AIndex: Integer): TGeoVec3;
+function TD3SaveGameScenarioRunner.Geo(const AIndex: Integer): TIdVec3;
 begin
-  Result := TGeoVec3.Make(Num(AIndex), Num(AIndex + 1), Num(AIndex + 2));
+  Result := TIdVec3.Create(Num(AIndex), Num(AIndex + 1), Num(AIndex + 2));
 end;
 
 function TD3SaveGameScenarioRunner.Obj(const AId: string): TD3Class;

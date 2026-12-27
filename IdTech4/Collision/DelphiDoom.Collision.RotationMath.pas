@@ -21,7 +21,7 @@ unit DelphiDoom.Collision.RotationMath;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Pluecker,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Pluecker,
   DelphiDoom.Collision.TraceWork;
 
 type
@@ -42,36 +42,36 @@ type
     class function SolveHalfAngleTangents(AA, AB, AC: Double; out AFrac1, AFrac2: Double): Boolean; static;
   public
     /// <summary>CM_RotatePoint: rotates a point about an arbitrary axis using the tangent of half the angle</summary>
-    class procedure RotatePoint(var APoint: TGeoVec3; const AOrigin, AAxis: TGeoVec3;
+    class procedure RotatePoint(var APoint: TIdVec3; const AOrigin, AAxis: TIdVec3;
       ATanHalfAngle: Single); static;
     /// <summary>CM_RotateEdge</summary>
-    class procedure RotateEdge(var AStart, AEnd: TGeoVec3; const AOrigin, AAxis: TGeoVec3;
+    class procedure RotateEdge(var AStart, AEnd: TIdVec3; const AOrigin, AAxis: TIdVec3;
       ATanHalfAngle: Single); static;
     /// <summary>
     ///   CollisionBetweenEdgeBounds: true if the two edges collide between the edge bounds;
     ///   also gives the collision point and the normal of the collision plane
     /// </summary>
-    class function CollisionBetweenEdgeBounds(ATraceWork: TCmTraceWork; const AVa, AVb, AVc, AVd: TGeoVec3;
-      ATanHalfAngle: Single; out ACollisionPoint, ACollisionNormal: TGeoVec3): Boolean; static;
+    class function CollisionBetweenEdgeBounds(ATraceWork: TCmTraceWork; const AVa, AVb, AVc, AVd: TIdVec3;
+      ATanHalfAngle: Single; out ACollisionPoint, ACollisionNormal: TIdVec3): Boolean; static;
     /// <summary>RotateEdgeThroughEdge: the tangent of half the angle at which the edges collide</summary>
     class function RotateEdgeThroughEdge(ATraceWork: TCmTraceWork; const APl1: TGeoPluecker;
-      const AVc, AVd: TGeoVec3; AMinTan: Single; var ATanHalfAngle: Single): Boolean; static;
+      const AVc, AVd: TIdVec3; AMinTan: Single; var ATanHalfAngle: Single): Boolean; static;
     /// <summary>
     ///   EdgeFurthestFromEdge: the direction of motion at the start (ADir &lt; 0: the edges move
     ///   towards each other) and, when they move apart, the tangent at which they are furthest
     /// </summary>
     class function EdgeFurthestFromEdge(ATraceWork: TCmTraceWork; const APl1: TGeoPluecker;
-      const AVc, AVd: TGeoVec3; var ATanHalfAngle, ADir: Single): Boolean; static;
+      const AVc, AVd: TIdVec3; var ATanHalfAngle, ADir: Single): Boolean; static;
     /// <summary>RotatePointThroughPlane: the tangent of half the angle at which the point meets the plane</summary>
-    class function RotatePointThroughPlane(ATraceWork: TCmTraceWork; const APoint: TGeoVec3;
+    class function RotatePointThroughPlane(ATraceWork: TCmTraceWork; const APoint: TIdVec3;
       const APlane: TGeoPlane; AAngle, AMinTan: Single; var ATanHalfAngle: Single): Boolean; static;
     /// <summary>PointFurthestFromPlane</summary>
-    class function PointFurthestFromPlane(ATraceWork: TCmTraceWork; const APoint: TGeoVec3;
+    class function PointFurthestFromPlane(ATraceWork: TCmTraceWork; const APoint: TIdVec3;
       const APlane: TGeoPlane; AAngle: Single; var ATanHalfAngle, ADir: Single): Boolean; static;
     /// <summary>RotatePointThroughEpsilonPlane</summary>
-    class function RotatePointThroughEpsilonPlane(ATraceWork: TCmTraceWork; const APoint, AEndPoint: TGeoVec3;
-      const APlane: TGeoPlane; AAngle: Single; const AOrigin: TGeoVec3; var ATanHalfAngle: Single;
-      out ACollisionPoint, AEndDir: TGeoVec3): Boolean; static;
+    class function RotatePointThroughEpsilonPlane(ATraceWork: TCmTraceWork; const APoint, AEndPoint: TIdVec3;
+      const APlane: TGeoPlane; AAngle: Single; const AOrigin: TIdVec3; var ATanHalfAngle: Single;
+      out ACollisionPoint, AEndDir: TIdVec3): Boolean; static;
   end;
 
 const
@@ -129,19 +129,19 @@ begin
   Result := True;
 end;
 
-class procedure TCollisionRotationMath.RotatePoint(var APoint: TGeoVec3; const AOrigin, AAxis: TGeoVec3;
+class procedure TCollisionRotationMath.RotatePoint(var APoint: TIdVec3; const AOrigin, AAxis: TIdVec3;
   ATanHalfAngle: Single);
 var
   LD: Double;
   LT: Double;
   LS: Double;
   LC: Double;
-  LProj: TGeoVec3;
-  LV1: TGeoVec3;
-  LV2: TGeoVec3;
+  LProj: TIdVec3;
+  LV1: TIdVec3;
+  LV2: TIdVec3;
 begin
   APoint := APoint - AOrigin;
-  LProj := AAxis * AAxis.Dot(APoint);
+  LProj := AAxis * (AAxis * APoint);
   LV1 := APoint - LProj;
   LV2 := AAxis.Cross(LV1);
   // r = tan( a / 2 );
@@ -154,16 +154,16 @@ begin
   APoint := LV1 * LC - LV2 * LS + LProj + AOrigin;
 end;
 
-class procedure TCollisionRotationMath.RotateEdge(var AStart, AEnd: TGeoVec3; const AOrigin,
-  AAxis: TGeoVec3; ATanHalfAngle: Single);
+class procedure TCollisionRotationMath.RotateEdge(var AStart, AEnd: TIdVec3; const AOrigin,
+  AAxis: TIdVec3; ATanHalfAngle: Single);
 var
   LD: Double;
   LT: Double;
   LS: Double;
   LC: Double;
-  LProj: TGeoVec3;
-  LV1: TGeoVec3;
-  LV2: TGeoVec3;
+  LProj: TIdVec3;
+  LV1: TIdVec3;
+  LV2: TIdVec3;
 begin
   LT := ATanHalfAngle * ATanHalfAngle;
   LD := 1.0 / (1.0 + LT);
@@ -171,29 +171,29 @@ begin
   LC := (1.0 - LT) * LD;
 
   AStart := AStart - AOrigin;
-  LProj := AAxis * AAxis.Dot(AStart);
+  LProj := AAxis * (AAxis * AStart);
   LV1 := AStart - LProj;
   LV2 := AAxis.Cross(LV1);
   AStart := LV1 * LC - LV2 * LS + LProj + AOrigin;
 
   AEnd := AEnd - AOrigin;
-  LProj := AAxis * AAxis.Dot(AEnd);
+  LProj := AAxis * (AAxis * AEnd);
   LV1 := AEnd - LProj;
   LV2 := AAxis.Cross(LV1);
   AEnd := LV1 * LC - LV2 * LS + LProj + AOrigin;
 end;
 
 class function TCollisionRotationMath.CollisionBetweenEdgeBounds(ATraceWork: TCmTraceWork; const AVa, AVb,
-  AVc, AVd: TGeoVec3; ATanHalfAngle: Single; out ACollisionPoint, ACollisionNormal: TGeoVec3): Boolean;
+  AVc, AVd: TIdVec3; ATanHalfAngle: Single; out ACollisionPoint, ACollisionNormal: TIdVec3): Boolean;
 var
   LD1: Single;
   LD2: Single;
   LD: Single;
-  LAt: TGeoVec3;
-  LBt: TGeoVec3;
-  LDir: TGeoVec3;
-  LDir1: TGeoVec3;
-  LDir2: TGeoVec3;
+  LAt: TIdVec3;
+  LBt: TIdVec3;
+  LDir: TIdVec3;
+  LDir1: TIdVec3;
+  LDir2: TIdVec3;
   LPl1: TGeoPluecker;
   LPl2: TGeoPluecker;
 begin
@@ -206,7 +206,7 @@ begin
 
   LDir1 := (LAt - ATraceWork.Origin).Cross(ATraceWork.Axis);
   LDir2 := (LBt - ATraceWork.Origin).Cross(ATraceWork.Axis);
-  if LDir1.Dot(LDir1) > LDir2.Dot(LDir2) then
+  if (LDir1 * LDir1) > (LDir2 * LDir2) then
     LDir := LDir1
   else
     LDir := LDir2;
@@ -231,9 +231,9 @@ begin
 
   // collision point on the edge at-bt
   LDir1 := (AVd - AVc).Cross(LDir);
-  LD := LDir1.Dot(AVc);
-  LD1 := LDir1.Dot(LAt) - LD;
-  LD2 := LDir1.Dot(LBt) - LD;
+  LD := LDir1 * AVc;
+  LD1 := (LDir1 * LAt) - LD;
+  LD2 := (LDir1 * LBt) - LD;
   if LD1 = LD2 then
     Exit(False);
   ACollisionPoint := LAt + (LBt - LAt) * (LD1 / (LD1 - LD2));
@@ -245,15 +245,15 @@ begin
 end;
 
 class function TCollisionRotationMath.RotateEdgeThroughEdge(ATraceWork: TCmTraceWork; const APl1: TGeoPluecker;
-  const AVc, AVd: TGeoVec3; AMinTan: Single; var ATanHalfAngle: Single): Boolean;
+  const AVc, AVd: TIdVec3; AMinTan: Single; var ATanHalfAngle: Single): Boolean;
 var
   LV0: Double;
   LV1: Double;
   LV2: Double;
   LFrac1: Double;
   LFrac2: Double;
-  LCt: TGeoVec3;
-  LDt: TGeoVec3;
+  LCt: TIdVec3;
+  LDt: TIdVec3;
   LPl2: TGeoPluecker;
 begin
   ATanHalfAngle := ATraceWork.MaxTan;
@@ -290,7 +290,7 @@ begin
 end;
 
 class function TCollisionRotationMath.EdgeFurthestFromEdge(ATraceWork: TCmTraceWork; const APl1: TGeoPluecker;
-  const AVc, AVd: TGeoVec3; var ATanHalfAngle, ADir: Single): Boolean;
+  const AVc, AVd: TIdVec3; var ATanHalfAngle, ADir: Single): Boolean;
 var
   LV0: Double;
   LV1: Double;
@@ -298,8 +298,8 @@ var
   LC: Double;
   LFrac1: Double;
   LFrac2: Double;
-  LCt: TGeoVec3;
-  LDt: TGeoVec3;
+  LCt: TIdVec3;
+  LDt: TIdVec3;
   LPl2: TGeoPluecker;
 begin
   ATanHalfAngle := 0;
@@ -357,7 +357,7 @@ begin
   Result := True;
 end;
 
-class function TCollisionRotationMath.RotatePointThroughPlane(ATraceWork: TCmTraceWork; const APoint: TGeoVec3;
+class function TCollisionRotationMath.RotatePointThroughPlane(ATraceWork: TCmTraceWork; const APoint: TIdVec3;
   const APlane: TGeoPlane; AAngle, AMinTan: Single; var ATanHalfAngle: Single): Boolean;
 var
   LV0: Double;
@@ -366,15 +366,15 @@ var
   LD: Double;
   LFrac1: Double;
   LFrac2: Double;
-  LP: TGeoVec3;
-  LNormal: TGeoVec3;
+  LP: TIdVec3;
+  LNormal: TIdVec3;
 begin
   ATanHalfAngle := ATraceWork.MaxTan;
 
   // transform rotation axis to z-axis
   LP := (APoint - ATraceWork.Origin) * ATraceWork.Matrix;
   // plane[3] of the original is the raw d of the plane equation, which is -Dist
-  LD := APlane.D + APlane.Normal.Dot(ATraceWork.Origin);
+  LD := APlane.D + (APlane.Normal * ATraceWork.Origin);
   LNormal := APlane.Normal * ATraceWork.Matrix;
 
   LV0 := LNormal.Z * LP.Z + LD;
@@ -402,15 +402,15 @@ begin
   Result := True;
 end;
 
-class function TCollisionRotationMath.PointFurthestFromPlane(ATraceWork: TCmTraceWork; const APoint: TGeoVec3;
+class function TCollisionRotationMath.PointFurthestFromPlane(ATraceWork: TCmTraceWork; const APoint: TIdVec3;
   const APlane: TGeoPlane; AAngle: Single; var ATanHalfAngle, ADir: Single): Boolean;
 var
   LV1: Double;
   LV2: Double;
   LFrac1: Double;
   LFrac2: Double;
-  LP: TGeoVec3;
-  LNormal: TGeoVec3;
+  LP: TIdVec3;
+  LNormal: TIdVec3;
 begin
   ATanHalfAngle := 0;
 
@@ -454,14 +454,14 @@ begin
 end;
 
 class function TCollisionRotationMath.RotatePointThroughEpsilonPlane(ATraceWork: TCmTraceWork; const APoint,
-  AEndPoint: TGeoVec3; const APlane: TGeoPlane; AAngle: Single; const AOrigin: TGeoVec3;
-  var ATanHalfAngle: Single; out ACollisionPoint, AEndDir: TGeoVec3): Boolean;
+  AEndPoint: TIdVec3; const APlane: TGeoPlane; AAngle: Single; const AOrigin: TIdVec3;
+  var ATanHalfAngle: Single; out ACollisionPoint, AEndDir: TIdVec3): Boolean;
 var
   LD: Single;
   LDir: Single;
   LStartTan: Single;
-  LVec: TGeoVec3;
-  LStartDir: TGeoVec3;
+  LVec: TIdVec3;
+  LStartDir: TIdVec3;
   LEpsPlane: TGeoPlane;
 begin
   ACollisionPoint.Zero;
@@ -473,7 +473,7 @@ begin
   // if the rotation sphere at the rotation origin is too far away from the polygon plane
   LD := LEpsPlane.Distance(AOrigin);
   LVec := APoint - AOrigin;
-  if LD * LD > LVec.Dot(LVec) then
+  if LD * LD > (LVec * LVec) then
     Exit(False);
 
   // calculate direction of motion at vertex start position
@@ -481,7 +481,7 @@ begin
   if AAngle < 0 then
     LStartDir := -LStartDir;
   // if moving away from plane at start position
-  if LStartDir.Dot(LEpsPlane.Normal) >= 0 then
+  if (LStartDir * LEpsPlane.Normal) >= 0 then
   begin
     // if end position is outside epsilon range
     LD := LEpsPlane.Distance(AEndPoint);
@@ -492,7 +492,7 @@ begin
     if AAngle < 0 then
       AEndDir := -AEndDir;
     // if also moving away from plane at end position
-    if AEndDir.Dot(LEpsPlane.Normal) > 0 then
+    if (AEndDir * LEpsPlane.Normal) > 0 then
       Exit(False); // no collision
   end;
 

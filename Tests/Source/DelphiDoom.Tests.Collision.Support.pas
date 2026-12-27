@@ -11,7 +11,7 @@ unit DelphiDoom.Tests.Collision.Support;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding, DelphiDoom.Collision.Types,
   DelphiDoom.Collision.Intf, DelphiDoom.Collision.Model;
 
@@ -63,19 +63,19 @@ implementation
 
 function Bounds3(AMinX, AMinY, AMinZ, AMaxX, AMaxY, AMaxZ: Single): TGeoBounds;
 begin
-  Result.Mins := TGeoVec3.Make(AMinX, AMinY, AMinZ);
-  Result.Maxs := TGeoVec3.Make(AMaxX, AMaxY, AMaxZ);
+  Result.Mins := TIdVec3.Create(AMinX, AMinY, AMinZ);
+  Result.Maxs := TIdVec3.Create(AMaxX, AMaxY, AMaxZ);
 end;
 
 function BoxSides(const ABounds: TGeoBounds; AMaterial: TCollisionMaterial): TArray<TCollisionBrushSide>;
 begin
   SetLength(Result, 6);
-  Result[0].Plane := TGeoPlane.Make(TGeoVec3.Make(1, 0, 0), ABounds.Maxs.X);
-  Result[1].Plane := TGeoPlane.Make(TGeoVec3.Make(-1, 0, 0), -ABounds.Mins.X);
-  Result[2].Plane := TGeoPlane.Make(TGeoVec3.Make(0, 1, 0), ABounds.Maxs.Y);
-  Result[3].Plane := TGeoPlane.Make(TGeoVec3.Make(0, -1, 0), -ABounds.Mins.Y);
-  Result[4].Plane := TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), ABounds.Maxs.Z);
-  Result[5].Plane := TGeoPlane.Make(TGeoVec3.Make(0, 0, -1), -ABounds.Mins.Z);
+  Result[0].Plane := TGeoPlane.Make(TIdVec3.Create(1, 0, 0), ABounds.Maxs.X);
+  Result[1].Plane := TGeoPlane.Make(TIdVec3.Create(-1, 0, 0), -ABounds.Mins.X);
+  Result[2].Plane := TGeoPlane.Make(TIdVec3.Create(0, 1, 0), ABounds.Maxs.Y);
+  Result[3].Plane := TGeoPlane.Make(TIdVec3.Create(0, -1, 0), -ABounds.Mins.Y);
+  Result[4].Plane := TGeoPlane.Make(TIdVec3.Create(0, 0, 1), ABounds.Maxs.Z);
+  Result[5].Plane := TGeoPlane.Make(TIdVec3.Create(0, 0, -1), -ABounds.Mins.Z);
   Result[0].Material := AMaterial;
   Result[1].Material := AMaterial;
   Result[2].Material := AMaterial;

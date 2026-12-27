@@ -227,7 +227,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert,
+  System.SysUtils, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.AI.Trajectory;
 
 const
@@ -361,7 +361,7 @@ begin
   FRandom := TIdRandom.Create(0);
   FName := 'monster';
   FView := TIdMat3.Identity;
-  FBounds := TGeoBounds.Make(TGeoVec3.Origin, TGeoVec3.Origin);
+  FBounds := TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0));
   FAbsBounds := FBounds;
   FTargetAbsBounds := FBounds;
   FProjectileBounds := FBounds;

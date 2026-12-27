@@ -18,7 +18,7 @@ unit DelphiDoom.MapFile.Aas.AasFile;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane,
   DelphiDoom.MapFile.Aas.Types, DelphiDoom.MapFile.Aas.Area, DelphiDoom.MapFile.Aas.Settings;
 
 type
@@ -34,7 +34,7 @@ type
     FName: AnsiString;
     FCrc: Cardinal;
     FPlanes: TArray<TGeoPlane>;
-    FVertices: TArray<TGeoVec3>;
+    FVertices: TArray<TIdVec3>;
     FEdges: TArray<TAasEdge>;
     FEdgeIndex: TArray<Integer>;
     FFaces: TArray<TAasFace>;
@@ -71,7 +71,7 @@ type
     ///   edge reversed).
     /// </summary>
     /// @
-    property Vertices: TArray<TGeoVec3> read FVertices write FVertices;
+    property Vertices: TArray<TIdVec3> read FVertices write FVertices;
     /// <summary>
     ///   The edges (<c>aasEdge_t</c>), each a pair of indices into <c>Vertices</c>.
     /// </summary>

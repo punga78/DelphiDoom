@@ -18,7 +18,7 @@ unit DelphiDoom.MapFile.Aas.Intf;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.AasFile,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.AasFile,
   DelphiDoom.MapFile.Aas.Trace;
 
 type
@@ -45,12 +45,12 @@ type
   IAasSampler = interface
     ['{4D7B2C1E-6A31-4E0B-9C52-7F3A18D0B623}']
     /// <summary>The area of a point; 0 if it is in solid</summary>
-    function PointAreaNum(const AOrigin: TGeoVec3): Integer;
+    function PointAreaNum(const AOrigin: TIdVec3): Integer;
     /// <summary>
     ///   The area of the point, or if it is not suitable the closest one with the flags wanted
     ///   (<c>AAreaFlags</c>) and none of the travel flags excluded; 0 if there is none
     /// </summary>
-    function PointReachableAreaNum(const AOrigin: TGeoVec3; const ASearchBounds: TGeoBounds;
+    function PointReachableAreaNum(const AOrigin: TIdVec3; const ASearchBounds: TGeoBounds;
       const AAreaFlags, AExcludeTravelFlags: Integer): Integer;
     /// <summary>
     ///   The area closest to the box that has the flags wanted and none of the travel flags excluded; 0 if
@@ -62,17 +62,17 @@ type
     function BoundsReachableAreaNum(const ABounds: TGeoBounds; const AAreaFlags,
       AExcludeTravelFlags: Integer): Integer;
     /// <summary>Moves the point to the front side of every face plane of the area</summary>
-    procedure PushPointIntoAreaNum(const AAreaNum: Integer; var APoint: TGeoVec3);
+    procedure PushPointIntoAreaNum(const AAreaNum: Integer; var APoint: TIdVec3);
     /// <summary>
     ///   The point where a bot goes to reach the area: the centre of the floor faces dropped on
     ///   the floor, or the centre of the area if it is not reachable by walking or flying
     /// </summary>
-    function AreaReachableGoal(const AAreaNum: Integer): TGeoVec3;
+    function AreaReachableGoal(const AAreaNum: Integer): TIdVec3;
     /// <summary>
     ///   Traces a line through the tree (idAASFileLocal::Trace). True if the trace was stopped
     ///   by an area it cannot enter or by solid; the answer is in <c>ATrace</c>
     /// </summary>
-    function Trace(var ATrace: TAasTrace; const AStart, AEnd: TGeoVec3): Boolean;
+    function Trace(var ATrace: TAasTrace; const AStart, AEnd: TIdVec3): Boolean;
   end;
 
   /// <summary>Turns the model into the text of an .aas file, in the format of the AAS compiler</summary>

@@ -12,7 +12,7 @@ unit DelphiDoom.Tests.Doom3.View.MapEntities;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.Doom3.View.MapEntities;
+  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Doom3.View.MapEntities;
 
 type
   /// <summary>Where the models go and where the player starts</summary>
@@ -21,7 +21,7 @@ type
   TTestD3ViewMapEntities = class
   strict private
     FEntities: TD3ViewMapEntities;
-    procedure CheckVector(const AExpected, AActual: TGeoVec3);
+    procedure CheckVector(const AExpected, AActual: TIdVec3);
   public
     [Setup]
     procedure Setup;
@@ -68,7 +68,7 @@ begin
   FEntities.Free;
 end;
 
-procedure TTestD3ViewMapEntities.CheckVector(const AExpected, AActual: TGeoVec3);
+procedure TTestD3ViewMapEntities.CheckVector(const AExpected, AActual: TIdVec3);
 begin
   Assert.AreEqual(Double(AExpected.X), Double(AActual.X), 0.001);
   Assert.AreEqual(Double(AExpected.Y), Double(AActual.Y), 0.001);
@@ -80,7 +80,7 @@ var
   LPose: TD3ViewPose;
 begin
   Assert.IsTrue(FEntities.TryGetStart(LPose));
-  CheckVector(TGeoVec3.Make(10, 20, 30 + D3_VIEW_EYE_HEIGHT), LPose.Position);
+  CheckVector(TIdVec3.Create(10, 20, 30 + D3_VIEW_EYE_HEIGHT), LPose.Position);
   Assert.AreEqual(180.0, Double(LPose.Yaw), 0.001);
 end;
 
@@ -91,7 +91,7 @@ begin
   LPlacements := FEntities.PlacementsFor('Func_Static_1');
   Assert.AreEqual<Integer>(1, Length(LPlacements));
   // turned 90 degrees: the X of the model goes along +Y
-  CheckVector(TGeoVec3.Make(100, 1, 8), LPlacements[0].Apply(TGeoVec3.Make(1, 0, 0)));
+  CheckVector(TIdVec3.Create(100, 1, 8), LPlacements[0].Apply(TIdVec3.Create(1, 0, 0)));
 end;
 
 procedure TTestD3ViewMapEntities.DovrebbeRipetereIlModelloPerOgniEntitaCheLoUsa;
@@ -100,8 +100,8 @@ var
 begin
   LPlacements := FEntities.PlacementsFor('shared');
   Assert.AreEqual<Integer>(2, Length(LPlacements));
-  CheckVector(TGeoVec3.Make(1, 1, 0), LPlacements[0].Apply(TGeoVec3.Make(0, 1, 0)));
-  CheckVector(TGeoVec3.Make(2, 0, 1), LPlacements[1].Apply(TGeoVec3.Make(1, 0, 0)));
+  CheckVector(TIdVec3.Create(1, 1, 0), LPlacements[0].Apply(TIdVec3.Create(0, 1, 0)));
+  CheckVector(TIdVec3.Create(2, 0, 1), LPlacements[1].Apply(TIdVec3.Create(1, 0, 0)));
 end;
 
 procedure TTestD3ViewMapEntities.DovrebbeLasciareFermeLeAree;
@@ -110,7 +110,7 @@ var
 begin
   LPlacements := FEntities.PlacementsFor('_area0');
   Assert.AreEqual<Integer>(1, Length(LPlacements));
-  CheckVector(TGeoVec3.Make(3, 4, 5), LPlacements[0].Apply(TGeoVec3.Make(3, 4, 5)));
+  CheckVector(TIdVec3.Create(3, 4, 5), LPlacements[0].Apply(TIdVec3.Create(3, 4, 5)));
 end;
 
 procedure TTestD3ViewMapEntities.DovrebbeDireDiNoSenzaMappa;

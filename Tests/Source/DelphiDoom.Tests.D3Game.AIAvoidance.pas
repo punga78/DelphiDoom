@@ -12,7 +12,7 @@ unit DelphiDoom.Tests.D3Game.AIAvoidance;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Aas.D3.Avoid.Types, DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.AI.Movement, DelphiDoom.D3Game.AI.Avoidance,
   DelphiDoom.Tests.D3Game.MapRig;
@@ -22,20 +22,20 @@ type
   // stile-ok: S05 il finto sta con la sola fixture che lo usa
   TD3FakeAvoidBody = class(TInterfacedObject, IAvoidBody)
   strict private
-    FOrigin: TGeoVec3;
+    FOrigin: TIdVec3;
   public
     /// <summary>A body at a point</summary>
-    constructor Create(const AOrigin: TGeoVec3);
+    constructor Create(const AOrigin: TIdVec3);
     /// <summary>idPhysics::GetBounds of the fake</summary>
     function GetBounds: TGeoBounds;
     /// <summary>idPhysics::GetAbsBounds of the fake</summary>
     function GetAbsBounds: TGeoBounds;
     /// <summary>idPhysics::GetGravityNormal of the fake</summary>
-    function GetGravityNormal: TGeoVec3;
+    function GetGravityNormal: TIdVec3;
     /// <summary>idPhysics::GetOrigin of the fake</summary>
-    function GetOrigin: TGeoVec3;
+    function GetOrigin: TIdVec3;
     /// <summary>idPhysics::GetLinearVelocity of the fake</summary>
-    function GetLinearVelocity: TGeoVec3;
+    function GetLinearVelocity: TIdVec3;
     /// <summary>idPhysics::ObstaclesTouchingBounds of the fake</summary>
     function ObstaclesTouchingBounds(const ABounds: TGeoBounds): TArray<TAvoidClipModel>;
   end;
@@ -73,7 +73,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.AI.Move.Types,
+  DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.AI.Move.Types,
   DelphiDoom.D3Game.AI.AvoidBody;
 
 const
@@ -82,7 +82,7 @@ const
   SBox = '{'#10'"classname" "func_static"'#10'"name" "box"'#10'"origin" "0 200 0"'#10'"size" "32 32 32"'#10'}'#10;
   SGoal = 100;
 
-constructor TD3FakeAvoidBody.Create(const AOrigin: TGeoVec3);
+constructor TD3FakeAvoidBody.Create(const AOrigin: TIdVec3);
 begin
   inherited Create;
   FOrigin := AOrigin;
@@ -90,28 +90,28 @@ end;
 
 function TD3FakeAvoidBody.GetBounds: TGeoBounds;
 begin
-  Result := TGeoBounds.Make(TGeoVec3.Make(-16, -16, 0), TGeoVec3.Make(16, 16, 72));
+  Result := TGeoBounds.Make(TIdVec3.Create(-16, -16, 0), TIdVec3.Create(16, 16, 72));
 end;
 
 function TD3FakeAvoidBody.GetAbsBounds: TGeoBounds;
 begin
-  Result.Mins := FOrigin + TGeoVec3.Make(-16, -16, 0);
-  Result.Maxs := FOrigin + TGeoVec3.Make(16, 16, 72);
+  Result.Mins := FOrigin + TIdVec3.Create(-16, -16, 0);
+  Result.Maxs := FOrigin + TIdVec3.Create(16, 16, 72);
 end;
 
-function TD3FakeAvoidBody.GetGravityNormal: TGeoVec3;
+function TD3FakeAvoidBody.GetGravityNormal: TIdVec3;
 begin
-  Result := TGeoVec3.Make(0, 0, -1);
+  Result := TIdVec3.Create(0, 0, -1);
 end;
 
-function TD3FakeAvoidBody.GetOrigin: TGeoVec3;
+function TD3FakeAvoidBody.GetOrigin: TIdVec3;
 begin
   Result := FOrigin;
 end;
 
-function TD3FakeAvoidBody.GetLinearVelocity: TGeoVec3;
+function TD3FakeAvoidBody.GetLinearVelocity: TIdVec3;
 begin
-  Result := TGeoVec3.Make(0, 0, 0);
+  Result := TIdVec3.Create(0, 0, 0);
 end;
 
 function TD3FakeAvoidBody.ObstaclesTouchingBounds(const ABounds: TGeoBounds): TArray<TAvoidClipModel>;
@@ -166,13 +166,13 @@ end;
 function TTestD3GameAIAvoidance.Path(const ASeekX: Single): TAvoidPath;
 begin
   Result := Default(TAvoidPath);
-  Result.SeekPos := TGeoVec3.Make(ASeekX, 0, 0);
+  Result.SeekPos := TIdVec3.Create(ASeekX, 0, 0);
 end;
 
 function TTestD3GameAIAvoidance.Body(const AX: Single): IAvoidBody;
 begin
   // the box of the map is at 0 200 0
-  Result := TD3FakeAvoidBody.Create(TGeoVec3.Make(AX, 200, 0));
+  Result := TD3FakeAvoidBody.Create(TIdVec3.Create(AX, 200, 0));
 end;
 
 procedure TTestD3GameAIAvoidance.DovrebbeAndareAlPuntoTrovatoSenzaOstacoli;

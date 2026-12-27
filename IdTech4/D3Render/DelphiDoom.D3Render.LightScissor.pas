@@ -21,7 +21,7 @@ unit DelphiDoom.D3Render.LightScissor;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Frustum, DelphiDoom.D3Render.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Frustum, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.LightDef, DelphiDoom.D3Render.ViewSetup;
 
 type
@@ -35,7 +35,7 @@ type
     class function FtoiFast(const AValue: Single): Integer; static;
     class procedure AddWindowPoint(var ARect: TD3ScreenRect; const ASetup: TD3ViewSetup;
       const AClip: array of Single); static;
-    class procedure TransformModelToClip(const ASetup: TD3ViewSetup; const APoint: TGeoVec3;
+    class procedure TransformModelToClip(const ASetup: TD3ViewSetup; const APoint: TIdVec3;
       out AClip: array of Single); static;
   public
     /// <summary>R_ScreenRectFromViewFrustumBounds for a viewport</summary>
@@ -92,7 +92,7 @@ begin
   Result.Y2 := SmallInt(FtoiFast(0.5 * (1.0 + ABounds.Maxs.Z) * LHeight));
 end;
 
-class procedure TD3LightScissor.TransformModelToClip(const ASetup: TD3ViewSetup; const APoint: TGeoVec3;
+class procedure TD3LightScissor.TransformModelToClip(const ASetup: TD3ViewSetup; const APoint: TIdVec3;
   out AClip: array of Single);
 var
   LEye: array[0..3] of Single;
@@ -179,7 +179,7 @@ class function TD3LightScissor.CalcLightScissorRectangle(const ALight: TD3Render
 var
   LBounds: TGeoBounds;
   LViewport: TD3ScreenRect;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LIndex: Integer;
   LClip: array[0..3] of Single;
 begin

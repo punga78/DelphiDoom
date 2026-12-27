@@ -24,8 +24,7 @@ interface
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec2,
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.MathCore.Float.Vec5,
-  DelphiDoom.MathCore.Float.Vec6, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.MathCore.Float.Vec6, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.SaveGame.Intf;
 
@@ -55,7 +54,7 @@ type
     FBuildNumber: Integer;
     procedure FreeObjects;
     procedure CheckTraceModel(const ATarget: TTraceModel);
-    function ReadGeoVec3: TGeoVec3;
+    function ReadGeoVec3: TIdVec3;
     function ReadGeoMat3: TGeoMat3;
   public
     /// <summary>
@@ -275,7 +274,7 @@ begin
   Result.Z := ReadFloat;
 end;
 
-function TD3RestoreGame.ReadGeoVec3: TGeoVec3;
+function TD3RestoreGame.ReadGeoVec3: TIdVec3;
 begin
   Result.X := ReadFloat;
   Result.Y := ReadFloat;

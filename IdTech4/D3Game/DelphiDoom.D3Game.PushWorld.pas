@@ -90,8 +90,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Physics.Intf,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Physics.Player, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Moveable,
   DelphiDoom.D3Game.StaticPushBody, DelphiDoom.D3Game.PlayerPushBody;
 

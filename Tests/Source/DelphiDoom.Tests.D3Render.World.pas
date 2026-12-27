@@ -85,20 +85,20 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Factory, DelphiDoom.Tests.D3Render.Sample;
 
-function Vec(const AX, AY, AZ: Single): TGeoVec3;
+function Vec(const AX, AY, AZ: Single): TIdVec3;
 begin
-  Result := TGeoVec3.Make(AX, AY, AZ);
+  Result := TIdVec3.Create(AX, AY, AZ);
 end;
 
-function Box(const AMins, AMaxs: TGeoVec3): TGeoBounds;
+function Box(const AMins, AMaxs: TIdVec3): TGeoBounds;
 begin
   Result := TGeoBounds.Make(AMins, AMaxs);
 end;
 
-function CallbackEntity(const AOrigin: TGeoVec3; const AHalf: Single): TD3RenderEntityParms;
+function CallbackEntity(const AOrigin: TIdVec3; const AHalf: Single): TD3RenderEntityParms;
 begin
   Result := Default(TD3RenderEntityParms);
   Result.HasCallback := True;
@@ -107,7 +107,7 @@ begin
   Result.Axis := TGeoMat3.Identity;
 end;
 
-function PointLight(const AOrigin: TGeoVec3; const ARadius: Single): TD3RenderLightParms;
+function PointLight(const AOrigin: TIdVec3; const ARadius: Single): TD3RenderLightParms;
 begin
   Result := Default(TD3RenderLightParms);
   Result.PointLight := True;

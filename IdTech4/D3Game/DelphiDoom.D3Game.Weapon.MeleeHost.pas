@@ -83,7 +83,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Player;
 

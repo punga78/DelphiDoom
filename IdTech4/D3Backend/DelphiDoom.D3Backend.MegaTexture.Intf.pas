@@ -15,7 +15,7 @@ unit DelphiDoom.D3Backend.MegaTexture.Intf;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Backend.View.Types,
   DelphiDoom.D3Backend.MegaTexture.Types;
 
@@ -33,7 +33,7 @@ type
     ///   unit 0, the level images on the units 1 to 7 (blurriest first) and the local parameters 0 to 8 of the vertex
     ///   program
     /// </summary>
-    procedure BindForViewOrigin(const AOrigin: TGeoVec3);
+    procedure BindForViewOrigin(const AOrigin: TIdVec3);
     /// <summary>Unbind: no texture on the units 1 to the number of levels</summary>
     procedure Unbind;
     /// <summary>numLevels</summary>
@@ -43,7 +43,7 @@ type
     /// <summary>localViewToTextureCenter</summary>
     function Mapping: TD3MegaTextureMapping;
     /// <summary>currentViewOrigin: the origin of the last update of the tiles</summary>
-    function ViewOrigin: TGeoVec3;
+    function ViewOrigin: TIdVec3;
   end;
 
 implementation

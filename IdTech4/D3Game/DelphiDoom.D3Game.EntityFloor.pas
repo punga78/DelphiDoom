@@ -46,7 +46,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
+  System.SysUtils, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Physics.Intf;
 
 class function TD3EntityFloor.GetFloorPos(const AClip: TD3Clip; const AEntity: TD3Entity;

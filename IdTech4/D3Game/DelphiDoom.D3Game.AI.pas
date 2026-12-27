@@ -298,7 +298,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.D3Game.AIAlert, DelphiDoom.Geometry.Vec3,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.D3Game.AIAlert,
   DelphiDoom.Geometry.Bounds, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert,

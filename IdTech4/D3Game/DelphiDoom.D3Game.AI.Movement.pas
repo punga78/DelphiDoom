@@ -164,7 +164,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Aas.Types,
+  DelphiDoom.MapFile.Aas.Types,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.IdLib.Math.Math;
 
 const
@@ -333,16 +333,16 @@ end;
 
 function TD3AIMovement.PointReachableAreaNum(const APosition: TIdVec3; const ABoundsScale: Single): Integer;
 var
-  LSize: TGeoVec3;
+  LSize: TIdVec3;
   LBounds: TGeoBounds;
   LAreaFlags: Integer;
 begin
   if not Assigned(FAas) then
     Exit(0);
   LSize := FAas.GetSettings.BoundingBoxes[0].Maxs;
-  LSize := TGeoVec3.Make(LSize.X * ABoundsScale, LSize.Y * ABoundsScale, LSize.Z * ABoundsScale);
-  LBounds.Mins := TGeoVec3.Make(-LSize.X, -LSize.Y, -LSize.Z);
-  LBounds.Maxs := TGeoVec3.Make(LSize.X, LSize.Y, D3_SEARCH_HEIGHT);
+  LSize := TIdVec3.Create(LSize.X * ABoundsScale, LSize.Y * ABoundsScale, LSize.Z * ABoundsScale);
+  LBounds.Mins := TIdVec3.Create(-LSize.X, -LSize.Y, -LSize.Z);
+  LBounds.Maxs := TIdVec3.Create(LSize.X, LSize.Y, D3_SEARCH_HEIGHT);
   LAreaFlags := AREA_REACHABLE_WALK;
   if FState.MoveType = TD3MoveType.Fly then
     LAreaFlags := LAreaFlags or AREA_REACHABLE_FLY;
@@ -352,7 +352,7 @@ end;
 function TD3AIMovement.PathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
   const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3): Boolean;
 var
-  LOrigin, LGoal: TGeoVec3;
+  LOrigin, LGoal: TIdVec3;
 begin
   APath := Default(TAasPath);
   if (not Assigned(FAas)) or (AAreaNum = 0) or (AGoalAreaNum = 0) then
@@ -400,7 +400,7 @@ end;
 // the area of the goal and the path to it; false if the goal cannot be reached
 function TD3AIMovement.FindPath(var APosition: TIdVec3): Boolean;
 var
-  LPoint: TGeoVec3;
+  LPoint: TIdVec3;
   LOrigin: TIdVec3;
   LPath: TAasPath;
 begin

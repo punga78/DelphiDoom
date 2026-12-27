@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.RenderPresenter;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local,
   DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.FramePresenter.Intf,
   DelphiDoom.D3Game.RenderPresentation.Types, DelphiDoom.D3Game.RenderPresentation.Intf,
@@ -107,7 +107,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
+  System.SysUtils, System.Math, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Md5.Intf, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Light, DelphiDoom.D3Game.RenderLight, DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.Geometry.Bounds,
@@ -117,9 +117,9 @@ const
   SPrelightPrefix = '_prelight_';
   SIdentity = '1 0 0 0 1 0 0 0 1';
 
-function ToGeo(const AVector: TIdVec3): TGeoVec3;
+function ToGeo(const AVector: TIdVec3): TIdVec3;
 begin
-  Result := TGeoVec3.Make(AVector.X, AVector.Y, AVector.Z);
+  Result := TIdVec3.Create(AVector.X, AVector.Y, AVector.Z);
 end;
 
 function ToGeoAxis(const AMatrix: TIdMat3): TGeoMat3;

@@ -23,7 +23,7 @@ unit DelphiDoom.MathCore.Float.PlaneFit;
 interface
 
 uses
-  DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Vec3;
+  DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>
@@ -37,7 +37,7 @@ type
     ///   the normalization); false when the points give a singular system (for example on
     ///   a vertical line)
     /// </summary>
-    class function HeightFit(var APlane: TGeoPlane; const APoints: array of TGeoVec3): Boolean; static;
+    class function HeightFit(var APlane: TGeoPlane; const APoints: array of TIdVec3): Boolean; static;
   end;
 
 implementation
@@ -48,11 +48,11 @@ uses
 { TIdPlaneFit }
 
 class function TIdPlaneFit.HeightFit(var APlane: TGeoPlane;
-  const APoints: array of TGeoVec3): Boolean;
+  const APoints: array of TIdVec3): Boolean;
 var
   LIndex, LCount: Integer;
   LSumXX, LSumXY, LSumXZ, LSumYY, LSumYZ: Single;
-  LSum, LAverage, LDirection, LNormal: TGeoVec3;
+  LSum, LAverage, LDirection, LNormal: TIdVec3;
   LMatrix: TIdMat2;
   LInverseCount: Single;
 begin
@@ -68,10 +68,10 @@ begin
   if LCount = 2 then
   begin
     LDirection := APoints[1] - APoints[0];
-    LNormal := LDirection.Cross(TGeoVec3.Make(0.0, 0.0, 1.0)).Cross(LDirection);
+    LNormal := LDirection.Cross(TIdVec3.Create(0.0, 0.0, 1.0)).Cross(LDirection);
     APlane.SetNormal(LNormal);
     APlane.NormalizeSelf;
-    APlane.D := -(APlane.Normal.Dot(APoints[0]));
+    APlane.D := -(APlane.Normal * APoints[0]);
     Exit(True);
   end;
   LSumXX := 0.0;

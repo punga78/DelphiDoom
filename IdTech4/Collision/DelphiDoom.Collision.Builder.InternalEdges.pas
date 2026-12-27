@@ -19,7 +19,7 @@ unit DelphiDoom.Collision.Builder.InternalEdges;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.CheckCounter, DelphiDoom.Collision.Model,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.CheckCounter, DelphiDoom.Collision.Model,
   DelphiDoom.Collision.Model.Node, DelphiDoom.Collision.Model.Polygon;
 
 type
@@ -32,7 +32,7 @@ type
   private
     FModel: TCollisionModel;
     FCounter: TCollisionCheckCounter;
-    function PointInsidePolygon(APolygon: TCmPolygon; const APoint: TGeoVec3): Boolean;
+    function PointInsidePolygon(APolygon: TCmPolygon; const APoint: TIdVec3): Boolean;
     procedure FindInternalEdgesOnPolygon(AP1, AP2: TCmPolygon);
     procedure FindInternalPolygonEdges(ANode: TCmNode; APolygon: TCmPolygon);
   public
@@ -56,15 +56,15 @@ begin
   FCounter := ACounter;
 end;
 
-function TCollisionInternalEdges.PointInsidePolygon(APolygon: TCmPolygon; const APoint: TGeoVec3): Boolean;
+function TCollisionInternalEdges.PointInsidePolygon(APolygon: TCmPolygon; const APoint: TIdVec3): Boolean;
 var
   LIndex: Integer;
   LEdgeNum: Integer;
-  LV1: TGeoVec3;
-  LV2: TGeoVec3;
-  LDir1: TGeoVec3;
-  LDir2: TGeoVec3;
-  LVec: TGeoVec3;
+  LV1: TIdVec3;
+  LV2: TIdVec3;
+  LDir1: TIdVec3;
+  LDir2: TIdVec3;
+  LVec: TIdVec3;
 begin
   for LIndex := 0 to APolygon.NumEdges - 1 do
   begin
@@ -74,7 +74,7 @@ begin
     LDir1 := LV2 - LV1;
     LVec := APoint - LV1;
     LDir2 := LDir1.Cross(APolygon.Plane.Normal);
-    if LVec.Dot(LDir2) > VERTEX_EPSILON then
+    if (LVec * LDir2) > VERTEX_EPSILON then
       Exit(False);
   end;
   Result := True;
@@ -88,10 +88,10 @@ var
   LEdgeNum: Integer;
   LEdge: Integer;
   LD: Single;
-  LV1: TGeoVec3;
-  LV2: TGeoVec3;
-  LDir1: TGeoVec3;
-  LDir2: TGeoVec3;
+  LV1: TIdVec3;
+  LV2: TIdVec3;
+  LDir1: TIdVec3;
+  LDir2: TIdVec3;
 begin
   // bounds of polygons should overlap or touch
   for LI := 0 to 2 do
@@ -160,7 +160,7 @@ begin
     // the two polygon plane normals should face towards each other
     LDir1 := LV2 - LV1;
     LDir2 := AP1.Plane.Normal.Cross(LDir1);
-    if AP2.Plane.Normal.Dot(LDir2) < 0 then
+    if (AP2.Plane.Normal * LDir2) < 0 then
       // the original has a commented out "continue" here: it stops looking at the edges of this polygon
       Break;
     // if the edge was not shared

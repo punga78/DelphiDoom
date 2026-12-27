@@ -70,7 +70,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 { TStaticTriangles }
 
@@ -90,7 +90,7 @@ var
 begin
   Result := TGeoBounds.Cleared;
   for LIndex := 0 to High(Verts) do
-    Result.AddPoint(TGeoVec3.Make(Verts[LIndex].Xyz.X, Verts[LIndex].Xyz.Y, Verts[LIndex].Xyz.Z));
+    Result.AddPoint(TIdVec3.Create(Verts[LIndex].Xyz.X, Verts[LIndex].Xyz.Y, Verts[LIndex].Xyz.Z));
 end;
 
 class function TStaticTriangles.Merge(const AFirst, ASecond: TStaticTriangles): TStaticTriangles;

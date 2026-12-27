@@ -19,7 +19,7 @@ unit DelphiDoom.Aas.D3.WallEdges;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Topology;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Topology;
 
 type
   /// <summary>The edges of the floor of an area that are not shared with another floor face and not used by a reachability</summary>
@@ -42,7 +42,7 @@ type
     /// <summary>The numbers of the vertices of the edge, swapped if the number of the edge is negative</summary>
     procedure GetEdgeVertexNumbers(const AEdgeNum: Integer; out AVertex0, AVertex1: Integer);
     /// <summary>The end points of the edge, from its vertex numbers</summary>
-    procedure GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TGeoVec3);
+    procedure GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TIdVec3);
   end;
 
 implementation
@@ -87,7 +87,7 @@ begin
   AVertex1 := LEdge.VertexNum[TGeoMath.IntSignBitNotSet(AEdgeNum)];
 end;
 
-procedure TAasWallEdges.GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TGeoVec3);
+procedure TAasWallEdges.GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TIdVec3);
 var
   LVertex0, LVertex1: Integer;
 begin

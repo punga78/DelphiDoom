@@ -21,7 +21,7 @@ unit DelphiDoom.D3Backend.SkyTexGen;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Backend.View.Types;
 
@@ -34,13 +34,13 @@ type
   public
     /// <summary>R_SkyboxTexGen: the vertexes from the eye, in the space of the surface</summary>
     class function Skybox(const AVertices: TArray<TD3DrawVert>; const AModelMatrix: TD3Matrix4;
-      const AViewOrigin: TGeoVec3): TArray<Single>; static;
+      const AViewOrigin: TIdVec3): TArray<Single>; static;
     /// <summary>
     ///   R_WobbleskyTexGen at the time AFloatTime of the view (viewDef->floatTime, in seconds): the wobble in degrees,
     ///   the wobbles and the turns per minute are the registers named by the texgen of the material
     /// </summary>
     class function Wobblesky(const AVertices: TArray<TD3DrawVert>; const AModelMatrix: TD3Matrix4;
-      const AViewOrigin: TGeoVec3; const AWobbleDegrees, AWobbleSpeed, ARotateSpeed, AFloatTime: Single):
+      const AViewOrigin: TIdVec3; const AWobbleDegrees, AWobbleSpeed, ARotateSpeed, AFloatTime: Single):
       TArray<Single>; static;
     /// <summary>
     ///   The coordinates packed in the vertexes of a block of the vertex cache (TD3DrawVert is 60 bytes, 5 idVec3):
@@ -62,9 +62,9 @@ const
 { TD3SkyTexGen }
 
 class function TD3SkyTexGen.Skybox(const AVertices: TArray<TD3DrawVert>; const AModelMatrix: TD3Matrix4;
-  const AViewOrigin: TGeoVec3): TArray<Single>;
+  const AViewOrigin: TIdVec3): TArray<Single>;
 var
-  LLocal: TGeoVec3;
+  LLocal: TIdVec3;
   LIndex: Integer;
 begin
   LLocal := TD3Transform.GlobalPointToLocal(AModelMatrix, AViewOrigin);
@@ -78,13 +78,13 @@ begin
 end;
 
 class function TD3SkyTexGen.Wobblesky(const AVertices: TArray<TD3DrawVert>; const AModelMatrix: TD3Matrix4;
-  const AViewOrigin: TGeoVec3; const AWobbleDegrees, AWobbleSpeed, ARotateSpeed, AFloatTime: Single): TArray<Single>;
+  const AViewOrigin: TIdVec3; const AWobbleDegrees, AWobbleSpeed, ARotateSpeed, AFloatTime: Single): TArray<Single>;
 var
   LWobbleDegrees, LWobbleSpeed, LRotateSpeed: Single;
   LAngle, LSin, LCos, LZ, LSinWobble, LDot, LSquare, LInverse: Single;
-  LAxis: array[0..2] of TGeoVec3;
+  LAxis: array[0..2] of TIdVec3;
   LTransform: TD3Matrix4;
-  LLocal, LVector, LGlobal: TGeoVec3;
+  LLocal, LVector, LGlobal: TIdVec3;
   LIndex: Integer;
 begin
   // every step is a float, as the original computes it
@@ -106,7 +106,7 @@ begin
   LCos := LCos * LSinWobble;
   LZ := Cos(LWobbleDegrees);
 
-  LAxis[2] := TGeoVec3.Make(LCos, LSin, LZ);
+  LAxis[2] := TIdVec3.Create(LCos, LSin, LZ);
 
   LAxis[1].X := Sin(LAngle * 2);
   LAxis[1].X := -LAxis[1].X * LSinWobble;
@@ -116,7 +116,7 @@ begin
   LAxis[1].Y := Sqrt(1.0 - LSquare);
 
   // make the second vector exactly perpendicular to the first
-  LDot := LAxis[2].Dot(LAxis[1]);
+  LDot := LAxis[2] * LAxis[1];
   LAxis[1].X := LAxis[1].X - LDot * LAxis[2].X;
   LAxis[1].Y := LAxis[1].Y - LDot * LAxis[2].Y;
   LAxis[1].Z := LAxis[1].Z - LDot * LAxis[2].Z;

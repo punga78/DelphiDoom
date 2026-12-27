@@ -21,7 +21,7 @@ unit DelphiDoom.MapFile.Q3BrushWriter;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.MapFile.Brush, DelphiDoom.MapFile.TextWriter;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.MapFile.Brush, DelphiDoom.MapFile.TextWriter;
 
 type
   /// <summary>
@@ -35,15 +35,15 @@ type
   /// </summary>
   TMapQ3BrushWriter = class
   strict private
-    class procedure AddPoint(const AOutput: TMapTextWriter; const APoint: TGeoVec3); static;
+    class procedure AddPoint(const AOutput: TMapTextWriter; const APoint: TIdVec3); static;
     class function Material(const AName: AnsiString): AnsiString; static;
   public
     /// <summary>
     ///   The three points of a plane in the order that <c>FromPoints</c> turns into its normal
     ///   (the original takes (p1 - p2) x (p3 - p2)); <c>AOrigin</c> is added to them
     /// </summary>
-    class procedure PlanePoints(const APlane: TGeoPlane; const AOrigin: TGeoVec3;
-      out APoint1, APoint2, APoint3: TGeoVec3); static;
+    class procedure PlanePoints(const APlane: TGeoPlane; const AOrigin: TIdVec3;
+      out APoint1, APoint2, APoint3: TIdVec3); static;
     /// <summary>
     ///   The "// brush N" comment and the brush; the origin of each side is added to its points
     ///   (the reader takes the origin of the entity off). The pairs of the brush are not written
@@ -63,7 +63,7 @@ const
 
 { TMapQ3BrushWriter }
 
-class procedure TMapQ3BrushWriter.AddPoint(const AOutput: TMapTextWriter; const APoint: TGeoVec3);
+class procedure TMapQ3BrushWriter.AddPoint(const AOutput: TMapTextWriter; const APoint: TIdVec3);
 begin
   AOutput.Add('( ');
   AOutput.AddFloat(APoint.X);
@@ -83,10 +83,10 @@ begin
     Result := AName;
 end;
 
-class procedure TMapQ3BrushWriter.PlanePoints(const APlane: TGeoPlane; const AOrigin: TGeoVec3;
-  out APoint1, APoint2, APoint3: TGeoVec3);
+class procedure TMapQ3BrushWriter.PlanePoints(const APlane: TGeoPlane; const AOrigin: TIdVec3;
+  out APoint1, APoint2, APoint3: TIdVec3);
 var
-  LNormal, LAxis, LFirst, LSecond: TGeoVec3;
+  LNormal, LAxis, LFirst, LSecond: TIdVec3;
   LBest: Integer;
 begin
   LNormal := APlane.Normal;
@@ -96,10 +96,10 @@ begin
     LBest := 1;
   if Abs(LNormal.Z) < Abs(LNormal.Items[LBest]) then
     LBest := 2;
-  LAxis := TGeoVec3.Origin;
+  LAxis := TIdVec3.Create(0, 0, 0);
   LAxis.Items[LBest] := 1;
   LFirst := LNormal.Cross(LAxis);
-  LFirst.NormalizeSelf;
+  LFirst.Normalize;
   // first x second = normal
   LSecond := LNormal.Cross(LFirst);
   APoint2 := LNormal * APlane.Dist + AOrigin;
@@ -112,7 +112,7 @@ class procedure TMapQ3BrushWriter.Write(const AOutput: TMapTextWriter; const ABr
 var
   LIndex: Integer;
   LSide: TMapBrushSide;
-  LPoint1, LPoint2, LPoint3: TGeoVec3;
+  LPoint1, LPoint2, LPoint3: TIdVec3;
 begin
   AOutput.Add('// brush ');
   AOutput.AddInteger(ABrushNumber);

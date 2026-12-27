@@ -19,7 +19,7 @@ unit DelphiDoom.MapFile.Proc.ShadowModel;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds;
 
 type
   /// <summary>
@@ -33,7 +33,7 @@ type
     FNumShadowIndexesNoCaps: Integer;
     FNumShadowIndexesNoFrontCaps: Integer;
     FShadowCapPlaneBits: Integer;
-    FVertices: TArray<TGeoVec3>;
+    FVertices: TArray<TIdVec3>;
     FIndexes: TArray<Integer>;
   public
     /// <summary>Creates a shadow model with the given name and no vertices or indexes.</summary>
@@ -50,7 +50,7 @@ type
     /// <summary>
     ///   Positions of the vertices of the volume in world units; the fourth coordinate is not stored.
     /// </summary>
-    property Vertices: TArray<TGeoVec3> read FVertices write FVertices;
+    property Vertices: TArray<TIdVec3> read FVertices write FVertices;
     /// <summary>Indexes into <c>Vertices</c>, three for every triangle.</summary>
     property Indexes: TArray<Integer> read FIndexes write FIndexes;
     /// <summary>The bounds of the vertices (cleared, as idBounds::Clear, when there are none)</summary>

@@ -17,7 +17,7 @@ unit DelphiDoom.Collision.Tracer;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.TraceWork, DelphiDoom.Collision.Model.Node,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.TraceWork, DelphiDoom.Collision.Model.Node,
   DelphiDoom.Collision.Translator, DelphiDoom.Collision.ContentsTester, DelphiDoom.Collision.Rotator;
 
 type
@@ -32,7 +32,7 @@ type
     FRotator: TCollisionRotator;
     procedure TraceTrmThroughNode(ATraceWork: TCmTraceWork; ANode: TCmNode);
     procedure TraceThroughAxialBSPTree(ATraceWork: TCmTraceWork; ANode: TCmNode; AP1F, AP2F: Single;
-      const AP1, AP2: TGeoVec3);
+      const AP1, AP2: TIdVec3);
   public
     /// <summary>
     ///   The translator, the tester and the rotator are not owned. Without a rotator a
@@ -47,7 +47,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.FloatMath, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Rotation,
+  System.SysUtils, DelphiDoom.Geometry.FloatMath, DelphiDoom.MathCore.Float.Rotation,
   DelphiDoom.MathCore.Float.GeometryAdapter, DelphiDoom.Collision.Types, DelphiDoom.Collision.Model.Polygon,
   DelphiDoom.Collision.Model.Brush;
 
@@ -103,7 +103,7 @@ begin
 end;
 
 procedure TCollisionTracer.TraceThroughAxialBSPTree(ATraceWork: TCmTraceWork; ANode: TCmNode; AP1F,
-  AP2F: Single; const AP1, AP2: TGeoVec3);
+  AP2F: Single; const AP1, AP2: TIdVec3);
 var
   LT1: Single;
   LT2: Single;
@@ -111,7 +111,7 @@ var
   LFrac: Single;
   LFrac2: Single;
   LIDist: Single;
-  LMid: TGeoVec3;
+  LMid: TIdVec3;
   LSide: Integer;
   LMidF: Single;
 begin
@@ -207,8 +207,8 @@ var
   LDist: Single;
   LIndex: Integer;
   LNumSteps: Integer;
-  LStart: TGeoVec3;
-  LEnd: TGeoVec3;
+  LStart: TIdVec3;
+  LEnd: TIdVec3;
   LRotation: TIdRotation;
   LIdPoint: TIdVec3;
 begin

@@ -218,7 +218,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.TraceModel.Mass,
+  System.SysUtils, System.Math, DelphiDoom.Geometry.TraceModel.Mass,
   DelphiDoom.D3Game.ClipConvert;
 
 const

@@ -18,7 +18,7 @@ unit DelphiDoom.Collision.ContentsRunner;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.CheckCounter, DelphiDoom.Collision.Model,
   DelphiDoom.Collision.Model.Node, DelphiDoom.Collision.Tracer;
 
@@ -32,19 +32,19 @@ type
     /// <summary>The counter and the tracer are not owned</summary>
     constructor Create(ACounter: TCollisionCheckCounter; ATracer: TCollisionTracer);
     /// <summary>The leaf containing the point (PointNode)</summary>
-    function PointNode(const APoint: TGeoVec3; AModel: TCollisionModel): TCmNode;
+    function PointNode(const APoint: TIdVec3; AModel: TCollisionModel): TCmNode;
     /// <summary>Contents of the brush that contains the point, or 0 (PointContents)</summary>
-    function PointContents(const APoint: TGeoVec3; AModel: TCollisionModel): Integer;
+    function PointContents(const APoint: TIdVec3; AModel: TCollisionModel): Integer;
     /// <summary>PointContents for a model placed at an origin with an axis (TransformedPointContents)</summary>
-    function TransformedPointContents(const APoint: TGeoVec3; AModel: TCollisionModel;
-      const AOrigin: TGeoVec3; const AModelAxis: TGeoMat3): Integer;
+    function TransformedPointContents(const APoint: TIdVec3; AModel: TCollisionModel;
+      const AOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
     /// <summary>
     ///   Position test of a trace model (ContentsTrm). AResults.Fraction is 1 when nothing is
     ///   touched, else 0; returns the contents. ATrm may be nil for a point
     /// </summary>
-    function ContentsTrm(var AResults: TCollisionTrace; const AStart: TGeoVec3; ATrm: TTraceModel;
+    function ContentsTrm(var AResults: TCollisionTrace; const AStart: TIdVec3; ATrm: TTraceModel;
       const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: TCollisionModel;
-      const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3): Integer;
+      const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
   end;
 
 implementation
@@ -62,7 +62,7 @@ begin
   FTracer := ATracer;
 end;
 
-function TCollisionContentsRunner.PointNode(const APoint: TGeoVec3; AModel: TCollisionModel): TCmNode;
+function TCollisionContentsRunner.PointNode(const APoint: TIdVec3; AModel: TCollisionModel): TCmNode;
 begin
   Result := AModel.Node;
   while Result.PlaneType <> -1 do
@@ -72,7 +72,7 @@ begin
       Result := Result.Children[1];
 end;
 
-function TCollisionContentsRunner.PointContents(const APoint: TGeoVec3; AModel: TCollisionModel): Integer;
+function TCollisionContentsRunner.PointContents(const APoint: TIdVec3; AModel: TCollisionModel): Integer;
 var
   LNode: TCmNode;
   LBrush: TCmBrush;
@@ -106,10 +106,10 @@ begin
   Result := 0;
 end;
 
-function TCollisionContentsRunner.TransformedPointContents(const APoint: TGeoVec3; AModel: TCollisionModel;
-  const AOrigin: TGeoVec3; const AModelAxis: TGeoMat3): Integer;
+function TCollisionContentsRunner.TransformedPointContents(const APoint: TIdVec3; AModel: TCollisionModel;
+  const AOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
 var
-  LLocal: TGeoVec3;
+  LLocal: TIdVec3;
 begin
   // subtract origin offset
   LLocal := APoint - AOrigin;
@@ -118,9 +118,9 @@ begin
   Result := PointContents(LLocal, AModel);
 end;
 
-function TCollisionContentsRunner.ContentsTrm(var AResults: TCollisionTrace; const AStart: TGeoVec3;
+function TCollisionContentsRunner.ContentsTrm(var AResults: TCollisionTrace; const AStart: TIdVec3;
   ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: TCollisionModel;
-  const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3): Integer;
+  const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
 var
   LTw: TCmTraceWork;
   LIndex: Integer;
@@ -129,7 +129,7 @@ var
   LTrmRotated: Boolean;
   LInvModelAxis: TGeoMat3;
   LTmpAxis: TGeoMat3;
-  LDir: TGeoVec3;
+  LDir: TIdVec3;
 begin
   // fast point case
   if (not Assigned(ATrm)) or ((ATrm.Bounds.Maxs.X - ATrm.Bounds.Mins.X <= 0) and

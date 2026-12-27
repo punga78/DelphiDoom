@@ -72,7 +72,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, DelphiDoom.Geometry.Types,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding,
   DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
   DelphiDoom.Collision.Model.Types, DelphiDoom.Collision.Model.Polygon, DelphiDoom.Collision.Model.Brush,
@@ -134,10 +134,10 @@ begin
       LSource.AddBox(Bounds3(LX * 200 + 0.5, LY * 200, 0, LX * 200 + 100, LY * 200 + 100.25, 100),
         FCatalog.FindMaterial('solid'));
   // and a loose polygon, to have polygons that are not part of a brush
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(-50, -50, 0), TGeoVec3.Make(-10, -50, 0), TGeoVec3.Make(-10, -10, 0),
-    TGeoVec3.Make(-50, -10, 0)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(-50, -50, 0), TIdVec3.Create(-10, -50, 0), TIdVec3.Create(-10, -10, 0),
+    TIdVec3.Create(-50, -10, 0)]);
   try
-    LSource.AddPolygon(LWinding, TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 0), FCatalog.FindMaterial('floor'));
+    LSource.AddPolygon(LWinding, TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 0), FCatalog.FindMaterial('floor'));
   finally
     LWinding.Free;
   end;
@@ -159,9 +159,9 @@ var
 begin
   LSource := TFakeGeometrySource.Create('tri');
   LRef := LSource;
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(8, 0, 0), TGeoVec3.Make(0, 8, 0)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(0, 0, 0), TIdVec3.Create(8, 0, 0), TIdVec3.Create(0, 8, 0)]);
   try
-    LSource.AddPolygon(LWinding, TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 0), FCatalog.FindMaterial('m'));
+    LSource.AddPolygon(LWinding, TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 0), FCatalog.FindMaterial('m'));
   finally
     LWinding.Free;
   end;
@@ -247,9 +247,9 @@ var
 begin
   LSource := TFakeGeometrySource.Create('floats');
   LRef := LSource;
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(0.5, 0, 0), TGeoVec3.Make(8.25, 0, 0), TGeoVec3.Make(0, 8.5, 0)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(0.5, 0, 0), TIdVec3.Create(8.25, 0, 0), TIdVec3.Create(0, 8.5, 0)]);
   try
-    LSource.AddPolygon(LWinding, TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), -12.5), FCatalog.FindMaterial('m'));
+    LSource.AddPolygon(LWinding, TGeoPlane.Make(TIdVec3.Create(0, 0, 1), -12.5), FCatalog.FindMaterial('m'));
   finally
     LWinding.Free;
   end;
@@ -419,8 +419,8 @@ var
   LResultB: TCollisionTrace;
   LTrm: TTraceModel;
   LIndex: Integer;
-  LStart: TGeoVec3;
-  LEnd: TGeoVec3;
+  LStart: TIdVec3;
+  LEnd: TIdVec3;
 begin
   LOriginal := TCollisionModel(BuildGrid(5));
   LManager := TCollisionFactory.CreateManager(FCatalog, nil);
@@ -437,12 +437,12 @@ begin
     LHandleB := LHandleA + 1;
     for LIndex := 0 to 59 do
     begin
-      LStart := TGeoVec3.Make(-150 + LIndex * 17, -100 + (LIndex mod 7) * 160, 50);
-      LEnd := TGeoVec3.Make(1100 - LIndex * 11, 900 - (LIndex mod 5) * 250, 30 + LIndex);
+      LStart := TIdVec3.Create(-150 + LIndex * 17, -100 + (LIndex mod 7) * 160, 50);
+      LEnd := TIdVec3.Create(1100 - LIndex * 11, 900 - (LIndex mod 5) * 250, 30 + LIndex);
       LManager.Translation(LResultA, LStart, LEnd, LTrm, TGeoMat3.Identity, CONTENTS_SOLID, LHandleA,
-        TGeoVec3.Origin, TGeoMat3.Identity);
+        TIdVec3.Create(0, 0, 0), TGeoMat3.Identity);
       LManager.Translation(LResultB, LStart, LEnd, LTrm, TGeoMat3.Identity, CONTENTS_SOLID, LHandleB,
-        TGeoVec3.Origin, TGeoMat3.Identity);
+        TIdVec3.Create(0, 0, 0), TGeoMat3.Identity);
       Assert.AreEqual(LResultA.Fraction, LResultB.Fraction, 1e-4, 'trace ' + IntToStr(LIndex));
       Assert.AreEqual(LResultA.C.Normal.X, LResultB.C.Normal.X, 1e-4);
     end;

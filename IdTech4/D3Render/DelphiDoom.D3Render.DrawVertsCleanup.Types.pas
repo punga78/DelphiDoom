@@ -15,7 +15,7 @@ unit DelphiDoom.D3Render.DrawVertsCleanup.Types;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>
@@ -31,11 +31,11 @@ type
   ///   two tangents (read only with <c>TD3SurfaceTangents.Keep</c>) and the colour (zero for a .proc, which has none)
   /// </summary>
   TD3SourceDrawVertex = record
-    Xyz: TGeoVec3;
+    Xyz: TIdVec3;
     S: Single;
     T: Single;
-    Normal: TGeoVec3;
-    Tangents: array[0..1] of TGeoVec3;
+    Normal: TIdVec3;
+    Tangents: array[0..1] of TIdVec3;
     Color: array[0..3] of Byte;
   end;
 

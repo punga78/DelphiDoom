@@ -162,8 +162,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Rotation,
-  DelphiDoom.MathCore.Float.Angles,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Geometry.TraceModel.Mass, DelphiDoom.Decl.ArticulatedFigure.Intf, DelphiDoom.Decl.Types,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.AF.JointResolver, DelphiDoom.D3Game.AF.Constraint, DelphiDoom.D3Game.AF.Constraint.BallAndSocket,
@@ -737,7 +736,7 @@ var
   LIndex: Integer;
   LBody: TD3AFBody;
   LTrace: TCollisionTrace;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
   LNormal: TIdVec3;
   LDepth: Single;
 begin

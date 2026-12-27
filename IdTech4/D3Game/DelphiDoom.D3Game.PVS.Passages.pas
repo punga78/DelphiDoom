@@ -39,13 +39,13 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Types;
 
 class function TD3PVSPassageBoundaries.Add(const ASource, APass: TGeoWinding; const AFlipClip: Boolean;
   var ABounds: TArray<TGeoPlane>; var ANumBounds: Integer; const AMaxBounds: Integer): Boolean;
 var
   LI, LJ, LK, LL: Integer;
-  LV1, LV2, LNormal: TGeoVec3;
+  LV1, LV2, LNormal: TIdVec3;
   LD, LDist: Single;
   LFlipTest, LFront: Boolean;
   LPlane: TGeoPlane;
@@ -63,9 +63,9 @@ begin
     begin
       LV2 := APass[LJ] - ASource[LI];
       LNormal := LV1.Cross(LV2);
-      if LNormal.NormalizeSelf < 0.01 then
+      if LNormal.Normalize < 0.01 then
         Continue;
-      LDist := LNormal.Dot(APass[LJ]);
+      LDist := LNormal * APass[LJ];
 
       // find out which side of the generated separating plane has the source portal
       LFlipTest := False;
@@ -74,7 +74,7 @@ begin
       begin
         if (LK <> LI) and (LK <> LL) then
         begin
-          LD := ASource[LK].Dot(LNormal) - LDist;
+          LD := (ASource[LK] * LNormal) - LDist;
           if LD < -ON_EPSILON then
           begin
             LFlipTest := False;
@@ -106,7 +106,7 @@ begin
       begin
         if LK <> LJ then
         begin
-          LD := APass[LK].Dot(LNormal) - LDist;
+          LD := (APass[LK] * LNormal) - LDist;
           if LD < -ON_EPSILON then
             Break
           else if LD > ON_EPSILON then

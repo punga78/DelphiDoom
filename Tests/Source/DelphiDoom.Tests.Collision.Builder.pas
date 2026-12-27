@@ -64,7 +64,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Vec3,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding,
   DelphiDoom.Logging.Intf, DelphiDoom.Logging.Types, DelphiDoom.Logging.Recorder,
   DelphiDoom.Logging.Factory, DelphiDoom.Collision.Types, DelphiDoom.Collision.Model,
@@ -189,16 +189,16 @@ var
   LRef: ICollisionGeometrySource;
   LModel: TCollisionModel;
   LIndex: Integer;
-  LMiddle: TGeoVec3;
-  LCenter: TGeoVec3;
-  LOut: TGeoVec3;
+  LMiddle: TIdVec3;
+  LCenter: TIdVec3;
+  LOut: TIdVec3;
 begin
   LSource := TFakeGeometrySource.Create('box');
   LRef := LSource;
   LSource.AddBox(Bounds3(-16, -16, -16, 16, 16, 16), FCatalog.FindMaterial('solid'));
   LModel := FBuilder.Build(LRef);
   try
-    LCenter := TGeoVec3.Origin;
+    LCenter := TIdVec3.Create(0, 0, 0);
     for LIndex := 1 to LModel.NumEdges - 1 do
     begin
       LMiddle := (LModel.Vertices[LModel.Edges[LIndex].VertexNum[0]].P +
@@ -206,7 +206,7 @@ begin
       LOut := LMiddle - LCenter;
       // perpendicular polygons: the normal is the sum of the two polygon normals, length sqrt(2)
       Assert.AreEqual(1.41421356, LModel.Edges[LIndex].Normal.Length, 1e-4);
-      Assert.IsTrue(LModel.Edges[LIndex].Normal.Dot(LOut) > 0, 'edge ' + IntToStr(LIndex));
+      Assert.IsTrue((LModel.Edges[LIndex].Normal * LOut) > 0, 'edge ' + IntToStr(LIndex));
     end;
   finally
     LModel.Free;
@@ -220,7 +220,7 @@ var
   LModel: TCollisionModel;
   LBrush: TCmBrush;
   LPolygon: TCmPolygon;
-  LCenter: TGeoVec3;
+  LCenter: TIdVec3;
   LIndex: Integer;
 begin
   LSource := TFakeGeometrySource.Create('box');
@@ -228,7 +228,7 @@ begin
   LSource.AddBox(Bounds3(10, 10, 10, 50, 50, 50), FCatalog.FindMaterial('solid'));
   LModel := FBuilder.Build(LRef);
   try
-    LCenter := TGeoVec3.Make(30, 30, 30);
+    LCenter := TIdVec3.Create(30, 30, 30);
     LBrush := LModel.TreeBrushes[0];
     Assert.AreEqual(6, LBrush.NumPlanes);
     for LIndex := 0 to 5 do
@@ -274,10 +274,10 @@ var
 begin
   LSource := TFakeGeometrySource.Create('snap');
   LRef := LSource;
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(0.004, 0, 0), TGeoVec3.Make(8.006, 0, 0.003),
-    TGeoVec3.Make(0, 8, 0)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(0.004, 0, 0), TIdVec3.Create(8.006, 0, 0.003),
+    TIdVec3.Create(0, 8, 0)]);
   try
-    LSource.AddPolygon(LWinding, TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 0), FCatalog.FindMaterial('solid'));
+    LSource.AddPolygon(LWinding, TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 0), FCatalog.FindMaterial('solid'));
   finally
     LWinding.Free;
   end;
@@ -306,17 +306,17 @@ begin
   LSource := TFakeGeometrySource.Create('fold');
   LRef := LSource;
   // two quads that meet along the edge x = 10: the first runs (10,0)->(10,10), the second back
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(10, 0, 0), TGeoVec3.Make(10, 10, 0),
-    TGeoVec3.Make(0, 10, 0)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(0, 0, 0), TIdVec3.Create(10, 0, 0), TIdVec3.Create(10, 10, 0),
+    TIdVec3.Create(0, 10, 0)]);
   try
-    LSource.AddPolygon(LWinding, TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 0), FCatalog.FindMaterial('solid'));
+    LSource.AddPolygon(LWinding, TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 0), FCatalog.FindMaterial('solid'));
   finally
     LWinding.Free;
   end;
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(10, 10, 0), TGeoVec3.Make(10, 0, 0), TGeoVec3.Make(10, 0, -10),
-    TGeoVec3.Make(10, 10, -10)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(10, 10, 0), TIdVec3.Create(10, 0, 0), TIdVec3.Create(10, 0, -10),
+    TIdVec3.Create(10, 10, -10)]);
   try
-    LSource.AddPolygon(LWinding, TGeoPlane.Make(TGeoVec3.Make(1, 0, 0), 10), FCatalog.FindMaterial('solid'));
+    LSource.AddPolygon(LWinding, TGeoPlane.Make(TIdVec3.Create(1, 0, 0), 10), FCatalog.FindMaterial('solid'));
   finally
     LWinding.Free;
   end;
@@ -353,9 +353,9 @@ begin
   FCatalog := LCatalog;
   LSource := TFakeGeometrySource.Create('two sided');
   LRef := LSource;
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(10, 0, 0), TGeoVec3.Make(10, 10, 0)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(0, 0, 0), TIdVec3.Create(10, 0, 0), TIdVec3.Create(10, 10, 0)]);
   try
-    LSource.AddPolygon(LWinding, TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 0), LCatalog.Define('glass', CONTENTS_SOLID, True));
+    LSource.AddPolygon(LWinding, TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 0), LCatalog.Define('glass', CONTENTS_SOLID, True));
   finally
     LWinding.Free;
   end;
@@ -386,9 +386,9 @@ begin
   LSource := TFakeGeometrySource.Create('degenerate');
   LRef := LSource;
   // two of three points are the same vertex: only one valid edge is left, fewer than 3
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(0.01, 0.01, 0), TGeoVec3.Make(10, 0, 0)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(0, 0, 0), TIdVec3.Create(0.01, 0.01, 0), TIdVec3.Create(10, 0, 0)]);
   try
-    LSource.AddPolygon(LWinding, TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 0), FCatalog.FindMaterial('solid'));
+    LSource.AddPolygon(LWinding, TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 0), FCatalog.FindMaterial('solid'));
   finally
     LWinding.Free;
   end;
@@ -416,9 +416,9 @@ begin
   try
     LSource := TFakeGeometrySource.Create('huge');
     LRef := LSource;
-    LWinding := TGeoWinding.CreateForPlane(TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 0));
+    LWinding := TGeoWinding.CreateForPlane(TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 0));
     try
-      LSource.AddPolygon(LWinding, TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 0), FCatalog.FindMaterial('solid'));
+      LSource.AddPolygon(LWinding, TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 0), FCatalog.FindMaterial('solid'));
     finally
       LWinding.Free;
     end;
@@ -536,9 +536,9 @@ begin
   // hand derived from CreatePolygon/GetEdge: vertices 0,1,2 in order, edges 1 (0-1), 2 (1-2), 3 (2-0)
   LSource := TFakeGeometrySource.Create('tri');
   LRef := LSource;
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(8, 0, 0), TGeoVec3.Make(0, 8, 0)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(0, 0, 0), TIdVec3.Create(8, 0, 0), TIdVec3.Create(0, 8, 0)]);
   try
-    LSource.AddPolygon(LWinding, TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 0), FCatalog.FindMaterial('m'));
+    LSource.AddPolygon(LWinding, TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 0), FCatalog.FindMaterial('m'));
   finally
     LWinding.Free;
   end;

@@ -111,7 +111,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.MathCore.Float.Angles,
-  DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.TraceModel,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Types;
 

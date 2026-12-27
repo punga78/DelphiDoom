@@ -96,7 +96,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MathCore.Float.Conversions,
+  System.SysUtils, DelphiDoom.Geometry.Bounds, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.MathCore.Float.BoundsRotation, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
 
 const
@@ -123,7 +123,7 @@ end;
 // results.c.normal = -results.c.normal; results.c.dist = -results.c.dist
 procedure NegateContact(var ATrace: TCollisionTrace);
 begin
-  ATrace.C.Normal := TGeoVec3.Make(-ATrace.C.Normal.X, -ATrace.C.Normal.Y, -ATrace.C.Normal.Z);
+  ATrace.C.Normal := TIdVec3.Create(-ATrace.C.Normal.X, -ATrace.C.Normal.Y, -ATrace.C.Normal.Z);
   ATrace.C.Dist := -ATrace.C.Dist;
 end;
 

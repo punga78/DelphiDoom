@@ -24,7 +24,7 @@ unit DelphiDoom.Geometry.Surface;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.DrawVert;
 
 type
@@ -127,7 +127,7 @@ type
     /// <summary>
     /// Moves every vertex position by ATranslation; normals and tangents are not changed.
     /// </summary>
-    procedure TranslateSelf(const ATranslation: TGeoVec3);
+    procedure TranslateSelf(const ATranslation: TIdVec3);
     /// <summary>
     /// Rotates positions, normals and both tangents of every vertex by ARotation (v * M convention).
     /// </summary>
@@ -163,9 +163,9 @@ type
     /// </summary>
     function PlaneSide(const APlane: TGeoPlane; AEpsilon: Single = 0.1): Integer;
     /// <summary>True when the segment meets a triangle (the back face flag is ignored, as in the original)</summary>
-    function LineIntersection(const AStart, AEnd: TGeoVec3; ABackFaceCull: Boolean = False): Boolean;
+    function LineIntersection(const AStart, AEnd: TIdVec3; ABackFaceCull: Boolean = False): Boolean;
     /// <summary>The intersection point is start + dir * scale; scale is 1e30 when nothing is hit</summary>
-    function RayIntersection(const AStart, ADir: TGeoVec3; out AScale: Single; ABackFaceCull: Boolean = False): Boolean;
+    function RayIntersection(const AStart, ADir: TIdVec3; out AScale: Single; ABackFaceCull: Boolean = False): Boolean;
   end;
 
 implementation
@@ -342,7 +342,7 @@ begin
   ASurface.FEdgeIndexes := LIntegers;
 end;
 
-procedure TGeoSurface.TranslateSelf(const ATranslation: TGeoVec3);
+procedure TGeoSurface.TranslateSelf(const ATranslation: TIdVec3);
 var
   LIndex: Integer;
 begin
@@ -531,7 +531,7 @@ begin
   if (LCounts[SIDE_FRONT] = 0) and (LCounts[SIDE_BACK] = 0) then
   begin
     LF := (FVerts[FIndexes[1]].Xyz - FVerts[FIndexes[0]].Xyz).Cross(
-      FVerts[FIndexes[0]].Xyz - FVerts[FIndexes[2]].Xyz).Dot(APlane.Normal);
+      FVerts[FIndexes[0]].Xyz - FVerts[FIndexes[2]].Xyz) * APlane.Normal;
     if TGeoMath.FloatSignBitSet(LF) <> 0 then
     begin
       ABack := Copy;
@@ -616,7 +616,7 @@ begin
         begin
           if ((LSides[LV0] and LSides[LV1] and LSides[LV2]) and SIDE_ON) <> 0 then
           begin
-            LF := (FVerts[LV1].Xyz - FVerts[LV0].Xyz).Cross(FVerts[LV0].Xyz - FVerts[LV2].Xyz).Dot(APlane.Normal);
+            LF := (FVerts[LV1].Xyz - FVerts[LV0].Xyz).Cross(FVerts[LV0].Xyz - FVerts[LV2].Xyz) * APlane.Normal;
             LS := Integer(TGeoMath.FloatSignBitSet(LF));
           end
           else
@@ -790,7 +790,7 @@ begin
   if (LCounts[SIDE_FRONT] = 0) and (LCounts[SIDE_BACK] = 0) then
   begin
     LF := (FVerts[FIndexes[1]].Xyz - FVerts[FIndexes[0]].Xyz).Cross(
-      FVerts[FIndexes[0]].Xyz - FVerts[FIndexes[2]].Xyz).Dot(APlane.Normal);
+      FVerts[FIndexes[0]].Xyz - FVerts[FIndexes[2]].Xyz) * APlane.Normal;
     if TGeoMath.FloatSignBitSet(LF) <> 0 then
     begin
       Clear;
@@ -855,7 +855,7 @@ begin
               if AKeepOn then
               begin
                 LF := (FVerts[LV1].Xyz - FVerts[LV0].Xyz).Cross(
-                  FVerts[LV0].Xyz - FVerts[LV2].Xyz).Dot(APlane.Normal);
+                  FVerts[LV0].Xyz - FVerts[LV2].Xyz) * APlane.Normal;
                 if TGeoMath.FloatSignBitSet(LF) = 0 then
                 begin
                   Emit(Update(LV0));
@@ -1103,7 +1103,7 @@ begin
   Result := PLANESIDE_ON;
 end;
 
-function TGeoSurface.LineIntersection(const AStart, AEnd: TGeoVec3; ABackFaceCull: Boolean): Boolean;
+function TGeoSurface.LineIntersection(const AStart, AEnd: TIdVec3; ABackFaceCull: Boolean): Boolean;
 var
   LScale: Single;
 begin
@@ -1111,7 +1111,7 @@ begin
   Result := (LScale >= 0) and (LScale <= 1);
 end;
 
-function TGeoSurface.RayIntersection(const AStart, ADir: TGeoVec3; out AScale: Single;
+function TGeoSurface.RayIntersection(const AStart, ADir: TIdVec3; out AScale: Single;
   ABackFaceCull: Boolean): Boolean;
 var
   LIndex, LI0, LI1, LI2, LS0, LS1, LS2: Integer;

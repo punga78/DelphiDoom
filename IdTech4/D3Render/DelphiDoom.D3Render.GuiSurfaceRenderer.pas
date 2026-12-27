@@ -67,7 +67,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.GuiSurfaceAxis;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.GuiSurfaceAxis;
 
 { TD3GuiSurfaceRenderer }
 
@@ -83,7 +83,7 @@ function TD3GuiSurfaceRenderer.Render(const AGui: ID3RenderGui; const AVerts: ar
   const AIndexes: array of Integer; const ASurfaceModelMatrix, AWorldModelView: TD3Matrix4;
   const AWeaponDepthHack: Boolean; const ATime: Integer): TArray<TD3GuiEmittedSurface>;
 var
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
   LAxis: TD3GuiTextureAxis;
   LModelMatrix: TD3Matrix4;
 begin
@@ -94,7 +94,7 @@ begin
   Inc(FGuiSurfaces);
 
   // create the new matrix to draw on this surface
-  LOrigin := TGeoVec3.Make(0, 0, 0);
+  LOrigin := TIdVec3.Create(0, 0, 0);
   TD3GuiSurfaceAxis.SurfaceToTextureAxis(AVerts, AIndexes, LOrigin, LAxis);
   LModelMatrix := TD3GuiSurfaceAxis.GuiModelMatrix(LOrigin, LAxis, ASurfaceModelMatrix);
 

@@ -788,8 +788,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.TraceModel, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Push,
   DelphiDoom.D3Game.GamePush.Intf, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.D3Game.EntityGuis.Intf;
 

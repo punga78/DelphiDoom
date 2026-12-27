@@ -44,7 +44,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3;
 
 const
   CTolerance = 1e-5;
@@ -98,9 +98,9 @@ end;
 
 procedure TTestGeometryMat3.RotationAboutZDiNovantaGradiDovrebbePortareXInY;
 var
-  LResult: TGeoVec3;
+  LResult: TIdVec3;
 begin
-  LResult := TGeoVec3.Make(1, 0, 0) * TGeoMat3.RotationAboutZ(90);
+  LResult := TIdVec3.Create(1, 0, 0) * TGeoMat3.RotationAboutZ(90);
   Assert.AreEqual(0, LResult.X, CTolerance);
   Assert.AreEqual(1, LResult.Y, CTolerance);
   Assert.AreEqual(0, LResult.Z, CTolerance);
@@ -123,14 +123,14 @@ end;
 
 procedure TTestGeometryMat3.VettorePerMatriceDovrebbeUsareLeRigheComeImmaginiDegliAssi;
 var
-  LResult: TGeoVec3;
+  LResult: TIdVec3;
 begin
   // v * M = riga0 * x + riga1 * y + riga2 * z
-  LResult := TGeoVec3.Make(1, 10, 100) * TGeoMat3.Make(1, 0, 0, 0, 2, 0, 0, 0, 3);
+  LResult := TIdVec3.Create(1, 10, 100) * TGeoMat3.Make(1, 0, 0, 0, 2, 0, 0, 0, 3);
   Assert.AreEqual<Single>(1, LResult.X);
   Assert.AreEqual<Single>(20, LResult.Y);
   Assert.AreEqual<Single>(300, LResult.Z);
-  LResult := TGeoVec3.Make(1, 0, 0) * TGeoMat3.Make(1, 2, 3, 4, 5, 6, 7, 8, 9);
+  LResult := TIdVec3.Create(1, 0, 0) * TGeoMat3.Make(1, 2, 3, 4, 5, 6, 7, 8, 9);
   Assert.AreEqual<Single>(1, LResult.X);
   Assert.AreEqual<Single>(2, LResult.Y);
   Assert.AreEqual<Single>(3, LResult.Z);

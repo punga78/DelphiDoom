@@ -120,7 +120,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.IOUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Scanner.IdCNumbers, DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.MapFile.Aas.Factory,
   DelphiDoom.Aas.D3.Factory, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.PhysicsStatic,
   DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.AttackPosition, DelphiDoom.D3Game.AI.Missile,

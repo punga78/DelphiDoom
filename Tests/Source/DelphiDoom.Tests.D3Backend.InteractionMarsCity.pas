@@ -58,7 +58,7 @@ uses
   DelphiDoom.Clock.ManualClock,
   DelphiDoom.Wad.Fs.Disk,
   DelphiDoom.Wad.Fs.DiskWriter,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Mat3,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.ScreenRect,
@@ -226,7 +226,7 @@ var
   LScenes: ID3RenderScenes;
   LDefs: ID3RenderDefs;
   LPlayer: TD3Entity;
-  LEye: TGeoVec3;
+  LEye: TIdVec3;
   LYaw, LSin, LCos: Single;
   LView: TD3RenderView;
   LScene: TD3SceneResult;
@@ -294,7 +294,7 @@ begin
     Assert.IsTrue(Supports(LEngine.Game.Game.RenderWorld, ID3RenderDefs, LDefs));
     LPlayer := LEngine.Game.Game.GetLocalPlayer;
     Assert.IsNotNull(LPlayer, 'player');
-    LEye := TGeoVec3.Make(LPlayer.GetPhysics.GetOrigin.X, LPlayer.GetPhysics.GetOrigin.Y,
+    LEye := TIdVec3.Create(LPlayer.GetPhysics.GetOrigin.X, LPlayer.GetPhysics.GetOrigin.Y,
       LPlayer.GetPhysics.GetOrigin.Z + EYE_HEIGHT);
 
     // the light loop on the recording device, with the production shadows and interactions

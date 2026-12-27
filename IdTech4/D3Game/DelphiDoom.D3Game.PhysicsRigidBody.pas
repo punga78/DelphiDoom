@@ -291,7 +291,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3,
+  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.TraceModel.Mass, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.PushClip;
 
@@ -804,7 +804,7 @@ var
   LPoint: TIdVec3;
   LInverseWorldInertia: TIdMat3;
   LWinding: TGeoWinding;
-  LGravityNormal: TGeoVec3;
+  LGravityNormal: TIdVec3;
 begin
   if FCurrent.AtRest >= 0 then
     Exit(True);

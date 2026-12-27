@@ -123,7 +123,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert,
+  System.SysUtils, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.Tests.D3Game.MissileScenario;
 
 const
@@ -178,7 +178,7 @@ begin
   FWeaponDef := TIdDict.Create;
   FPlayerArgs := TIdDict.Create;
   FInventory := TD3Inventory.Create(nil, FPlayerArgs);
-  FOwnerBounds := TGeoBounds.Make(TGeoVec3.Origin, TGeoVec3.Origin);
+  FOwnerBounds := TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0));
   FProjectileBounds := FOwnerBounds;
   FProjectileAxis := TIdMat3.Identity;
   FFractions := TList<Single>.Create;

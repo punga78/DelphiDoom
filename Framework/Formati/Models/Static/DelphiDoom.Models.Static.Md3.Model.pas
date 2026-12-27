@@ -66,7 +66,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Models.Static.Types,
   DelphiDoom.Models.Static.Triangles,
   DelphiDoom.Models.Static.Model;
@@ -129,8 +129,8 @@ end;
 function TMd3ModelData.Bounds: TGeoBounds;
 begin
   Result := TGeoBounds.Cleared;
-  Result.AddPoint(TGeoVec3.Make(FData.Frames[0].BoundsMin.X, FData.Frames[0].BoundsMin.Y, FData.Frames[0].BoundsMin.Z));
-  Result.AddPoint(TGeoVec3.Make(FData.Frames[0].BoundsMax.X, FData.Frames[0].BoundsMax.Y, FData.Frames[0].BoundsMax.Z));
+  Result.AddPoint(TIdVec3.Create(FData.Frames[0].BoundsMin.X, FData.Frames[0].BoundsMin.Y, FData.Frames[0].BoundsMin.Z));
+  Result.AddPoint(TIdVec3.Create(FData.Frames[0].BoundsMax.X, FData.Frames[0].BoundsMax.Y, FData.Frames[0].BoundsMax.Z));
 end;
 
 function TMd3ModelData.Instantiate(const AFrame, AOldFrame: Integer; const ABackLerp: Single): IStaticModel;

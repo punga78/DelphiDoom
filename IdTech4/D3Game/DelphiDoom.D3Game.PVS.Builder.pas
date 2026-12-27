@@ -107,7 +107,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Types, DelphiDoom.D3Render.Types, DelphiDoom.D3Game.PVS.Passages;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Types, DelphiDoom.D3Render.Types, DelphiDoom.D3Game.PVS.Passages;
 
 const
   MAX_PASSAGE_BOUNDS = 128;

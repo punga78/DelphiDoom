@@ -15,23 +15,23 @@ unit DelphiDoom.Geometry.TexturedPoint;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>A point of a winding with its texture coordinates (idVec5)</summary>
   TGeoTexturedPoint = record
-    Xyz: TGeoVec3;
+    Xyz: TIdVec3;
     S: Single;
     T: Single;
     /// <summary>A point with the texture coordinates</summary>
-    class function Make(const AXyz: TGeoVec3; const ASCoord, ATCoord: Single): TGeoTexturedPoint; static;
+    class function Make(const AXyz: TIdVec3; const ASCoord, ATCoord: Single): TGeoTexturedPoint; static;
   end;
 
 implementation
 
 { TGeoTexturedPoint }
 
-class function TGeoTexturedPoint.Make(const AXyz: TGeoVec3; const ASCoord, ATCoord: Single): TGeoTexturedPoint;
+class function TGeoTexturedPoint.Make(const AXyz: TIdVec3; const ASCoord, ATCoord: Single): TGeoTexturedPoint;
 begin
   Result.Xyz := AXyz;
   Result.S := ASCoord;

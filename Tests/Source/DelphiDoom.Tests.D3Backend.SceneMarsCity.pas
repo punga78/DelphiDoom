@@ -33,7 +33,7 @@ uses
   System.Classes,
   DUnitX.TestFramework,
   DelphiDoom.D3Render.Types,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Render.Defs.Intf,
   DelphiDoom.D3Render.Scenes.Intf,
   DelphiDoom.D3Backend.View.Types;
@@ -51,7 +51,7 @@ type
     class function CompareSpaceLines(const AExpected, AActual: TStrings): Integer; static;
     class procedure DumpProcVertexes(const AScenes: ID3RenderScenes; const ALines: TStrings); static;
     class procedure RunShaderPasses(const AEngine: TObject; const AScenes: ID3RenderScenes; const ADefs: ID3RenderDefs;
-      const AEye: TGeoVec3); static;
+      const AEye: TIdVec3); static;
   public
     /// <summary>
     ///   The views of the start of mars_city1 with entities and lights, from the adapter to the backend, and the
@@ -170,7 +170,7 @@ begin
   Result := TTestD3BackendScenarioWriter.MatrixText(AMatrix);
 end;
 
-function AxisText(const AOrigin: TGeoVec3; const AAxis: TGeoMat3): string;
+function AxisText(const AOrigin: TIdVec3; const AAxis: TGeoMat3): string;
 var
   LRow: Integer;
 begin
@@ -425,7 +425,7 @@ begin
 end;
 
 class procedure TTestD3BackendSceneMarsCity.RunShaderPasses(const AEngine: TObject; const AScenes: ID3RenderScenes;
-  const ADefs: ID3RenderDefs; const AEye: TGeoVec3);
+  const ADefs: ID3RenderDefs; const AEye: TIdVec3);
 var
   LEngine: TD3Engine;
   LRecorder: TTestD3BackendRecorder;
@@ -451,8 +451,8 @@ var
   LWriter: TTestD3BackendScenarioWriter;
   LRunner: TTestD3BackendScenario;
   LStep, LIndex, LSkies, LPostProcess, LCopies, LFogLights, LFogSurfaces: Integer;
-  LEyes: array[0..2] of TGeoVec3;
-  LEye: TGeoVec3;
+  LEyes: array[0..2] of TIdVec3;
+  LEye: TIdVec3;
   LYaw, LSin, LCos: Single;
   LView: TD3RenderView;
   LScene: TD3SceneResult;
@@ -515,8 +515,8 @@ begin
     LFogLights := 0;
     LFogSurfaces := 0;
     LEyes[0] := AEye;
-    LEyes[1] := TGeoVec3.Make(FOG_EYE_X, FOG_EYE_Y - FOG_EYE_DISTANCE, FOG_EYE_Z);
-    LEyes[2] := TGeoVec3.Make(FOG_EYE_X, FOG_EYE_Y, FOG_EYE_Z);
+    LEyes[1] := TIdVec3.Create(FOG_EYE_X, FOG_EYE_Y - FOG_EYE_DISTANCE, FOG_EYE_Z);
+    LEyes[2] := TIdVec3.Create(FOG_EYE_X, FOG_EYE_Y, FOG_EYE_Z);
     LAdapter.BeginFrame;
     for LStep := 0 to NUM_VIEWS + 2 * FOG_VIEWS - 1 do
     begin
@@ -644,7 +644,7 @@ var
   LScenes: ID3RenderScenes;
   LDefs: ID3RenderDefs;
   LPlayer: TD3Entity;
-  LEye: TGeoVec3;
+  LEye: TIdVec3;
   LYaw, LSin, LCos: Single;
   LView: TD3RenderView;
   LScene: TD3SceneResult;
@@ -721,7 +721,7 @@ begin
     Assert.IsTrue(Supports(LEngine.Game.Game.RenderWorld, ID3RenderDefs, LDefs));
     LPlayer := LEngine.Game.Game.GetLocalPlayer;
     Assert.IsNotNull(LPlayer, 'player');
-    LEye := TGeoVec3.Make(LPlayer.GetPhysics.GetOrigin.X, LPlayer.GetPhysics.GetOrigin.Y,
+    LEye := TIdVec3.Create(LPlayer.GetPhysics.GetOrigin.X, LPlayer.GetPhysics.GetOrigin.Y,
       LPlayer.GetPhysics.GetOrigin.Z + EYE_HEIGHT);
 
     // the backend on the recording device, as the scenario runner makes it

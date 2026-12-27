@@ -25,7 +25,6 @@ uses
   DelphiDoom.Logging.Factory in '..\Framework\Base\Logging\DelphiDoom.Logging.Factory.pas',
   DelphiDoom.Geometry.Types in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Types.pas',
   DelphiDoom.Geometry.FloatMath in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.FloatMath.pas',
-  DelphiDoom.Geometry.Vec3 in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Vec3.pas',
   DelphiDoom.Geometry.Mat3 in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Mat3.pas',
   DelphiDoom.Geometry.Plane in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Plane.pas',
   DelphiDoom.Geometry.Sphere in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Sphere.pas',

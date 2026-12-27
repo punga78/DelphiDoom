@@ -25,7 +25,7 @@ unit DelphiDoom.D3Game.Clip;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
   DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.ClipRenderModels.Intf,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.MathCore.Float.Rotation,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClipModel;
@@ -70,15 +70,15 @@ type
     FTouchCount: Integer;
     FCollisionModels: ID3CollisionModels;
     FRenderModels: ID3ClipRenderModels;
-    procedure TraceRenderModel(var ATrace: TCollisionTrace; const AStart, AEnd: TGeoVec3; const ARadius: Single;
+    procedure TraceRenderModel(var ATrace: TCollisionTrace; const AStart, AEnd: TIdVec3; const ARadius: Single;
       const AAxis: TGeoMat3; const ATouch: TD3ClipModel);
     class function TraceRadius(const ATrm: TTraceModel): Single; static;
     function CreateClipSectors(const ADepth: Integer; const ABounds: TGeoBounds;
-      var AMaxSector: TGeoVec3): TD3ClipSector;
+      var AMaxSector: TIdVec3): TD3ClipSector;
     procedure ClipModelsTouchingBoundsRecursive(const ANode: TD3ClipSector; const ABounds: TGeoBounds;
       const AContentMask: Integer; const AList: TList<TD3ClipModel>; const AMaxCount: Integer);
     function TestHugeTranslation(var AResults: TCollisionTrace; const AModel: TD3ClipModel;
-      const AStart, AEnd: TGeoVec3; const ATrmAxis: TGeoMat3): Boolean;
+      const AStart, AEnd: TIdVec3; const ATrmAxis: TGeoMat3): Boolean;
     function EntityNumber(const AEntity: TObject): Integer;
     function IsWorldPass(const APassEntity: TObject): Boolean;
     function GetRoot: TD3ClipSector;
@@ -103,49 +103,49 @@ type
     /// <summary>idClipModel::Link( clp )</summary>
     procedure Link(const AModel: TD3ClipModel); overload;
     /// <summary>idClipModel::Link( clp, ent, id, origin, axis )</summary>
-    procedure Link(const AModel: TD3ClipModel; const AEntity: TObject; const AId: Integer; const AOrigin: TGeoVec3;
+    procedure Link(const AModel: TD3ClipModel; const AEntity: TObject; const AId: Integer; const AOrigin: TIdVec3;
       const AAxis: TGeoMat3); overload;
     /// <summary>idClip::Translation: true if something was hit</summary>
-    function Translation(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3; const AModel: TD3ClipModel;
+    function Translation(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3; const AModel: TD3ClipModel;
       const ATrmAxis: TGeoMat3; const AContentMask: Integer; const APassEntity: TObject): Boolean;
     /// <summary>idClip::Rotation</summary>
-    function Rotation(var AResults: TCollisionTrace; const AStart: TGeoVec3; const ARotation: TIdRotation;
+    function Rotation(var AResults: TCollisionTrace; const AStart: TIdVec3; const ARotation: TIdRotation;
       const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3; const AContentMask: Integer;
       const APassEntity: TObject): Boolean;
     /// <summary>idClip::Motion</summary>
-    function Motion(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3; const ARotation: TIdRotation;
+    function Motion(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3; const ARotation: TIdRotation;
       const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3; const AContentMask: Integer;
       const APassEntity: TObject): Boolean;
     /// <summary>idClip::Contents</summary>
-    function Contents(const AStart: TGeoVec3; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
+    function Contents(const AStart: TIdVec3; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
       const AContentMask: Integer; const APassEntity: TObject): Integer;
     /// <summary>idClip::TracePoint</summary>
-    function TracePoint(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3; const AContentMask: Integer;
+    function TracePoint(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3; const AContentMask: Integer;
       const APassEntity: TObject): Boolean;
     /// <summary>idClip::TraceBounds</summary>
-    function TraceBounds(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3; const ABounds: TGeoBounds;
+    function TraceBounds(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3; const ABounds: TGeoBounds;
       const AContentMask: Integer; const APassEntity: TObject): Boolean;
     /// <summary>idClip::TranslationModel</summary>
-    procedure TranslationModel(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3;
+    procedure TranslationModel(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3;
       const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3; const AContentMask: Integer; const AHandle: Integer;
-      const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3);
+      const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3);
     /// <summary>idClip::RotationModel</summary>
-    procedure RotationModel(var AResults: TCollisionTrace; const AStart: TGeoVec3; const ARotation: TIdRotation;
+    procedure RotationModel(var AResults: TCollisionTrace; const AStart: TIdVec3; const ARotation: TIdRotation;
       const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3; const AContentMask: Integer; const AHandle: Integer;
-      const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3);
+      const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3);
     /// <summary>idClip::ContentsModel</summary>
-    function ContentsModel(const AStart: TGeoVec3; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
-      const AContentMask: Integer; const AHandle: Integer; const AModelOrigin: TGeoVec3;
+    function ContentsModel(const AStart: TIdVec3; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
+      const AContentMask: Integer; const AHandle: Integer; const AModelOrigin: TIdVec3;
       const AModelAxis: TGeoMat3): Integer;
     /// <summary>
     ///   idClip::Contacts: the contacts of a clip model (a trace model) moved <c>ADepth</c> along <c>ADir</c>, with the
     ///   world first and then the clip models. <c>AContacts</c> is emptied; the result is their number
     /// </summary>
     function Contacts(const AContacts: TList<TContactInfo>; const AMaxContacts: Integer;
-      const AStart, ADir: TGeoVec3; const ADepth: Single; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
+      const AStart, ADir: TIdVec3; const ADepth: Single; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
       const AContentMask: Integer; const APassEntity: TObject): Integer;
     /// <summary>idClip::TranslationEntities: against the clip models only, not the world</summary>
-    procedure TranslationEntities(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3;
+    procedure TranslationEntities(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3;
       const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3; const AContentMask: Integer;
       const APassEntity: TObject);
     /// <summary>
@@ -188,7 +188,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.BoundsRotation, DelphiDoom.D3Game.Types,
+  DelphiDoom.MathCore.Float.BoundsRotation, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Errors, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.JointClipIds;
 
 const
@@ -237,10 +237,10 @@ begin
 end;
 
 function TD3Clip.CreateClipSectors(const ADepth: Integer; const ABounds: TGeoBounds;
-  var AMaxSector: TGeoVec3): TD3ClipSector;
+  var AMaxSector: TIdVec3): TD3ClipSector;
 var
   LIndex: Integer;
-  LSize: TGeoVec3;
+  LSize: TIdVec3;
   LFront: TGeoBounds;
   LBack: TGeoBounds;
 begin
@@ -280,12 +280,12 @@ end;
 procedure TD3Clip.Init;
 var
   LHandle: Integer;
-  LSize: TGeoVec3;
-  LMaxSector: TGeoVec3;
+  LSize: TIdVec3;
+  LMaxSector: TIdVec3;
   LBounds: TGeoBounds;
   LTrm: TTraceModel;
 begin
-  LMaxSector := TGeoVec3.Origin;
+  LMaxSector := TIdVec3.Create(0, 0, 0);
   ReleaseSectors;
   FTouchCount := -1;
   // get world map bounds
@@ -304,7 +304,7 @@ begin
   end;
 
   // initialize a default clip model
-  LBounds := TGeoBounds.Make(TGeoVec3.Origin, TGeoVec3.Origin).Expand(8);
+  LBounds := TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0)).Expand(8);
   LTrm := TTraceModel.CreateBox(LBounds);
   try
     FDefaultClipModel.LoadModel(LTrm);
@@ -338,7 +338,7 @@ begin
 end;
 
 procedure TD3Clip.Link(const AModel: TD3ClipModel; const AEntity: TObject; const AId: Integer;
-  const AOrigin: TGeoVec3; const AAxis: TGeoMat3);
+  const AOrigin: TIdVec3; const AAxis: TGeoMat3);
 begin
   AModel.Link(GetRoot, AEntity, AId, AOrigin, AAxis);
 end;
@@ -414,7 +414,7 @@ function TD3Clip.ClipModelsTouchingBounds(const ABounds: TGeoBounds; const ACont
   const AList: TList<TD3ClipModel>; const AMaxCount: Integer): Integer;
 var
   LParms: TGeoBounds;
-  LEpsilon: TGeoVec3;
+  LEpsilon: TIdVec3;
 begin
   AList.Clear;
   if (ABounds.Mins[0] > ABounds.Maxs[0]) or (ABounds.Mins[1] > ABounds.Maxs[1]) or
@@ -425,7 +425,7 @@ begin
     Exit;
   end;
 
-  LEpsilon := TGeoVec3.Make(CM_BOX_EPSILON, CM_BOX_EPSILON, CM_BOX_EPSILON);
+  LEpsilon := TIdVec3.Create(CM_BOX_EPSILON, CM_BOX_EPSILON, CM_BOX_EPSILON);
   LParms.Mins := ABounds.Mins - LEpsilon;
   LParms.Maxs := ABounds.Maxs + LEpsilon;
 
@@ -500,7 +500,7 @@ begin
     Result := 0.0;
 end;
 
-procedure TD3Clip.TraceRenderModel(var ATrace: TCollisionTrace; const AStart, AEnd: TGeoVec3; const ARadius: Single;
+procedure TD3Clip.TraceRenderModel(var ATrace: TCollisionTrace; const AStart, AEnd: TIdVec3; const ARadius: Single;
   const AAxis: TGeoMat3; const ATouch: TD3ClipModel);
 var
   LHit: TD3RenderModelHit;
@@ -518,7 +518,7 @@ begin
     ATrace.EndAxis := AAxis;
     ATrace.EndPos := LHit.Point;
     ATrace.C.Normal := LHit.Normal;
-    ATrace.C.Dist := LHit.Point.Dot(LHit.Normal);
+    ATrace.C.Dist := LHit.Point * LHit.Normal;
     ATrace.C.Point := LHit.Point;
     ATrace.C.ContactType := ctTrmVertex;
     ATrace.C.ModelFeature := 0;
@@ -547,9 +547,9 @@ begin
 end;
 
 function TD3Clip.TestHugeTranslation(var AResults: TCollisionTrace; const AModel: TD3ClipModel;
-  const AStart, AEnd: TGeoVec3; const ATrmAxis: TGeoMat3): Boolean;
+  const AStart, AEnd: TIdVec3; const ATrmAxis: TGeoMat3): Boolean;
 var
-  LDelta: TGeoVec3;
+  LDelta: TIdVec3;
 begin
   Result := False;
   if not Assigned(AModel) then
@@ -575,7 +575,7 @@ begin
   end;
 end;
 
-procedure TD3Clip.TranslationEntities(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3;
+procedure TD3Clip.TranslationEntities(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3;
   const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3; const AContentMask: Integer;
   const APassEntity: TObject);
 var
@@ -631,7 +631,7 @@ begin
   end;
 end;
 
-function TD3Clip.Translation(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3;
+function TD3Clip.Translation(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3;
   const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3; const AContentMask: Integer;
   const APassEntity: TObject): Boolean;
 var
@@ -655,7 +655,7 @@ begin
   if not IsWorldPass(APassEntity) then
   begin
     // test world
-    FManager.Translation(AResults, AStart, AEnd, LTrm, ATrmAxis, AContentMask, 0, TGeoVec3.Origin,
+    FManager.Translation(AResults, AStart, AEnd, LTrm, ATrmAxis, AContentMask, 0, TIdVec3.Create(0, 0, 0),
       TGeoMat3.Identity);
     if AResults.Fraction <> 1.0 then
       AResults.C.EntityNum := D3_ENTITYNUM_WORLD
@@ -712,7 +712,7 @@ begin
 end;
 
 function TD3Clip.Contacts(const AContacts: TList<TContactInfo>; const AMaxContacts: Integer;
-  const AStart, ADir: TGeoVec3; const ADepth: Single; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
+  const AStart, ADir: TIdVec3; const ADepth: Single; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
   const AContentMask: Integer; const APassEntity: TObject): Integer;
 var
   LIndex: Integer;
@@ -731,7 +731,7 @@ begin
     // test world
     if not IsWorldPass(APassEntity) then
     begin
-      FManager.Contacts(LFound, AMaxContacts, AStart, ADir, ADepth, LTrm, ATrmAxis, AContentMask, 0, TGeoVec3.Origin,
+      FManager.Contacts(LFound, AMaxContacts, AStart, ADir, ADepth, LTrm, ATrmAxis, AContentMask, 0, TIdVec3.Create(0, 0, 0),
         TGeoMat3.Identity);
       for LContact := 0 to LFound.Count - 1 do
       begin
@@ -789,7 +789,7 @@ begin
   end;
 end;
 
-function TD3Clip.Rotation(var AResults: TCollisionTrace; const AStart: TGeoVec3; const ARotation: TIdRotation;
+function TD3Clip.Rotation(var AResults: TCollisionTrace; const AStart: TIdVec3; const ARotation: TIdRotation;
   const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3; const AContentMask: Integer;
   const APassEntity: TObject): Boolean;
 var
@@ -807,7 +807,7 @@ begin
   if not IsWorldPass(APassEntity) then
   begin
     // test world
-    FManager.Rotation(AResults, AStart, LRotation, LTrm, ATrmAxis, AContentMask, 0, TGeoVec3.Origin,
+    FManager.Rotation(AResults, AStart, LRotation, LTrm, ATrmAxis, AContentMask, 0, TIdVec3.Create(0, 0, 0),
       TGeoMat3.Identity);
     if AResults.Fraction <> 1.0 then
       AResults.C.EntityNum := D3_ENTITYNUM_WORLD
@@ -864,7 +864,7 @@ begin
   Result := AResults.Fraction < 1.0;
 end;
 
-function TD3Clip.Motion(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3; const ARotation: TIdRotation;
+function TD3Clip.Motion(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3; const ARotation: TIdRotation;
   const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3; const AContentMask: Integer;
   const APassEntity: TObject): Boolean;
 var
@@ -872,8 +872,8 @@ var
   LNum: Integer;
   LTouch: TD3ClipModel;
   LList: TList<TD3ClipModel>;
-  LDir: TGeoVec3;
-  LEndPosition: TGeoVec3;
+  LDir: TIdVec3;
+  LEndPosition: TIdVec3;
   LTraceBounds: TGeoBounds;
   LTranslational: TCollisionTrace;
   LRotational: TCollisionTrace;
@@ -881,7 +881,7 @@ var
   LRotation: TIdRotation;
   LEndRotation: TIdRotation;
   LTrm: TTraceModel;
-  LVector: TGeoVec3;
+  LVector: TIdVec3;
 begin
   LRotation := ARotation;
   if TestHugeTranslation(AResults, AModel, AStart, AEnd, ATrmAxis) then
@@ -890,8 +890,8 @@ begin
     Exit;
   end;
 
-  LVector := TGeoVec3.Make(LRotation.Vector.X, LRotation.Vector.Y, LRotation.Vector.Z);
-  if Assigned(AModel) and (LRotation.Angle <> 0.0) and not LVector.Compare(TGeoVec3.Origin) then
+  LVector := TIdVec3.Create(LRotation.Vector.X, LRotation.Vector.Y, LRotation.Vector.Z);
+  if Assigned(AModel) and (LRotation.Angle <> 0.0) and not LVector.Compare(TIdVec3.Create(0, 0, 0)) then
   begin
     // if no translation
     if AStart.Compare(AEnd) then
@@ -922,7 +922,7 @@ begin
   if not IsWorldPass(APassEntity) then
   begin
     // translational collision with world
-    FManager.Translation(LTranslational, AStart, AEnd, LTrm, ATrmAxis, AContentMask, 0, TGeoVec3.Origin,
+    FManager.Translation(LTranslational, AStart, AEnd, LTrm, ATrmAxis, AContentMask, 0, TIdVec3.Create(0, 0, 0),
       TGeoMat3.Identity);
     if LTranslational.Fraction <> 1.0 then
       LTranslational.C.EntityNum := D3_ENTITYNUM_WORLD
@@ -984,7 +984,7 @@ begin
     begin
       // rotational collision with world
       FManager.Rotation(LRotational, LEndPosition, LEndRotation, LTrm, ATrmAxis, AContentMask, 0,
-        TGeoVec3.Origin, TGeoMat3.Identity);
+        TIdVec3.Create(0, 0, 0), TGeoMat3.Identity);
       if LRotational.Fraction <> 1.0 then
         LRotational.C.EntityNum := D3_ENTITYNUM_WORLD
       else
@@ -1049,7 +1049,7 @@ begin
   Result := (LTranslational.Fraction < 1.0) or (LRotational.Fraction < 1.0);
 end;
 
-function TD3Clip.Contents(const AStart: TGeoVec3; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
+function TD3Clip.Contents(const AStart: TIdVec3; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
   const AContentMask: Integer; const APassEntity: TObject): Integer;
 var
   LIndex: Integer;
@@ -1062,7 +1062,7 @@ begin
 
   if not IsWorldPass(APassEntity) then
     // test world
-    Result := FManager.Contents(AStart, LTrm, ATrmAxis, AContentMask, 0, TGeoVec3.Origin, TGeoMat3.Identity)
+    Result := FManager.Contents(AStart, LTrm, ATrmAxis, AContentMask, 0, TIdVec3.Create(0, 0, 0), TGeoMat3.Identity)
   else
     Result := 0;
 
@@ -1108,14 +1108,14 @@ begin
   end;
 end;
 
-function TD3Clip.TracePoint(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3;
+function TD3Clip.TracePoint(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3;
   const AContentMask: Integer; const APassEntity: TObject): Boolean;
 begin
   Translation(AResults, AStart, AEnd, nil, TGeoMat3.Identity, AContentMask, APassEntity);
   Result := AResults.Fraction < 1.0;
 end;
 
-function TD3Clip.TraceBounds(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3;
+function TD3Clip.TraceBounds(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3;
   const ABounds: TGeoBounds; const AContentMask: Integer; const APassEntity: TObject): Boolean;
 var
   LTrm: TTraceModel;
@@ -1130,24 +1130,24 @@ begin
   Result := AResults.Fraction < 1.0;
 end;
 
-procedure TD3Clip.TranslationModel(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3;
+procedure TD3Clip.TranslationModel(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3;
   const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3; const AContentMask: Integer; const AHandle: Integer;
-  const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3);
+  const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3);
 begin
   FManager.Translation(AResults, AStart, AEnd, TraceModelFor(AModel), ATrmAxis, AContentMask, AHandle,
     AModelOrigin, AModelAxis);
 end;
 
-procedure TD3Clip.RotationModel(var AResults: TCollisionTrace; const AStart: TGeoVec3;
+procedure TD3Clip.RotationModel(var AResults: TCollisionTrace; const AStart: TIdVec3;
   const ARotation: TIdRotation; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3; const AContentMask: Integer;
-  const AHandle: Integer; const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3);
+  const AHandle: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3);
 begin
   FManager.Rotation(AResults, AStart, ARotation, TraceModelFor(AModel), ATrmAxis, AContentMask, AHandle,
     AModelOrigin, AModelAxis);
 end;
 
-function TD3Clip.ContentsModel(const AStart: TGeoVec3; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
-  const AContentMask: Integer; const AHandle: Integer; const AModelOrigin: TGeoVec3;
+function TD3Clip.ContentsModel(const AStart: TIdVec3; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
+  const AContentMask: Integer; const AHandle: Integer; const AModelOrigin: TIdVec3;
   const AModelAxis: TGeoMat3): Integer;
 begin
   Result := FManager.Contents(AStart, TraceModelFor(AModel), ATrmAxis, AContentMask, AHandle, AModelOrigin,

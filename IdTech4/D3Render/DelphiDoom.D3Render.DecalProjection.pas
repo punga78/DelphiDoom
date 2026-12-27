@@ -20,7 +20,7 @@ unit DelphiDoom.D3Render.DecalProjection;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TexturedWinding,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TexturedWinding,
   DelphiDoom.D3Render.Decal.Types;
 
 type
@@ -32,10 +32,10 @@ type
     ///   message). The texture axes come from the s and t of the first three points
     /// </summary>
     class function CreateProjectionInfo(out AInfo: TD3DecalProjectionInfo; const AWinding: TGeoTexturedWinding;
-      const AProjectionOrigin: TGeoVec3; const AParallel: Boolean; const AFadeDepth: Single;
+      const AProjectionOrigin: TIdVec3; const AParallel: Boolean; const AFadeDepth: Single;
       const AMaterialName: AnsiString; const ADecalInfo: TD3DecalInfo; const AStartTime: Integer): Boolean; static;
     /// <summary>GlobalProjectionInfoToLocal: the planes, axes, origin and bounds in the space of the model</summary>
-    class function GlobalProjectionInfoToLocal(const AInfo: TD3DecalProjectionInfo; const AOrigin: TGeoVec3;
+    class function GlobalProjectionInfoToLocal(const AInfo: TD3DecalProjectionInfo; const AOrigin: TIdVec3;
       const AAxis: TGeoMat3): TD3DecalProjectionInfo; static;
   end;
 
@@ -48,14 +48,14 @@ uses
 { TD3DecalProjection }
 
 class function TD3DecalProjection.CreateProjectionInfo(out AInfo: TD3DecalProjectionInfo;
-  const AWinding: TGeoTexturedWinding; const AProjectionOrigin: TGeoVec3; const AParallel: Boolean;
+  const AWinding: TGeoTexturedWinding; const AProjectionOrigin: TIdVec3; const AParallel: Boolean;
   const AFadeDepth: Single; const AMaterialName: AnsiString; const ADecalInfo: TD3DecalInfo;
   const AStartTime: Integer): Boolean;
 var
   LWindingPlane: TGeoPlane;
   LDepth, LLength, LTexArea, LInverseArea: Single;
   LIndex, LCount: Integer;
-  LEdge, LNormal, LTemp: TGeoVec3;
+  LEdge, LNormal, LTemp: TIdVec3;
   LA, LB, LC: TGeoTexturedPoint;
   LD0, LD1: array[0..4] of Single;
 begin
@@ -130,22 +130,22 @@ begin
   LTemp.Y := (LD0[1] * LD1[4] - LD0[4] * LD1[1]) * LInverseArea;
   LTemp.Z := (LD0[2] * LD1[4] - LD0[4] * LD1[2]) * LInverseArea;
   // the normal is scaled by the inverse of the length before normalizing: the axis gives s from 0 to 1
-  LLength := LTemp.NormalizeSelf;
+  LLength := LTemp.Normalize;
   AInfo.TextureAxis[0].SetNormal(LTemp * (1.0 / LLength));
-  AInfo.TextureAxis[0].D := AWinding[0].S - AWinding[0].Xyz.Dot(AInfo.TextureAxis[0].Normal);
+  AInfo.TextureAxis[0].D := AWinding[0].S - (AWinding[0].Xyz * AInfo.TextureAxis[0].Normal);
 
   LTemp.X := (LD0[3] * LD1[0] - LD0[0] * LD1[3]) * LInverseArea;
   LTemp.Y := (LD0[3] * LD1[1] - LD0[1] * LD1[3]) * LInverseArea;
   LTemp.Z := (LD0[3] * LD1[2] - LD0[2] * LD1[3]) * LInverseArea;
-  LLength := LTemp.NormalizeSelf;
+  LLength := LTemp.Normalize;
   AInfo.TextureAxis[1].SetNormal(LTemp * (1.0 / LLength));
-  AInfo.TextureAxis[1].D := AWinding[0].T - AWinding[0].Xyz.Dot(AInfo.TextureAxis[1].Normal);
+  AInfo.TextureAxis[1].D := AWinding[0].T - (AWinding[0].Xyz * AInfo.TextureAxis[1].Normal);
 
   Result := True;
 end;
 
 class function TD3DecalProjection.GlobalProjectionInfoToLocal(const AInfo: TD3DecalProjectionInfo;
-  const AOrigin: TGeoVec3; const AAxis: TGeoMat3): TD3DecalProjectionInfo;
+  const AOrigin: TIdVec3; const AAxis: TGeoMat3): TD3DecalProjectionInfo;
 var
   LMatrix: TD3Matrix4;
   LIndex: Integer;

@@ -19,7 +19,7 @@ unit DelphiDoom.Collision.Types;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3;
 
 const
   /// <summary>Always stay this distance away from any model (CM_CLIP_EPSILON)</summary>
@@ -115,7 +115,7 @@ type
   /// </summary>
   TCollisionRenderSurface = record
     Material: TCollisionMaterial;
-    Positions: TArray<TGeoVec3>;
+    Positions: TArray<TIdVec3>;
     Indexes: TArray<Integer>;
   end;
 
@@ -123,9 +123,9 @@ type
   TContactInfo = record
     ContactType: TContactType;
     /// <summary>point of contact</summary>
-    Point: TGeoVec3;
+    Point: TIdVec3;
     /// <summary>contact plane normal</summary>
-    Normal: TGeoVec3;
+    Normal: TIdVec3;
     /// <summary>contact plane distance</summary>
     Dist: Single;
     /// <summary>contents at other side of surface</summary>
@@ -147,7 +147,7 @@ type
     /// <summary>fraction of movement completed, 1.0 = didn't hit anything</summary>
     Fraction: Single;
     /// <summary>final position of trace model</summary>
-    EndPos: TGeoVec3;
+    EndPos: TIdVec3;
     /// <summary>final axis of trace model</summary>
     EndAxis: TGeoMat3;
     /// <summary>contact information, only valid if Fraction &lt; 1.0</summary>

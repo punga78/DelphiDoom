@@ -16,16 +16,16 @@ unit DelphiDoom.D3Game.ClipRenderModels.Intf;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types;
 
 type
   /// <summary>modelTrace_t: where a trace hit the triangles of a render model</summary>
   TD3RenderModelHit = record
     Fraction: Single;
     /// <summary>The point of the hit, in the world</summary>
-    Point: TGeoVec3;
+    Point: TIdVec3;
     /// <summary>The normal of the triangle, in the world</summary>
-    Normal: TGeoVec3;
+    Normal: TIdVec3;
     /// <summary>The material of the surface hit as the collision sees it (contents, surface type); owned elsewhere</summary>
     Material: TCollisionMaterial;
     /// <summary>The joint nearest to the triangle hit</summary>
@@ -41,7 +41,7 @@ type
     ///   the triangles of the entity definition of that handle, as the entity <c>AEntity</c> (the owner of the clip
     ///   model) presented it; false if nothing is hit, the handle is bad or the model cannot be made
     /// </summary>
-    function ModelTrace(const AHandle: Integer; const AEntity: TObject; const AStart, AEnd: TGeoVec3;
+    function ModelTrace(const AHandle: Integer; const AEntity: TObject; const AStart, AEnd: TIdVec3;
       const ARadius: Single; out AHit: TD3RenderModelHit): Boolean;
   end;
 

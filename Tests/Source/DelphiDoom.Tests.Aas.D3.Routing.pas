@@ -13,7 +13,7 @@ unit DelphiDoom.Tests.Aas.D3.Routing;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Aas.AasFile,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.Aas.AasFile,
   DelphiDoom.Aas.D3.Intf;
 
 type

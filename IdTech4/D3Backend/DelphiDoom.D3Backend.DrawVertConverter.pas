@@ -17,7 +17,7 @@ unit DelphiDoom.D3Backend.DrawVertConverter;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Models.Static.Types,
   DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.TriSurface.Intf,
@@ -44,7 +44,7 @@ type
     /// <summary>The vertexes of a decal: position, texture coordinates and colour (R_AddDecalDrawSurf)</summary>
     class function FromDecal(const AVerts: TArray<TD3DecalVertex>): TArray<TD3DrawVert>; static;
     /// <summary>Positions only (the frustum triangles of a light, R_PolytopeSurface: the rest is zero)</summary>
-    class function FromPositions(const APositions: TArray<TGeoVec3>): TArray<TD3DrawVert>; static;
+    class function FromPositions(const APositions: TArray<TIdVec3>): TArray<TD3DrawVert>; static;
   end;
 
 implementation
@@ -131,7 +131,7 @@ begin
   end;
 end;
 
-class function TD3DrawVertConverter.FromPositions(const APositions: TArray<TGeoVec3>): TArray<TD3DrawVert>;
+class function TD3DrawVertConverter.FromPositions(const APositions: TArray<TIdVec3>): TArray<TD3DrawVert>;
 var
   LIndex: Integer;
 begin

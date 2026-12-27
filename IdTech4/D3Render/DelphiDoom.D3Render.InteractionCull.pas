@@ -20,7 +20,7 @@ unit DelphiDoom.D3Render.InteractionCull;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Geometry.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Geometry.Types,
   DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.LightDef;
 
 type
@@ -56,7 +56,7 @@ uses
 class procedure TD3InteractionCull.CalcFacing(const AModelMatrix: TD3Matrix4; const ATri: ID3TriSurface;
   const ALight: TD3RenderLightLocal; var ACullInfo: TD3CullInfo);
 var
-  LLocalLightOrigin: TGeoVec3;
+  LLocalLightOrigin: TIdVec3;
   LPlanes: TArray<TGeoPlane>;
   LNumFaces, LFace: Integer;
   LPlaneSide: Single;
@@ -84,7 +84,7 @@ class procedure TD3InteractionCull.CalcCullBits(const AModelMatrix: TD3Matrix4; 
   const ALight: TD3RenderLightLocal; var ACullInfo: TD3CullInfo);
 var
   LPlane, LFrontBits, LVertex: Integer;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LPlaneSide: Single;
   LClip: TGeoPlane;
 begin

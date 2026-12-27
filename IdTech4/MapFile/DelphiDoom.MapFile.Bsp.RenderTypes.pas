@@ -11,7 +11,7 @@ unit DelphiDoom.MapFile.Bsp.RenderTypes;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Bsp.ColorShift, DelphiDoom.MapFile.Bsp.Types;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.Bsp.ColorShift, DelphiDoom.MapFile.Bsp.Types;
 
 type
   /// <summary>
@@ -22,8 +22,8 @@ type
     /// <summary>True for a decision node (CONTENTS_NODE = -1 in the original), False for a leaf</summary>
     IsNode: Boolean;
     /// <summary>The bounds for culling, from the integers of the file</summary>
-    Mins: TGeoVec3;
-    Maxs: TGeoVec3;
+    Mins: TIdVec3;
+    Maxs: TIdVec3;
     /// <summary>The node that has this one as a child; -1 for the root</summary>
     Parent: Integer;
     // node specific
@@ -55,9 +55,9 @@ type
   ///   the lump did not have the size the box of the world needs
   /// </summary>
   TBspLightGrid = record
-    Origin: TGeoVec3;
-    Size: TGeoVec3;
-    InverseSize: TGeoVec3;
+    Origin: TIdVec3;
+    Size: TIdVec3;
+    InverseSize: TIdVec3;
     Bounds: array[0..2] of Integer;
     Data: TBytes;
   end;

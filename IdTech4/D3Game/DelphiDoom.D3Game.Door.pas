@@ -26,7 +26,7 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.MoverBinary, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.ClipModel,
+  DelphiDoom.D3Game.MoverBinary, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.SaveGame.Intf;
 
 type
@@ -58,7 +58,7 @@ type
     procedure EventPartBlocked(const ABlockingEntity: TD3Entity);
     function CreateTriggerClip(const ABounds: TGeoBounds; const AId: Integer): TD3ClipModel;
     function CreateTriggerClipAt(const ABounds: TGeoBounds; const AId: Integer;
-      const AOrigin: TGeoVec3): TD3ClipModel;
+      const AOrigin: TIdVec3): TD3ClipModel;
     class procedure SaveTrigger(const ATrigger: TD3ClipModel; const ASave: ID3SaveGame); static;
     function RestoreTrigger(const AId: Integer; const ARestore: ID3RestoreGame): TD3ClipModel;
     function HasLockedSound: Boolean;
@@ -568,7 +568,7 @@ var
   LBest: Integer;
   LThickness: Single;
   LBestThickness: Single;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
 begin
   // find the bounds of everything on the team
   ABounds.Mins := TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMin);
@@ -639,7 +639,7 @@ begin
 end;
 
 function TD3Door.CreateTriggerClipAt(const ABounds: TGeoBounds; const AId: Integer;
-  const AOrigin: TGeoVec3): TD3ClipModel;
+  const AOrigin: TIdVec3): TD3ClipModel;
 var
   LTraceModel: TTraceModel;
   LClip: TD3Clip;
@@ -857,7 +857,7 @@ end;
 
 class procedure TD3Door.SaveTrigger(const ATrigger: TD3ClipModel; const ASave: ID3SaveGame);
 var
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
 begin
   // the parts of WriteClipModel that a trigger of a door has: a box linked once, with no rotation
   ASave.WriteBool(Assigned(ATrigger));
@@ -875,7 +875,7 @@ end;
 function TD3Door.RestoreTrigger(const AId: Integer; const ARestore: ID3RestoreGame): TD3ClipModel;
 var
   LBounds: TGeoBounds;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
   LContents: Integer;
   LEnabled: Boolean;
 begin

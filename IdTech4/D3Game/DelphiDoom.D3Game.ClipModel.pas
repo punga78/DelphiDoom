@@ -27,7 +27,7 @@ unit DelphiDoom.D3Game.ClipModel;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.TraceModel, DelphiDoom.Geometry.TraceModel.Mass,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf;
 
@@ -69,7 +69,7 @@ type
     FEntity: TObject;
     FId: Integer;
     FOwner: TObject;
-    FOrigin: TGeoVec3;
+    FOrigin: TIdVec3;
     FAxis: TGeoMat3;
     FBounds: TGeoBounds;
     FAbsBounds: TGeoBounds;
@@ -115,14 +115,14 @@ type
     /// </summary>
     procedure Link(const ARoot: TD3ClipSector); overload;
     /// <summary>idClipModel::Link( clp, ent, newId, newOrigin, newAxis, renderModelHandle ) without the last one</summary>
-    procedure Link(const ARoot: TD3ClipSector; const AEntity: TObject; const AId: Integer; const AOrigin: TGeoVec3;
+    procedure Link(const ARoot: TD3ClipSector; const AEntity: TObject; const AId: Integer; const AOrigin: TIdVec3;
       const AAxis: TGeoMat3); overload;
     /// <summary>idClipModel::Unlink: out of every sector it is linked into</summary>
     procedure Unlink;
     /// <summary>idClipModel::SetPosition: unlinks the clip model</summary>
-    procedure SetPosition(const AOrigin: TGeoVec3; const AAxis: TGeoMat3);
+    procedure SetPosition(const AOrigin: TIdVec3; const AAxis: TGeoMat3);
     /// <summary>idClipModel::Translate: unlinks the clip model and moves its origin</summary>
-    procedure Translate(const ATranslation: TGeoVec3);
+    procedure Translate(const ATranslation: TIdVec3);
     /// <summary>idClipModel::Enable: the queries see the clip model</summary>
     procedure Enable;
     /// <summary>idClipModel::Disable: the queries skip the clip model</summary>
@@ -149,7 +149,7 @@ type
     /// <summary>The number of the clip model within its entity</summary>
     property Id: Integer read FId write FId;
     /// <summary>The position it was linked or put at</summary>
-    property Origin: TGeoVec3 read FOrigin;
+    property Origin: TIdVec3 read FOrigin;
     /// <summary>The orientation it was linked or put at</summary>
     property Axis: TGeoMat3 read FAxis;
     /// <summary>The bounds of the shape, relative to the origin</summary>
@@ -231,7 +231,7 @@ begin
   FEntity := nil;
   FId := 0;
   FOwner := nil;
-  FOrigin := TGeoVec3.Origin;
+  FOrigin := TIdVec3.Create(0, 0, 0);
   FAxis := TGeoMat3.Identity;
   FBounds.Zero;
   FAbsBounds.Zero;
@@ -347,7 +347,7 @@ end;
 
 procedure TD3ClipModel.Link(const ARoot: TD3ClipSector);
 var
-  LEpsilon: TGeoVec3;
+  LEpsilon: TIdVec3;
 begin
   if not Assigned(FEntity) then
     Exit;
@@ -370,7 +370,7 @@ begin
 
   // because movement is clipped an epsilon away from an actual edge, we must fully check even when bounding boxes
   // don't quite touch
-  LEpsilon := TGeoVec3.Make(CM_BOX_EPSILON, CM_BOX_EPSILON, CM_BOX_EPSILON);
+  LEpsilon := TIdVec3.Create(CM_BOX_EPSILON, CM_BOX_EPSILON, CM_BOX_EPSILON);
   FAbsBounds.Mins := FAbsBounds.Mins - LEpsilon;
   FAbsBounds.Maxs := FAbsBounds.Maxs + LEpsilon;
 
@@ -378,7 +378,7 @@ begin
 end;
 
 procedure TD3ClipModel.Link(const ARoot: TD3ClipSector; const AEntity: TObject; const AId: Integer;
-  const AOrigin: TGeoVec3; const AAxis: TGeoMat3);
+  const AOrigin: TIdVec3; const AAxis: TGeoMat3);
 begin
   FEntity := AEntity;
   FId := AId;
@@ -387,7 +387,7 @@ begin
   Link(ARoot);
 end;
 
-procedure TD3ClipModel.SetPosition(const AOrigin: TGeoVec3; const AAxis: TGeoMat3);
+procedure TD3ClipModel.SetPosition(const AOrigin: TIdVec3; const AAxis: TGeoMat3);
 begin
   if Assigned(FLinks) then
     Unlink; // unlink from old position
@@ -395,7 +395,7 @@ begin
   FAxis := AAxis;
 end;
 
-procedure TD3ClipModel.Translate(const ATranslation: TGeoVec3);
+procedure TD3ClipModel.Translate(const ATranslation: TIdVec3);
 begin
   Unlink;
   FOrigin := FOrigin + ATranslation;

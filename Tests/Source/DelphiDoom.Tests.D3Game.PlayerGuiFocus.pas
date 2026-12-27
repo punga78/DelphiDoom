@@ -68,7 +68,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.GuiTrace.Intf,
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.GuiTrace.Intf,
   DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.HudGui.Intf;
 
 const
@@ -101,13 +101,13 @@ type
   public
     Point: TD3GuiPoint;
     Calls: Integer;
-    function GuiTrace(const AEntityHandle: Integer; const AStart, AEnd: TGeoVec3): TD3GuiPoint;
+    function GuiTrace(const AEntityHandle: Integer; const AStart, AEnd: TIdVec3): TD3GuiPoint;
   end;
 
   /// <summary>The health of the player set by the tests (ChangeHealth is protected)</summary>
   TPlayerHealth = class(TD3Player);
 
-function TFakeGuiTrace.GuiTrace(const AEntityHandle: Integer; const AStart, AEnd: TGeoVec3): TD3GuiPoint;
+function TFakeGuiTrace.GuiTrace(const AEntityHandle: Integer; const AStart, AEnd: TIdVec3): TD3GuiPoint;
 begin
   Inc(Calls);
   Result := Point;

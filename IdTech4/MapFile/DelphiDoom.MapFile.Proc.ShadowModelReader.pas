@@ -35,7 +35,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Text.Token, DelphiDoom.MapFile.Proc.Parse;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Text.Token, DelphiDoom.MapFile.Proc.Parse;
 
 resourcestring
   SBadNumVertices = 'R_ParseShadowModel: bad numVerts';
@@ -48,7 +48,7 @@ var
   LToken: TIdToken;
   LVertexCount, LIndexCount, LIndex: Integer;
   LValues: array[0..2] of Single;
-  LVertices: TArray<TGeoVec3>;
+  LVertices: TArray<TIdVec3>;
 begin
   ALexer.ExpectTokenString('{');
   LToken := TIdToken.Create;

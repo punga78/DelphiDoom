@@ -23,7 +23,7 @@ unit DelphiDoom.D3Render.InteractionBuilder;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.ScreenRect,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.LightDef, DelphiDoom.D3Render.AreaRefs,
   DelphiDoom.D3Render.Interaction, DelphiDoom.D3Render.Interactions, DelphiDoom.D3Render.DynamicModels,
   DelphiDoom.D3Render.FrustumAreas, DelphiDoom.D3Render.FrontendView, DelphiDoom.D3Render.ViewLight,
@@ -60,7 +60,7 @@ type
     function CalcInteractionScissorRectangle(const AView: TD3FrontendView; const AInteraction: TD3Interaction;
       const AViewLight: TD3ViewLight): TD3ScreenRect;
     function PotentiallyInsideInfiniteShadow(const AView: TD3FrontendView; const AOccluder: TGeoBounds;
-      const ALocalView, ALocalLight: TGeoVec3): Boolean;
+      const ALocalView, ALocalLight: TIdVec3): Boolean;
     class function LightBox(const ALight: TD3RenderLightLocal): TGeoBounds; static;
   public
     /// <summary>Over the references, the interactions, the materials and the dynamic models of the world</summary>
@@ -428,11 +428,11 @@ begin
 end;
 
 function TD3InteractionBuilder.PotentiallyInsideInfiniteShadow(const AView: TD3FrontendView;
-  const AOccluder: TGeoBounds; const ALocalView, ALocalLight: TGeoVec3): Boolean;
+  const AOccluder: TGeoBounds; const ALocalView, ALocalLight: TIdVec3): Boolean;
 var
   LExpanded: TGeoBounds;
   LZNear, LStretch, LDistance, LFraction: Single;
-  LRay, LHit: TGeoVec3;
+  LRay, LHit: TIdVec3;
   LAxis: Integer;
 begin
   // expand the bounds to account for the near clip plane, because the view could be mathematically outside, but
@@ -497,7 +497,7 @@ var
   LShadowScissor, LLightScissor: TD3ScreenRect;
   LModel: ID3RenderModel;
   LSurfaces: ID3RenderModelSurfaces;
-  LLocalLight, LLocalView: TGeoVec3;
+  LLocalLight, LLocalView: TIdVec3;
   LLightScissorsEmpty: Boolean;
   LIndex: Integer;
   LSurface: TD3Interaction.TSurface;

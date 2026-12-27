@@ -14,7 +14,7 @@ unit DelphiDoom.Tests.MapFile.PatchTessellator;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Surface.Patch,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Surface.Patch,
   DelphiDoom.MapFile.Types, DelphiDoom.MapFile.Patch, DelphiDoom.MapFile.Patch.Tessellator;
 
 type
@@ -49,7 +49,7 @@ begin
   for LRow := 0 to 2 do
     for LColumn := 0 to 2 do
     begin
-      LVertex.Position := TGeoVec3.Make(LColumn * 64, LRow * 64, 0);
+      LVertex.Position := TIdVec3.Create(LColumn * 64, LRow * 64, 0);
       if (LRow = 1) and (LColumn = 1) then
         LVertex.Position.Z := AMiddleHeight;
       LVertex.S := LColumn * 0.5;

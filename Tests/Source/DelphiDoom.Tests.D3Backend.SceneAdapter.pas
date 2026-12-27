@@ -107,7 +107,7 @@ implementation
 
 uses
   System.SysUtils,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Mat3,
   DelphiDoom.Geometry.Plane,
   DelphiDoom.IdLib.Math.Vec2,
@@ -153,18 +153,18 @@ begin
   FDefsReference := FDefs;
   LEntity := Default(TD3RenderEntityParms);
   LEntity.Axis := TGeoMat3.Identity;
-  LEntity.Origin := TGeoVec3.Make(10, 20, 30);
+  LEntity.Origin := TIdVec3.Create(10, 20, 30);
   FDefs.SetEntity(ENTITY_A, LEntity);
   // turned by 90 degrees around z
   LEntity.Axis := TGeoMat3.Make(0, 1, 0, -1, 0, 0, 0, 0, 1);
-  LEntity.Origin := TGeoVec3.Make(-4, 0, 2);
+  LEntity.Origin := TIdVec3.Create(-4, 0, 2);
   FDefs.SetEntity(ENTITY_B, LEntity);
   LLight := Default(TD3RenderLightParms);
   LLight.PointLight := True;
   LLight.Axis := TGeoMat3.Identity;
-  LLight.Origin := TGeoVec3.Make(64, 0, 0);
-  LLight.LightCenter := TGeoVec3.Make(0, 0, 8);
-  LLight.LightRadius := TGeoVec3.Make(100, 200, 300);
+  LLight.Origin := TIdVec3.Create(64, 0, 0);
+  LLight.LightCenter := TIdVec3.Create(0, 0, 8);
+  LLight.LightRadius := TIdVec3.Create(100, 200, 300);
   FDefs.SetLight(POINT_LIGHT, LLight);
   LLight.Shader := 'lights/fog';
   FDefs.SetLight(FOG_LIGHT, LLight);
@@ -176,8 +176,8 @@ begin
   FShadows := TTestD3BackendShadowAdapter.Create;
   FShadowsReference := FShadows;
   FAdapter := TD3BackendSceneAdapter.Create(FMaterials, FDefs, FCache, FShadows);
-  FTriangles := TD3TriSurface.Create([TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(64, 0, 0), TGeoVec3.Make(0, 64, 0),
-    TGeoVec3.Make(64, 64, 0)], [0, 1, 2, 2, 1, 3], [0, 1, 2, 2, 1, 3], nil, False);
+  FTriangles := TD3TriSurface.Create([TIdVec3.Create(0, 0, 0), TIdVec3.Create(64, 0, 0), TIdVec3.Create(0, 64, 0),
+    TIdVec3.Create(64, 64, 0)], [0, 1, 2, 2, 1, 3], [0, 1, 2, 2, 1, 3], nil, False);
 end;
 
 procedure TTestD3BackendSceneAdapter.TearDown;
@@ -193,7 +193,7 @@ end;
 function TTestD3BackendSceneAdapter.RenderView: TD3RenderView;
 begin
   Result := Default(TD3RenderView);
-  Result.ViewOrigin := TGeoVec3.Make(-100, 0, 0);
+  Result.ViewOrigin := TIdVec3.Create(-100, 0, 0);
   Result.ViewAxis := TGeoMat3.Identity;
   Result.FovX := 90;
   Result.FovY := 74;
@@ -274,7 +274,7 @@ begin
   Assert.AreEqual(1, LView.DrawSurfs[1].Space);
   LSetup := TD3ViewSetup.Create(RenderView);
   try
-    LModel := TD3Transform.AxisToModelMatrix(TGeoMat3.Make(0, 1, 0, -1, 0, 0, 0, 0, 1), TGeoVec3.Make(-4, 0, 2));
+    LModel := TD3Transform.AxisToModelMatrix(TGeoMat3.Make(0, 1, 0, -1, 0, 0, 0, 0, 1), TIdVec3.Create(-4, 0, 2));
     AreEqualMatrices(LModel, LView.Spaces[1].ModelMatrix, 'model');
     AreEqualMatrices(TD3MatrixProduct.Multiply(LModel, LSetup.ModelViewMatrix), LView.Spaces[1].ModelViewMatrix,
       'modelview');
@@ -355,7 +355,7 @@ var
   LVertex: PD3DrawVert;
 begin
   LScene := Scene;
-  LScene.DrawSurfs[1].Ambient := TD3TexturedTriSurface.Create([TGeoVec3.Make(1, 2, 3)],
+  LScene.DrawSurfs[1].Ambient := TD3TexturedTriSurface.Create([TIdVec3.Create(1, 2, 3)],
     [TIdVec2.Create(0.5, 0.75)], [0, 0, 0], [0, 0, 0], nil, False);
   LView := FAdapter.View(LScene);
   LVertex := FCache.Position(LView.DrawSurfs[1].Geometry.AmbientCache);
@@ -388,7 +388,7 @@ var
 begin
   LScene := Scene;
   LDecal := Default(TD3DecalVertex);
-  LDecal.Xyz := TGeoVec3.Make(4, 5, 6);
+  LDecal.Xyz := TIdVec3.Create(4, 5, 6);
   LDecal.S := 0.125;
   LDecal.Color[0] := 200;
   LDecal.Color[3] := 50;
@@ -437,10 +437,10 @@ begin
   Assert.AreEqual(D3_DEFAULT_POINT_LIGHT, string(FAdapter.View(SceneWithLight).Lights[0].Material.Name));
   FDefs.GetRenderLight(POINT_LIGHT, LLight);
   LLight.PointLight := False;
-  LLight.Target := TGeoVec3.Make(0, 0, -100);
-  LLight.Right := TGeoVec3.Make(50, 0, 0);
-  LLight.Up := TGeoVec3.Make(0, 50, 0);
-  LLight.EndPoint := TGeoVec3.Make(0, 0, -100);
+  LLight.Target := TIdVec3.Create(0, 0, -100);
+  LLight.Right := TIdVec3.Create(50, 0, 0);
+  LLight.Up := TIdVec3.Create(0, 50, 0);
+  LLight.EndPoint := TIdVec3.Create(0, 0, -100);
   FDefs.SetLight(POINT_LIGHT, LLight);
   Assert.AreEqual(D3_DEFAULT_PROJECTED_LIGHT, string(FAdapter.View(SceneWithLight).Lights[0].Material.Name));
 end;
@@ -470,7 +470,7 @@ begin
   LScene.ViewLights[0].Handle := FOG_LIGHT;
   LScene.ViewLights[0].FogLight := True;
   LScene.ViewLights[0].FogPlane := TGeoPlane.Make(0, 0, -1, 300);
-  LScene.ViewLights[0].FrustumVerts := [TGeoVec3.Make(1, 1, 1), TGeoVec3.Make(2, 2, 2), TGeoVec3.Make(3, 3, 3)];
+  LScene.ViewLights[0].FrustumVerts := [TIdVec3.Create(1, 1, 1), TIdVec3.Create(2, 2, 2), TIdVec3.Create(3, 3, 3)];
   LScene.ViewLights[0].FrustumIndexes := [0, 1, 2];
   LLight := FAdapter.View(LScene).Lights[0];
   Assert.AreEqual('lights/fog', string(LLight.Material.Name));
@@ -710,7 +710,7 @@ begin
   LScene := SceneWithLight;
   LScene.ViewLights[0].Handle := FOG_LIGHT;
   LScene.ViewLights[0].FogLight := True;
-  LScene.ViewLights[0].FrustumVerts := [TGeoVec3.Make(1, 1, 1), TGeoVec3.Make(2, 2, 2), TGeoVec3.Make(3, 3, 3)];
+  LScene.ViewLights[0].FrustumVerts := [TIdVec3.Create(1, 1, 1), TIdVec3.Create(2, 2, 2), TIdVec3.Create(3, 3, 3)];
   LScene.ViewLights[0].FrustumIndexes := [0, 1, 2];
   LView := FAdapter.View(LScene);
   // RB_FogPass draws the frustum in viewDef->worldSpace: a space after the two entities, with the view matrix

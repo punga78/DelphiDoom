@@ -59,12 +59,11 @@ implementation
 uses
   System.SysUtils,
   DelphiDoom.IdLib.Math.Math,
-  DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
-function ToGeo(const AValue: TIdVec3): TGeoVec3;
+function ToGeo(const AValue: TIdVec3): TIdVec3;
 begin
-  Result := TGeoVec3.Make(AValue.X, AValue.Y, AValue.Z);
+  Result := TIdVec3.Create(AValue.X, AValue.Y, AValue.Z);
 end;
 
 function FlipSign(const AValue: Single; const ASign: Cardinal): Single;

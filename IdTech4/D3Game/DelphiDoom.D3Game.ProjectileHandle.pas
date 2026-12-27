@@ -53,7 +53,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert;
 
 constructor TD3ProjectileHandle.Create(const AGame: ID3EntityGame; const AProjectile: TD3Projectile);
 begin
@@ -119,7 +119,7 @@ var
   LProjectile: TD3Projectile;
   LModel: TD3ClipModel;
 begin
-  Result := TGeoBounds.Make(TGeoVec3.Origin, TGeoVec3.Origin);
+  Result := TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0));
   LProjectile := Projectile;
   if not Assigned(LProjectile) then
     Exit;

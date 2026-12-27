@@ -110,7 +110,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Game.Errors,
+  DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Game.Errors,
   DelphiDoom.D3Game.PVS.Builder;
 
 const
@@ -267,14 +267,14 @@ end;
 
 function TD3PVS.GetPVSArea(const APoint: TIdVec3): Integer;
 begin
-  Result := FWorld.Areas.PointInArea(TGeoVec3.Make(APoint.X, APoint.Y, APoint.Z));
+  Result := FWorld.Areas.PointInArea(TIdVec3.Create(APoint.X, APoint.Y, APoint.Z));
 end;
 
 function TD3PVS.GetPVSAreas(const AMins, AMaxs: TIdVec3; var AAreas: TArray<Integer>;
   const AMaxAreas: Integer): Integer;
 begin
-  Result := FWorld.Areas.BoundsInAreas(TGeoBounds.Make(TGeoVec3.Make(AMins.X, AMins.Y, AMins.Z),
-    TGeoVec3.Make(AMaxs.X, AMaxs.Y, AMaxs.Z)), AAreas, AMaxAreas);
+  Result := FWorld.Areas.BoundsInAreas(TGeoBounds.Make(TIdVec3.Create(AMins.X, AMins.Y, AMins.Z),
+    TIdVec3.Create(AMaxs.X, AMaxs.Y, AMaxs.Z)), AAreas, AMaxAreas);
 end;
 
 function TD3PVS.AllocCurrentPVS(const AHash: Cardinal): TD3PVSHandle;

@@ -65,7 +65,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.IdLib.Math.Random;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.IdLib.Math.Random;
 
 const
   SMapName = 'f';
@@ -141,7 +141,7 @@ begin
   LCall := FFake.Calls[0];
   Assert.IsTrue(LCall.Parms.Model = FFake.Model, 'the model of the name');
   Assert.IsFalse(LCall.Parms.HasCallback);
-  Assert.IsTrue(LCall.Parms.Origin.Compare(TGeoVec3.Make(0, -200, 16)), 'origin');
+  Assert.IsTrue(LCall.Parms.Origin.Compare(TIdVec3.Create(0, -200, 16)), 'origin');
   Assert.IsTrue(LCall.Parms.Axis.Compare(TGeoMat3.Make(1, 0, 0, 0, 1, 0, 0, 0, 1)), 'axis of the physics');
   Assert.AreEqual(Double(1), Double(LCall.Parms.ShaderParms[0]));
   Assert.AreEqual(Double(1), Double(LCall.Parms.ShaderParms[1]));
@@ -179,7 +179,7 @@ begin
   LFirst := FFake.Calls[0];
   Assert.IsTrue(LFirst.Kind = TD3FakeFxRenderModels.TCallKind.FxAdd);
   // the offset of the action
-  Assert.IsTrue(LFirst.Parms.Origin.Compare(TGeoVec3.Make(0, -200, 24)), 'origin with the offset');
+  Assert.IsTrue(LFirst.Parms.Origin.Compare(TIdVec3.Create(0, -200, 24)), 'origin with the offset');
   LUpdates := 0;
   LPrevious := 1;
   for LCall in FFake.Calls do

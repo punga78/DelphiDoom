@@ -176,8 +176,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Conversions,
-  DelphiDoom.IdLib.Math.Math, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.IdLib.Math.Math, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.SurfaceTypes, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Game.JointClipIds, DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.AIAlert;
 

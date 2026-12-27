@@ -92,7 +92,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.Bounds,
   DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.JointClipIds, DelphiDoom.D3Game.RadiusDamage.Intf;
 

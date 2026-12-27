@@ -67,7 +67,7 @@ uses
   DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.IdLib.Math.Vec2,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Mat3,
   DelphiDoom.Wad.Fs.Types,
   DelphiDoom.Decl.Types,
@@ -217,7 +217,7 @@ var
   LIdentity, LModelView: TD3Matrix4;
   LSurface: TD3DrawSurf;
   LRect: TD3ScreenRect;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LCoordinates: ID3SurfaceTextureCoordinates;
   LTexture: TArray<TIdVec2>;
   LText: TStringBuilder;
@@ -232,7 +232,7 @@ begin
     FLines.Add('projection' + MatrixText(LSetup.ProjectionMatrix));
     // only the models of the areas are in the world: their model matrix is the identity, the space of every surface
     // is the world space (R_SetViewMatrix, then myGlMultMatrix with the identity)
-    LIdentity := TD3Transform.AxisToModelMatrix(TGeoMat3.Identity, TGeoVec3.Make(0, 0, 0));
+    LIdentity := TD3Transform.AxisToModelMatrix(TGeoMat3.Identity, TIdVec3.Create(0, 0, 0));
     LModelView := TD3MatrixProduct.Multiply(LIdentity, LSetup.ModelViewMatrix);
     FLines.Add('space 0 0' + MatrixText(LIdentity) + MatrixText(LModelView));
     LText := TStringBuilder.Create;
@@ -293,7 +293,7 @@ var
   LDecls: IDeclManager;
   LWorld: ID3RenderWorld;
   LScenes: ID3RenderScenes;
-  LEye: TGeoVec3;
+  LEye: TIdVec3;
   LView: TD3RenderView;
   LScene: TD3SceneResult;
   LYaw, LSurfaces: Integer;

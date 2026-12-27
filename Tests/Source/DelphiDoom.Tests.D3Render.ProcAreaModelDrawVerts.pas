@@ -39,7 +39,7 @@ implementation
 
 uses
   System.SysUtils,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Models.Static.Types,
   DelphiDoom.MapFile.Proc.Types,
   DelphiDoom.MapFile.Proc.Model,
@@ -101,10 +101,10 @@ begin
   for LIndex := 0 to 2 do
   begin
     LVerts[LIndex] := Default(TProcVertex);
-    LVerts[LIndex].Position := TGeoVec3.Make(POSITIONS[LIndex, 0], POSITIONS[LIndex, 1], 8);
+    LVerts[LIndex].Position := TIdVec3.Create(POSITIONS[LIndex, 0], POSITIONS[LIndex, 1], 8);
     LVerts[LIndex].S := POSITIONS[LIndex, 0] / 64;
     LVerts[LIndex].T := POSITIONS[LIndex, 1] / 64;
-    LVerts[LIndex].Normal := TGeoVec3.Make(0, 0, 1);
+    LVerts[LIndex].Normal := TIdVec3.Create(0, 0, 1);
   end;
   Result := TProcSurface.Create;
   Result.Material := AMaterial;

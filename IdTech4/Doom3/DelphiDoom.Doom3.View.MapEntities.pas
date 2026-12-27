@@ -18,7 +18,7 @@ unit DelphiDoom.Doom3.View.MapEntities;
 interface
 
 uses
-  System.SysUtils, System.Math, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Map,
+  System.SysUtils, System.Math, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.Map,
   DelphiDoom.MapFile.Entity, DelphiDoom.Doom3.View.Placement, DelphiDoom.Doom3.View.Types;
 
 const
@@ -51,9 +51,6 @@ type
   end;
 
 implementation
-
-uses
-  DelphiDoom.IdLib.Math.Vec3;
 
 constructor TD3ViewMapEntities.Create(const AMap: TMapFile);
 var
@@ -88,23 +85,23 @@ var
 begin
   Result := TD3ViewPlacement.Identity;
   LOrigin := AEntity.Epairs.GetVector('origin');
-  Result.Origin := TGeoVec3.Make(LOrigin.X, LOrigin.Y, LOrigin.Z);
+  Result.Origin := TIdVec3.Create(LOrigin.X, LOrigin.Y, LOrigin.Z);
   LParts := string(AEntity.Epairs.GetString('rotation')).Split([' '], TStringSplitOptions.ExcludeEmpty);
   if Length(LParts) = 9 then
   begin
     for LIndex := 0 to 8 do
       LValues[LIndex] := StrToFloatDef(LParts[LIndex], 0, TFormatSettings.Invariant);
-    Result.AxisX := TGeoVec3.Make(LValues[0], LValues[1], LValues[2]);
-    Result.AxisY := TGeoVec3.Make(LValues[3], LValues[4], LValues[5]);
-    Result.AxisZ := TGeoVec3.Make(LValues[6], LValues[7], LValues[8]);
+    Result.AxisX := TIdVec3.Create(LValues[0], LValues[1], LValues[2]);
+    Result.AxisY := TIdVec3.Create(LValues[3], LValues[4], LValues[5]);
+    Result.AxisZ := TIdVec3.Create(LValues[6], LValues[7], LValues[8]);
   end
   else
   begin
     LYaw := DegToRad(AEntity.Epairs.GetFloat('angle'));
     if LYaw <> 0 then
     begin
-      Result.AxisX := TGeoVec3.Make(Cos(LYaw), Sin(LYaw), 0);
-      Result.AxisY := TGeoVec3.Make(-Sin(LYaw), Cos(LYaw), 0);
+      Result.AxisX := TIdVec3.Create(Cos(LYaw), Sin(LYaw), 0);
+      Result.AxisY := TIdVec3.Create(-Sin(LYaw), Cos(LYaw), 0);
     end;
   end;
 end;
@@ -144,7 +141,7 @@ begin
     if SameText(string(LEntity.Epairs.GetString('classname')), AClassName) then
     begin
       LOrigin := LEntity.Epairs.GetVector('origin');
-      FStart.Position := TGeoVec3.Make(LOrigin.X, LOrigin.Y, LOrigin.Z + D3_VIEW_EYE_HEIGHT);
+      FStart.Position := TIdVec3.Create(LOrigin.X, LOrigin.Y, LOrigin.Z + D3_VIEW_EYE_HEIGHT);
       FStart.Yaw := LEntity.Epairs.GetFloat('angle');
       FStart.Pitch := 0;
       FHasStart := True;

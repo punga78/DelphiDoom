@@ -60,7 +60,7 @@ implementation
 
 uses
   System.SysUtils, System.IOUtils,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Sphere, DelphiDoom.Geometry.Box,
   DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.Frustum;
 
@@ -71,7 +71,7 @@ type
     Position: Integer;
     function Float: Single;
     function Int: Integer;
-    function Vec: TGeoVec3;
+    function Vec: TIdVec3;
     function Mat: TGeoMat3;
     function Plane: TGeoPlane;
     function Bounds: TGeoBounds;
@@ -124,7 +124,7 @@ begin
   Inc(Position);
 end;
 
-function TReader.Vec: TGeoVec3;
+function TReader.Vec: TIdVec3;
 begin
   Result.X := Float;
   Result.Y := Float;
@@ -208,7 +208,7 @@ begin
     ALine := ALine + ' 0';
 end;
 
-procedure PutVec(var ALine: string; const AValue: TGeoVec3);
+procedure PutVec(var ALine: string; const AValue: TIdVec3);
 begin
   PutF(ALine, AValue.X);
   PutF(ALine, AValue.Y);
@@ -257,7 +257,7 @@ function ComputeBasic(const AName: string; var AR: TReader; var ALine: string): 
 var
   LFrustum, LOther: TGeoFrustum;
   LPlane: TGeoPlane;
-  LVector: TGeoVec3;
+  LVector: TIdVec3;
   LMat: TGeoMat3;
   LFloat, LEpsilon: Single;
   LPlanes: TGeoFrustumPlanes;
@@ -374,7 +374,7 @@ function ComputeCull(const AName: string; var AR: TReader; var ALine: string): B
 var
   LFrustum, LOther: TGeoFrustum;
   LWinding: TGeoWinding;
-  LPoint: TGeoVec3;
+  LPoint: TIdVec3;
 begin
   Result := True;
   if AName = 'FR_cullpoint' then
@@ -423,7 +423,7 @@ function ComputeIntersection(const AName: string; var AR: TReader; var ALine: st
 var
   LFrustum, LOther: TGeoFrustum;
   LWinding: TGeoWinding;
-  LStart, LEnd: TGeoVec3;
+  LStart, LEnd: TIdVec3;
   LScale1, LScale2: Single;
   LHit: Boolean;
 begin
@@ -545,7 +545,7 @@ var
   LBounds: TGeoBounds;
   LBox: TGeoBox;
   LSphere: TGeoSphere;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
   LFar: Single;
   LHit: Boolean;
 begin

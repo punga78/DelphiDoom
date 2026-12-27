@@ -87,7 +87,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Aas.D3.Factory, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.AasMaps;
+  DelphiDoom.Aas.D3.Factory, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.AasMaps;
 
 function TFakeAreaStateNavigator.Init(const AMapName: AnsiString; const AMapFileCrc: Cardinal): Boolean;
 begin
@@ -200,7 +200,7 @@ begin
       Result := LMade;
     end);
   LMaps.Load('maps/one', 1);
-  LMaps.SetAreaState(TGeoBounds.Make(TGeoVec3.Make(1, 2, 3), TGeoVec3.Make(4, 5, 6)), 12, True);
+  LMaps.SetAreaState(TGeoBounds.Make(TIdVec3.Create(1, 2, 3), TIdVec3.Create(4, 5, 6)), 12, True);
   Assert.AreEqual(2, Integer(Length(LNavigators)));
   for LNavigator in LNavigators do
   begin
@@ -210,7 +210,7 @@ begin
     Assert.AreEqual(Double(2), Double(LNavigator.Bounds.Mins.Y), 0);
     Assert.AreEqual(Double(6), Double(LNavigator.Bounds.Maxs.Z), 0);
   end;
-  LMaps.SetAreaState(TGeoBounds.Make(TGeoVec3.Make(1, 2, 3), TGeoVec3.Make(4, 5, 6)), 12, False);
+  LMaps.SetAreaState(TGeoBounds.Make(TIdVec3.Create(1, 2, 3), TIdVec3.Create(4, 5, 6)), 12, False);
   Assert.IsFalse(LNavigators[1].Disabled);
 end;
 

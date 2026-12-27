@@ -20,7 +20,7 @@ unit DelphiDoom.MapFile.Aas.Sampler;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.AasFile,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.AasFile,
   DelphiDoom.MapFile.Aas.Trace, DelphiDoom.MapFile.Aas.Intf;
 
 type
@@ -42,7 +42,7 @@ type
     function BoundsReachableAreaNumFrom(const ANodeNum: Integer; const ABounds: TGeoBounds;
       const AAreaFlags, AExcludeTravelFlags, ADepth: Integer): Integer;
     procedure FailOnStackOverflow(const ATop: Integer);
-    class function FloatLength(const AVector: TGeoVec3): Single; static;
+    class function FloatLength(const AVector: TIdVec3): Single; static;
   public
     /// <summary>
     ///   Creates a sampler over a loaded file; the file is borrowed, so it must stay alive and unchanged
@@ -56,7 +56,7 @@ type
     ///   The area number, or 0 when the point is in solid. Raises <c>EAasFileException</c> if a node or plane number
     ///   of the tree is out of range.
     /// </returns>
-    function PointAreaNum(const AOrigin: TGeoVec3): Integer;
+    function PointAreaNum(const AOrigin: TIdVec3): Integer;
     /// <summary>
     ///   Finds a usable area for a point: the area that contains it if it fits the flags, otherwise the area
     ///   found by tracing 32 units up (when in solid) and then 32 units down, and finally the area closest to
@@ -70,7 +70,7 @@ type
     ///   The area number, or 0 if no suitable area was found. Keeps the defect of the original (<c>AASFile_sample.cpp</c>, kept for parity and fixed by a test):
     ///   after the trace up the flags tested are those of area 0, not of the area found.
     /// </returns>
-    function PointReachableAreaNum(const AOrigin: TGeoVec3; const ASearchBounds: TGeoBounds;
+    function PointReachableAreaNum(const AOrigin: TIdVec3; const ASearchBounds: TGeoBounds;
       const AAreaFlags, AExcludeTravelFlags: Integer): Integer;
     /// <summary>
     ///   Walks the tree with a box, trying both sides of a node that the box straddles (back side first), and
@@ -93,14 +93,14 @@ type
     ///   The area; raises <c>EAasFileException</c> if it, or a face or plane it uses, is out of range.
     /// </param>
     /// <param name="APoint">The point, changed in place.</param>
-    procedure PushPointIntoAreaNum(const AAreaNum: Integer; var APoint: TGeoVec3);
+    procedure PushPointIntoAreaNum(const AAreaNum: Integer; var APoint: TIdVec3);
     /// <summary>
     ///   Gives the point a bot should go to for an area: the mean of the centres of its floor faces, raised 1
     ///   unit and dropped onto the floor with a trace of 1024 units. An area that cannot be walked or flown
     ///   to, or that is liquid, gives its centre instead.
     /// </summary>
     /// <param name="AAreaNum">The area; raises <c>EAasFileException</c> if out of range.</param>
-    function AreaReachableGoal(const AAreaNum: Integer): TGeoVec3;
+    function AreaReachableGoal(const AAreaNum: Integer): TIdVec3;
     /// <summary>
     ///   Traces a line through the tree and fills the trace with the areas crossed, the end position, the
     ///   fraction of the line travelled, the blocking area and the plane that stopped it
@@ -117,7 +117,7 @@ type
     ///   started in solid with nothing found). Raises <c>EAasFileException</c> for an index outside the lists or a
     ///   stack overflow.
     /// </returns>
-    function Trace(var ATrace: TAasTrace; const AStart, AEnd: TGeoVec3): Boolean;
+    function Trace(var ATrace: TAasTrace; const AStart, AEnd: TIdVec3): Boolean;
   end;
 
 implementation
@@ -138,17 +138,17 @@ const
 
 /// <summary>
 ///   idVec3::Length: idMath::Sqrt is x * InvSqrt(x) (a table and Newton steps), not the square
-///   root of the C library that TGeoVec3.Length uses
+///   root of the C library that TIdVec3.Length uses
 /// </summary>
-class function TAasSampler.FloatLength(const AVector: TGeoVec3): Single;
+class function TAasSampler.FloatLength(const AVector: TIdVec3): Single;
 begin
   Result := TIdMath.Sqrt(AVector.X * AVector.X + AVector.Y * AVector.Y + AVector.Z * AVector.Z);
 end;
 
 type
   TTraceStackEntry = record
-    Start: TGeoVec3;
-    EndPoint: TGeoVec3;
+    Start: TIdVec3;
+    EndPoint: TIdVec3;
     PlaneNum: Integer;
     NodeNum: Integer;
   end;
@@ -188,7 +188,7 @@ begin
     ((FFile.Areas[AAreaNum].TravelFlags and AExcludeTravelFlags) = 0);
 end;
 
-function TAasSampler.PointAreaNum(const AOrigin: TGeoVec3): Integer;
+function TAasSampler.PointAreaNum(const AOrigin: TIdVec3): Integer;
 var
   LNodeNum: Integer;
   LNode: TAasNode;
@@ -249,10 +249,10 @@ begin
   Result := BoundsReachableAreaNumFrom(1, ABounds, AAreaFlags, AExcludeTravelFlags, 0);
 end;
 
-function TAasSampler.PointReachableAreaNum(const AOrigin: TGeoVec3; const ASearchBounds: TGeoBounds;
+function TAasSampler.PointReachableAreaNum(const AOrigin: TIdVec3; const ASearchBounds: TGeoBounds;
   const AAreaFlags, AExcludeTravelFlags: Integer): Integer;
 var
-  LStart, LEnd: TGeoVec3;
+  LStart, LEnd: TIdVec3;
   LTrace: TAasTrace;
   LAreaNum, LIndex: Integer;
   LBounds: TGeoBounds;
@@ -312,7 +312,7 @@ begin
   Result := 0;
 end;
 
-procedure TAasSampler.PushPointIntoAreaNum(const AAreaNum: Integer; var APoint: TGeoVec3);
+procedure TAasSampler.PushPointIntoAreaNum(const AAreaNum: Integer; var APoint: TIdVec3);
 var
   LArea: TAasArea;
   LIndex, LFaceNum, LPlaneNum: Integer;
@@ -341,11 +341,11 @@ begin
   end;
 end;
 
-function TAasSampler.AreaReachableGoal(const AAreaNum: Integer): TGeoVec3;
+function TAasSampler.AreaReachableGoal(const AAreaNum: Integer): TIdVec3;
 var
   LArea: TAasArea;
   LIndex, LFaceNum, LNumFaces: Integer;
-  LCenter, LEnd: TGeoVec3;
+  LCenter, LEnd: TIdVec3;
   LTrace: TAasTrace;
 begin
   CheckArea(AAreaNum);
@@ -353,7 +353,7 @@ begin
   if ((LArea.Flags and (AREA_REACHABLE_WALK or AREA_REACHABLE_FLY)) = 0) or ((LArea.Flags and AREA_LIQUID) <> 0) then
     Exit(TAasGeometry.AreaCenter(FFile, AAreaNum));
 
-  LCenter := TGeoVec3.Origin;
+  LCenter := TIdVec3.Create(0, 0, 0);
   LNumFaces := 0;
   for LIndex := 0 to LArea.NumFaces - 1 do
   begin
@@ -373,12 +373,12 @@ begin
   Result := LTrace.EndPos;
 end;
 
-function TAasSampler.Trace(var ATrace: TAasTrace; const AStart, AEnd: TGeoVec3): Boolean;
+function TAasSampler.Trace(var ATrace: TAasTrace; const AStart, AEnd: TIdVec3): Boolean;
 var
   LStack: array[0..MAX_AAS_TREE_DEPTH - 1] of TTraceStackEntry;
   LTop, LNodeNum, LSide, LTempPlaneNum: Integer;
   LFront, LBack, LFraction, LNumerator, LDenominator: Double;
-  LCurStart, LCurEnd, LCurMid, LV1, LV2: TGeoVec3;
+  LCurStart, LCurEnd, LCurMid, LV1, LV2: TIdVec3;
   LNode: TAasNode;
   LPlane: TGeoPlane;
   LOnEpsilon: Double;
@@ -389,7 +389,7 @@ var
     if ATrace.LastAreaNum = 0 then
     begin
       ATrace.Fraction := 0.0;
-      LV1 := TGeoVec3.Origin;
+      LV1 := TIdVec3.Create(0, 0, 0);
     end
     else
     begin
@@ -406,7 +406,7 @@ var
     if ATrace.PlaneNum >= FFile.NumPlanes then
       raise EAasFileException.Create(Format(SPlaneNotInFile, [ATrace.PlaneNum, FFile.NumPlanes - 1]));
     LPlane := FFile.Planes[ATrace.PlaneNum];
-    if LV1.Dot(LPlane.Normal) > 0.0 then
+    if (LV1 * LPlane.Normal) > 0.0 then
       ATrace.PlaneNum := ATrace.PlaneNum xor 1;
   end;
 

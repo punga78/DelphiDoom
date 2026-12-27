@@ -55,7 +55,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane,
+  System.SysUtils, System.Classes, System.IOUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane,
   DelphiDoom.IdLib.Text.Types, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Proc.ProcFile,
   DelphiDoom.MapFile.Proc.PortalReader, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.AreaTree, DelphiDoom.D3Render.Portal, DelphiDoom.D3Render.PortalGraph;
@@ -148,7 +148,7 @@ begin
   LTree := TD3AreaTree.CreateSingleArea;
   try
     Assert.AreEqual(1, LTree.NumAreas);
-    Assert.AreEqual(0, LTree.PointInArea(TGeoVec3.Make(-99999, 5, 1e6)));
+    Assert.AreEqual(0, LTree.PointInArea(TIdVec3.Create(-99999, 5, 1e6)));
     Assert.AreEqual(0, LTree.Node(0).CommonChildrenArea);
   finally
     LTree.Free;
@@ -166,9 +166,9 @@ begin
     // solid matches any area
     Assert.AreEqual(0, LTree.Node(1).CommonChildrenArea);
     Assert.AreEqual(D3_CHILDREN_HAVE_MULTIPLE_AREAS, LTree.Node(2).CommonChildrenArea);
-    Assert.AreEqual(0, LTree.PointInArea(TGeoVec3.Make(1, 1, 0)));
-    Assert.AreEqual(-1, LTree.PointInArea(TGeoVec3.Make(1, -1, 0)));
-    Assert.AreEqual(1, LTree.PointInArea(TGeoVec3.Make(-1, 0, 1)));
+    Assert.AreEqual(0, LTree.PointInArea(TIdVec3.Create(1, 1, 0)));
+    Assert.AreEqual(-1, LTree.PointInArea(TIdVec3.Create(1, -1, 0)));
+    Assert.AreEqual(1, LTree.PointInArea(TIdVec3.Create(-1, 0, 1)));
   finally
     LTree.Free;
   end;
@@ -191,12 +191,12 @@ begin
   LTree := TD3AreaTree.Create([Node(1, 0, 0, 0, -1, -2)], 2);
   LAreas := TList<Integer>.Create;
   try
-    LTree.PushVolumeIntoTree([TGeoVec3.Make(1, 0, 0), TGeoVec3.Make(2, 0, 0), TGeoVec3.Make(3, 0, 0)], 3, LAreas);
+    LTree.PushVolumeIntoTree([TIdVec3.Create(1, 0, 0), TIdVec3.Create(2, 0, 0), TIdVec3.Create(3, 0, 0)], 3, LAreas);
     Assert.AreEqual(1, LAreas.Count);
     Assert.AreEqual(0, LAreas[0]);
     LAreas.Clear;
     // a point on the plane counts as the front (the sphere crosses the plane, so the points are tested)
-    LTree.PushVolumeIntoTree([TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(-2, 0, 0), TGeoVec3.Make(-1, 5, 0)], 3, LAreas);
+    LTree.PushVolumeIntoTree([TIdVec3.Create(0, 0, 0), TIdVec3.Create(-2, 0, 0), TIdVec3.Create(-1, 5, 0)], 3, LAreas);
     Assert.AreEqual(2, LAreas.Count);
     Assert.AreEqual(0, LAreas[0]);
     Assert.AreEqual(1, LAreas[1]);
@@ -213,7 +213,7 @@ begin
   SetLength(LSources, 1);
   LSources[0].Area1 := 0;
   LSources[0].Area2 := 2;
-  LSources[0].Points := [TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(1, 0, 0), TGeoVec3.Make(0, 1, 0)];
+  LSources[0].Points := [TIdVec3.Create(0, 0, 0), TIdVec3.Create(1, 0, 0), TIdVec3.Create(0, 1, 0)];
   Assert.WillRaise(
     procedure
     begin

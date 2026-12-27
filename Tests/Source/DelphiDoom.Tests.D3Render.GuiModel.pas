@@ -65,8 +65,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Models.Static.Types, DelphiDoom.Gui.Types, DelphiDoom.Gui.DeviceContext.Intf,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.Models.Static.Types, DelphiDoom.Gui.Types, DelphiDoom.Gui.DeviceContext.Intf,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.GuiModel.Types, DelphiDoom.D3Render.GuiModelDeviceContext,
   DelphiDoom.D3Render.MatrixProduct, DelphiDoom.D3Render.GuiSurfaceAxis, DelphiDoom.D3Render.GuiSurfaceRenderer,
   DelphiDoom.D3Render.RenderGui.Intf, DelphiDoom.D3Render.TexturedTriSurface, DelphiDoom.D3Render.Geometry.Types;
@@ -262,12 +261,12 @@ end;
 procedure TTestD3RenderGuiModel.GliAssiDovrebberoMandareLaSuperficieInZeroUno;
 var
   LVerts: TArray<TStaticDrawVert>;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
   LAxis: TD3GuiTextureAxis;
 begin
   // a wall in the plane x = 100, 64 wide and 48 high, with st from 0 to 1
   LVerts := [Vert(100, -32, 64, 0, 0), Vert(100, 32, 64, 1, 0), Vert(100, 32, 16, 1, 1), Vert(100, -32, 16, 0, 1)];
-  LOrigin := TGeoVec3.Make(0, 0, 0);
+  LOrigin := TIdVec3.Create(0, 0, 0);
   TD3GuiSurfaceAxis.SurfaceToTextureAxis(LVerts, [0, 1, 2, 0, 2, 3], LOrigin, LAxis);
   Assert.AreEqual(Single(100), LOrigin.X);
   Assert.AreEqual(Single(-32), LOrigin.Y);
@@ -276,7 +275,7 @@ begin
   Assert.AreEqual(Single(-48), LAxis[1].Z, 'T goes down z');
   // a first triangle with no area in texture space gives zero axes and keeps the origin
   LVerts := [Vert(0, 0, 0, 0.5, 0.5), Vert(10, 0, 0, 0.5, 0.5), Vert(0, 10, 0, 1, 1)];
-  LOrigin := TGeoVec3.Make(7, 7, 7);
+  LOrigin := TIdVec3.Create(7, 7, 7);
   TD3GuiSurfaceAxis.SurfaceToTextureAxis(LVerts, [0, 1, 2], LOrigin, LAxis);
   Assert.AreEqual(Single(0), LAxis[0].X);
   Assert.AreEqual(Single(0), LAxis[2].Z);
@@ -291,10 +290,10 @@ begin
   Assert.WillRaise(
     procedure
     var
-      LOrigin: TGeoVec3;
+      LOrigin: TIdVec3;
       LAxis: TD3GuiTextureAxis;
     begin
-      LOrigin := TGeoVec3.Make(0, 0, 0);
+      LOrigin := TIdVec3.Create(0, 0, 0);
       TD3GuiSurfaceAxis.SurfaceToTextureAxis(LVerts, [0, 1, 2], LOrigin, LAxis);
     end, ED3RenderException);
 end;
@@ -339,7 +338,7 @@ begin
   Assert.WillRaise(
     procedure
     begin
-      TD3TexturedTriSurface.Create([TGeoVec3.Make(0, 0, 0)], [], [], [], [], False).Free;
+      TD3TexturedTriSurface.Create([TIdVec3.Create(0, 0, 0)], [], [], [], [], False).Free;
     end, EArgumentException);
 end;
 

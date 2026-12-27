@@ -98,7 +98,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Types,
   DelphiDoom.MapFile.Aas.Types, DelphiDoom.MapFile.Aas.Area, DelphiDoom.MapFile.Aas.Reachability,
   DelphiDoom.MapFile.Aas.Geometry, DelphiDoom.MapFile.Aas.Factory, DelphiDoom.Tests.IdLib.Fakes;
 
@@ -206,9 +206,9 @@ begin
     Assert.AreEqual(0.5, Double(LFile.Settings.MinFloorCos), 0);
     Assert.AreEqual(1, LFile.Settings.BarrierJumpTime);
     Assert.AreEqual(4, LFile.Settings.StartWalkOffLedgeTime);
-    Assert.IsTrue(LFile.Settings.ValidForBounds(TGeoBounds.Make(TGeoVec3.Make(-8, -8, 0), TGeoVec3.Make(8, 8, 40))));
-    Assert.IsFalse(LFile.Settings.ValidForBounds(TGeoBounds.Make(TGeoVec3.Make(-9, -8, 0), TGeoVec3.Make(8, 8, 40))));
-    Assert.IsFalse(LFile.Settings.ValidForBounds(TGeoBounds.Make(TGeoVec3.Make(-8, -8, 0), TGeoVec3.Make(8, 8, 41))));
+    Assert.IsTrue(LFile.Settings.ValidForBounds(TGeoBounds.Make(TIdVec3.Create(-8, -8, 0), TIdVec3.Create(8, 8, 40))));
+    Assert.IsFalse(LFile.Settings.ValidForBounds(TGeoBounds.Make(TIdVec3.Create(-9, -8, 0), TIdVec3.Create(8, 8, 40))));
+    Assert.IsFalse(LFile.Settings.ValidForBounds(TGeoBounds.Make(TIdVec3.Create(-8, -8, 0), TIdVec3.Create(8, 8, 41))));
   finally
     LFile.Free;
   end;
@@ -413,7 +413,7 @@ end;
 procedure TTestAasFileReader.DovrebbeCalcolareIlCentroDelleAree;
 var
   LFile: TAasFile;
-  LCenter: TGeoVec3;
+  LCenter: TIdVec3;
 begin
   LFile := Parse(SHAPES + 'areas 2 {'#10'0 ( 0 1 0 0 0 0 ) 0 {'#10'}'#10'1 ( 0 0 1 1 1 1 ) 0 {'#10'}'#10'}'#10);
   try

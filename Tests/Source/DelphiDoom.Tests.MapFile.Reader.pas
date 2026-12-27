@@ -117,7 +117,7 @@ type
 implementation
 
 uses
-  System.Classes, DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Core.Intf,
+  System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.MapFile.Types,
   DelphiDoom.MapFile.Primitive, DelphiDoom.MapFile.Brush, DelphiDoom.MapFile.BrushSide, DelphiDoom.MapFile.Patch,
   DelphiDoom.MapFile.Entity, DelphiDoom.MapFile.Factory, DelphiDoom.Tests.IdLib.Fakes,

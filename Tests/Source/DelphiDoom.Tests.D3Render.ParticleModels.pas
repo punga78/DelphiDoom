@@ -65,7 +65,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Models.Static.Types, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Types,
   DelphiDoom.Decl.Source.Memory, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Particle.Types, DelphiDoom.Decl.Particle.Intf,
   DelphiDoom.Decl.Particle.Generator, DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Render.Scenes.Intf,
@@ -98,7 +98,7 @@ const
 
 function ViewAt(const ATime: Integer): TD3RenderView;
 begin
-  Result := TD3RenderSample.View(TGeoVec3.Make(64, 64, 32), 0);
+  Result := TD3RenderSample.View(TIdVec3.Create(64, 64, 32), 0);
   Result.Time := ATime;
 end;
 
@@ -108,7 +108,7 @@ begin
   Result.Model := AModel;
   Result.Axis := TGeoMat3.Identity;
   // in front of the eye, over the floor of area 0
-  Result.Origin := TGeoVec3.Make(160, 64, 32);
+  Result.Origin := TIdVec3.Create(160, 64, 32);
 end;
 
 { TTestD3RenderParticleModels }
@@ -243,7 +243,7 @@ begin
     Assert.AreEqual(LVerts[LIndex].St[0], LDraw[LIndex].St.X);
     Assert.AreEqual(LVerts[LIndex].St[1], LDraw[LIndex].St.Y);
     Assert.AreEqual(LVerts[LIndex].Xyz.X, LDraw[LIndex].Xyz.X);
-    Assert.IsTrue(LTris.Verts[LIndex].Compare(TGeoVec3.Make(LVerts[LIndex].Xyz.X, LVerts[LIndex].Xyz.Y,
+    Assert.IsTrue(LTris.Verts[LIndex].Compare(TIdVec3.Create(LVerts[LIndex].Xyz.X, LVerts[LIndex].Xyz.Y,
       LVerts[LIndex].Xyz.Z)));
   end;
 end;

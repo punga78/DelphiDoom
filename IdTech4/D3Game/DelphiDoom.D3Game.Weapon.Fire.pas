@@ -138,7 +138,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert;
 
 const
@@ -156,9 +156,9 @@ const
 function Shrink(const AOwner, AProjectile: TGeoBounds): TGeoBounds;
 begin
   Result := TGeoBounds.Make(
-    TGeoVec3.Make(AOwner.Mins.X + AProjectile.Maxs.X, AOwner.Mins.Y + AProjectile.Maxs.Y,
+    TIdVec3.Create(AOwner.Mins.X + AProjectile.Maxs.X, AOwner.Mins.Y + AProjectile.Maxs.Y,
       AOwner.Mins.Z + AProjectile.Maxs.Z),
-    TGeoVec3.Make(AOwner.Maxs.X + AProjectile.Mins.X, AOwner.Maxs.Y + AProjectile.Mins.Y,
+    TIdVec3.Create(AOwner.Maxs.X + AProjectile.Mins.X, AOwner.Maxs.Y + AProjectile.Mins.Y,
       AOwner.Maxs.Z + AProjectile.Mins.Z));
 end;
 

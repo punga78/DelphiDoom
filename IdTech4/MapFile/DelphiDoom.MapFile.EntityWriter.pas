@@ -36,7 +36,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Scanner.IdDict, DelphiDoom.MapFile.Types, DelphiDoom.MapFile.Primitive,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Scanner.IdDict, DelphiDoom.MapFile.Types, DelphiDoom.MapFile.Primitive,
   DelphiDoom.MapFile.Brush, DelphiDoom.MapFile.Patch, DelphiDoom.MapFile.BrushWriter,
   DelphiDoom.MapFile.PatchWriter;
 
@@ -47,7 +47,7 @@ class procedure TMapEntityWriter.Write(const AOutput: TMapTextWriter; const AEnt
 var
   LIndex: Integer;
   LKeyValue: TIdKeyValue;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
   LPrimitive: TMapPrimitive;
 begin
   AOutput.Add('// entity ');

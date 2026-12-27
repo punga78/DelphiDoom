@@ -18,7 +18,7 @@ unit DelphiDoom.MapFile.Types;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Core.Exceptions;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Core.Exceptions;
 
 const
   /// <summary>The version of the files without a "Version" line (OLD_MAP_VERSION)</summary>
@@ -49,7 +49,7 @@ type
   ///   texture coordinates; normal, tangents and colour are computed later by the engine)
   /// </summary>
   TMapPatchVertex = record
-    Position: TGeoVec3;
+    Position: TIdVec3;
     S: Single;
     T: Single;
   end;

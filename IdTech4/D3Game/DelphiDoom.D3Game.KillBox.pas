@@ -46,7 +46,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Vec3,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.Physics.Intf;
 

@@ -17,7 +17,7 @@ unit DelphiDoom.D3Backend.ShadowCacheAllocator.Intf;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Render.Geometry.Types;
 
 type
@@ -28,7 +28,7 @@ type
     ///   R_CreateVertexProgramShadowCache: every position twice (W 1 and W 0), the handle the turbo shadows of the
     ///   surface share; D3_NO_SHADOW_CACHE for no position
     /// </summary>
-    function CreateVertexProgramShadowCache(const APositions: array of TGeoVec3): Integer;
+    function CreateVertexProgramShadowCache(const APositions: array of TIdVec3): Integer;
     /// <summary>
     ///   R_CreatePrivateShadowCache: the shadow vertexes of a volume as they are; D3_NO_SHADOW_CACHE for no vertex
     /// </summary>

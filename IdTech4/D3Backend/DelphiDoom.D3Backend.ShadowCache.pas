@@ -21,7 +21,7 @@ interface
 
 uses
   System.Generics.Collections,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Render.Geometry.Types,
   DelphiDoom.D3Backend.Shadow.Types,
   DelphiDoom.D3Backend.ShadowCache.Intf,
@@ -46,7 +46,7 @@ type
     ///   vertex program), the handle the turbo shadows of the surface share. D3_NO_SHADOW_CACHE for no vertex (the
     ///   original returns without a cache when the surface has no vertexes)
     /// </summary>
-    function CreateVertexProgramShadowCache(const APositions: array of TGeoVec3): Integer;
+    function CreateVertexProgramShadowCache(const APositions: array of TIdVec3): Integer;
     /// <summary>
     ///   R_CreatePrivateShadowCache: the shadow vertexes of a volume as they are (static and prelight shadows, CPU
     ///   turbo shadows). D3_NO_SHADOW_CACHE for no vertex
@@ -89,7 +89,7 @@ begin
   Result := FBlocks.Count;
 end;
 
-function TD3ShadowCache.CreateVertexProgramShadowCache(const APositions: array of TGeoVec3): Integer;
+function TD3ShadowCache.CreateVertexProgramShadowCache(const APositions: array of TIdVec3): Integer;
 var
   LBlock: TArray<TD3ShadowCacheVertex>;
   LIndex: Integer;

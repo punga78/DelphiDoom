@@ -21,7 +21,7 @@ unit DelphiDoom.D3Render.DeformedSurface;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Models.Static.Deform.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Models.Static.Deform.Types,
   DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf;
 
 type
@@ -42,13 +42,13 @@ type
     ///   otherwise). ASilEdges are those of SilEdges, shared by every pose
     /// </summary>
     class function Make(const AInfo: TStaticDeformInfo; const ASilEdges: TArray<TD3SilEdge>;
-      const ASourcePositions: TArray<TGeoVec3>): ID3TriSurface; overload; static;
+      const ASourcePositions: TArray<TIdVec3>): ID3TriSurface; overload; static;
     /// <summary>
     ///   The same with the texture coordinates of the source vertexes: the surface has also its vertexes with
     ///   normals and tangents (<c>ID3SurfaceVertexes</c>, TD3DeformedTriSurface)
     /// </summary>
     class function Make(const AInfo: TStaticDeformInfo; const ASilEdges: TArray<TD3SilEdge>;
-      const ASourcePositions: TArray<TGeoVec3>; const ASourceTexCoords: TArray<TIdVec2>): ID3TriSurface; overload;
+      const ASourcePositions: TArray<TIdVec3>; const ASourceTexCoords: TArray<TIdVec2>): ID3TriSurface; overload;
       static;
   end;
 
@@ -77,9 +77,9 @@ begin
 end;
 
 class function TD3DeformedSurface.Make(const AInfo: TStaticDeformInfo; const ASilEdges: TArray<TD3SilEdge>;
-  const ASourcePositions: TArray<TGeoVec3>): ID3TriSurface;
+  const ASourcePositions: TArray<TIdVec3>): ID3TriSurface;
 var
-  LPositions: TArray<TGeoVec3>;
+  LPositions: TArray<TIdVec3>;
   LIndex, LBase: Integer;
 begin
   if Length(ASourcePositions) <> AInfo.NumSourceVerts then
@@ -96,7 +96,7 @@ begin
 end;
 
 class function TD3DeformedSurface.Make(const AInfo: TStaticDeformInfo; const ASilEdges: TArray<TD3SilEdge>;
-  const ASourcePositions: TArray<TGeoVec3>; const ASourceTexCoords: TArray<TIdVec2>): ID3TriSurface;
+  const ASourcePositions: TArray<TIdVec3>; const ASourceTexCoords: TArray<TIdVec2>): ID3TriSurface;
 begin
   Result := TD3DeformedTriSurface.Create(Make(AInfo, ASilEdges, ASourcePositions), AInfo, ASourceTexCoords);
 end;

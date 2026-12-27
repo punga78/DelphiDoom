@@ -68,7 +68,7 @@ type
 implementation
 
 uses
-  System.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Math,
+  System.Math, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Math,
   DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Game.ClipConvert;
 

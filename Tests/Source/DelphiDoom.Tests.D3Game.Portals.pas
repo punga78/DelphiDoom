@@ -54,7 +54,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Game.MoverBinary,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Game.MoverBinary,
   DelphiDoom.D3Game.Door;
 
 const
@@ -99,8 +99,8 @@ begin
   FRig.Runner.LoadMap('maps/idle.map');
   Assert.AreEqual(AnsiString('maps/idle'), FRig.RenderWorld.MapName);
   Assert.AreEqual(2, FRig.RenderWorld.Areas.NumAreas);
-  Assert.AreEqual(1, FRig.RenderWorld.Areas.PointInArea(TGeoVec3.Make(10, 0, 0)));
-  Assert.AreEqual(0, FRig.RenderWorld.Areas.PointInArea(TGeoVec3.Make(-10, 0, 0)));
+  Assert.AreEqual(1, FRig.RenderWorld.Areas.PointInArea(TIdVec3.Create(10, 0, 0)));
+  Assert.AreEqual(0, FRig.RenderWorld.Areas.PointInArea(TIdVec3.Create(-10, 0, 0)));
 end;
 
 procedure TTestD3GamePortals.DovrebbeChiudereIlPortaleDellaPortaAllaNascita;

@@ -84,7 +84,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.Actor.Eyes, DelphiDoom.D3Game.ActorShooter;
 
@@ -116,7 +116,7 @@ begin
   if Assigned(LModel) then
     Result := LModel.Bounds
   else
-    Result := TGeoBounds.Make(TGeoVec3.Origin, TGeoVec3.Origin);
+    Result := TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0));
 end;
 
 function TD3AIMeleeOwner.GetEntity: TObject;

@@ -255,7 +255,6 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3,
   DelphiDoom.Models.Md5.Types,
   DelphiDoom.Models.Md5.Intf,
   DelphiDoom.Models.Anim.FrameCommandCaller;
@@ -997,7 +996,7 @@ begin
       if LAddOrigin then
       begin
         LAnim.GetOrigin(LIndex, LTime, Cycle, LPos);
-        LBounds.TranslateSelf(TGeoVec3.Make(LPos.X, LPos.Y, LPos.Z));
+        LBounds.TranslateSelf(TIdVec3.Create(LPos.X, LPos.Y, LPos.Z));
       end;
       ABounds.AddBounds(LBounds);
     end;

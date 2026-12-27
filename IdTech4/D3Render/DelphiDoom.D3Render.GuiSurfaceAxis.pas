@@ -20,11 +20,11 @@ unit DelphiDoom.D3Render.GuiSurfaceAxis;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Models.Static.Types, DelphiDoom.D3Render.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Models.Static.Types, DelphiDoom.D3Render.Types;
 
 type
   /// <summary>The three axes of R_SurfaceToTextureAxis: world S, world T and the normal of the surface</summary>
-  TD3GuiTextureAxis = array[0..2] of TGeoVec3;
+  TD3GuiTextureAxis = array[0..2] of TIdVec3;
 
   /// <summary>The texture space of the surface a gui is drawn on (static methods)</summary>
   TD3GuiSurfaceAxis = class sealed
@@ -37,12 +37,12 @@ type
     ///   indexes nothing changes. Raises ED3RenderException when an index of the first triangle is out of the vertexes
     /// </summary>
     class procedure SurfaceToTextureAxis(const AVerts: array of TStaticDrawVert; const AIndexes: array of Integer;
-      var AOrigin: TGeoVec3; out AAxis: TD3GuiTextureAxis); static;
+      var AOrigin: TIdVec3; out AAxis: TD3GuiTextureAxis); static;
     /// <summary>
     ///   The guiModelMatrix of R_RenderGuiSurf (the S axis over 640, the T axis over 480, the normal, the origin) times
     ///   the model matrix of the surface (myGlMultMatrix): the space the gui model is emitted in
     /// </summary>
-    class function GuiModelMatrix(const AOrigin: TGeoVec3; const AAxis: TD3GuiTextureAxis;
+    class function GuiModelMatrix(const AOrigin: TIdVec3; const AAxis: TD3GuiTextureAxis;
       const ASurfaceModelMatrix: TD3Matrix4): TD3Matrix4; static;
   end;
 
@@ -58,7 +58,7 @@ const
 { TD3GuiSurfaceAxis }
 
 class procedure TD3GuiSurfaceAxis.SurfaceToTextureAxis(const AVerts: array of TStaticDrawVert;
-  const AIndexes: array of Integer; var AOrigin: TGeoVec3; out AAxis: TD3GuiTextureAxis);
+  const AIndexes: array of Integer; var AOrigin: TIdVec3; out AAxis: TD3GuiTextureAxis);
 var
   LBounds: array[0..1, 0..1] of Single;
   LBoundsOrg: array[0..1] of Single;
@@ -67,11 +67,11 @@ var
   LIndex, LAxis: Integer;
   LValue, LArea, LInverse, LLeft, LRight, LScale: Single;
   LPlane: TGeoPlane;
-  LPointA, LPointB, LPointC: TGeoVec3;
+  LPointA, LPointB, LPointC: TIdVec3;
 begin
-  AAxis[0] := TGeoVec3.Make(0, 0, 0);
-  AAxis[1] := TGeoVec3.Make(0, 0, 0);
-  AAxis[2] := TGeoVec3.Make(0, 0, 0);
+  AAxis[0] := TIdVec3.Create(0, 0, 0);
+  AAxis[1] := TIdVec3.Create(0, 0, 0);
+  AAxis[2] := TIdVec3.Create(0, 0, 0);
   if Length(AIndexes) < 3 then
     Exit;
   for LIndex := 0 to 2 do
@@ -137,11 +137,11 @@ begin
     AAxis[1][LAxis] := LValue * LInverse;
   end;
 
-  LPointA := TGeoVec3.Make(LA.Xyz.X, LA.Xyz.Y, LA.Xyz.Z);
-  LPointB := TGeoVec3.Make(LB.Xyz.X, LB.Xyz.Y, LB.Xyz.Z);
-  LPointC := TGeoVec3.Make(LC.Xyz.X, LC.Xyz.Y, LC.Xyz.Z);
+  LPointA := TIdVec3.Create(LA.Xyz.X, LA.Xyz.Y, LA.Xyz.Z);
+  LPointB := TIdVec3.Create(LB.Xyz.X, LB.Xyz.Y, LB.Xyz.Z);
+  LPointC := TIdVec3.Create(LC.Xyz.X, LC.Xyz.Y, LC.Xyz.Z);
   LPlane.FromPoints(LPointA, LPointB, LPointC);
-  AAxis[2] := TGeoVec3.Make(LPlane.A, LPlane.B, LPlane.C);
+  AAxis[2] := TIdVec3.Create(LPlane.A, LPlane.B, LPlane.C);
 
   // take point 0 and project the vectors to the texture origin
   LScale := LBoundsOrg[0] - LA.St.X;
@@ -158,7 +158,7 @@ begin
   end;
 end;
 
-class function TD3GuiSurfaceAxis.GuiModelMatrix(const AOrigin: TGeoVec3; const AAxis: TD3GuiTextureAxis;
+class function TD3GuiSurfaceAxis.GuiModelMatrix(const AOrigin: TIdVec3; const AAxis: TD3GuiTextureAxis;
   const ASurfaceModelMatrix: TD3Matrix4): TD3Matrix4;
 var
   LGuiMatrix: TD3Matrix4;

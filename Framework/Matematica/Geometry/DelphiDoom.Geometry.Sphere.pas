@@ -24,7 +24,7 @@ unit DelphiDoom.Geometry.Sphere;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane;
 
 type
   /// <summary>
@@ -34,15 +34,15 @@ type
   ///   <c>TIdBoundsRotation</c> (<c>DelphiDoom.MathCore.Float.BoundsRotation</c>).
   /// </summary>
   TGeoSphere = record
-    Origin: TGeoVec3;
+    Origin: TIdVec3;
     Radius: Single;
   public
     /// <summary>
     /// Builds a sphere from centre and radius; a negative radius means cleared.
     /// </summary>
-    class function Make(const AOrigin: TGeoVec3; ARadius: Single): TGeoSphere; overload; static;
+    class function Make(const AOrigin: TIdVec3; ARadius: Single): TGeoSphere; overload; static;
     /// <summary>A sphere with radius 0 at the point</summary>
-    class function Make(const APoint: TGeoVec3): TGeoSphere; overload; static;
+    class function Make(const APoint: TIdVec3): TGeoSphere; overload; static;
     /// <summary>Inside out sphere: origin zero, radius -1</summary>
     procedure Clear;
     /// <summary>
@@ -62,7 +62,7 @@ type
     /// </summary>
     function Compare(const ASphere: TGeoSphere; AEpsilon: Single): Boolean; overload;
     /// <summary>Grows the sphere to contain the point; true when it grew</summary>
-    function AddPoint(const APoint: TGeoVec3): Boolean;
+    function AddPoint(const APoint: TIdVec3): Boolean;
     /// <summary>Grows the sphere to contain the other sphere; true when it grew</summary>
     function AddSphere(const ASphere: TGeoSphere): Boolean;
     /// <summary>
@@ -76,42 +76,42 @@ type
     /// <summary>
     /// Returns a copy with the centre moved by ATranslation.
     /// </summary>
-    function Translate(const ATranslation: TGeoVec3): TGeoSphere;
+    function Translate(const ATranslation: TIdVec3): TGeoSphere;
     /// <summary>
     /// Moves the centre by ATranslation in place.
     /// </summary>
-    procedure TranslateSelf(const ATranslation: TGeoVec3);
+    procedure TranslateSelf(const ATranslation: TIdVec3);
     /// <summary>Signed distance of the sphere from the plane, 0 when the plane crosses it</summary>
     function PlaneDistance(const APlane: TGeoPlane): Single;
     /// <summary>PLANESIDE_FRONT, _BACK or _CROSS</summary>
     function PlaneSide(const APlane: TGeoPlane; AEpsilon: Single = 0.1): Integer;
     /// <summary>Includes touching</summary>
-    function ContainsPoint(const APoint: TGeoVec3): Boolean;
+    function ContainsPoint(const APoint: TIdVec3): Boolean;
     /// <summary>Includes touching</summary>
     function IntersectsSphere(const ASphere: TGeoSphere): Boolean;
     /// <summary>True when the segment between start and end meets the sphere</summary>
-    function LineIntersection(const AStart, AEnd: TGeoVec3): Boolean;
+    function LineIntersection(const AStart, AEnd: TIdVec3): Boolean;
     /// <summary>
     ///   The ray meets the sphere at start + dir * scale1 and start + dir * scale2, in both
     ///   directions from the start. The original computes in double with float inputs
     /// </summary>
-    function RayIntersection(const AStart, ADir: TGeoVec3; out AScale1, AScale2: Single): Boolean;
+    function RayIntersection(const AStart, ADir: TIdVec3; out AScale1, AScale2: Single): Boolean;
     /// <summary>Tight sphere for a point set: centre of the bounds, radius to the farthest point</summary>
-    procedure FromPoints(const APoints: array of TGeoVec3);
+    procedure FromPoints(const APoints: array of TIdVec3);
     /// <summary>
     /// Sets the sphere that encloses a point moving along ATranslation: centred halfway, radius half the move.
     /// </summary>
-    procedure FromPointTranslation(const APoint, ATranslation: TGeoVec3);
+    procedure FromPointTranslation(const APoint, ATranslation: TIdVec3);
     /// <summary>
     /// Sets the sphere that encloses ASphere, placed at AStart, moving along ATranslation: centred halfway
     /// along the move, radius half the move plus ASphere.Radius.
     /// </summary>
-    procedure FromSphereTranslation(const ASphere: TGeoSphere; const AStart, ATranslation: TGeoVec3);
+    procedure FromSphereTranslation(const ASphere: TGeoSphere; const AStart, ATranslation: TIdVec3);
     /// <summary>
     /// The interval along ADir covered by the sphere: the centre projection plus and minus the radius.
     /// </summary>
     /// <param name="ADir">Should have unit length for the result to be in distance units.</param>
-    procedure AxisProjection(const ADir: TGeoVec3; out AMin, AMax: Single);
+    procedure AxisProjection(const ADir: TIdVec3; out AMin, AMax: Single);
   end;
 
 implementation
@@ -121,13 +121,13 @@ uses
 
 { TGeoSphere }
 
-class function TGeoSphere.Make(const AOrigin: TGeoVec3; ARadius: Single): TGeoSphere;
+class function TGeoSphere.Make(const AOrigin: TIdVec3; ARadius: Single): TGeoSphere;
 begin
   Result.Origin := AOrigin;
   Result.Radius := ARadius;
 end;
 
-class function TGeoSphere.Make(const APoint: TGeoVec3): TGeoSphere;
+class function TGeoSphere.Make(const APoint: TIdVec3): TGeoSphere;
 begin
   Result.Origin := APoint;
   Result.Radius := 0;
@@ -160,11 +160,11 @@ begin
   Result := Origin.Compare(ASphere.Origin, AEpsilon) and (TGeoMath.Fabs(Radius - ASphere.Radius) <= AEpsilon);
 end;
 
-function TGeoSphere.AddPoint(const APoint: TGeoVec3): Boolean;
+function TGeoSphere.AddPoint(const APoint: TIdVec3): Boolean;
 var
   LRadiusSqr: Single;
   LDistance: Single;
-  LOffset: TGeoVec3;
+  LOffset: TIdVec3;
 begin
   if Radius < 0 then
   begin
@@ -188,7 +188,7 @@ function TGeoSphere.AddSphere(const ASphere: TGeoSphere): Boolean;
 var
   LRadiusSqr: Single;
   LDistance: Single;
-  LOffset: TGeoVec3;
+  LOffset: TIdVec3;
 begin
   if Radius < 0 then
   begin
@@ -218,12 +218,12 @@ begin
   Radius := Radius + ADelta;
 end;
 
-function TGeoSphere.Translate(const ATranslation: TGeoVec3): TGeoSphere;
+function TGeoSphere.Translate(const ATranslation: TIdVec3): TGeoSphere;
 begin
   Result := Make(Origin + ATranslation, Radius);
 end;
 
-procedure TGeoSphere.TranslateSelf(const ATranslation: TGeoVec3);
+procedure TGeoSphere.TranslateSelf(const ATranslation: TIdVec3);
 begin
   Origin := Origin + ATranslation;
 end;
@@ -252,7 +252,7 @@ begin
   Result := PLANESIDE_CROSS;
 end;
 
-function TGeoSphere.ContainsPoint(const APoint: TGeoVec3): Boolean;
+function TGeoSphere.ContainsPoint(const APoint: TIdVec3): Boolean;
 begin
   Result := not ((APoint - Origin).LengthSqr > Radius * Radius);
 end;
@@ -265,44 +265,44 @@ begin
   Result := not ((ASphere.Origin - Origin).LengthSqr > LSum * LSum);
 end;
 
-function TGeoSphere.LineIntersection(const AStart, AEnd: TGeoVec3): Boolean;
+function TGeoSphere.LineIntersection(const AStart, AEnd: TIdVec3): Boolean;
 var
-  LS: TGeoVec3;
-  LE: TGeoVec3;
-  LR: TGeoVec3;
+  LS: TIdVec3;
+  LE: TIdVec3;
+  LR: TIdVec3;
   LA: Single;
   LRSqr: Single;
 begin
   LS := AStart - Origin;
   LE := AEnd - Origin;
   LR := LE - LS;
-  LA := -LS.Dot(LR);
+  LA := -(LS * LR);
   if LA <= 0 then
-    Exit(LS.Dot(LS) < Radius * Radius);
-  LRSqr := LR.Dot(LR);
+    Exit((LS * LS) < Radius * Radius);
+  LRSqr := LR * LR;
   if LA >= LRSqr then
-    Exit(LE.Dot(LE) < Radius * Radius);
+    Exit((LE * LE) < Radius * Radius);
   LR := LS + (LA / LRSqr) * LR;
-  Result := LR.Dot(LR) < Radius * Radius;
+  Result := (LR * LR) < Radius * Radius;
 end;
 
-function TGeoSphere.RayIntersection(const AStart, ADir: TGeoVec3; out AScale1, AScale2: Single): Boolean;
+function TGeoSphere.RayIntersection(const AStart, ADir: TIdVec3; out AScale1, AScale2: Single): Boolean;
 var
   LA: Double;
   LB: Double;
   LC: Double;
   LD: Double;
   LSqrtD: Double;
-  LP: TGeoVec3;
+  LP: TIdVec3;
   LRoot: Single;
   LDiscriminant: Single;
 begin
   AScale1 := 0;
   AScale2 := 0;
   LP := AStart - Origin;
-  LA := ADir.Dot(ADir);
-  LB := ADir.Dot(LP);
-  LC := LP.Dot(LP) - Radius * Radius;
+  LA := ADir * ADir;
+  LB := ADir * LP;
+  LC := (LP * LP) - Radius * Radius;
   LD := LB * LB - LC * LA;
   if LD < 0 then
     Exit(False);
@@ -316,12 +316,12 @@ begin
   Result := True;
 end;
 
-procedure TGeoSphere.FromPoints(const APoints: array of TGeoVec3);
+procedure TGeoSphere.FromPoints(const APoints: array of TIdVec3);
 var
   LIndex: Integer;
   LAxis: Integer;
-  LMins: TGeoVec3;
-  LMaxs: TGeoVec3;
+  LMins: TIdVec3;
+  LMaxs: TIdVec3;
   LRadiusSqr: Single;
   LDistance: Single;
 begin
@@ -347,23 +347,23 @@ begin
   Radius := TGeoMath.Sqrt(LRadiusSqr);
 end;
 
-procedure TGeoSphere.FromPointTranslation(const APoint, ATranslation: TGeoVec3);
+procedure TGeoSphere.FromPointTranslation(const APoint, ATranslation: TIdVec3);
 begin
   Origin := APoint + 0.5 * ATranslation;
   Radius := TGeoMath.Sqrt(0.5 * ATranslation.LengthSqr);
 end;
 
-procedure TGeoSphere.FromSphereTranslation(const ASphere: TGeoSphere; const AStart, ATranslation: TGeoVec3);
+procedure TGeoSphere.FromSphereTranslation(const ASphere: TGeoSphere; const AStart, ATranslation: TIdVec3);
 begin
   Origin := AStart + ASphere.Origin + 0.5 * ATranslation;
   Radius := TGeoMath.Sqrt(0.5 * ATranslation.LengthSqr) + ASphere.Radius;
 end;
 
-procedure TGeoSphere.AxisProjection(const ADir: TGeoVec3; out AMin, AMax: Single);
+procedure TGeoSphere.AxisProjection(const ADir: TIdVec3; out AMin, AMax: Single);
 var
   LDistance: Single;
 begin
-  LDistance := ADir.Dot(Origin);
+  LDistance := ADir * Origin;
   AMin := LDistance - Radius;
   AMax := LDistance + Radius;
 end;

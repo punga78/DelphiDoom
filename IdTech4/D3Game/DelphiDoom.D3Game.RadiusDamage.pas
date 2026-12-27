@@ -65,7 +65,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.Player;

@@ -56,7 +56,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Math, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
+  System.SysUtils, System.Math, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Scenes.Intf,
   DelphiDoom.D3Render.DrawPass.Types, DelphiDoom.D3Render.DrawViewPlan, DelphiDoom.D3Render.Decal.Types,
@@ -85,7 +85,7 @@ function TD3RenderSummary.Run: TD3RenderSummaryResult;
 var
   LScenes: ID3RenderScenes;
   LPlayer: TD3Entity;
-  LEye: TGeoVec3;
+  LEye: TIdVec3;
   LView: TD3RenderView;
   LScene: TD3SceneResult;
   LLight: TD3SceneLight;
@@ -100,7 +100,7 @@ begin
   LPlayer := FGame.GetLocalPlayer;
   if not Assigned(LPlayer) or not Supports(FGame.RenderWorld, ID3RenderScenes, LScenes) then
     Exit;
-  LEye := TGeoVec3.Make(LPlayer.GetPhysics.GetOrigin.X, LPlayer.GetPhysics.GetOrigin.Y,
+  LEye := TIdVec3.Create(LPlayer.GetPhysics.GetOrigin.X, LPlayer.GetPhysics.GetOrigin.Y,
     LPlayer.GetPhysics.GetOrigin.Z + EYE_HEIGHT);
   for LStep := 0 to NUM_VIEWS - 1 do
   begin

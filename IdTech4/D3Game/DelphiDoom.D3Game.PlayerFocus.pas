@@ -104,7 +104,7 @@ type
 implementation
 
 uses
-  System.Generics.Collections, DelphiDoom.Scanner.IdDict, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.Generics.Collections, DelphiDoom.Scanner.IdDict, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Collision.Types,
   DelphiDoom.D3Render.GuiTrace.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.EntityGuiSet, DelphiDoom.D3Game.EntityGuiTrace.Intf,

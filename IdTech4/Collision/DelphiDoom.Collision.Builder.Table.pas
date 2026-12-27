@@ -18,7 +18,7 @@ unit DelphiDoom.Collision.Builder.Table;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.HashIndex,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.HashIndex,
   DelphiDoom.Collision.Model;
 
 type
@@ -34,7 +34,7 @@ type
     FVertexHash: TCmHashIndex;
     FEdgeHash: TCmHashIndex;
     FModelBounds: TGeoBounds;
-    function HashVec(const AVector: TGeoVec3): Integer;
+    function HashVec(const AVector: TIdVec3): Integer;
   public
     /// <summary>The model is not owned</summary>
     constructor Create(AModel: TCollisionModel);
@@ -42,13 +42,13 @@ type
     /// <summary>Forgets every vertex and edge, to start another model (idCollisionModelManagerLocal::ClearHash)</summary>
     procedure Clear(const ABounds: TGeoBounds);
     /// <summary>The number of the vertex at that point; true when it already existed (GetVertex)</summary>
-    function GetVertex(const AVertex: TGeoVec3; out AVertexNum: Integer): Boolean;
+    function GetVertex(const AVertex: TIdVec3; out AVertexNum: Integer): Boolean;
     /// <summary>
     ///   The signed number of the edge from AV1 to AV2, 0 when both points are the same vertex;
     ///   true when the edge or the vertices already existed (GetEdge). AV1Num is the vertex
     ///   number of AV1 when known, else -1
     /// </summary>
-    function GetEdge(const AV1, AV2: TGeoVec3; out AEdgeNum: Integer; AV1Num: Integer): Boolean;
+    function GetEdge(const AV1, AV2: TIdVec3; out AEdgeNum: Integer; AV1Num: Integer): Boolean;
   end;
 
 implementation
@@ -89,7 +89,7 @@ begin
   FModelBounds := ABounds;
 end;
 
-function TCollisionGeometryTable.HashVec(const AVector: TGeoVec3): Integer;
+function TCollisionGeometryTable.HashVec(const AVector: TIdVec3): Integer;
 var
   LX: Integer;
   LY: Integer;
@@ -102,13 +102,13 @@ begin
   Result := (LX + LY * VERTEX_HASH_BOXSIZE + LZ) and (VERTEX_HASH_SIZE - 1);
 end;
 
-function TCollisionGeometryTable.GetVertex(const AVertex: TGeoVec3; out AVertexNum: Integer): Boolean;
+function TCollisionGeometryTable.GetVertex(const AVertex: TIdVec3; out AVertexNum: Integer): Boolean;
 var
   LAxis: Integer;
-  LVert: TGeoVec3;
+  LVert: TIdVec3;
   LHashKey: Integer;
   LVn: Integer;
-  LPoint: PGeoVec3;
+  LPoint: PIdVec3;
 begin
   for LAxis := 0 to 2 do
     if TGeoMath.Fabs(AVertex[LAxis] - TGeoMath.Rint(AVertex[LAxis])) < INTEGRAL_EPSILON then
@@ -143,7 +143,7 @@ begin
   Result := False;
 end;
 
-function TCollisionGeometryTable.GetEdge(const AV1, AV2: TGeoVec3; out AEdgeNum: Integer;
+function TCollisionGeometryTable.GetEdge(const AV1, AV2: TIdVec3; out AEdgeNum: Integer;
   AV1Num: Integer): Boolean;
 var
   LV2Num: Integer;

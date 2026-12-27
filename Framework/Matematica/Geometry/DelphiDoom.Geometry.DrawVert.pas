@@ -24,7 +24,7 @@ unit DelphiDoom.Geometry.DrawVert;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>
@@ -33,10 +33,10 @@ type
   ///   <c>Framework\Matematica\IdLib</c> (there is no 2D vector in <c>Framework\Matematica\Geometry</c>).
   /// </summary>
   TGeoDrawVert = record
-    Xyz: TGeoVec3;
+    Xyz: TIdVec3;
     St: TIdVec2;
-    Normal: TGeoVec3;
-    Tangents: array[0..1] of TGeoVec3;
+    Normal: TIdVec3;
+    Tangents: array[0..1] of TIdVec3;
     Color: array[0..3] of Byte;
   private
     function GetItem(AIndex: Integer): Single;
@@ -133,11 +133,11 @@ end;
 
 procedure TGeoDrawVert.Normalize;
 begin
-  Normal.NormalizeSelf;
+  Normal.Normalize;
   Tangents[1] := Normal.Cross(Tangents[0]);
-  Tangents[1].NormalizeSelf;
+  Tangents[1].Normalize;
   Tangents[0] := Tangents[1].Cross(Normal);
-  Tangents[0].NormalizeSelf;
+  Tangents[0].Normalize;
 end;
 
 procedure TGeoDrawVert.SetColor(AColor: Cardinal);

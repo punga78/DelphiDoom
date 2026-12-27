@@ -85,7 +85,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Decl.Types, DelphiDoom.Decl.Material.Types,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Decl.Types, DelphiDoom.Decl.Material.Types,
   DelphiDoom.Decl.Source.Memory, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Material.Intf,
   DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Render.Factory,
   DelphiDoom.D3Render.FixedMaterial, DelphiDoom.D3Render.ViewSetup, DelphiDoom.Tests.D3Render.Sample;
@@ -164,7 +164,7 @@ begin
       LParms.ReferenceShader := AReference;
       LWorld.Defs.UpdateEntityDef(LHandle, LParms);
     end;
-  LView := TD3RenderSample.View(TGeoVec3.Make(64, 64, 32), 0);
+  LView := TD3RenderSample.View(TIdVec3.Create(64, 64, 32), 0);
   LView.Time := VIEW_TIME;
   LView.ShaderParms[0] := GLOBAL0;
   LView.ShaderParms[D3_SHADERPARM_CINEMATIC_TIME] := CINEMATIC_OFFSET;
@@ -212,7 +212,7 @@ const
   MS_TO_SECONDS: Single = 0.001;
 begin
   // floatTime = renderView.time * 0.001f: the float 0.001, not the double
-  LView := TD3RenderSample.View(TGeoVec3.Make(64, 64, 32), 0);
+  LView := TD3RenderSample.View(TIdVec3.Create(64, 64, 32), 0);
   LView.Time := 123457;
   LSetup := TD3ViewSetup.Create(LView);
   try

@@ -102,7 +102,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.TexturedPoint,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.TexturedPoint,
   DelphiDoom.D3Render.MatrixProduct;
 
 const
@@ -266,7 +266,7 @@ begin
       for LCorner := 0 to 2 do
       begin
         LVert := AVerts[AIndexes[LTriangle + LCorner]];
-        FWinding.AddPoint(TGeoTexturedPoint.Make(TGeoVec3.Make(LVert.Xyz.X, LVert.Xyz.Y, LVert.Xyz.Z), LVert.St.X,
+        FWinding.AddPoint(TGeoTexturedPoint.Make(TIdVec3.Create(LVert.Xyz.X, LVert.Xyz.Y, LVert.Xyz.Z), LVert.St.X,
           LVert.St.Y));
       end;
       for LCorner := 0 to 2 do

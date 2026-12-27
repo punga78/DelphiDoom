@@ -63,7 +63,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert,
+  System.SysUtils, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.Physics.Impact.Intf;
 
 const

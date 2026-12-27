@@ -1,7 +1,7 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: MathCore (floating point) - adapter between TIdVec3/TIdMat3     }
-{  and the geometry types TGeoVec3/TGeoMat3 of Framework\Matematica\Geometry   }
+{  and the geometry types TIdVec3/TGeoMat3 of Framework\Matematica\Geometry   }
 {                                                                              }
 {  Not derived from Doom 3 code: written for this repository (GPL v2 or        }
 {  later). The two vector types have the same layout (three Singles) and the   }
@@ -16,8 +16,7 @@ unit DelphiDoom.MathCore.Float.GeometryAdapter;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Mat3;
 
 type
   /// <summary>Converts the vector and matrix types of MathCore to those of Geometry and back (copies)</summary>
@@ -26,7 +25,7 @@ type
     /// <summary>
     /// Copies the three components of an id vector into a Geometry vector.
     /// </summary>
-    class function ToGeo(const AVector: TIdVec3): TGeoVec3; overload; static;
+    class function ToGeo(const AVector: TIdVec3): TIdVec3; overload; static;
     /// <summary>
     /// Copies an id matrix into a Geometry matrix, row by row, without transposing.
     /// </summary>
@@ -34,7 +33,7 @@ type
     /// <summary>
     /// Copies the three components of a Geometry vector into an id vector.
     /// </summary>
-    class function ToId(const AVector: TGeoVec3): TIdVec3; overload; static;
+    class function ToId(const AVector: TIdVec3): TIdVec3; overload; static;
     /// <summary>
     /// Copies a Geometry matrix into an id matrix, row by row.
     /// </summary>
@@ -45,7 +44,7 @@ implementation
 
 { TIdGeometryAdapter }
 
-class function TIdGeometryAdapter.ToGeo(const AVector: TIdVec3): TGeoVec3;
+class function TIdGeometryAdapter.ToGeo(const AVector: TIdVec3): TIdVec3;
 begin
   Result.X := AVector.X;
   Result.Y := AVector.Y;
@@ -60,7 +59,7 @@ begin
     Result.Rows[LRow] := ToGeo(AMatrix.Rows[LRow]);
 end;
 
-class function TIdGeometryAdapter.ToId(const AVector: TGeoVec3): TIdVec3;
+class function TIdGeometryAdapter.ToId(const AVector: TIdVec3): TIdVec3;
 begin
   Result.X := AVector.X;
   Result.Y := AVector.Y;

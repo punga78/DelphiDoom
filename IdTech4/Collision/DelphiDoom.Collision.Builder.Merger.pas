@@ -46,7 +46,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.FloatMath, DelphiDoom.Collision.Types,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.FloatMath, DelphiDoom.Collision.Types,
   DelphiDoom.Collision.Model.Types;
 
 const
@@ -130,10 +130,10 @@ var
   LEdgeNum2: Integer;
   LNewEdgeNum1: Integer;
   LNewEdgeNum2: Integer;
-  LDelta: TGeoVec3;
-  LNormal: TGeoVec3;
-  LNormal1: TGeoVec3;
-  LNormal2: TGeoVec3;
+  LDelta: TIdVec3;
+  LNormal: TIdVec3;
+  LNormal1: TIdVec3;
+  LNormal2: TIdVec3;
   LDot: Single;
   LKeep1: Boolean;
   LKeep2: Boolean;
@@ -141,7 +141,7 @@ var
   LNotKeep2: Integer;
   LNew: TCmPolygon;
 
-  function VertexAt(AEdgeNum: Integer; AEnd: Boolean): TGeoVec3;
+  function VertexAt(AEdgeNum: Integer; AEnd: Boolean): TIdVec3;
   var
     LSlot: Integer;
   begin
@@ -152,7 +152,7 @@ var
     Result := FModel.Vertices[FModel.Edges[Abs(AEdgeNum)].VertexNum[LSlot]].P;
   end;
 
-  function Direction(AEdgeNum: Integer): TGeoVec3;
+  function Direction(AEdgeNum: Integer): TIdVec3;
   begin
     Result := VertexAt(AEdgeNum, True) - VertexAt(AEdgeNum, False);
   end;
@@ -220,12 +220,12 @@ begin
   LEdgeNum := AP1.Edges[LP1BeforeShare];
   LDelta := Direction(LEdgeNum);
   LNormal := AP1.Plane.Normal.Cross(LDelta);
-  LNormal.NormalizeSelf;
+  LNormal.Normalize;
 
   LEdgeNum := AP2.Edges[LP2AfterShare];
   LDelta := Direction(LEdgeNum);
 
-  LDot := LDelta.Dot(LNormal);
+  LDot := LDelta * LNormal;
   if LDot < -CONTINUOUS_EPSILON then
     Exit; // not a convex polygon
   LKeep1 := LDot > CONTINUOUS_EPSILON;
@@ -233,12 +233,12 @@ begin
   LEdgeNum := AP2.Edges[LP2BeforeShare];
   LDelta := Direction(LEdgeNum);
   LNormal := AP1.Plane.Normal.Cross(LDelta);
-  LNormal.NormalizeSelf;
+  LNormal.Normalize;
 
   LEdgeNum := AP1.Edges[LP1AfterShare];
   LDelta := Direction(LEdgeNum);
 
-  LDot := LDelta.Dot(LNormal);
+  LDot := LDelta * LNormal;
   if LDot < -CONTINUOUS_EPSILON then
     Exit; // not a convex polygon
   LKeep2 := LDot > CONTINUOUS_EPSILON;

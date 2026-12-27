@@ -20,7 +20,7 @@ unit DelphiDoom.D3Backend.LightParms.Types;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Plane,
   DelphiDoom.D3Render.ScreenRect;
 
@@ -46,7 +46,7 @@ type
     /// <summary>The shader is a blend light</summary>
     BlendLight: Boolean;
     /// <summary>globalLightOrigin</summary>
-    GlobalLightOrigin: TGeoVec3;
+    GlobalLightOrigin: TIdVec3;
     /// <summary>lightProject: S, T, Q and the falloff, in the world</summary>
     LightProject: array[0..3] of TGeoPlane;
     /// <summary>fogPlane (frustum[5])</summary>

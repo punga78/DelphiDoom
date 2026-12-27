@@ -15,7 +15,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
-  DelphiDoom.MathCore.Float.Quat, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.MathCore.Float.Quat, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Models.Md5.Types, DelphiDoom.Models.Md5.JointQuat, DelphiDoom.Models.Md5.JointMat,
   DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.Models.Anim.Blend, DelphiDoom.Models.Anim.Animator, DelphiDoom.Tests.Models.AnimatorSupport;
@@ -489,7 +489,7 @@ begin
   Assert.IsTrue(FAnimator.GetBounds(OFFSET_TIME, LBounds));
   LExpected := FWorld.Idle.GetBounds(OFFSET_TIME, -1);
   LFrom := FWorld.Idle.GetOrigin(OFFSET_TIME, -1);
-  LExpected.TranslateSelf(TGeoVec3.Make(LFrom.X, LFrom.Y, LFrom.Z));
+  LExpected.TranslateSelf(TIdVec3.Create(LFrom.X, LFrom.Y, LFrom.Z));
   Assert.AreEqual(LExpected.Mins.X, LBounds.Mins.X, 0.0);
   Assert.AreEqual(LExpected.Maxs.Y, LBounds.Maxs.Y, 0.0);
   // the bounds are kept as the frame bounds, with a warning if they are too big
@@ -572,7 +572,7 @@ procedure TTestAnimator.DovrebbeUsareLaPoseDellaFiguraArticolata;
 var
   LBounds: TGeoBounds;
 begin
-  LBounds := TGeoBounds.Make(TGeoVec3.Make(-1, -1, -1), TGeoVec3.Make(1, 1, 1));
+  LBounds := TGeoBounds.Make(TIdVec3.Create(-1, -1, -1), TIdVec3.Create(1, 1, 1));
   FAnimator.InitAfPose;
   FAnimator.SetAfPoseJointMod(0, afBoth, TIdMat3.Identity, TIdVec3.Create(5, 6, 7));
   FAnimator.SetAfPoseJointMod(1, afAxis, TIdMat3.Identity, TIdVec3.Create(0, 0, 0));

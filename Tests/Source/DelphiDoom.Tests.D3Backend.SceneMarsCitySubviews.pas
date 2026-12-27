@@ -59,7 +59,7 @@ uses
   DelphiDoom.Clock.ManualClock,
   DelphiDoom.Wad.Fs.Disk,
   DelphiDoom.Wad.Fs.DiskWriter,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Mat3,
   DelphiDoom.Decl.Material.Types,
   DelphiDoom.D3Render.Types,
@@ -240,7 +240,7 @@ var
   LRunner: TTestD3BackendScenario;
   LLines: TStrings;
   LStep, LIndex, LViews, LMirrorViews, LCopies, LPostProcess: Integer;
-  LEye: TGeoVec3;
+  LEye: TIdVec3;
   LYaw, LSin, LCos: Single;
   LView: TD3RenderView;
   LScene: TD3SceneResult;
@@ -347,13 +347,13 @@ begin
     begin
       if LStep < NUM_VIEWS then
       begin
-        LEye := TGeoVec3.Make(LPlayer.GetPhysics.GetOrigin.X, LPlayer.GetPhysics.GetOrigin.Y,
+        LEye := TIdVec3.Create(LPlayer.GetPhysics.GetOrigin.X, LPlayer.GetPhysics.GetOrigin.Y,
           LPlayer.GetPhysics.GetOrigin.Z + EYE_HEIGHT);
         LYaw := DegToRad(LStep * 360 / NUM_VIEWS);
       end
       else
       begin
-        LEye := TGeoVec3.Make(MIRROR_VIEWS[LStep - NUM_VIEWS, 0], MIRROR_VIEWS[LStep - NUM_VIEWS, 1],
+        LEye := TIdVec3.Create(MIRROR_VIEWS[LStep - NUM_VIEWS, 0], MIRROR_VIEWS[LStep - NUM_VIEWS, 1],
           MIRROR_VIEWS[LStep - NUM_VIEWS, 2]);
         LYaw := DegToRad(MIRROR_VIEWS[LStep - NUM_VIEWS, 3]);
       end;

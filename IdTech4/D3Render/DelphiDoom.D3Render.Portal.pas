@@ -19,7 +19,7 @@ unit DelphiDoom.D3Render.Portal;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding;
 
 type
   /// <summary>
@@ -36,7 +36,7 @@ type
     FDoublePortal: Integer;
   public
     /// <summary>A side that leads into the area, over these points (copied); the plane comes from the winding</summary>
-    constructor Create(const AIntoArea, ADoublePortal: Integer; const APoints: array of TGeoVec3);
+    constructor Create(const AIntoArea, ADoublePortal: Integer; const APoints: array of TIdVec3);
     destructor Destroy; override;
     /// <summary>The area this portal leads to</summary>
     property IntoArea: Integer read FIntoArea;
@@ -52,7 +52,7 @@ implementation
 
 { TD3Portal }
 
-constructor TD3Portal.Create(const AIntoArea, ADoublePortal: Integer; const APoints: array of TGeoVec3);
+constructor TD3Portal.Create(const AIntoArea, ADoublePortal: Integer; const APoints: array of TIdVec3);
 begin
   inherited Create;
   FIntoArea := AIntoArea;

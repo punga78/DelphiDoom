@@ -57,7 +57,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.InteractionCull;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.InteractionCull;
 
 { TD3TurboShadowBuilder }
 
@@ -170,8 +170,8 @@ var
   LSilEdges: TArray<TD3SilEdge>;
   LSilIndexes, LVertRemap: TArray<Integer>;
   LFacing: TArray<Byte>;
-  LVerts: TArray<TGeoVec3>;
-  LLocalLightOrigin: TGeoVec3;
+  LVerts: TArray<TIdVec3>;
+  LLocalLightOrigin: TIdVec3;
 begin
   AVolume := Default(TD3ShadowVolume);
   TD3InteractionCull.CalcFacing(AModelMatrix, ATri, ALight, ACullInfo);

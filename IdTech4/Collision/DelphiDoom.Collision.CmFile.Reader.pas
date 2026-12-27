@@ -64,7 +64,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.Types, DelphiDoom.Collision.Model.Types,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types, DelphiDoom.Collision.Model.Types,
   DelphiDoom.Collision.Model.Polygon, DelphiDoom.Collision.Model.Brush, DelphiDoom.Collision.Builder.Bsp,
   DelphiDoom.Collision.Builder.EdgeNormals, DelphiDoom.Collision.ContentsNames,
   DelphiDoom.Collision.CmFile.Writer;
@@ -181,7 +181,7 @@ begin
     AModel.Edges[LIndex].SideSet := 0;
     AModel.Edges[LIndex].Internal := ASource.ParseInt and $FFFF;
     AModel.Edges[LIndex].NumUsers := ASource.ParseInt and $FFFF;
-    AModel.Edges[LIndex].Normal := TGeoVec3.Origin;
+    AModel.Edges[LIndex].Normal := TIdVec3.Create(0, 0, 0);
     AModel.Edges[LIndex].CheckCount := 0;
     Inc(AModel.NumInternalEdges, AModel.Edges[LIndex].Internal);
   end;
@@ -244,7 +244,7 @@ begin
       end;
       ASource.ExpectTokenString(')');
       ParseVector(ASource, LX, LY, LZ);
-      LPolygon.Plane.SetNormal(TGeoVec3.Make(LX, LY, LZ));
+      LPolygon.Plane.SetNormal(TIdVec3.Create(LX, LY, LZ));
       LPolygon.Plane.SetDist(ParseCoordinate(ASource));
       ParseVector(ASource, LX, LY, LZ);
       LPolygon.Bounds.Mins.SetValues(LX, LY, LZ);
@@ -293,7 +293,7 @@ begin
       for LIndex := 0 to LNumPlanes - 1 do
       begin
         ParseVector(ASource, LX, LY, LZ);
-        LBrush.Planes[LIndex].SetNormal(TGeoVec3.Make(LX, LY, LZ));
+        LBrush.Planes[LIndex].SetNormal(TIdVec3.Create(LX, LY, LZ));
         LBrush.Planes[LIndex].SetDist(ParseCoordinate(ASource));
       end;
       ASource.ExpectTokenString('}');

@@ -57,7 +57,7 @@ function PhysVectorBits(const AVector: TIdVec3): string;
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.D3Game.ClipConvert;
 
 function PhysBits(const AValue: Single): string;
 var

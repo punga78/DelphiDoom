@@ -232,7 +232,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert;
 
 const
   SUnknownCommand = 'ERROR unknown command %s';
@@ -253,7 +253,7 @@ begin
   Result := Bits(AVector.X) + Bits(AVector.Y) + Bits(AVector.Z);
 end;
 
-function GeoBits(const AVector: TGeoVec3): string;
+function GeoBits(const AVector: TIdVec3): string;
 begin
   Result := Bits(AVector.X) + Bits(AVector.Y) + Bits(AVector.Z);
 end;
@@ -534,7 +534,7 @@ begin
   FModel.Runner := Self;
   FModel.Body := FPusher.Body;
   FModel.Enabled := True;
-  FModel.Bounds := TGeoBounds.Make(TGeoVec3.Make(-8, -8, -8), TGeoVec3.Make(8, 8, 8));
+  FModel.Bounds := TGeoBounds.Make(TIdVec3.Create(-8, -8, -8), TIdVec3.Create(8, 8, 8));
 end;
 
 destructor TD3PushScenarioRunner.Destroy;

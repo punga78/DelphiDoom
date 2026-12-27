@@ -179,7 +179,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Angles,
-  DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3, DelphiDoom.Scanner.IdDict,
+  DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Scanner.IdDict,
   DelphiDoom.Collision.Types, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.AI.Trajectory;
 
@@ -243,9 +243,9 @@ end;
 function Shrink(const AOwner, AProjectile: TGeoBounds): TGeoBounds;
 begin
   Result := TGeoBounds.Make(
-    TGeoVec3.Make(AOwner.Mins.X + AProjectile.Maxs.X, AOwner.Mins.Y + AProjectile.Maxs.Y,
+    TIdVec3.Create(AOwner.Mins.X + AProjectile.Maxs.X, AOwner.Mins.Y + AProjectile.Maxs.Y,
       AOwner.Mins.Z + AProjectile.Maxs.Z),
-    TGeoVec3.Make(AOwner.Maxs.X + AProjectile.Mins.X, AOwner.Maxs.Y + AProjectile.Mins.Y,
+    TIdVec3.Create(AOwner.Maxs.X + AProjectile.Mins.X, AOwner.Maxs.Y + AProjectile.Mins.Y,
       AOwner.Maxs.Z + AProjectile.Mins.Z));
 end;
 
@@ -308,7 +308,7 @@ procedure TD3AIMissile.CreateProjectileClipModel;
 begin
   if Assigned(FProjectileClipModel) then
     Exit;
-  FProjectileClipBounds := TGeoBounds.Make(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(0, 0, 0));
+  FProjectileClipBounds := TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0));
   FProjectileClipBounds.ExpandSelf(FProjectileRadius);
   FProjectileClipModel := FWorld.CreateBoxModel(FProjectileClipBounds);
 end;

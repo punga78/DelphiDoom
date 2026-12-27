@@ -63,8 +63,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.SurfaceTypes;
+  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.SurfaceTypes;
 
 const
   SGameRequired = 'TD3DamageEffects needs a game';

@@ -20,7 +20,7 @@ unit DelphiDoom.D3Render.PortalFlood;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Types,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Portal, DelphiDoom.D3Render.PortalGraph,
   DelphiDoom.D3Render.ViewSetup, DelphiDoom.D3Render.PortalFog;
 
@@ -44,7 +44,7 @@ type
     FReached: TArray<Boolean>;
     FPath: TList<TD3Portal>;
     procedure AddAreaRefs(const AAreaNum: Integer; const AStack: TD3PortalStack);
-    procedure FloodViewThroughArea(const AOrigin: TGeoVec3; const AAreaNum: Integer; const AStack: TD3PortalStack);
+    procedure FloodViewThroughArea(const AOrigin: TIdVec3; const AAreaNum: Integer; const AStack: TD3PortalStack);
   public
     /// <summary>
     ///   A flood over the portals of the graph, with the fog of its portals (neither owned; the fog may be nil)
@@ -56,7 +56,7 @@ type
     ///   is an unbounded volume), starting in <c>AAreaNum</c>. With an area of -1 (outside the world) every area is
     ///   reached once with the scissor of the view. <c>AAddAreaRefs</c> may be nil
     /// </summary>
-    procedure FlowViewThroughPortals(const AOrigin: TGeoVec3; const APlanes: array of TGeoPlane;
+    procedure FlowViewThroughPortals(const AOrigin: TIdVec3; const APlanes: array of TGeoPlane;
       const ANumPlanes, AAreaNum: Integer; const ASetup: TD3ViewSetup; const AAddAreaRefs: TD3AreaRefsProc);
     /// <summary>The screen rectangle of an area after the last flow (areaScreenRect); empty if not reached</summary>
     function AreaScreenRect(const AAreaNum: Integer): TD3ScreenRect;
@@ -95,7 +95,7 @@ begin
     FAddAreaRefs(AAreaNum, AStack);
 end;
 
-procedure TD3PortalFlood.FloodViewThroughArea(const AOrigin: TGeoVec3; const AAreaNum: Integer;
+procedure TD3PortalFlood.FloodViewThroughArea(const AOrigin: TIdVec3; const AAreaNum: Integer;
   const AStack: TD3PortalStack);
 var
   LPortal: TD3Portal;
@@ -103,7 +103,7 @@ var
   LNewStack: TD3PortalStack;
   LWinding: TGeoWinding;
   LIndex, LNext, LAddPlanes: Integer;
-  LV1, LV2: TGeoVec3;
+  LV1, LV2: TIdVec3;
 begin
   // cull models and lights to the current collection of planes
   AddAreaRefs(AAreaNum, AStack);
@@ -199,7 +199,7 @@ begin
   end;
 end;
 
-procedure TD3PortalFlood.FlowViewThroughPortals(const AOrigin: TGeoVec3; const APlanes: array of TGeoPlane;
+procedure TD3PortalFlood.FlowViewThroughPortals(const AOrigin: TIdVec3; const APlanes: array of TGeoPlane;
   const ANumPlanes, AAreaNum: Integer; const ASetup: TD3ViewSetup; const AAddAreaRefs: TD3AreaRefsProc);
 var
   LStack: TD3PortalStack;

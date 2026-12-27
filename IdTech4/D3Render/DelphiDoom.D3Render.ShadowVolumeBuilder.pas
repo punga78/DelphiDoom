@@ -23,7 +23,7 @@ unit DelphiDoom.D3Render.ShadowVolumeBuilder;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.LightDef;
 
 type
@@ -40,7 +40,7 @@ type
     type
       TClipTriangle = record
         NumVerts: Integer;
-        Verts: array[0..19] of TGeoVec3;
+        Verts: array[0..19] of TIdVec3;
         EdgeFlags: array[0..19] of Integer;
       end;
       TClipPingPong = array[0..1] of TClipTriangle;
@@ -66,10 +66,10 @@ type
     class function PointsOrdered(const AFirst, ASecond: TD3ShadowVertex): Boolean; static;
     class function ChopWinding(var AClipTris: TClipPingPong; const AInNum: Integer;
       const APlane: TGeoPlane): Integer; static;
-    class function ClipLineToLight(const AStart, AEnd: TGeoVec3; const AFrustum: array of TGeoPlane;
-      out AP1, AP2: TGeoVec3): Boolean; static;
-    procedure SetShadowXyz(const AIndex: Integer; const APoint: TGeoVec3);
-    function ClipTriangleToLight(const AA, AB, AC: TGeoVec3; const APlaneBits: Integer;
+    class function ClipLineToLight(const AStart, AEnd: TIdVec3; const AFrustum: array of TGeoPlane;
+      out AP1, AP2: TIdVec3): Boolean; static;
+    procedure SetShadowXyz(const AIndex: Integer; const APoint: TIdVec3);
+    function ClipTriangleToLight(const AA, AB, AC: TIdVec3; const APlaneBits: Integer;
       const AFrustum: array of TGeoPlane): Boolean;
     procedure AddClipSilEdges;
     procedure AddSilEdges(const ATri: ID3TriSurface; const APointCull: TArray<Word>;
@@ -94,7 +94,7 @@ type
     ///   R_LightProjectionMatrix: the matrix that projects a point from the light origin on the rear plane
     ///   (rows of four)
     /// </summary>
-    class procedure LightProjectionMatrix(const AOrigin: TGeoVec3; const ARearPlane: TGeoPlane;
+    class procedure LightProjectionMatrix(const AOrigin: TIdVec3; const ARearPlane: TGeoPlane;
       out AMatrix: TD3Matrix4); static;
   end;
 
@@ -136,7 +136,7 @@ begin
   Result := LFirst < LSecond;
 end;
 
-class procedure TD3ShadowVolumeBuilder.LightProjectionMatrix(const AOrigin: TGeoVec3; const ARearPlane: TGeoPlane;
+class procedure TD3ShadowVolumeBuilder.LightProjectionMatrix(const AOrigin: TIdVec3; const ARearPlane: TGeoPlane;
   out AMatrix: TD3Matrix4);
 var
   LLg: Single;
@@ -166,7 +166,7 @@ begin
   AMatrix[15] := LLg - ARearPlane.D * 1;
 end;
 
-procedure TD3ShadowVolumeBuilder.SetShadowXyz(const AIndex: Integer; const APoint: TGeoVec3);
+procedure TD3ShadowVolumeBuilder.SetShadowXyz(const AIndex: Integer; const APoint: TIdVec3);
 begin
   FShadowVerts[AIndex].X := APoint.X;
   FShadowVerts[AIndex].Y := APoint.Y;
@@ -176,7 +176,7 @@ end;
 procedure TD3ShadowVolumeBuilder.ProjectPointsToFarPlane(const AModelMatrix: TD3Matrix4;
   const ALight: TD3RenderLightLocal; const ALightPlaneLocal: TGeoPlane; const AFirstShadowVert: Integer);
 var
-  LLightOrigin: TGeoVec3;
+  LLightOrigin: TIdVec3;
   LMatrix: TD3Matrix4;
   LIndex: Integer;
   LW, LOneOverW: Single;
@@ -218,7 +218,7 @@ var
   LCounts: array[0..2] of Integer;
   LDot: Single;
   LIndex, LAxis, LOutNum: Integer;
-  LP1, LP2, LMid: TGeoVec3;
+  LP1, LP2, LMid: TIdVec3;
 begin
   LOutNum := AInNum xor 1;
   LCounts[0] := 0;
@@ -293,7 +293,7 @@ begin
   Result := LOutNum;
 end;
 
-function TD3ShadowVolumeBuilder.ClipTriangleToLight(const AA, AB, AC: TGeoVec3; const APlaneBits: Integer;
+function TD3ShadowVolumeBuilder.ClipTriangleToLight(const AA, AB, AC: TIdVec3; const APlaneBits: Integer;
   const AFrustum: array of TGeoPlane): Boolean;
 var
   LPingPong: TClipPingPong;
@@ -360,12 +360,12 @@ begin
   Result := True;
 end;
 
-class function TD3ShadowVolumeBuilder.ClipLineToLight(const AStart, AEnd: TGeoVec3;
-  const AFrustum: array of TGeoPlane; out AP1, AP2: TGeoVec3): Boolean;
+class function TD3ShadowVolumeBuilder.ClipLineToLight(const AStart, AEnd: TIdVec3;
+  const AFrustum: array of TGeoPlane; out AP1, AP2: TIdVec3): Boolean;
 var
   LPlane, LAxis: Integer;
   LD1, LD2, LFraction: Single;
-  LClipped: TGeoVec3;
+  LClipped: TIdVec3;
 begin
   AP1 := AStart;
   AP2 := AEnd;
@@ -441,10 +441,10 @@ procedure TD3ShadowVolumeBuilder.AddSilEdges(const ATri: ID3TriSurface; const AP
   const AFrustum: array of TGeoPlane);
 var
   LSilEdges: TArray<TD3SilEdge>;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LEdge, LV1, LV2, LNumPlanes: Integer;
   LSil: TD3SilEdge;
-  LP1, LP2: TGeoVec3;
+  LP1, LP2: TIdVec3;
 begin
   LSilEdges := ATri.SilEdges;
   LVerts := ATri.Verts;
@@ -550,7 +550,7 @@ end;
 procedure TD3ShadowVolumeBuilder.CalcPointCull(const ATri: ID3TriSurface; const AFrustum: array of TGeoPlane;
   var APointCull: TArray<Word>);
 var
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LPlane, LFrontBits, LVertex: Integer;
   LSide1, LSide2: TArray<Byte>;
   LPlaneSide: Single;
@@ -601,7 +601,7 @@ procedure TD3ShadowVolumeBuilder.CreateShadowVolumeInFrustum(const AModelMatrix:
 var
   LPointCull: TArray<Word>;
   LSilIndexes: TArray<Integer>;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LFirstShadowIndex, LFirstShadowVert, LNumTris, LTriangle, LI1, LI2, LI3, LCullBits, LNumCapIndexes: Integer;
   LIndex, LPreSilIndexes: Integer;
 

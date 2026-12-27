@@ -19,7 +19,7 @@ unit DelphiDoom.Collision.Translator;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Pluecker,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Pluecker,
   DelphiDoom.Collision.CheckCounter, DelphiDoom.Collision.TraceWork, DelphiDoom.Collision.Model.Types,
   DelphiDoom.Collision.Model.Polygon;
 
@@ -33,16 +33,16 @@ type
   TCollisionTranslator = class
   private
     FCounter: TCollisionCheckCounter;
-    class function TranslateEdgeThroughEdge(const ACross: TGeoVec3; const AL1, AL2: TGeoPluecker;
+    class function TranslateEdgeThroughEdge(const ACross: TIdVec3; const AL1, AL2: TGeoPluecker;
       out AFraction: Single): Boolean; static;
-    class function TranslationPlaneFraction(const APlane: TGeoPlane; const AStart, AEnd: TGeoVec3): Single; static;
+    class function TranslationPlaneFraction(const APlane: TGeoPlane; const AStart, AEnd: TIdVec3): Single; static;
     class procedure AddContact(ATraceWork: TCmTraceWork); static;
     procedure TranslateTrmEdgeThroughPolygon(ATraceWork: TCmTraceWork; APolygon: TCmPolygon; ATrmEdgeIndex: Integer);
     procedure TranslateTrmVertexThroughPolygon(ATraceWork: TCmTraceWork; APolygon: TCmPolygon;
       AVertexIndex: Integer; ABitNum: Integer);
     procedure TranslatePointThroughPolygon(ATraceWork: TCmTraceWork; APolygon: TCmPolygon; AVertexIndex: Integer);
     procedure TranslateVertexThroughTrmPolygon(ATraceWork: TCmTraceWork; ATrmPolyIndex: Integer;
-      APolygon: TCmPolygon; AVertex: PCmVertex; const AEndPoint: TGeoVec3; const APluecker: TGeoPluecker);
+      APolygon: TCmPolygon; AVertex: PCmVertex; const AEndPoint: TIdVec3; const APluecker: TGeoPluecker);
   public
     /// <summary>
     ///   Creates the translator; <c>ACounter</c> stamps the edges and polygons it visits and is shared, not
@@ -76,7 +76,7 @@ begin
   FCounter := ACounter;
 end;
 
-class function TCollisionTranslator.TranslateEdgeThroughEdge(const ACross: TGeoVec3; const AL1,
+class function TCollisionTranslator.TranslateEdgeThroughEdge(const ACross: TIdVec3; const AL1,
   AL2: TGeoPluecker; out AFraction: Single): Boolean;
 var
   LD: Single;
@@ -102,7 +102,7 @@ begin
 end;
 
 class function TCollisionTranslator.TranslationPlaneFraction(const APlane: TGeoPlane; const AStart,
-  AEnd: TGeoVec3): Single;
+  AEnd: TIdVec3): Single;
 var
   LD1: Single;
   LD2: Single;
@@ -145,9 +145,9 @@ var
   LDist: Single;
   LD1: Single;
   LD2: Single;
-  LStart: TGeoVec3;
-  LEnd: TGeoVec3;
-  LNormal: TGeoVec3;
+  LStart: TIdVec3;
+  LEnd: TIdVec3;
+  LNormal: TIdVec3;
   LEdge: PCmEdge;
   LV1: PCmVertex;
   LV2: PCmVertex;
@@ -212,10 +212,10 @@ begin
       LStart := LModel.Vertices[LEdge.VertexNum[0]].P;
       LEnd := LModel.Vertices[LEdge.VertexNum[1]].P;
       ATraceWork.Trace.C.Normal := (LEnd - LStart).Cross(LTrmEdge.EndPoint - LTrmEdge.Start);
-      ATraceWork.Trace.C.Normal.NormalizeSelf;
-      ATraceWork.Trace.C.Dist := ATraceWork.Trace.C.Normal.Dot(LStart);
+      ATraceWork.Trace.C.Normal.Normalize;
+      ATraceWork.Trace.C.Dist := ATraceWork.Trace.C.Normal * LStart;
       // make sure the collision plane faces the trace model
-      if ATraceWork.Trace.C.Normal.Dot(LTrmEdge.Start) - ATraceWork.Trace.C.Dist < 0 then
+      if (ATraceWork.Trace.C.Normal * LTrmEdge.Start) - ATraceWork.Trace.C.Dist < 0 then
       begin
         ATraceWork.Trace.C.Normal := -ATraceWork.Trace.C.Normal;
         ATraceWork.Trace.C.Dist := -ATraceWork.Trace.C.Dist;
@@ -229,9 +229,9 @@ begin
       LNormal.X := LTrmEdge.Cross.Z;
       LNormal.Y := -LTrmEdge.Cross.Y;
       LNormal.Z := LTrmEdge.Cross.X;
-      LDist := LNormal.Dot(LTrmEdge.Start);
-      LD1 := LNormal.Dot(LStart) - LDist;
-      LD2 := LNormal.Dot(LEnd) - LDist;
+      LDist := LNormal * LTrmEdge.Start;
+      LD1 := (LNormal * LStart) - LDist;
+      LD2 := (LNormal * LEnd) - LDist;
       LF1 := LD1 / (LD1 - LD2);
       ATraceWork.Trace.C.Point := LStart + (LEnd - LStart) * LF1;
       // if retrieving contacts
@@ -339,7 +339,7 @@ begin
 end;
 
 procedure TCollisionTranslator.TranslateVertexThroughTrmPolygon(ATraceWork: TCmTraceWork;
-  ATrmPolyIndex: Integer; APolygon: TCmPolygon; AVertex: PCmVertex; const AEndPoint: TGeoVec3;
+  ATrmPolyIndex: Integer; APolygon: TCmPolygon; AVertex: PCmVertex; const AEndPoint: TIdVec3;
   const APluecker: TGeoPluecker);
 var
   LIndex: Integer;
@@ -389,7 +389,7 @@ var
   LEdgeNum: Integer;
   LFraction: Single;
   LD: Single;
-  LEndPoint: TGeoVec3;
+  LEndPoint: TIdVec3;
   LPl: PGeoPluecker;
   LEdge: PCmEdge;
   LVertex: PCmVertex;
@@ -410,7 +410,7 @@ begin
     Exit(False);
 
   // only collide with the polygon if approaching at the front
-  if APolygon.Plane.Normal.Dot(ATraceWork.Dir) > 0 then
+  if (APolygon.Plane.Normal * ATraceWork.Dir) > 0 then
     Exit(False);
 
   // if the polygon is too far from the first heart plane

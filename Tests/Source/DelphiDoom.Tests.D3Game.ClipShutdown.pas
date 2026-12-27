@@ -46,7 +46,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.Tests.Shared.GuardedMemory;
 
 const
@@ -78,15 +78,15 @@ var
   LBounds: TGeoBounds;
   LTraceModel: TTraceModel;
 begin
-  LBounds.Mins := TGeoVec3.Make(-BOX_HALF_SIZE, -BOX_HALF_SIZE, 0);
-  LBounds.Maxs := TGeoVec3.Make(BOX_HALF_SIZE, BOX_HALF_SIZE, 2 * BOX_HALF_SIZE);
+  LBounds.Mins := TIdVec3.Create(-BOX_HALF_SIZE, -BOX_HALF_SIZE, 0);
+  LBounds.Maxs := TIdVec3.Create(BOX_HALF_SIZE, BOX_HALF_SIZE, 2 * BOX_HALF_SIZE);
   LTraceModel := TTraceModel.CreateBox(LBounds);
   try
     Result := TD3ClipModel.Create(FWorld.Manager, LTraceModel);
   finally
     LTraceModel.Free;
   end;
-  FWorld.Clip.Link(Result, FEntity, 0, TGeoVec3.Make(0, 0, 8), TGeoMat3.Identity);
+  FWorld.Clip.Link(Result, FEntity, 0, TIdVec3.Create(0, 0, 8), TGeoMat3.Identity);
 end;
 
 procedure TTestD3GameClipShutdown.DovrebbeScollegareIClipModelRimastiQuandoIlClipChiude;
@@ -116,9 +116,9 @@ begin
     // the next map: new sectors without a Shutdown in between
     FWorld.Clip.Init;
     Assert.IsFalse(LModel.IsLinked, 'unlinked by the new sectors');
-    FWorld.Clip.Link(LModel, FEntity, 0, TGeoVec3.Make(0, 0, 8), TGeoMat3.Identity);
-    LBounds.Mins := TGeoVec3.Make(-1, -1, 7);
-    LBounds.Maxs := TGeoVec3.Make(1, 1, 9);
+    FWorld.Clip.Link(LModel, FEntity, 0, TIdVec3.Create(0, 0, 8), TGeoMat3.Identity);
+    LBounds.Mins := TIdVec3.Create(-1, -1, 7);
+    LBounds.Maxs := TIdVec3.Create(1, 1, 9);
     FWorld.Clip.ClipModelsTouchingBounds(LBounds, -1, LTouching, MAX_CLIP_MODELS);
     Assert.IsTrue(LTouching.Contains(LModel), 'found in the new sectors');
   finally

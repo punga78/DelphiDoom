@@ -18,7 +18,7 @@ unit DelphiDoom.Aas.D3.RoutingCache;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>
@@ -65,7 +65,7 @@ type
     TmpTravelTime: Word;
     /// <summary>The index in the travel times of the topology of the row to use; -1 is a row of zeros</summary>
     TravelTimesRow: Integer;
-    Start: TGeoVec3;
+    Start: TIdVec3;
     Next: Integer;
     Prev: Integer;
     IsInList: Boolean;

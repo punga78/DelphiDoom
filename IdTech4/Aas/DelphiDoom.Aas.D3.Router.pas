@@ -19,7 +19,7 @@ unit DelphiDoom.Aas.D3.Router;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Aas.Reachability,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Aas.Reachability,
   DelphiDoom.Aas.D3.Types, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Topology, DelphiDoom.Aas.D3.CacheStore,
   DelphiDoom.Aas.D3.RoutingCache;
 
@@ -37,7 +37,7 @@ type
     FGoalAreaTravelTimes: TArray<Word>;
     FAreaUpdate: TArray<TAasRoutingUpdate>;
     function AreaReachability(const AAreaNum, AReachNumber: Integer): TAasReachability;
-    function RouteInCaches(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum, ATravelFlags: Integer;
+    function RouteInCaches(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum, ATravelFlags: Integer;
       out ATravelTime: Integer; out AReach: TAasReachability): Boolean;
     function GoalCanBeCached(const AClusterNum, AGoalAreaNum: Integer): Boolean;
   public
@@ -49,15 +49,15 @@ type
     ///   Where the original would read past the end of its cache arrays (a goal that is not a
     ///   reachable area of its cluster) the answer is False
     /// </summary>
-    function RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum, ATravelFlags: Integer;
+    function RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum, ATravelFlags: Integer;
       out ATravelTime: Integer; out AReach: TAasReachability): Boolean;
     /// <summary>The travel time to the goal in hundredths of a second; 0 if there is no route</summary>
-    function TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
+    function TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum,
       ATravelFlags: Integer): Integer;
     /// <summary>
     ///   idAAS::FindNearestGoal: the nearest area the callback accepts, with the obstacles bounds filled
     /// </summary>
-    function FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TGeoVec3;
+    function FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TIdVec3;
       const ATravelFlags: Integer; var AObstacles: array of TAasObstacle; const ANavigator: IAasNavigator;
       const ACallback: IAasAreaCallback): Boolean;
   end;
@@ -105,7 +105,7 @@ begin
     (LClusterAreaNum < FTopology.AasFile.Clusters[AClusterNum].NumReachableAreas);
 end;
 
-function TAasRouter.RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
+function TAasRouter.RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum,
   ATravelFlags: Integer; out ATravelTime: Integer; out AReach: TAasReachability): Boolean;
 begin
   ATravelTime := 0;
@@ -140,7 +140,7 @@ begin
   end;
 end;
 
-function TAasRouter.RouteInCaches(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
+function TAasRouter.RouteInCaches(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum,
   ATravelFlags: Integer; out ATravelTime: Integer; out AReach: TAasReachability): Boolean;
 var
   LClusterNum, LGoalClusterNum, LPortalNum, LIndex, LClusterAreaNum: Integer;
@@ -282,7 +282,7 @@ begin
   Result := True;
 end;
 
-function TAasRouter.TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
+function TAasRouter.TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum,
   ATravelFlags: Integer): Integer;
 var
   LReach: TAasReachability;
@@ -291,7 +291,7 @@ begin
     Result := 0;
 end;
 
-function TAasRouter.FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TGeoVec3;
+function TAasRouter.FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TIdVec3;
   const ATravelFlags: Integer; var AObstacles: array of TAasObstacle; const ANavigator: IAasNavigator;
   const ACallback: IAasAreaCallback): Boolean;
 var
@@ -300,9 +300,9 @@ var
   LCurrent, LNext, LListStart, LListEnd: Integer;
   LReach: TAasReachability;
   LNextArea: TAasArea;
-  LV1, LV2, LP, LStart, LEnd, LDelta: TGeoVec3;
+  LV1, LV2, LP, LStart, LEnd, LDelta: TIdVec3;
   LTargetDist, LDist, LScaled, LSum, LLow, LHigh, LProjection: Single;
-  LBoxMins, LBoxMaxs: TGeoVec3;
+  LBoxMins, LBoxMaxs: TIdVec3;
   LReaches: TArray<TAasReachability>;
   LAreaNum: Integer;
 begin
@@ -391,9 +391,9 @@ begin
 
       // project target origin onto movement vector through the area
       LV1 := LEnd - LStart;
-      LV1.NormalizeSelf;
+      LV1.Normalize;
       LV2 := ATarget - LStart;
-      LProjection := LV2.Dot(LV1);
+      LProjection := LV2 * LV1;
       LP := LV1 * LProjection;
       LP := LStart + LP;
 

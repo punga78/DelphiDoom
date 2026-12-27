@@ -127,7 +127,6 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3,
   DelphiDoom.Models.Types,
   DelphiDoom.Models.Md5.Skeleton;
 
@@ -385,7 +384,7 @@ end;
 function TMd5Anim.GetBounds(const AMilliseconds, ACycleCount: Integer): TGeoBounds;
 var
   LOffset: TIdVec3;
-  LOffsetGeo: TGeoVec3;
+  LOffsetGeo: TIdVec3;
   LBlend: TMd5FrameBlend;
   LFirst, LSecond: TIdVec3;
   LPosition: Integer;
@@ -412,7 +411,7 @@ begin
       LOffset.Z := LFirst.Z * LBlend.FrontLerp + LSecond.Z * LBlend.BackLerp;
   end;
 
-  LOffsetGeo := TGeoVec3.Make(LOffset.X, LOffset.Y, LOffset.Z);
+  LOffsetGeo := TIdVec3.Create(LOffset.X, LOffset.Y, LOffset.Z);
   Result.Mins := Result.Mins - LOffsetGeo;
   Result.Maxs := Result.Maxs - LOffsetGeo;
 end;

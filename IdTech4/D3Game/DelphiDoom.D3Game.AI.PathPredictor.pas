@@ -84,7 +84,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Aas.Trace, DelphiDoom.MapFile.Aas.Types,
+  DelphiDoom.MapFile.Aas.Trace, DelphiDoom.MapFile.Aas.Types,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Physics.Intf;
 

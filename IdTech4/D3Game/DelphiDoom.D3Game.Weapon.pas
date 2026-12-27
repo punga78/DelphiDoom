@@ -292,7 +292,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.Geometry.Bounds,
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Weapon.Intf,
   DelphiDoom.D3Game.ShotWorld, DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.AIAlert,
@@ -395,7 +395,7 @@ begin
     Exit;
   LMin := TD3Entity(LOwner).GetPhysics.GetAbsBoundsMin;
   LMax := TD3Entity(LOwner).GetPhysics.GetAbsBoundsMax;
-  Result := TGeoBounds.Make(TGeoVec3.Make(LMin.X, LMin.Y, LMin.Z), TGeoVec3.Make(LMax.X, LMax.Y, LMax.Z));
+  Result := TGeoBounds.Make(TIdVec3.Create(LMin.X, LMin.Y, LMin.Z), TIdVec3.Create(LMax.X, LMax.Y, LMax.Z));
 end;
 
 procedure TD3WeaponFireHost.AddProjectilesFired(const ACount: Integer);

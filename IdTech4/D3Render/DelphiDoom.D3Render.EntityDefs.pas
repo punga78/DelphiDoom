@@ -82,7 +82,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.Transform;
 
 const
@@ -244,7 +244,7 @@ end;
 
 procedure TD3EntityDefList.CreateEntityRefs(const ADef: TD3RenderEntityLocal);
 var
-  LCorners: array[0..7] of TGeoVec3;
+  LCorners: array[0..7] of TIdVec3;
   LAreas: TList<Integer>;
   LArea: Integer;
 begin

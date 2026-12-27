@@ -56,7 +56,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
 
 const

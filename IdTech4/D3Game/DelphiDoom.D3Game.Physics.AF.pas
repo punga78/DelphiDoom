@@ -414,7 +414,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Conversions,
-  DelphiDoom.MathCore.Float.Lcp.Factory, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Types,
+  DelphiDoom.MathCore.Float.Lcp.Factory, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.AF.PushSweep;
 
 const

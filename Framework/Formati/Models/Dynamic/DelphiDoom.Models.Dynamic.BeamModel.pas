@@ -41,7 +41,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Models.Static.Types;
+  DelphiDoom.IdLib.Math.Math, DelphiDoom.Models.Static.Types;
 
 { TBeamModel }
 
@@ -125,7 +125,7 @@ begin
   LTarget := TIdVec3.Create(AEntity.ShaderParms[SHADERPARM_BEAM_END_X], AEntity.ShaderParms[SHADERPARM_BEAM_END_Y],
     AEntity.ShaderParms[SHADERPARM_BEAM_END_Z]);
   LLocal := ToLocal(AEntity, LTarget);
-  Result.AddPoint(TGeoVec3.Make(LLocal.X, LLocal.Y, LLocal.Z));
+  Result.AddPoint(TIdVec3.Create(LLocal.X, LLocal.Y, LLocal.Z));
   if AEntity.ShaderParms[SHADERPARM_BEAM_WIDTH] <> 0 then
     Result.ExpandSelf(AEntity.ShaderParms[SHADERPARM_BEAM_WIDTH] * 0.5);
 end;

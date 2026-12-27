@@ -19,7 +19,7 @@ uses
   System.Classes,
   System.Generics.Collections,
   DelphiDoom.Logging.Intf,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Geometry.Types,
@@ -46,7 +46,7 @@ type
         Local: Boolean;
         Surface: TD3BackendShadowSurface;
         Cache: Integer;
-        Positions: TArray<TGeoVec3>;
+        Positions: TArray<TIdVec3>;
         Vertexes: TArray<TD3ShadowVertex>;
       end;
 
@@ -376,7 +376,7 @@ begin
   LLight.Light.Parms.ViewInsideLight := Number(AArguments[1]) <> 0;
   LLight.Light.Shadows.ViewSeesShadowPlaneBits := Number(AArguments[2]);
   LLight.Light.Parms.ScissorRect := Rect(AArguments, 3);
-  LLight.Light.Parms.GlobalLightOrigin := TGeoVec3.Make(Float(AArguments[7]), Float(AArguments[8]),
+  LLight.Light.Parms.GlobalLightOrigin := TIdVec3.Create(Float(AArguments[7]), Float(AArguments[8]),
     Float(AArguments[9]));
   LLight.Light.FalloffImage := Image(AArguments[10]);
   for LIndex := 11 to High(AArguments) do
@@ -669,7 +669,7 @@ begin
   else if ACommand = 'projection' then
     FView.ProjectionMatrix := Matrix(AArguments, 0)
   else if ACommand = 'eye' then
-    FView.ViewOrigin := TGeoVec3.Make(Float(AArguments[0]), Float(AArguments[1]), Float(AArguments[2]))
+    FView.ViewOrigin := TIdVec3.Create(Float(AArguments[0]), Float(AArguments[1]), Float(AArguments[2]))
   else if ACommand = 'space' then
   begin
     LSpace := Default(TD3BackendSpace);
@@ -721,7 +721,7 @@ begin
   else if ACommand = 'shvert' then
   begin
     LShadow := LastShadow;
-    LShadow.Positions := LShadow.Positions + [TGeoVec3.Make(Float(AArguments[0]), Float(AArguments[1]),
+    LShadow.Positions := LShadow.Positions + [TIdVec3.Create(Float(AArguments[0]), Float(AArguments[1]),
       Float(AArguments[2]))];
     SetLastShadow(LShadow);
   end

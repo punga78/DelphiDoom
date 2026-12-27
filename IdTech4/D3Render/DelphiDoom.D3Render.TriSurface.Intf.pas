@@ -14,7 +14,7 @@ unit DelphiDoom.D3Render.TriSurface.Intf;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Geometry.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Geometry.Types;
 
 type
   /// <summary>
@@ -28,7 +28,7 @@ type
     /// <summary>The number of vertexes</summary>
     function NumVerts: Integer;
     /// <summary>The positions of the vertexes (shared: do not change)</summary>
-    function Verts: TArray<TGeoVec3>;
+    function Verts: TArray<TIdVec3>;
     /// <summary>The number of indexes, three for every triangle</summary>
     function NumIndexes: Integer;
     /// <summary>The indexes (shared: do not change)</summary>

@@ -303,7 +303,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Push.Intf;
 
 const
@@ -1173,7 +1173,7 @@ begin
     ATrace.EndAxis := TD3ClipConvert.ToGeo(FClipModelAxis);
     ATrace.Fraction := 0.0;
     ATrace.C.Dist := FCurrent.Origin.Z;
-    ATrace.C.Normal := TGeoVec3.Make(0, 0, 1);
+    ATrace.C.Normal := TIdVec3.Create(0, 0, 1);
     ATrace.C.Point := TD3ClipConvert.ToGeo(FCurrent.Origin);
     ATrace.C.EntityNum := D3_ENTITYNUM_WORLD;
     ATrace.C.Id := 0;

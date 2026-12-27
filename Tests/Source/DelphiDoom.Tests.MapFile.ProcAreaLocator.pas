@@ -67,7 +67,7 @@ type
 implementation
 
 uses
-  System.IOUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Plane,
+  System.IOUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Plane,
   DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Factory;
 
 { TTestProcAreaLocator }
@@ -158,7 +158,7 @@ begin
       for LJ := 0 to 6 do
         for LK := 0 to 6 do
         begin
-          LActual.Add(Format('P %d %d', [LIndex, FLocator.PointInArea(TGeoVec3.Make(VALUES[LI], VALUES[LJ], VALUES[LK]))]));
+          LActual.Add(Format('P %d %d', [LIndex, FLocator.PointInArea(TIdVec3.Create(VALUES[LI], VALUES[LJ], VALUES[LK]))]));
           Inc(LIndex);
         end;
     for LIndex := 0 to 299 do
@@ -173,8 +173,8 @@ begin
       LMaxAreas := 1 + (LIndex mod 5) * 2;
       SetLength(LAreas, 16);
       LCount := FLocator.BoundsInAreas(TGeoBounds.Make(
-        TGeoVec3.Make(LCenterX - LHalfX, LCenterY - LHalfY, LCenterZ - LHalfZ),
-        TGeoVec3.Make(LCenterX + LHalfX, LCenterY + LHalfY, LCenterZ + LHalfZ)), LAreas, LMaxAreas);
+        TIdVec3.Create(LCenterX - LHalfX, LCenterY - LHalfY, LCenterZ - LHalfZ),
+        TIdVec3.Create(LCenterX + LHalfX, LCenterY + LHalfY, LCenterZ + LHalfZ)), LAreas, LMaxAreas);
       LLine := Format('B %d %d %d', [LIndex, LMaxAreas, LCount]);
       for LK := 0 to LCount - 1 do
         LLine := LLine + ' ' + IntToStr(LAreas[LK]);
@@ -192,17 +192,17 @@ end;
 
 procedure TTestProcAreaLocator.DovrebbeDareMenoUnoSenzaNodi;
 begin
-  Assert.AreEqual<Integer>(-1, FLocator.PointInArea(TGeoVec3.Origin));
+  Assert.AreEqual<Integer>(-1, FLocator.PointInArea(TIdVec3.Create(0, 0, 0)));
 end;
 
 procedure TTestProcAreaLocator.DovrebbeDareMenoUnoNelSolido;
 begin
   FFile.NumAreas := 1;
   AddNode(1, 0, 0, 0, 0, -1);
-  Assert.AreEqual<Integer>(-1, FLocator.PointInArea(TGeoVec3.Make(5, 0, 0)));
-  Assert.AreEqual<Integer>(0, FLocator.PointInArea(TGeoVec3.Make(-5, 0, 0)));
+  Assert.AreEqual<Integer>(-1, FLocator.PointInArea(TIdVec3.Create(5, 0, 0)));
+  Assert.AreEqual<Integer>(0, FLocator.PointInArea(TIdVec3.Create(-5, 0, 0)));
   // a point on the plane is at its back
-  Assert.AreEqual<Integer>(0, FLocator.PointInArea(TGeoVec3.Make(0, 0, 0)));
+  Assert.AreEqual<Integer>(0, FLocator.PointInArea(TIdVec3.Create(0, 0, 0)));
 end;
 
 procedure TTestProcAreaLocator.DovrebbeDareLAreaDelleFoglieNegative;
@@ -210,9 +210,9 @@ begin
   FFile.NumAreas := 3;
   AddNode(1, 0, 0, 0, -3, 1);
   AddNode(0, 1, 0, 0, -2, -1);
-  Assert.AreEqual<Integer>(2, FLocator.PointInArea(TGeoVec3.Make(1, 0, 0)));
-  Assert.AreEqual<Integer>(1, FLocator.PointInArea(TGeoVec3.Make(-1, 1, 0)));
-  Assert.AreEqual<Integer>(0, FLocator.PointInArea(TGeoVec3.Make(-1, -1, 0)));
+  Assert.AreEqual<Integer>(2, FLocator.PointInArea(TIdVec3.Create(1, 0, 0)));
+  Assert.AreEqual<Integer>(1, FLocator.PointInArea(TIdVec3.Create(-1, 1, 0)));
+  Assert.AreEqual<Integer>(0, FLocator.PointInArea(TIdVec3.Create(-1, -1, 0)));
 end;
 
 procedure TTestProcAreaLocator.DovrebbeNonContareDueVolteUnaArea;
@@ -222,8 +222,8 @@ begin
   FFile.NumAreas := 2;
   AddNode(1, 0, 0, 0, -1, -1);
   SetLength(LAreas, 4);
-  Assert.AreEqual<Integer>(1, FLocator.BoundsInAreas(TGeoBounds.Make(TGeoVec3.Make(-1, 0, 0),
-    TGeoVec3.Make(1, 1, 1)), LAreas, 4));
+  Assert.AreEqual<Integer>(1, FLocator.BoundsInAreas(TGeoBounds.Make(TIdVec3.Create(-1, 0, 0),
+    TIdVec3.Create(1, 1, 1)), LAreas, 4));
   Assert.AreEqual<Integer>(0, LAreas[0]);
 end;
 
@@ -234,12 +234,12 @@ begin
   FFile.NumAreas := 2;
   AddNode(1, 0, 0, 0, -1, -2);
   SetLength(LAreas, 4);
-  Assert.AreEqual<Integer>(1, FLocator.BoundsInAreas(TGeoBounds.Make(TGeoVec3.Make(-5, 0, 0),
-    TGeoVec3.Make(5, 1, 1)), LAreas, 1));
+  Assert.AreEqual<Integer>(1, FLocator.BoundsInAreas(TGeoBounds.Make(TIdVec3.Create(-5, 0, 0),
+    TIdVec3.Create(5, 1, 1)), LAreas, 1));
   // the back is visited first
   Assert.AreEqual<Integer>(1, LAreas[0]);
-  Assert.AreEqual<Integer>(2, FLocator.BoundsInAreas(TGeoBounds.Make(TGeoVec3.Make(-5, 0, 0),
-    TGeoVec3.Make(5, 1, 1)), LAreas, 4));
+  Assert.AreEqual<Integer>(2, FLocator.BoundsInAreas(TGeoBounds.Make(TIdVec3.Create(-5, 0, 0),
+    TIdVec3.Create(5, 1, 1)), LAreas, 4));
   Assert.AreEqual<Integer>(0, LAreas[1]);
 end;
 
@@ -247,7 +247,7 @@ procedure TTestProcAreaLocator.DovrebbeDareZeroAreeSenzaNodi;
 var
   LAreas: TArray<Integer>;
 begin
-  Assert.AreEqual<Integer>(0, FLocator.BoundsInAreas(TGeoBounds.Make(TGeoVec3.Origin, TGeoVec3.Make(1, 1, 1)), LAreas, 4));
+  Assert.AreEqual<Integer>(0, FLocator.BoundsInAreas(TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(1, 1, 1)), LAreas, 4));
 end;
 
 procedure TTestProcAreaLocator.DovrebbeFarCrescereLArray;
@@ -256,8 +256,8 @@ var
 begin
   FFile.NumAreas := 1;
   AddNode(1, 0, 0, 0, -1, -1);
-  Assert.AreEqual<Integer>(1, FLocator.BoundsInAreas(TGeoBounds.Make(TGeoVec3.Make(2, 0, 0),
-    TGeoVec3.Make(3, 1, 1)), LAreas, 3));
+  Assert.AreEqual<Integer>(1, FLocator.BoundsInAreas(TGeoBounds.Make(TIdVec3.Create(2, 0, 0),
+    TIdVec3.Create(3, 1, 1)), LAreas, 3));
   Assert.AreEqual<Integer>(3, Length(LAreas));
 end;
 
@@ -269,7 +269,7 @@ begin
   AddNode(1, 0, 0, 0, 7, -1);
   LRaised := False;
   try
-    FLocator.PointInArea(TGeoVec3.Make(5, 0, 0));
+    FLocator.PointInArea(TIdVec3.Create(5, 0, 0));
   except
     on E: EProcFileException do
       LRaised := True;
@@ -286,7 +286,7 @@ begin
   AddNode(1, 0, 0, 0, -5, -1);
   LRaised := False;
   try
-    FLocator.PointInArea(TGeoVec3.Make(5, 0, 0));
+    FLocator.PointInArea(TIdVec3.Create(5, 0, 0));
   except
     on E: EProcFileException do
       LRaised := E.Message.Contains('out of range');
@@ -294,7 +294,7 @@ begin
   Assert.IsTrue(LRaised, 'point');
   LRaised := False;
   try
-    FLocator.BoundsInAreas(TGeoBounds.Make(TGeoVec3.Make(5, 0, 0), TGeoVec3.Make(6, 1, 1)), LAreas, 2);
+    FLocator.BoundsInAreas(TGeoBounds.Make(TIdVec3.Create(5, 0, 0), TIdVec3.Create(6, 1, 1)), LAreas, 2);
   except
     on E: EProcFileException do
       LRaised := True;
@@ -313,7 +313,7 @@ begin
   AddNode(0, 1, 0, 0, 1, 1);
   LRaised := False;
   try
-    FLocator.PointInArea(TGeoVec3.Make(1, 0, 0));
+    FLocator.PointInArea(TIdVec3.Create(1, 0, 0));
   except
     on E: EProcFileException do
       LRaised := True;
@@ -321,7 +321,7 @@ begin
   Assert.IsTrue(LRaised, 'point');
   LRaised := False;
   try
-    FLocator.BoundsInAreas(TGeoBounds.Make(TGeoVec3.Make(-1, 0, 0), TGeoVec3.Make(1, 1, 1)), LAreas, 2);
+    FLocator.BoundsInAreas(TGeoBounds.Make(TIdVec3.Create(-1, 0, 0), TIdVec3.Create(1, 1, 1)), LAreas, 2);
   except
     on E: EProcFileException do
       LRaised := True;

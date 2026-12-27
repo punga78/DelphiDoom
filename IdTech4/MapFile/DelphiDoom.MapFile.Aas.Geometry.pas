@@ -20,7 +20,7 @@ unit DelphiDoom.MapFile.Aas.Geometry;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.AasFile;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.AasFile;
 
 type
   /// <summary>
@@ -30,8 +30,8 @@ type
   /// </summary>
   TAasGeometry = class
   strict private
-    class function EdgeVertex(const AFile: TAasFile; const AEdgeNum, ASide: Integer): TGeoVec3; static;
-    class function VertexOfEdge(const AFile: TAasFile; const AEdgeEntry: Integer): TGeoVec3; static;
+    class function EdgeVertex(const AFile: TAasFile; const AEdgeNum, ASide: Integer): TIdVec3; static;
+    class function VertexOfEdge(const AFile: TAasFile; const AEdgeEntry: Integer): TIdVec3; static;
     class procedure CheckIndex(const AWhat: string; const AIndex, ACount: Integer); static;
   public
     /// <summary>
@@ -43,7 +43,7 @@ type
     ///   Index into <c>Edges</c> (not a signed edge-index entry); raises <c>EAasFileException</c> if it (negative too) or one of its
     ///   vertex numbers is out of range.
     /// </param>
-    class function EdgeCenter(const AFile: TAasFile; const AEdgeNum: Integer): TGeoVec3; static;
+    class function EdgeCenter(const AFile: TAasFile; const AEdgeNum: Integer): TIdVec3; static;
     /// <summary>
     ///   The mean of the vertices on the boundary of a face, following its run in the edge index (a negative
     ///   entry uses the second vertex of the edge); the origin if the face has no edges.
@@ -51,9 +51,9 @@ type
     /// <param name="AFaceNum">
     ///   Index into <c>Faces</c>; raises <c>EAasFileException</c> for an index outside the lists.
     /// </param>
-    class function FaceCenter(const AFile: TAasFile; const AFaceNum: Integer): TGeoVec3; static;
+    class function FaceCenter(const AFile: TAasFile; const AFaceNum: Integer): TIdVec3; static;
     /// <summary>The mean of the centres of the faces (not the reachable goal, which needs a trace)</summary>
-    class function AreaCenter(const AFile: TAasFile; const AAreaNum: Integer): TGeoVec3; static;
+    class function AreaCenter(const AFile: TAasFile; const AAreaNum: Integer): TIdVec3; static;
     /// <summary>
     ///   The box that contains both vertices of an edge.
     /// </summary>
@@ -105,14 +105,14 @@ begin
     raise EAasFileException.Create(Format(SBadIndex, [AWhat, AIndex, ACount - 1]));
 end;
 
-class function TAasGeometry.EdgeVertex(const AFile: TAasFile; const AEdgeNum, ASide: Integer): TGeoVec3;
+class function TAasGeometry.EdgeVertex(const AFile: TAasFile; const AEdgeNum, ASide: Integer): TIdVec3;
 begin
   CheckIndex('edge', AEdgeNum, AFile.NumEdges);
   CheckIndex('vertex', AFile.Edges[AEdgeNum].VertexNum[ASide], AFile.NumVertices);
   Result := AFile.Vertices[AFile.Edges[AEdgeNum].VertexNum[ASide]];
 end;
 
-class function TAasGeometry.VertexOfEdge(const AFile: TAasFile; const AEdgeEntry: Integer): TGeoVec3;
+class function TAasGeometry.VertexOfEdge(const AFile: TAasFile; const AEdgeEntry: Integer): TIdVec3;
 var
   LSide: Integer;
 begin
@@ -124,18 +124,18 @@ begin
   Result := EdgeVertex(AFile, Abs(AEdgeEntry), LSide);
 end;
 
-class function TAasGeometry.EdgeCenter(const AFile: TAasFile; const AEdgeNum: Integer): TGeoVec3;
+class function TAasGeometry.EdgeCenter(const AFile: TAasFile; const AEdgeNum: Integer): TIdVec3;
 begin
   Result := (EdgeVertex(AFile, AEdgeNum, 0) + EdgeVertex(AFile, AEdgeNum, 1)) * Single(0.5);
 end;
 
-class function TAasGeometry.FaceCenter(const AFile: TAasFile; const AFaceNum: Integer): TGeoVec3;
+class function TAasGeometry.FaceCenter(const AFile: TAasFile; const AFaceNum: Integer): TIdVec3;
 var
   LFace: TAasFace;
   LIndex, LEntry: Integer;
 begin
   CheckIndex('face', AFaceNum, AFile.NumFaces);
-  Result := TGeoVec3.Origin;
+  Result := TIdVec3.Create(0, 0, 0);
   LFace := AFile.Faces[AFaceNum];
   if LFace.NumEdges > 0 then
   begin
@@ -150,13 +150,13 @@ begin
   end;
 end;
 
-class function TAasGeometry.AreaCenter(const AFile: TAasFile; const AAreaNum: Integer): TGeoVec3;
+class function TAasGeometry.AreaCenter(const AFile: TAasFile; const AAreaNum: Integer): TIdVec3;
 var
   LArea: TAasArea;
   LIndex, LFaceNum: Integer;
 begin
   CheckIndex('area', AAreaNum, AFile.NumAreas);
-  Result := TGeoVec3.Origin;
+  Result := TIdVec3.Create(0, 0, 0);
   LArea := AFile.Areas[AAreaNum];
   if LArea.NumFaces > 0 then
   begin

@@ -66,7 +66,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.DrawVert, DelphiDoom.Geometry.Winding,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.DrawVert, DelphiDoom.Geometry.Winding,
   DelphiDoom.Geometry.Types, DelphiDoom.Geometry.FloatMath;
 
 const
@@ -141,7 +141,7 @@ end;
 
 procedure TGeoSurfacePolytope.SetupTetrahedron(const ABounds: TGeoBounds);
 var
-  LCenter, LScale: TGeoVec3;
+  LCenter, LScale: TIdVec3;
   LC1, LC2, LC3: Single;
 begin
   LC1 := 0.4714045207;
@@ -150,29 +150,29 @@ begin
   LCenter := ABounds.GetCenter;
   LScale := ABounds.Maxs - LCenter;
   SetLength(FVerts, 4);
-  FVerts[0].Xyz := LCenter + TGeoVec3.Make(0, 0, LScale.Z);
-  FVerts[1].Xyz := LCenter + TGeoVec3.Make(2.0 * LC1 * LScale.X, 0, LC3 * LScale.Z);
-  FVerts[2].Xyz := LCenter + TGeoVec3.Make(-LC1 * LScale.X, LC2 * LScale.Y, LC3 * LScale.Z);
-  FVerts[3].Xyz := LCenter + TGeoVec3.Make(-LC1 * LScale.X, -LC2 * LScale.Y, LC3 * LScale.Z);
+  FVerts[0].Xyz := LCenter + TIdVec3.Create(0, 0, LScale.Z);
+  FVerts[1].Xyz := LCenter + TIdVec3.Create(2.0 * LC1 * LScale.X, 0, LC3 * LScale.Z);
+  FVerts[2].Xyz := LCenter + TIdVec3.Create(-LC1 * LScale.X, LC2 * LScale.Y, LC3 * LScale.Z);
+  FVerts[3].Xyz := LCenter + TIdVec3.Create(-LC1 * LScale.X, -LC2 * LScale.Y, LC3 * LScale.Z);
   SetIndexes(FIndexes, [0, 1, 2, 0, 2, 3, 0, 3, 1, 1, 3, 2]);
   GenerateEdgeIndexes;
 end;
 
 procedure TGeoSurfacePolytope.SetupHexahedron(const ABounds: TGeoBounds);
 var
-  LCenter, LScale: TGeoVec3;
+  LCenter, LScale: TIdVec3;
 begin
   LCenter := ABounds.GetCenter;
   LScale := ABounds.Maxs - LCenter;
   SetLength(FVerts, 8);
-  FVerts[0].Xyz := LCenter + TGeoVec3.Make(-LScale.X, -LScale.Y, -LScale.Z);
-  FVerts[1].Xyz := LCenter + TGeoVec3.Make(LScale.X, -LScale.Y, -LScale.Z);
-  FVerts[2].Xyz := LCenter + TGeoVec3.Make(LScale.X, LScale.Y, -LScale.Z);
-  FVerts[3].Xyz := LCenter + TGeoVec3.Make(-LScale.X, LScale.Y, -LScale.Z);
-  FVerts[4].Xyz := LCenter + TGeoVec3.Make(-LScale.X, -LScale.Y, LScale.Z);
-  FVerts[5].Xyz := LCenter + TGeoVec3.Make(LScale.X, -LScale.Y, LScale.Z);
-  FVerts[6].Xyz := LCenter + TGeoVec3.Make(LScale.X, LScale.Y, LScale.Z);
-  FVerts[7].Xyz := LCenter + TGeoVec3.Make(-LScale.X, LScale.Y, LScale.Z);
+  FVerts[0].Xyz := LCenter + TIdVec3.Create(-LScale.X, -LScale.Y, -LScale.Z);
+  FVerts[1].Xyz := LCenter + TIdVec3.Create(LScale.X, -LScale.Y, -LScale.Z);
+  FVerts[2].Xyz := LCenter + TIdVec3.Create(LScale.X, LScale.Y, -LScale.Z);
+  FVerts[3].Xyz := LCenter + TIdVec3.Create(-LScale.X, LScale.Y, -LScale.Z);
+  FVerts[4].Xyz := LCenter + TIdVec3.Create(-LScale.X, -LScale.Y, LScale.Z);
+  FVerts[5].Xyz := LCenter + TIdVec3.Create(LScale.X, -LScale.Y, LScale.Z);
+  FVerts[6].Xyz := LCenter + TIdVec3.Create(LScale.X, LScale.Y, LScale.Z);
+  FVerts[7].Xyz := LCenter + TIdVec3.Create(-LScale.X, LScale.Y, LScale.Z);
   SetIndexes(FIndexes, [0, 3, 2, 0, 2, 1, 0, 1, 5, 0, 5, 4, 0, 4, 7, 0, 7, 3, 6, 5, 1, 6, 1, 2, 6, 2, 3,
     6, 3, 7, 6, 7, 4, 6, 4, 5]);
   GenerateEdgeIndexes;
@@ -180,17 +180,17 @@ end;
 
 procedure TGeoSurfacePolytope.SetupOctahedron(const ABounds: TGeoBounds);
 var
-  LCenter, LScale: TGeoVec3;
+  LCenter, LScale: TIdVec3;
 begin
   LCenter := ABounds.GetCenter;
   LScale := ABounds.Maxs - LCenter;
   SetLength(FVerts, 6);
-  FVerts[0].Xyz := LCenter + TGeoVec3.Make(LScale.X, 0, 0);
-  FVerts[1].Xyz := LCenter + TGeoVec3.Make(-LScale.X, 0, 0);
-  FVerts[2].Xyz := LCenter + TGeoVec3.Make(0, LScale.Y, 0);
-  FVerts[3].Xyz := LCenter + TGeoVec3.Make(0, -LScale.Y, 0);
-  FVerts[4].Xyz := LCenter + TGeoVec3.Make(0, 0, LScale.Z);
-  FVerts[5].Xyz := LCenter + TGeoVec3.Make(0, 0, -LScale.Z);
+  FVerts[0].Xyz := LCenter + TIdVec3.Create(LScale.X, 0, 0);
+  FVerts[1].Xyz := LCenter + TIdVec3.Create(-LScale.X, 0, 0);
+  FVerts[2].Xyz := LCenter + TIdVec3.Create(0, LScale.Y, 0);
+  FVerts[3].Xyz := LCenter + TIdVec3.Create(0, -LScale.Y, 0);
+  FVerts[4].Xyz := LCenter + TIdVec3.Create(0, 0, LScale.Z);
+  FVerts[5].Xyz := LCenter + TIdVec3.Create(0, 0, -LScale.Z);
   SetIndexes(FIndexes, [4, 0, 2, 4, 2, 1, 4, 1, 3, 4, 3, 0, 5, 2, 0, 5, 1, 2, 5, 3, 1, 5, 0, 3]);
   GenerateEdgeIndexes;
 end;

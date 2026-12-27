@@ -40,7 +40,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Decl.Types, DelphiDoom.IdLib.Text.Token, DelphiDoom.Geometry.Vec3;
+  DelphiDoom.Decl.Types, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Math.Vec3;
 
 const
   // a modelDef that inherits from itself must not loop
@@ -130,7 +130,7 @@ begin
     else if SameText(LKey, 'offset') then
     begin
       if ALexer.Parse1DMatrix(3, LOffset) then
-        AInfo.Offset := TGeoVec3.Make(LOffset[0], LOffset[1], LOffset[2]);
+        AInfo.Offset := TIdVec3.Create(LOffset[0], LOffset[1], LOffset[2]);
     end;
   end;
 end;

@@ -18,7 +18,7 @@ unit DelphiDoom.Aas.D3.Navigator;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.MapFile.Aas.Intf, DelphiDoom.MapFile.Aas.Reachability,
   DelphiDoom.MapFile.Aas.Settings, DelphiDoom.MapFile.Aas.Trace, DelphiDoom.Aas.D3.Types, DelphiDoom.Aas.D3.Intf,
   DelphiDoom.Aas.D3.Topology, DelphiDoom.Aas.D3.CacheStore, DelphiDoom.Aas.D3.Router,
@@ -80,18 +80,18 @@ type
     /// <summary>The settings of the loaded file; nil without a file</summary>
     function GetSettings: TAasSettings;
     /// <summary>The area that contains AOrigin; 0 in solid or without a file</summary>
-    function PointAreaNum(const AOrigin: TGeoVec3): Integer;
+    function PointAreaNum(const AOrigin: TIdVec3): Integer;
     /// <summary>
     ///   The reachable area nearest to AOrigin inside ASearchBounds with the flags; 0 without a file
     /// </summary>
-    function PointReachableAreaNum(const AOrigin: TGeoVec3; const ASearchBounds: TGeoBounds;
+    function PointReachableAreaNum(const AOrigin: TIdVec3; const ASearchBounds: TGeoBounds;
       const AAreaFlags: Integer): Integer;
     /// <summary>The reachable area that contains or touches ABounds with the flags; 0 without a file</summary>
     function BoundsReachableAreaNum(const ABounds: TGeoBounds; const AAreaFlags: Integer): Integer;
     /// <summary>Moves AOrigin into the area; no change without a file</summary>
-    procedure PushPointIntoAreaNum(const AAreaNum: Integer; var AOrigin: TGeoVec3);
+    procedure PushPointIntoAreaNum(const AAreaNum: Integer; var AOrigin: TIdVec3);
     /// <summary>The center kept for the area at load; the origin without a file</summary>
-    function AreaCenter(const AAreaNum: Integer): TGeoVec3;
+    function AreaCenter(const AAreaNum: Integer): TIdVec3;
     /// <summary>
     ///   The flags of the area; 0 without a file, EAasRoutingException if the number is out of range
     /// </summary>
@@ -105,7 +105,7 @@ type
     ///   Traces a line through the areas with the sampler; without a file fraction, last area and area
     ///   count are 0 and the result True
     /// </summary>
-    function Trace(var ATrace: TAasTrace; const AStart, AEnd: TGeoVec3): Boolean;
+    function Trace(var ATrace: TAasTrace; const AStart, AEnd: TIdVec3): Boolean;
     /// <summary>
     ///   The plane with number APlaneNum; zero without a file, EAasRoutingException if it is not in the
     ///   file
@@ -124,7 +124,7 @@ type
     /// <summary>The vertex numbers of the edge; a negative AEdgeNum swaps the two vertexes</summary>
     procedure GetEdgeVertexNumbers(const AEdgeNum: Integer; out AVertex0, AVertex1: Integer);
     /// <summary>The two end points of the edge; a negative AEdgeNum swaps them</summary>
-    procedure GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TGeoVec3);
+    procedure GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TIdVec3);
     /// <summary>
     ///   Disables or enables the areas with the contents given that touch ABounds; False without a file
     /// </summary>
@@ -136,42 +136,42 @@ type
     /// <summary>Removes every obstacle that was added</summary>
     procedure RemoveAllObstacles;
     /// <summary>Travel time in hundredths of a second to the goal area; 0 if no route or no file</summary>
-    function TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
+    function TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum,
       ATravelFlags: Integer): Integer;
     /// <summary>
     ///   Travel time and first reachability towards the goal; False (and nil reachability) if no route or
     ///   no file
     /// </summary>
-    function RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
+    function RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum,
       ATravelFlags: Integer; out ATravelTime: Integer; out AReach: TAasReachability): Boolean;
     /// <summary>
     ///   idAAS::WalkPathToGoal: fills APath with the point to move to along the route to the goal, on the
     ///   floor of the areas
     /// </summary>
-    function WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-      const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+    function WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+      const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
     /// <summary>
     ///   idAAS::WalkPathValid: True if one can walk in a straight line to the goal; AEndPos and
     ///   AEndAreaNum say where it ended
     /// </summary>
-    function WalkPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
-      const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+    function WalkPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum: Integer;
+      const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
       out AEndAreaNum: Integer): Boolean;
     /// <summary>
     ///   idAAS::FlyPathToGoal: fills APath with the point to move to along the route to the goal, in a
     ///   straight line
     /// </summary>
-    function FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-      const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+    function FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+      const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
     /// <summary>
     ///   idAAS::FlyPathValid: True if one can fly in a straight line to the goal; AEndPos and AEndAreaNum
     ///   say where it ended
     /// </summary>
-    function FlyPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
-      const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+    function FlyPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum: Integer;
+      const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
       out AEndAreaNum: Integer): Boolean;
     /// <summary>The nearest area ACallback accepts; False without a file or when AAreaNum is not positive</summary>
-    function FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TGeoVec3;
+    function FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TIdVec3;
       const ATravelFlags: Integer; var AObstacles: array of TAasObstacle;
       const ACallback: IAasAreaCallback): Boolean;
   end;
@@ -330,14 +330,14 @@ begin
     Result := nil;
 end;
 
-function TAasNavigator.PointAreaNum(const AOrigin: TGeoVec3): Integer;
+function TAasNavigator.PointAreaNum(const AOrigin: TIdVec3): Integer;
 begin
   if not Assigned(FFile) then
     Exit(0);
   Result := FSampler.PointAreaNum(AOrigin);
 end;
 
-function TAasNavigator.PointReachableAreaNum(const AOrigin: TGeoVec3; const ASearchBounds: TGeoBounds;
+function TAasNavigator.PointReachableAreaNum(const AOrigin: TIdVec3; const ASearchBounds: TGeoBounds;
   const AAreaFlags: Integer): Integer;
 begin
   if not Assigned(FFile) then
@@ -352,16 +352,16 @@ begin
   Result := FSampler.BoundsReachableAreaNum(ABounds, AAreaFlags, TFL_INVALID);
 end;
 
-procedure TAasNavigator.PushPointIntoAreaNum(const AAreaNum: Integer; var AOrigin: TGeoVec3);
+procedure TAasNavigator.PushPointIntoAreaNum(const AAreaNum: Integer; var AOrigin: TIdVec3);
 begin
   if Assigned(FFile) then
     FSampler.PushPointIntoAreaNum(AAreaNum, AOrigin);
 end;
 
-function TAasNavigator.AreaCenter(const AAreaNum: Integer): TGeoVec3;
+function TAasNavigator.AreaCenter(const AAreaNum: Integer): TIdVec3;
 begin
   if not Assigned(FFile) then
-    Exit(TGeoVec3.Origin);
+    Exit(TIdVec3.Create(0, 0, 0));
   CheckArea(AAreaNum);
   Result := FTopology.Centers[AAreaNum];
 end;
@@ -382,7 +382,7 @@ begin
   Result := FTopology.Areas[AAreaNum].TravelFlags;
 end;
 
-function TAasNavigator.Trace(var ATrace: TAasTrace; const AStart, AEnd: TGeoVec3): Boolean;
+function TAasNavigator.Trace(var ATrace: TAasTrace; const AStart, AEnd: TIdVec3): Boolean;
 begin
   if not Assigned(FFile) then
   begin
@@ -434,7 +434,7 @@ begin
   FWallEdges.GetEdgeVertexNumbers(AEdgeNum, AVertex0, AVertex1);
 end;
 
-procedure TAasNavigator.GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TGeoVec3);
+procedure TAasNavigator.GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TIdVec3);
 begin
   if not Assigned(FFile) then
   begin
@@ -472,7 +472,7 @@ begin
     FObstacles.RemoveAllObstacles;
 end;
 
-function TAasNavigator.TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
+function TAasNavigator.TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum,
   ATravelFlags: Integer): Integer;
 begin
   if not Assigned(FFile) then
@@ -480,7 +480,7 @@ begin
   Result := FRouter.TravelTimeToGoalArea(AAreaNum, AOrigin, AGoalAreaNum, ATravelFlags);
 end;
 
-function TAasNavigator.RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
+function TAasNavigator.RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum,
   ATravelFlags: Integer; out ATravelTime: Integer; out AReach: TAasReachability): Boolean;
 begin
   if not Assigned(FFile) then
@@ -492,8 +492,8 @@ begin
   Result := FRouter.RouteToGoalArea(AAreaNum, AOrigin, AGoalAreaNum, ATravelFlags, ATravelTime, AReach);
 end;
 
-function TAasNavigator.WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-  const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+function TAasNavigator.WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+  const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
 begin
   if not Assigned(FFile) then
   begin
@@ -507,8 +507,8 @@ begin
   Result := FPaths.WalkPathToGoal(APath, AAreaNum, AOrigin, AGoalAreaNum, AGoalOrigin, ATravelFlags);
 end;
 
-function TAasNavigator.WalkPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
-  const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+function TAasNavigator.WalkPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum: Integer;
+  const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
   out AEndAreaNum: Integer): Boolean;
 begin
   if not Assigned(FFile) then
@@ -520,8 +520,8 @@ begin
   Result := FPaths.WalkPathValid(AAreaNum, AOrigin, AGoalAreaNum, AGoalOrigin, ATravelFlags, AEndPos, AEndAreaNum);
 end;
 
-function TAasNavigator.FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-  const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+function TAasNavigator.FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+  const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
 begin
   if not Assigned(FFile) then
   begin
@@ -535,8 +535,8 @@ begin
   Result := FPaths.FlyPathToGoal(APath, AAreaNum, AOrigin, AGoalAreaNum, AGoalOrigin, ATravelFlags);
 end;
 
-function TAasNavigator.FlyPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
-  const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+function TAasNavigator.FlyPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum: Integer;
+  const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
   out AEndAreaNum: Integer): Boolean;
 begin
   if not Assigned(FFile) then
@@ -548,7 +548,7 @@ begin
   Result := FPaths.FlyPathValid(AAreaNum, AOrigin, AGoalAreaNum, AGoalOrigin, ATravelFlags, AEndPos, AEndAreaNum);
 end;
 
-function TAasNavigator.FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TGeoVec3;
+function TAasNavigator.FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TIdVec3;
   const ATravelFlags: Integer; var AObstacles: array of TAasObstacle; const ACallback: IAasAreaCallback): Boolean;
 begin
   if (not Assigned(FFile)) or (AAreaNum <= 0) then

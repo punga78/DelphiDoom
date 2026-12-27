@@ -80,7 +80,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Sphere;
 
 const
@@ -88,7 +88,7 @@ const
 
 function MakeSphere(AX, AY, AZ, ARadius: Single): TGeoSphere;
 begin
-  Result := TGeoSphere.Make(TGeoVec3.Make(AX, AY, AZ), ARadius);
+  Result := TGeoSphere.Make(TIdVec3.Create(AX, AY, AZ), ARadius);
 end;
 
 procedure TTestGeometrySphere.DovrebbeAvereLeStesseDimensioniDelCpp;
@@ -100,7 +100,7 @@ procedure TTestGeometrySphere.MakeDaUnPuntoDovrebbeDareRaggioZero;
 var
   LSphere: TGeoSphere;
 begin
-  LSphere := TGeoSphere.Make(TGeoVec3.Make(1, 2, 3));
+  LSphere := TGeoSphere.Make(TIdVec3.Create(1, 2, 3));
   Assert.AreEqual<Single>(0, LSphere.Radius);
   Assert.AreEqual<Single>(3, LSphere.Origin.Z);
   Assert.IsFalse(LSphere.IsCleared);
@@ -144,7 +144,7 @@ var
   LSphere: TGeoSphere;
 begin
   LSphere.Clear;
-  Assert.IsTrue(LSphere.AddPoint(TGeoVec3.Make(3, 4, 5)));
+  Assert.IsTrue(LSphere.AddPoint(TIdVec3.Create(3, 4, 5)));
   Assert.AreEqual<Single>(0, LSphere.Radius);
   Assert.AreEqual<Single>(4, LSphere.Origin.Y);
 end;
@@ -154,7 +154,7 @@ var
   LSphere: TGeoSphere;
 begin
   LSphere := MakeSphere(0, 0, 0, 1);
-  Assert.IsTrue(LSphere.AddPoint(TGeoVec3.Make(5, 0, 0)));
+  Assert.IsTrue(LSphere.AddPoint(TIdVec3.Create(5, 0, 0)));
   // la sfera minima che contiene la vecchia e il punto: da x = -1 a x = 5
   Assert.AreEqual(3, LSphere.Radius, CTolerance);
   Assert.AreEqual(2, LSphere.Origin.X, CTolerance);
@@ -165,7 +165,7 @@ var
   LSphere: TGeoSphere;
 begin
   LSphere := MakeSphere(0, 0, 0, 2);
-  Assert.IsFalse(LSphere.AddPoint(TGeoVec3.Make(1, 1, 0)));
+  Assert.IsFalse(LSphere.AddPoint(TIdVec3.Create(1, 1, 0)));
   Assert.AreEqual<Single>(2, LSphere.Radius);
 end;
 
@@ -221,7 +221,7 @@ procedure TTestGeometrySphere.TranslateDovrebbeSpostareLOrigine;
 var
   LMoved: TGeoSphere;
 begin
-  LMoved := MakeSphere(1, 2, 3, 4).Translate(TGeoVec3.Make(1, 1, 1));
+  LMoved := MakeSphere(1, 2, 3, 4).Translate(TIdVec3.Create(1, 1, 1));
   Assert.AreEqual<Single>(2, LMoved.Origin.X);
   Assert.AreEqual<Single>(4, LMoved.Origin.Z);
   Assert.AreEqual<Single>(4, LMoved.Radius);
@@ -232,7 +232,7 @@ var
   LSphere: TGeoSphere;
 begin
   LSphere := MakeSphere(1, 2, 3, 4);
-  LSphere.TranslateSelf(TGeoVec3.Make(-1, 0, 0));
+  LSphere.TranslateSelf(TIdVec3.Create(-1, 0, 0));
   Assert.AreEqual<Single>(0, LSphere.Origin.X);
 end;
 
@@ -262,9 +262,9 @@ var
   LSphere: TGeoSphere;
 begin
   LSphere := MakeSphere(0, 0, 0, 5);
-  Assert.IsTrue(LSphere.ContainsPoint(TGeoVec3.Make(3, 4, 0)));
-  Assert.IsTrue(LSphere.ContainsPoint(TGeoVec3.Make(0, 0, 0)));
-  Assert.IsFalse(LSphere.ContainsPoint(TGeoVec3.Make(3, 4, 1)));
+  Assert.IsTrue(LSphere.ContainsPoint(TIdVec3.Create(3, 4, 0)));
+  Assert.IsTrue(LSphere.ContainsPoint(TIdVec3.Create(0, 0, 0)));
+  Assert.IsFalse(LSphere.ContainsPoint(TIdVec3.Create(3, 4, 1)));
 end;
 
 procedure TTestGeometrySphere.IntersectsSphereDovrebbeIncludereIlContatto;
@@ -281,7 +281,7 @@ var
   LSphere: TGeoSphere;
 begin
   LSphere := MakeSphere(0, 0, 0, 1);
-  Assert.IsTrue(LSphere.LineIntersection(TGeoVec3.Make(-5, 0.5, 0), TGeoVec3.Make(5, 0.5, 0)));
+  Assert.IsTrue(LSphere.LineIntersection(TIdVec3.Create(-5, 0.5, 0), TIdVec3.Create(5, 0.5, 0)));
 end;
 
 procedure TTestGeometrySphere.LineIntersectionDovrebbeUsareLEstremoPiuVicino;
@@ -290,8 +290,8 @@ var
 begin
   LSphere := MakeSphere(0, 0, 0, 1);
   // segmento che comincia dentro la sfera e ne esce, e uno che finisce dentro
-  Assert.IsTrue(LSphere.LineIntersection(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(5, 0, 0)));
-  Assert.IsTrue(LSphere.LineIntersection(TGeoVec3.Make(5, 0, 0), TGeoVec3.Make(0.5, 0, 0)));
+  Assert.IsTrue(LSphere.LineIntersection(TIdVec3.Create(0, 0, 0), TIdVec3.Create(5, 0, 0)));
+  Assert.IsTrue(LSphere.LineIntersection(TIdVec3.Create(5, 0, 0), TIdVec3.Create(0.5, 0, 0)));
 end;
 
 procedure TTestGeometrySphere.LineIntersectionDovrebbeDareFalsoSeIlSegmentoMancaLaSfera;
@@ -299,9 +299,9 @@ var
   LSphere: TGeoSphere;
 begin
   LSphere := MakeSphere(0, 0, 0, 1);
-  Assert.IsFalse(LSphere.LineIntersection(TGeoVec3.Make(-5, 2, 0), TGeoVec3.Make(5, 2, 0)));
+  Assert.IsFalse(LSphere.LineIntersection(TIdVec3.Create(-5, 2, 0), TIdVec3.Create(5, 2, 0)));
   // la retta arriverebbe alla sfera ma il segmento si ferma prima
-  Assert.IsFalse(LSphere.LineIntersection(TGeoVec3.Make(-5, 0, 0), TGeoVec3.Make(-2, 0, 0)));
+  Assert.IsFalse(LSphere.LineIntersection(TIdVec3.Create(-5, 0, 0), TIdVec3.Create(-2, 0, 0)));
 end;
 
 procedure TTestGeometrySphere.RayIntersectionDovrebbeDareLeDueScale;
@@ -311,7 +311,7 @@ var
   LScale2: Single;
 begin
   LSphere := MakeSphere(0, 0, 0, 1);
-  Assert.IsTrue(LSphere.RayIntersection(TGeoVec3.Make(-5, 0, 0), TGeoVec3.Make(2, 0, 0), LScale1, LScale2));
+  Assert.IsTrue(LSphere.RayIntersection(TIdVec3.Create(-5, 0, 0), TIdVec3.Create(2, 0, 0), LScale1, LScale2));
   // x = -5 + 2 * s = -1 -> s = 2 ; x = 1 -> s = 3
   Assert.AreEqual(3, LScale1, CTolerance);
   Assert.AreEqual(2, LScale2, CTolerance);
@@ -324,7 +324,7 @@ var
   LScale2: Single;
 begin
   LSphere := MakeSphere(0, 0, 0, 1);
-  Assert.IsFalse(LSphere.RayIntersection(TGeoVec3.Make(-5, 3, 0), TGeoVec3.Make(1, 0, 0), LScale1, LScale2));
+  Assert.IsFalse(LSphere.RayIntersection(TIdVec3.Create(-5, 3, 0), TIdVec3.Create(1, 0, 0), LScale1, LScale2));
   Assert.AreEqual<Single>(0, LScale1);
   Assert.AreEqual<Single>(0, LScale2);
 end;
@@ -333,7 +333,7 @@ procedure TTestGeometrySphere.FromPointsDovrebbeCentrareSulBox;
 var
   LSphere: TGeoSphere;
 begin
-  LSphere.FromPoints([TGeoVec3.Make(-2, 0, 0), TGeoVec3.Make(4, 0, 0), TGeoVec3.Make(1, 1, 0)]);
+  LSphere.FromPoints([TIdVec3.Create(-2, 0, 0), TIdVec3.Create(4, 0, 0), TIdVec3.Create(1, 1, 0)]);
   Assert.AreEqual(1, LSphere.Origin.X, CTolerance);
   // il centro e' quello del box (1, 0,5, 0): il punto piu' lontano e' (-2, 0, 0)
   Assert.AreEqual(0.5, LSphere.Origin.Y, CTolerance);
@@ -344,7 +344,7 @@ procedure TTestGeometrySphere.FromPointTranslationDovrebbeAvereCentroNelMezzo;
 var
   LSphere: TGeoSphere;
 begin
-  LSphere.FromPointTranslation(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(6, 0, 0));
+  LSphere.FromPointTranslation(TIdVec3.Create(0, 0, 0), TIdVec3.Create(6, 0, 0));
   Assert.AreEqual(3, LSphere.Origin.X, CTolerance);
   Assert.AreEqual(Sqrt(18.0), LSphere.Radius, CTolerance);
 end;
@@ -353,7 +353,7 @@ procedure TTestGeometrySphere.FromSphereTranslationDovrebbeSommareIRaggi;
 var
   LSphere: TGeoSphere;
 begin
-  LSphere.FromSphereTranslation(MakeSphere(1, 0, 0, 2), TGeoVec3.Make(10, 0, 0), TGeoVec3.Make(0, 4, 0));
+  LSphere.FromSphereTranslation(MakeSphere(1, 0, 0, 2), TIdVec3.Create(10, 0, 0), TIdVec3.Create(0, 4, 0));
   Assert.AreEqual(11, LSphere.Origin.X, CTolerance);
   Assert.AreEqual(2, LSphere.Origin.Y, CTolerance);
   Assert.AreEqual(Sqrt(8.0) + 2, LSphere.Radius, CTolerance);
@@ -364,7 +364,7 @@ var
   LMin: Single;
   LMax: Single;
 begin
-  MakeSphere(5, 0, 0, 2).AxisProjection(TGeoVec3.Make(1, 0, 0), LMin, LMax);
+  MakeSphere(5, 0, 0, 2).AxisProjection(TIdVec3.Create(1, 0, 0), LMin, LMax);
   Assert.AreEqual(3, LMin, CTolerance);
   Assert.AreEqual(7, LMax, CTolerance);
 end;

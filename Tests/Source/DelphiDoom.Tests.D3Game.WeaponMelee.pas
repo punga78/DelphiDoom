@@ -65,7 +65,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.SaveGame.Intf,
+  System.SysUtils, System.Classes, DelphiDoom.D3Game.SaveGame.Intf,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.Tests.D3Game.FakeSaveClasses;
 
 const
@@ -114,8 +114,8 @@ begin
   FreeAndNil(FMaterial);
   FMaterial := TCollisionMaterial.Create('textures/test', CONTENTS_SOLID, False, False, ASurfaceType);
   FHost.Hit.Trace.Fraction := 0.5;
-  FHost.Hit.Trace.C.Point := TGeoVec3.Make(24, 0, 0);
-  FHost.Hit.Trace.C.Normal := TGeoVec3.Make(-1, 0, 0);
+  FHost.Hit.Trace.C.Point := TIdVec3.Create(24, 0, 0);
+  FHost.Hit.Trace.C.Normal := TIdVec3.Create(-1, 0, 0);
   FHost.Hit.Trace.C.Id := -3;
   FHost.Hit.Trace.C.Material := FMaterial;
   FHost.Hit.Trace.EndAxis := TD3ClipConvert.ToGeo(TIdMat3.Identity);

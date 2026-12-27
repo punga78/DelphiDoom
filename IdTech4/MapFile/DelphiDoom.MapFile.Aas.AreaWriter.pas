@@ -19,7 +19,7 @@ unit DelphiDoom.MapFile.Aas.AreaWriter;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.TextWriter, DelphiDoom.MapFile.Aas.AasFile,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.TextWriter, DelphiDoom.MapFile.Aas.AasFile,
   DelphiDoom.MapFile.Aas.Reachability;
 
 type
@@ -31,7 +31,7 @@ type
   /// </summary>
   TAasAreaWriter = class
   strict private
-    class procedure AddVector(const AOutput: TMapTextWriter; const AValue: TGeoVec3); static;
+    class procedure AddVector(const AOutput: TMapTextWriter; const AValue: TIdVec3); static;
     class procedure WriteReachability(const AOutput: TMapTextWriter; const AReach: TAasReachability); static;
     class procedure WriteSpecial(const AOutput: TMapTextWriter; const AReach: TAasReachability); static;
   public
@@ -51,7 +51,7 @@ uses
 
 { TAasAreaWriter }
 
-class procedure TAasAreaWriter.AddVector(const AOutput: TMapTextWriter; const AValue: TGeoVec3);
+class procedure TAasAreaWriter.AddVector(const AOutput: TMapTextWriter; const AValue: TIdVec3);
 begin
   AOutput.Add('(');
   AOutput.AddFloat(AValue.X);

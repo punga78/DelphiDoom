@@ -98,7 +98,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.MaterialRegisters.Intf,
   DelphiDoom.D3Render.ModelSurfaces.Intf, DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.LightDef,
   DelphiDoom.D3Render.Interaction, DelphiDoom.D3Render.ViewLight, DelphiDoom.D3Render.Transform,
@@ -170,7 +170,7 @@ var
   LLightRegisters: ID3RenderMaterialRegisters;
   LAddsLight: Boolean;
 begin
-  LIdentity := TD3Transform.AxisToModelMatrix(TGeoMat3.Identity, TGeoVec3.Make(0, 0, 0));
+  LIdentity := TD3Transform.AxisToModelMatrix(TGeoMat3.Identity, TIdVec3.Create(0, 0, 0));
   // go through each visible light, possibly removing some from the list
   for LIndex := 0 to AView.NumLights - 1 do
   begin
@@ -236,7 +236,7 @@ procedure TD3RenderFrontend.AddGuiSurface(const AView: TD3FrontendView; const AV
 var
   LGui: TD3GuiSurface;
   LGuiNum, LVertex: Integer;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LIndexes: TArray<Integer>;
 begin
   // check for gui surfaces: the gui of the entity the material names, otherwise the global gui of the material
@@ -619,7 +619,7 @@ end;
 function TD3RenderFrontend.RenderView(const AView: TD3RenderView): TD3SceneResult;
 var
   LView: TD3RenderView;
-  LCross: TGeoVec3;
+  LCross: TIdVec3;
 begin
   Result := Default(TD3SceneResult);
   if (AView.Viewport.X2 - AView.Viewport.X1 <= 0) or (AView.Viewport.Y2 - AView.Viewport.Y1 <= 0) then
@@ -630,7 +630,7 @@ begin
   LView.IsSubview := False;
   // see if the view needs to reverse the culling sense in mirrors or environment cube sides
   LCross := LView.ViewAxis.Rows[1].Cross(LView.ViewAxis.Rows[2]);
-  LView.IsMirror := not (LCross.Dot(LView.ViewAxis.Rows[0]) > 0);
+  LView.IsMirror := not ((LCross * LView.ViewAxis.Rows[0]) > 0);
   // the window is the viewport of the view (headless: no glConfig)
   FCrops.Reset(AView.Viewport.X2 - AView.Viewport.X1 + 1, AView.Viewport.Y2 - AView.Viewport.Y1 + 1);
   RenderViewDef(LView, nil, Result);

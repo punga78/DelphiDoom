@@ -36,7 +36,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Proc.Parse, DelphiDoom.MapFile.Proc.Portal;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.Proc.Parse, DelphiDoom.MapFile.Proc.Portal;
 
 resourcestring
   SBadNumAreas = 'R_ParseInterAreaPortals: bad numPortalAreas';
@@ -51,7 +51,7 @@ var
   LPortalCount, LIndex, LPointIndex: Integer;
   LPortal: TProcPortal;
   LValues: array[0..2] of Single;
-  LPoints: TArray<TGeoVec3>;
+  LPoints: TArray<TIdVec3>;
   LPositiveArea, LNegativeArea: Integer;
 begin
   ALexer.ExpectTokenString('{');

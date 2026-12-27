@@ -48,7 +48,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.D3Game.ClipConvert;
 
 constructor TD3AFClipSweep.Create(const AClip: TD3Clip);
 begin

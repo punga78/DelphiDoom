@@ -13,7 +13,7 @@ unit DelphiDoom.Tests.D3Game.ClipScenario;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity, DelphiDoom.Tests.D3Game.WorldRig,
   DelphiDoom.Tests.D3Game.ClipRig;
 
@@ -32,11 +32,11 @@ type
     FOwned: TObjectList<TD3ClipModel>;
     procedure Line(const AText: string);
     function Bits(const AValue: Single): string;
-    function VectorBits(const AValue: TGeoVec3): string;
+    function VectorBits(const AValue: TIdVec3): string;
     function MatrixBits(const AValue: TGeoMat3): string;
     function Num(const AIndex: Integer): Single;
     function Int(const AIndex: Integer): Integer;
-    function Vec(const AIndex: Integer): TGeoVec3;
+    function Vec(const AIndex: Integer): TIdVec3;
     function Axis(const AIndex: Integer): TGeoMat3;
     function Pass(const AIndex: Integer): TObject;
     function Model(const AIndex: Integer): TD3ClipModel;
@@ -52,7 +52,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Angles,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.TraceModel, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Local;
@@ -89,7 +89,7 @@ begin
   Result := IntToHex(PCardinal(@LValue)^, 8);
 end;
 
-function TD3ClipScenarioRunner.VectorBits(const AValue: TGeoVec3): string;
+function TD3ClipScenarioRunner.VectorBits(const AValue: TIdVec3): string;
 begin
   Result := ' ' + Bits(AValue.X) + ' ' + Bits(AValue.Y) + ' ' + Bits(AValue.Z);
 end;
@@ -113,9 +113,9 @@ begin
   Result := StrToInt(FWords[AIndex]);
 end;
 
-function TD3ClipScenarioRunner.Vec(const AIndex: Integer): TGeoVec3;
+function TD3ClipScenarioRunner.Vec(const AIndex: Integer): TIdVec3;
 begin
-  Result := TGeoVec3.Make(Num(AIndex), Num(AIndex + 1), Num(AIndex + 2));
+  Result := TIdVec3.Create(Num(AIndex), Num(AIndex + 1), Num(AIndex + 2));
 end;
 
 function TD3ClipScenarioRunner.Axis(const AIndex: Integer): TGeoMat3;

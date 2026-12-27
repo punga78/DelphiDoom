@@ -39,7 +39,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.Math,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.TexturedWinding, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Render.SurfaceModel,
   DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Decal.Types, DelphiDoom.D3Render.DecalProjection,
@@ -55,7 +55,7 @@ const
 type
   TSurfaceData = record
     MaterialName: AnsiString;
-    Verts: TArray<TGeoVec3>;
+    Verts: TArray<TIdVec3>;
     Indexes: TArray<Integer>;
   end;
 
@@ -67,7 +67,7 @@ type
     FMaterialsRef: IInterface;
     FDecalInfos: TDictionary<AnsiString, TD3DecalInfo>;
     FSurfaces: TList<TSurfaceData>;
-    FEntityOrigin: TGeoVec3;
+    FEntityOrigin: TIdVec3;
     FQuarter: Integer;
     FForce: Boolean;
     FWinding: TGeoTexturedWinding;
@@ -261,7 +261,7 @@ var
   LName: AnsiString;
 begin
   LName := AnsiString(AParts[7]);
-  if not TD3DecalProjection.CreateProjectionInfo(LInfo, FWinding, TGeoVec3.Make(Num(AParts[2]), Num(AParts[3]),
+  if not TD3DecalProjection.CreateProjectionInfo(LInfo, FWinding, TIdVec3.Create(Num(AParts[2]), Num(AParts[3]),
     Num(AParts[4])), AParts[1] <> '0', Num(AParts[5]), LName, FDecalInfos[LName], StrToInt(AParts[6])) then
     FLines.Add('PROJ FAIL')
   else
@@ -386,7 +386,7 @@ begin
       else if LParts[0] = 'v' then
       begin
         LSurface := FSurfaces.Last;
-        LSurface.Verts := LSurface.Verts + [TGeoVec3.Make(Num(LParts[1]), Num(LParts[2]), Num(LParts[3]))];
+        LSurface.Verts := LSurface.Verts + [TIdVec3.Create(Num(LParts[1]), Num(LParts[2]), Num(LParts[3]))];
         FSurfaces[FSurfaces.Count - 1] := LSurface;
       end
       else if LParts[0] = 't' then
@@ -397,13 +397,13 @@ begin
       end
       else if LParts[0] = 'entity' then
       begin
-        FEntityOrigin := TGeoVec3.Make(Num(LParts[1]), Num(LParts[2]), Num(LParts[3]));
+        FEntityOrigin := TIdVec3.Create(Num(LParts[1]), Num(LParts[2]), Num(LParts[3]));
         FQuarter := StrToInt(LParts[4]);
       end
       else if LParts[0] = 'force' then
         FForce := LParts[1] <> '0'
       else if LParts[0] = 'winding' then
-        FWinding.AddPoint(TGeoTexturedPoint.Make(TGeoVec3.Make(Num(LParts[1]), Num(LParts[2]), Num(LParts[3])),
+        FWinding.AddPoint(TGeoTexturedPoint.Make(TIdVec3.Create(Num(LParts[1]), Num(LParts[2]), Num(LParts[3])),
           Num(LParts[4]), Num(LParts[5])))
       else if LParts[0] = 'project' then
         Project(LParts)
@@ -426,7 +426,7 @@ begin
       begin
         LSurface := FSurfaces[StrToInt(LParts[1])];
         LSurface.Verts := Copy(LSurface.Verts);
-        LSurface.Verts[StrToInt(LParts[2])] := TGeoVec3.Make(Num(LParts[3]), Num(LParts[4]), Num(LParts[5]));
+        LSurface.Verts[StrToInt(LParts[2])] := TIdVec3.Create(Num(LParts[3]), Num(LParts[4]), Num(LParts[5]));
         FSurfaces[StrToInt(LParts[1])] := LSurface;
       end
       else if LParts[0] = 'addoverlay' then

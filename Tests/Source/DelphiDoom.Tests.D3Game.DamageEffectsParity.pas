@@ -92,8 +92,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Math, DelphiDoom.Scanner.IdCNumbers,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Decal.Types,
+  System.SysUtils, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Math, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.DecalWinding,
   DelphiDoom.D3Game.DamageEffects, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Shared.Golden;
 
@@ -117,7 +116,7 @@ begin
   Result := Bits(AVector.X) + ' ' + Bits(AVector.Y) + ' ' + Bits(AVector.Z);
 end;
 
-function GeoBits(const AVector: TGeoVec3): string;
+function GeoBits(const AVector: TIdVec3): string;
 begin
   Result := Bits(AVector.X) + ' ' + Bits(AVector.Y) + ' ' + Bits(AVector.Z);
 end;

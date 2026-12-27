@@ -13,7 +13,7 @@ unit DelphiDoom.D3Render.TexturedTriSurface;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Geometry.Types,
+  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Geometry.Types,
   DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Render.SurfaceTextureCoordinates.Intf;
 
 type
@@ -29,7 +29,7 @@ type
     ///   The triangles of TD3TriSurface and one texture coordinate per vertex; EArgumentException when their numbers
     ///   differ. The arrays are not copied
     /// </summary>
-    constructor Create(const AVerts: TArray<TGeoVec3>; const ATextureCoordinates: TArray<TIdVec2>;
+    constructor Create(const AVerts: TArray<TIdVec3>; const ATextureCoordinates: TArray<TIdVec2>;
       const AIndexes, ASilIndexes: TArray<Integer>; const ASilEdges: TArray<TD3SilEdge>; const APerfectHull: Boolean);
     /// <summary>The texture coordinates, as many as the vertexes</summary>
     function TextureCoordinates: TArray<TIdVec2>;
@@ -45,7 +45,7 @@ const
 
 { TD3TexturedTriSurface }
 
-constructor TD3TexturedTriSurface.Create(const AVerts: TArray<TGeoVec3>; const ATextureCoordinates: TArray<TIdVec2>;
+constructor TD3TexturedTriSurface.Create(const AVerts: TArray<TIdVec3>; const ATextureCoordinates: TArray<TIdVec2>;
   const AIndexes, ASilIndexes: TArray<Integer>; const ASilEdges: TArray<TD3SilEdge>; const APerfectHull: Boolean);
 begin
   if Length(ATextureCoordinates) <> Length(AVerts) then

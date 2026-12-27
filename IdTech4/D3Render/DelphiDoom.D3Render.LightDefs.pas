@@ -91,7 +91,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Frontend.Types;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Frontend.Types;
 
 const
   SBadIndex = 'idRenderWorld::UpdateLightDef: index = %d';
@@ -248,7 +248,7 @@ end;
 
 procedure TD3LightDefList.CreateLightRefs(const ALight: TD3RenderLightLocal);
 var
-  LPoints: TArray<TGeoVec3>;
+  LPoints: TArray<TIdVec3>;
   LAreas: TList<Integer>;
   LArea: Integer;
 begin

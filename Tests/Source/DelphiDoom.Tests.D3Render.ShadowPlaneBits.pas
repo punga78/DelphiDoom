@@ -17,7 +17,7 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.World.Intf,
   DelphiDoom.D3Render.Scenes.Intf;
@@ -30,7 +30,7 @@ type
     FMaterials: IInterface;
     FWorld: ID3RenderWorld;
     FScenes: ID3RenderScenes;
-    function LightSeenFrom(const AEye, AOrigin: TGeoVec3; const ARadius: Single): TD3SceneLight;
+    function LightSeenFrom(const AEye, AOrigin: TIdVec3; const ARadius: Single): TD3SceneLight;
     class function BitCount(const AValue: Integer): Integer; static;
   public
     [Setup]
@@ -97,7 +97,7 @@ begin
       Inc(Result);
 end;
 
-function TTestD3RenderShadowPlaneBits.LightSeenFrom(const AEye, AOrigin: TGeoVec3;
+function TTestD3RenderShadowPlaneBits.LightSeenFrom(const AEye, AOrigin: TIdVec3;
   const ARadius: Single): TD3SceneLight;
 var
   LParms: TD3RenderLightParms;
@@ -109,7 +109,7 @@ begin
   LParms.Origin := AOrigin;
   LParms.Axis := TGeoMat3.Identity;
   LParms.PointLight := True;
-  LParms.LightRadius := TGeoVec3.Make(ARadius, ARadius, ARadius);
+  LParms.LightRadius := TIdVec3.Create(ARadius, ARadius, ARadius);
   LHandle := FWorld.Defs.AddLightDef(LParms);
   LScene := FScenes.RenderScene(TD3RenderSample.View(AEye, 0));
   for LLight in LScene.ViewLights do
@@ -123,7 +123,7 @@ procedure TTestD3RenderShadowPlaneBits.DovrebbeDareTuttiIBitConLOcchioDentroLaLu
 var
   LLight: TD3SceneLight;
 begin
-  LLight := LightSeenFrom(TGeoVec3.Make(64, 64, 32), TGeoVec3.Make(64, 64, 64), 100);
+  LLight := LightSeenFrom(TIdVec3.Create(64, 64, 32), TIdVec3.Create(64, 64, 64), 100);
   Assert.IsTrue(LLight.ViewInsideLight);
   // "this should not be referenced in this case"
   Assert.AreEqual(63, LLight.ViewSeesShadowPlaneBits);
@@ -137,7 +137,7 @@ var
   LLight: TD3SceneLight;
 begin
   // box 200..400 in x: the eye is 180 units beyond the -x face, 100 or more from the others
-  LLight := LightSeenFrom(TGeoVec3.Make(EYE_X, EYE_Y, EYE_Z), TGeoVec3.Make(300, 64, 64), 100);
+  LLight := LightSeenFrom(TIdVec3.Create(EYE_X, EYE_Y, EYE_Z), TIdVec3.Create(300, 64, 64), 100);
   Assert.IsFalse(LLight.ViewInsideLight);
   Assert.AreEqual(1, BitCount(LLight.ViewSeesShadowPlaneBits));
   Assert.AreEqual(Single(300), LLight.GlobalLightOrigin.X);
@@ -147,9 +147,9 @@ procedure TTestD3RenderShadowPlaneBits.DovrebbeAccendereUnPianoPiuVicinoDiTrenta
 var
   LBeyond, LNear: TD3SceneLight;
 begin
-  LBeyond := LightSeenFrom(TGeoVec3.Make(EYE_X, EYE_Y, EYE_Z), TGeoVec3.Make(300, 64, 64), 100);
+  LBeyond := LightSeenFrom(TIdVec3.Create(EYE_X, EYE_Y, EYE_Z), TIdVec3.Create(300, 64, 64), 100);
   // box 20..220 in z: the eye is 12 units inside the -z face, which it sees through
-  LNear := LightSeenFrom(TGeoVec3.Make(EYE_X, EYE_Y, EYE_Z), TGeoVec3.Make(300, 64, 120), 100);
+  LNear := LightSeenFrom(TIdVec3.Create(EYE_X, EYE_Y, EYE_Z), TIdVec3.Create(300, 64, 120), 100);
   Assert.IsFalse(LNear.ViewInsideLight);
   Assert.AreEqual(2, BitCount(LNear.ViewSeesShadowPlaneBits));
   // the -x face is the same frustum of the other light
@@ -160,9 +160,9 @@ procedure TTestD3RenderShadowPlaneBits.DovrebbeNonAccendereUnPianoATrentadueUnit
 var
   LBeyond, LExact: TD3SceneLight;
 begin
-  LBeyond := LightSeenFrom(TGeoVec3.Make(EYE_X, EYE_Y, EYE_Z), TGeoVec3.Make(300, 64, 64), 100);
+  LBeyond := LightSeenFrom(TIdVec3.Create(EYE_X, EYE_Y, EYE_Z), TIdVec3.Create(300, 64, 64), 100);
   // box 0..200 in z: the -z face is exactly 32 units below the eye (d < INSIDE_LIGHT_FRUSTUM_SLOP is false)
-  LExact := LightSeenFrom(TGeoVec3.Make(EYE_X, EYE_Y, EYE_Z), TGeoVec3.Make(300, 64, 100), 100);
+  LExact := LightSeenFrom(TIdVec3.Create(EYE_X, EYE_Y, EYE_Z), TIdVec3.Create(300, 64, 100), 100);
   Assert.IsFalse(LExact.ViewInsideLight);
   Assert.AreEqual(LBeyond.ViewSeesShadowPlaneBits, LExact.ViewSeesShadowPlaneBits);
 end;

@@ -61,7 +61,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Model,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Model,
   DelphiDoom.MapFile.Proc.Surface, DelphiDoom.MapFile.Proc.ShadowModel, DelphiDoom.MapFile.Proc.Factory,
   DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.MapFile.ProcSample;
 
@@ -173,7 +173,7 @@ begin
   LSurface.Material := 'mat';
   SetLength(LVertices, AVertexCount);
   for LIndex := 0 to AVertexCount - 1 do
-    LVertices[LIndex].Position := TGeoVec3.Make(LIndex, 0, 0);
+    LVertices[LIndex].Position := TIdVec3.Create(LIndex, 0, 0);
   SetLength(LIndexes, AIndexCount);
   for LIndex := 0 to AIndexCount - 1 do
     LIndexes[LIndex] := LIndex mod 10;
@@ -220,7 +220,7 @@ procedure TTestProcFileWriter.DovrebbeScrivereCinqueVerticiDiOmbraPerRiga;
 var
   LFile: TProcFile;
   LShadow: TProcShadowModel;
-  LVertices: TArray<TGeoVec3>;
+  LVertices: TArray<TIdVec3>;
   LLines: TArray<string>;
   LIndex: Integer;
 begin
@@ -229,7 +229,7 @@ begin
     LShadow := TProcShadowModel.Create('_prelight_a');
     SetLength(LVertices, 6);
     for LIndex := 0 to 5 do
-      LVertices[LIndex] := TGeoVec3.Make(LIndex, 1, 2);
+      LVertices[LIndex] := TIdVec3.Create(LIndex, 1, 2);
     LShadow.Vertices := LVertices;
     LFile.ShadowModels.Add(LShadow);
     LLines := LinesOf(LFile);

@@ -17,7 +17,7 @@ unit DelphiDoom.Geometry.Mat3;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>
@@ -25,7 +25,7 @@ type
   ///   M[0]*x + M[1]*y + M[2]*z (idlib convention: v*M rotates by the matrix)
   /// </summary>
   TGeoMat3 = record
-    Rows: array[0..2] of TGeoVec3;
+    Rows: array[0..2] of TIdVec3;
   public
     /// <summary>
     /// The identity matrix.
@@ -55,7 +55,7 @@ type
     /// </summary>
     class operator Multiply(const ALeft, ARight: TGeoMat3): TGeoMat3;
     /// <summary>vec * mat of idlib</summary>
-    class operator Multiply(const AVector: TGeoVec3; const AMatrix: TGeoMat3): TGeoVec3;
+    class operator Multiply(const AVector: TIdVec3; const AMatrix: TGeoMat3): TIdVec3;
   end;
 
 implementation
@@ -72,9 +72,9 @@ end;
 
 class function TGeoMat3.Make(AXX, AXY, AXZ, AYX, AYY, AYZ, AZX, AZY, AZZ: Single): TGeoMat3;
 begin
-  Result.Rows[0] := TGeoVec3.Make(AXX, AXY, AXZ);
-  Result.Rows[1] := TGeoVec3.Make(AYX, AYY, AYZ);
-  Result.Rows[2] := TGeoVec3.Make(AZX, AZY, AZZ);
+  Result.Rows[0] := TIdVec3.Create(AXX, AXY, AXZ);
+  Result.Rows[1] := TIdVec3.Create(AYX, AYY, AYZ);
+  Result.Rows[2] := TIdVec3.Create(AZX, AZY, AZZ);
 end;
 
 class function TGeoMat3.RotationAboutZ(ADegrees: Single): TGeoMat3;
@@ -128,7 +128,7 @@ begin
         ALeft.Rows[LRow][2] * ARight.Rows[2][LColumn];
 end;
 
-class operator TGeoMat3.Multiply(const AVector: TGeoVec3; const AMatrix: TGeoMat3): TGeoVec3;
+class operator TGeoMat3.Multiply(const AVector: TIdVec3; const AMatrix: TGeoMat3): TIdVec3;
 begin
   Result.X := AMatrix.Rows[0].X * AVector.X + AMatrix.Rows[1].X * AVector.Y + AMatrix.Rows[2].X * AVector.Z;
   Result.Y := AMatrix.Rows[0].Y * AVector.X + AMatrix.Rows[1].Y * AVector.Y + AMatrix.Rows[2].Y * AVector.Z;

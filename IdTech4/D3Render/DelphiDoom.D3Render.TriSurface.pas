@@ -20,7 +20,7 @@ unit DelphiDoom.D3Render.TriSurface;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf;
 
 type
@@ -30,7 +30,7 @@ type
   /// </summary>
   TD3TriSurface = class(TInterfacedObject, ID3TriSurface)
   strict private
-    FVerts: TArray<TGeoVec3>;
+    FVerts: TArray<TIdVec3>;
     FIndexes: TArray<Integer>;
     FSilIndexes: TArray<Integer>;
     FSilEdges: TArray<TD3SilEdge>;
@@ -40,12 +40,12 @@ type
     FFacePlanesCalculated: Boolean;
   public
     /// <summary>The triangles (ASilIndexes as many as AIndexes); the arrays are not copied</summary>
-    constructor Create(const AVerts: TArray<TGeoVec3>; const AIndexes, ASilIndexes: TArray<Integer>;
+    constructor Create(const AVerts: TArray<TIdVec3>; const AIndexes, ASilIndexes: TArray<Integer>;
       const ASilEdges: TArray<TD3SilEdge>; const APerfectHull: Boolean);
     /// <summary>The number of vertexes</summary>
     function NumVerts: Integer;
     /// <summary>The positions</summary>
-    function Verts: TArray<TGeoVec3>;
+    function Verts: TArray<TIdVec3>;
     /// <summary>The number of indexes</summary>
     function NumIndexes: Integer;
     /// <summary>The indexes</summary>
@@ -64,7 +64,7 @@ type
     ///   idSIMD_Generic::DeriveTriPlanes: the plane of every triangle, normal (c - a) x (b - a) scaled by the fast
     ///   reciprocal square root, through the first vertex
     /// </summary>
-    class function DeriveTriPlanes(const AVerts: TArray<TGeoVec3>;
+    class function DeriveTriPlanes(const AVerts: TArray<TIdVec3>;
       const AIndexes: TArray<Integer>): TArray<TGeoPlane>; static;
   end;
 
@@ -75,7 +75,7 @@ uses
 
 { TD3TriSurface }
 
-constructor TD3TriSurface.Create(const AVerts: TArray<TGeoVec3>; const AIndexes, ASilIndexes: TArray<Integer>;
+constructor TD3TriSurface.Create(const AVerts: TArray<TIdVec3>; const AIndexes, ASilIndexes: TArray<Integer>;
   const ASilEdges: TArray<TD3SilEdge>; const APerfectHull: Boolean);
 var
   LIndex: Integer;
@@ -96,7 +96,7 @@ begin
   Result := Length(FVerts);
 end;
 
-function TD3TriSurface.Verts: TArray<TGeoVec3>;
+function TD3TriSurface.Verts: TArray<TIdVec3>;
 begin
   Result := FVerts;
 end;
@@ -141,11 +141,11 @@ begin
   Result := FFacePlanes;
 end;
 
-class function TD3TriSurface.DeriveTriPlanes(const AVerts: TArray<TGeoVec3>;
+class function TD3TriSurface.DeriveTriPlanes(const AVerts: TArray<TIdVec3>;
   const AIndexes: TArray<Integer>): TArray<TGeoPlane>;
 var
   LTriangle: Integer;
-  LA, LB, LC, LNormal: TGeoVec3;
+  LA, LB, LC, LNormal: TIdVec3;
   LD0X, LD0Y, LD0Z, LD1X, LD1Y, LD1Z, LScale: Single;
 begin
   SetLength(Result, Length(AIndexes) div 3);

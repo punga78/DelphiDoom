@@ -18,7 +18,7 @@ unit DelphiDoom.MapFile.Aas.Settings;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.Types;
 
 type
   /// <summary>
@@ -37,10 +37,10 @@ type
     FAllowSwimReachabilities: Boolean;
     FAllowFlyReachabilities: Boolean;
     FFileExtension: AnsiString;
-    FGravity: TGeoVec3;
-    FGravityDir: TGeoVec3;
+    FGravity: TIdVec3;
+    FGravityDir: TIdVec3;
     FGravityValue: Single;
-    FInvGravityDir: TGeoVec3;
+    FInvGravityDir: TIdVec3;
     FMaxStepHeight: Single;
     FMaxBarrierHeight: Single;
     FMaxWaterJumpHeight: Single;
@@ -51,7 +51,7 @@ type
     FWaterJumpTime: Integer;
     FStartWalkOffLedgeTime: Integer;
     function GetBoundingBox(const AIndex: Integer): TGeoBounds;
-    procedure SetGravity(const AValue: TGeoVec3);
+    procedure SetGravity(const AValue: TIdVec3);
   public
     /// <summary>
     ///   Creates the settings with the defaults of <c>idAASSettings</c>: one box of 32 x 32 x 72, extension
@@ -91,13 +91,13 @@ type
     /// <summary>The extension of the file the compiler writes ("aas48" by default, one per actor size).</summary>
     property FileExtension: AnsiString read FFileExtension write FFileExtension;
     /// <summary>Setting it also sets GravityDir (normalised), GravityValue (the length) and InvGravityDir</summary>
-    property Gravity: TGeoVec3 read FGravity write SetGravity;
+    property Gravity: TIdVec3 read FGravity write SetGravity;
     /// <summary>The direction of the gravity, a unit vector; derived from <c>Gravity</c> and read-only.</summary>
-    property GravityDir: TGeoVec3 read FGravityDir;
+    property GravityDir: TIdVec3 read FGravityDir;
     /// <summary>The strength of the gravity (the length of <c>Gravity</c>); derived and read-only.</summary>
     property GravityValue: Single read FGravityValue;
     /// <summary>The opposite of <c>GravityDir</c>, the "up" direction; derived and read-only.</summary>
-    property InvGravityDir: TGeoVec3 read FInvGravityDir;
+    property InvGravityDir: TIdVec3 read FInvGravityDir;
     /// <summary>The highest step an actor walks up without jumping, in world units.</summary>
     property MaxStepHeight: Single read FMaxStepHeight write FMaxStepHeight;
     /// <summary>The highest barrier an actor can jump over, in world units.</summary>
@@ -139,9 +139,9 @@ constructor TAasSettings.Create;
 begin
   inherited Create;
   FNumBoundingBoxes := 1;
-  FBoundingBoxes[0] := TGeoBounds.Make(TGeoVec3.Make(-16, -16, 0), TGeoVec3.Make(16, 16, 72));
+  FBoundingBoxes[0] := TGeoBounds.Make(TIdVec3.Create(-16, -16, 0), TIdVec3.Create(16, 16, 72));
   FFileExtension := 'aas48';
-  SetGravity(TGeoVec3.Make(0, 0, -1066));
+  SetGravity(TIdVec3.Create(0, 0, -1066));
   FMaxStepHeight := 14.0;
   FMaxBarrierHeight := 32.0;
   FMaxWaterJumpHeight := 20.0;
@@ -171,11 +171,11 @@ begin
   Inc(FNumBoundingBoxes);
 end;
 
-procedure TAasSettings.SetGravity(const AValue: TGeoVec3);
+procedure TAasSettings.SetGravity(const AValue: TIdVec3);
 begin
   FGravity := AValue;
   FGravityDir := AValue;
-  FGravityValue := FGravityDir.NormalizeSelf;
+  FGravityValue := FGravityDir.Normalize;
   FInvGravityDir := -FGravityDir;
 end;
 

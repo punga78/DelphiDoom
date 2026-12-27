@@ -16,7 +16,7 @@ unit DelphiDoom.Tests.Aas.D3.Units;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.Aas.D3.Intf;
 
 type
@@ -125,10 +125,10 @@ const
 
 procedure TTestAasD3TravelTime.DovrebbeScalareLaDistanzaSecondoLArea;
 var
-  LStart, LEnd: TGeoVec3;
+  LStart, LEnd: TIdVec3;
 begin
-  LStart := TGeoVec3.Make(0, 0, 0);
-  LEnd := TGeoVec3.Make(300, 0, 0);
+  LStart := TIdVec3.Create(0, 0, 0);
+  LEnd := TIdVec3.Create(300, 0, 0);
   // 100 / 300 per unit when walking, 100 / 150 in water and 100 / 100 when crouching
   Assert.AreEqual<Integer>(100, TAasTravelTime.Calculate(TFL_AIR, LStart, LEnd));
   Assert.AreEqual<Integer>(200, TAasTravelTime.Calculate(TFL_WATER, LStart, LEnd));
@@ -139,17 +139,17 @@ end;
 
 procedure TTestAasD3TravelTime.DovrebbeDareAlmenoUno;
 begin
-  Assert.AreEqual<Integer>(1, TAasTravelTime.Calculate(TFL_AIR, TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(0, 0, 0)));
-  Assert.AreEqual<Integer>(1, TAasTravelTime.Calculate(TFL_AIR, TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(2, 0, 0)));
+  Assert.AreEqual<Integer>(1, TAasTravelTime.Calculate(TFL_AIR, TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0)));
+  Assert.AreEqual<Integer>(1, TAasTravelTime.Calculate(TFL_AIR, TIdVec3.Create(0, 0, 0), TIdVec3.Create(2, 0, 0)));
 end;
 
 procedure TTestAasD3TravelTime.DovrebbeTroncareAiSedicibit;
 begin
   // 100 000 units walking: 33 333; 100 000 000 units: 33 333 334 (the factor is the float 0.33333334) which wraps
   // as the unsigned short of the original
-  Assert.AreEqual<Integer>(33333, TAasTravelTime.Calculate(TFL_AIR, TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(100000, 0, 0)));
+  Assert.AreEqual<Integer>(33333, TAasTravelTime.Calculate(TFL_AIR, TIdVec3.Create(0, 0, 0), TIdVec3.Create(100000, 0, 0)));
   Assert.AreEqual<Integer>(33333334 and $FFFF,
-    TAasTravelTime.Calculate(TFL_AIR, TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(100000000, 0, 0)));
+    TAasTravelTime.Calculate(TFL_AIR, TIdVec3.Create(0, 0, 0), TIdVec3.Create(100000000, 0, 0)));
 end;
 
 { TTestAasD3Files }
@@ -303,22 +303,22 @@ end;
 procedure TTestAasD3Navigator.DovrebbeRispondereComeIdAasLocalSenzaFile;
 var
   LTrace: TAasTrace;
-  LStart, LEnd: TGeoVec3;
+  LStart, LEnd: TIdVec3;
   LPlane: TGeoPlane;
   LEdges: TArray<Integer>;
   LTime, LVertex0, LVertex1, LCount: Integer;
   LReach: TAasReachability;
-  LPoint: TGeoVec3;
+  LPoint: TIdVec3;
 begin
   UseEmpty;
-  LPoint := TGeoVec3.Make(1, 2, 3);
+  LPoint := TIdVec3.Create(1, 2, 3);
   Assert.IsNull(FNavigator.GetSettings);
   Assert.AreEqual<Integer>(0, FNavigator.PointAreaNum(LPoint));
   Assert.AreEqual<Integer>(0, FNavigator.PointReachableAreaNum(LPoint, TGeoBounds.Make(LPoint, LPoint), 0));
   Assert.AreEqual<Integer>(0, FNavigator.BoundsReachableAreaNum(TGeoBounds.Make(LPoint, LPoint), 0));
   FNavigator.PushPointIntoAreaNum(1, LPoint);
   Assert.AreEqual<Single>(1, LPoint.X);
-  Assert.IsTrue(FNavigator.AreaCenter(1).Compare(TGeoVec3.Origin));
+  Assert.IsTrue(FNavigator.AreaCenter(1).Compare(TIdVec3.Create(0, 0, 0)));
   Assert.AreEqual<Integer>(0, FNavigator.AreaFlags(1));
   Assert.AreEqual<Integer>(0, FNavigator.AreaTravelFlags(1));
   LTrace := TAasTrace.Init;
@@ -332,7 +332,7 @@ begin
   FNavigator.GetEdgeVertexNumbers(1, LVertex0, LVertex1);
   Assert.AreEqual<Integer>(0, LVertex0 + LVertex1);
   FNavigator.GetEdge(1, LStart, LEnd);
-  Assert.IsTrue(LStart.Compare(TGeoVec3.Origin) and LEnd.Compare(TGeoVec3.Origin));
+  Assert.IsTrue(LStart.Compare(TIdVec3.Create(0, 0, 0)) and LEnd.Compare(TIdVec3.Create(0, 0, 0)));
   Assert.IsFalse(FNavigator.SetAreaState(TGeoBounds.Make(LPoint, LPoint), 4, True));
   Assert.AreEqual<Integer>(-1, FNavigator.AddObstacle(TGeoBounds.Make(LPoint, LPoint)));
   FNavigator.RemoveObstacle(0);
@@ -346,14 +346,14 @@ end;
 procedure TTestAasD3Navigator.DovrebbeDareUnPercorsoDirittoSenzaFile;
 var
   LPath: TAasPath;
-  LEndPos, LOrigin, LGoal: TGeoVec3;
+  LEndPos, LOrigin, LGoal: TIdVec3;
   LEndArea: Integer;
   LObstacles: TArray<TAasObstacle>;
   LGoalFound: TAasGoal;
 begin
   UseEmpty;
-  LOrigin := TGeoVec3.Make(1, 2, 3);
-  LGoal := TGeoVec3.Make(10, 20, 30);
+  LOrigin := TIdVec3.Create(1, 2, 3);
+  LGoal := TIdVec3.Create(10, 20, 30);
   Assert.IsTrue(FNavigator.WalkPathToGoal(LPath, 4, LOrigin, 9, LGoal, EVERYTHING));
   Assert.IsTrue(LPath.MoveGoal.Compare(LGoal));
   Assert.AreEqual<Integer>(4, LPath.MoveAreaNum);
@@ -385,8 +385,8 @@ begin
   Assert.IsTrue(FNavigator.Init('AAS_RING.AAS', 2882400109));
   Assert.AreEqual<Integer>(1, TD3FakeLog(FLog).Messages.Count);
   Assert.IsTrue(Pos('Keeping', TD3FakeLog(FLog).Messages[0]) > 0);
-  Assert.IsTrue(FNavigator.PointAreaNum(TGeoVec3.Make(32, 32, 32)) > 0);
-  LHandle := FNavigator.AddObstacle(TGeoBounds.Make(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(10, 10, 10)));
+  Assert.IsTrue(FNavigator.PointAreaNum(TIdVec3.Create(32, 32, 32)) > 0);
+  LHandle := FNavigator.AddObstacle(TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(10, 10, 10)));
   Assert.AreEqual<Integer>(0, LHandle);
 end;
 
@@ -396,7 +396,7 @@ begin
   // no reader: the map cannot be loaded, and the file that was there is gone
   Assert.IsFalse(FNavigator.Init('aas_ring.aas', 5));
   Assert.IsNull(FNavigator.GetSettings);
-  Assert.AreEqual<Integer>(0, FNavigator.PointAreaNum(TGeoVec3.Make(32, 32, 32)));
+  Assert.AreEqual<Integer>(0, FNavigator.PointAreaNum(TIdVec3.Create(32, 32, 32)));
 end;
 
 procedure TTestAasD3Navigator.DovrebbeLeggereIlCentroELeBandiereDelleAree;
@@ -430,7 +430,7 @@ end;
 
 procedure TTestAasD3Navigator.DovrebbeDareIPianiEGliSpigoli;
 var
-  LStart, LEnd: TGeoVec3;
+  LStart, LEnd: TIdVec3;
   LVertex0, LVertex1: Integer;
 begin
   UseRing;
@@ -445,21 +445,21 @@ end;
 procedure TTestAasD3Navigator.DovrebbeTrovareLAreaDiUnPunto;
 begin
   UseRing;
-  Assert.AreEqual<Integer>(1, FNavigator.PointAreaNum(TGeoVec3.Make(32, 32, 32)));
-  Assert.AreEqual<Integer>(2, FNavigator.PointAreaNum(TGeoVec3.Make(96, 32, 32)));
-  Assert.AreEqual<Integer>(0, FNavigator.PointAreaNum(TGeoVec3.Make(1000, 32, 32)));
-  Assert.AreEqual<Integer>(1, FNavigator.PointReachableAreaNum(TGeoVec3.Make(32, 32, 32),
-    TGeoBounds.Make(TGeoVec3.Make(-8, -8, -8), TGeoVec3.Make(8, 8, 8)), AREA_REACHABLE_WALK));
-  Assert.AreEqual<Integer>(1, FNavigator.BoundsReachableAreaNum(TGeoBounds.Make(TGeoVec3.Make(20, 20, 20),
-    TGeoVec3.Make(40, 40, 40)), AREA_REACHABLE_WALK));
+  Assert.AreEqual<Integer>(1, FNavigator.PointAreaNum(TIdVec3.Create(32, 32, 32)));
+  Assert.AreEqual<Integer>(2, FNavigator.PointAreaNum(TIdVec3.Create(96, 32, 32)));
+  Assert.AreEqual<Integer>(0, FNavigator.PointAreaNum(TIdVec3.Create(1000, 32, 32)));
+  Assert.AreEqual<Integer>(1, FNavigator.PointReachableAreaNum(TIdVec3.Create(32, 32, 32),
+    TGeoBounds.Make(TIdVec3.Create(-8, -8, -8), TIdVec3.Create(8, 8, 8)), AREA_REACHABLE_WALK));
+  Assert.AreEqual<Integer>(1, FNavigator.BoundsReachableAreaNum(TGeoBounds.Make(TIdVec3.Create(20, 20, 20),
+    TIdVec3.Create(40, 40, 40)), AREA_REACHABLE_WALK));
 end;
 
 procedure TTestAasD3Navigator.DovrebbeSpingereUnPuntoNellArea;
 var
-  LPoint: TGeoVec3;
+  LPoint: TIdVec3;
 begin
   UseRing;
-  LPoint := TGeoVec3.Make(-20, 32, 32);
+  LPoint := TIdVec3.Create(-20, 32, 32);
   FNavigator.PushPointIntoAreaNum(1, LPoint);
   Assert.IsTrue(LPoint.X >= 0);
 end;
@@ -480,7 +480,7 @@ var
 begin
   UseRing;
   LTrace := TAasTrace.Init;
-  Assert.IsTrue(FNavigator.Trace(LTrace, TGeoVec3.Make(32, 32, 32), TGeoVec3.Make(32, 32, -500)));
+  Assert.IsTrue(FNavigator.Trace(LTrace, TIdVec3.Create(32, 32, 32), TIdVec3.Create(32, 32, -500)));
   Assert.IsTrue(LTrace.Fraction < 1);
 end;
 
@@ -499,7 +499,7 @@ begin
   UseRing;
   SetLength(LObstacles, 0);
   LGoal.AreaNum := -3;
-  Assert.IsFalse(FNavigator.FindNearestGoal(LGoal, 0, TGeoVec3.Make(1, 1, 1), TGeoVec3.Make(2, 2, 2), EVERYTHING,
+  Assert.IsFalse(FNavigator.FindNearestGoal(LGoal, 0, TIdVec3.Create(1, 1, 1), TIdVec3.Create(2, 2, 2), EVERYTHING,
     LObstacles, TD3ModuloCallback.Create(2, 0)));
   Assert.AreEqual<Integer>(0, LGoal.AreaNum);
 end;

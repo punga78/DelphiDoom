@@ -19,19 +19,19 @@ unit DelphiDoom.Geometry.Bounds;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Sphere;
 
 type
   /// <summary>An axis aligned box: Mins is b[0] and Maxs is b[1] of idBounds (24 bytes)</summary>
   TGeoBounds = record
-    Mins: TGeoVec3;
-    Maxs: TGeoVec3;
+    Mins: TIdVec3;
+    Maxs: TIdVec3;
   public
     /// <summary>
     /// Builds a box from its two corners; no check that AMins is not above AMaxs.
     /// </summary>
-    class function Make(const AMins, AMaxs: TGeoVec3): TGeoBounds; static;
+    class function Make(const AMins, AMaxs: TIdVec3): TGeoBounds; static;
     /// <summary>Empty box: mins at +1e30 and maxs at -1e30 (idBounds::Clear)</summary>
     class function Cleared: TGeoBounds; static;
 
@@ -50,19 +50,19 @@ type
     /// <summary>
     /// The midpoint between the two corners.
     /// </summary>
-    function GetCenter: TGeoVec3;
+    function GetCenter: TIdVec3;
     /// <summary>Grows the box to contain the point; true when it grew</summary>
-    function AddPoint(const APoint: TGeoVec3): Boolean;
+    function AddPoint(const APoint: TIdVec3): Boolean;
     /// <summary>Union with another box (idBounds::operator+=(idBounds))</summary>
     function AddBounds(const ABounds: TGeoBounds): Boolean;
     /// <summary>
     /// Moves both corners by ATranslation, in place.
     /// </summary>
-    procedure TranslateSelf(const ATranslation: TGeoVec3);
+    procedure TranslateSelf(const ATranslation: TIdVec3);
     /// <summary>
     /// True when the point lies inside or on the faces of the box.
     /// </summary>
-    function ContainsPoint(const APoint: TGeoVec3): Boolean;
+    function ContainsPoint(const APoint: TIdVec3): Boolean;
     /// <summary>
     /// True when the two boxes overlap or touch (comparisons are inclusive).
     /// </summary>
@@ -82,7 +82,7 @@ type
     /// <summary>The radius of the sphere around the origin that contains the box</summary>
     function GetRadius: Single; overload;
     /// <summary>The radius of the sphere around the given centre that contains the box</summary>
-    function GetRadius(const ACenter: TGeoVec3): Single; overload;
+    function GetRadius(const ACenter: TIdVec3): Single; overload;
     /// <summary>0 when the box is empty or flat</summary>
     function GetVolume: Single;
     /// <summary>The overlap of the two boxes (idBounds::Intersect), inside out when disjoint</summary>
@@ -102,7 +102,7 @@ type
     /// <summary>
     /// Returns a copy moved by ATranslation.
     /// </summary>
-    function Translate(const ATranslation: TGeoVec3): TGeoBounds;
+    function Translate(const ATranslation: TIdVec3): TGeoBounds;
     /// <summary>The tightest box around this one rotated about the origin by the matrix</summary>
     function Rotate(const ARotation: TGeoMat3): TGeoBounds;
     /// <summary>
@@ -111,36 +111,36 @@ type
     /// </summary>
     procedure RotateSelf(const ARotation: TGeoMat3);
     /// <summary>True when the segment between start and end meets the box</summary>
-    function LineIntersection(const AStart, AEnd: TGeoVec3): Boolean;
+    function LineIntersection(const AStart, AEnd: TIdVec3): Boolean;
     /// <summary>
     ///   The ray meets the box at start + dir * scale, in both directions from the start; a
     ///   start inside the box gives scale 0 (idBounds::RayIntersection)
     /// </summary>
-    function RayIntersection(const AStart, ADir: TGeoVec3; out AScale: Single): Boolean;
+    function RayIntersection(const AStart, ADir: TIdVec3; out AScale: Single): Boolean;
     /// <summary>The tightest box for a box moved by an origin and an axis (idBounds::FromTransformedBounds)</summary>
-    procedure FromTransformedBounds(const ABounds: TGeoBounds; const AOrigin: TGeoVec3; const AAxis: TGeoMat3);
+    procedure FromTransformedBounds(const ABounds: TGeoBounds; const AOrigin: TIdVec3; const AAxis: TGeoMat3);
     /// <summary>The tightest box for a point set (with no points the box is inside out)</summary>
-    procedure FromPoints(const APoints: array of TGeoVec3);
+    procedure FromPoints(const APoints: array of TIdVec3);
     /// <summary>
     /// Sets the box swept by a point moving along ATranslation: the box between APoint and APoint + ATranslation.
     /// </summary>
-    procedure FromPointTranslation(const APoint, ATranslation: TGeoVec3);
+    procedure FromPointTranslation(const APoint, ATranslation: TIdVec3);
     /// <summary>
     /// Sets the box swept by ABounds, placed with AOrigin and AAxis, moving along ATranslation.
     /// </summary>
     /// <param name="AAxis">Used only when it is not the identity; then the box is the tight box of the rotated one.</param>
-    procedure FromBoundsTranslation(const ABounds: TGeoBounds; const AOrigin: TGeoVec3;
-      const AAxis: TGeoMat3; const ATranslation: TGeoVec3);
+    procedure FromBoundsTranslation(const ABounds: TGeoBounds; const AOrigin: TIdVec3;
+      const AAxis: TGeoMat3; const ATranslation: TIdVec3);
     /// <summary>The eight corners in the order of idBounds::ToPoints (bit 0 of x, 1 of y, 2 of z, Gray coded in x)</summary>
-    procedure ToPoints(var APoints: array of TGeoVec3);
+    procedure ToPoints(var APoints: array of TIdVec3);
     /// <summary>
     /// The sphere centred on the box whose radius reaches its corners.
     /// </summary>
     function ToSphere: TGeoSphere;
     /// <summary>The interval the box covers along the direction</summary>
-    procedure AxisProjection(const ADir: TGeoVec3; out AMin, AMax: Single); overload;
+    procedure AxisProjection(const ADir: TIdVec3; out AMin, AMax: Single); overload;
     /// <summary>The same for the box moved by an origin and an axis</summary>
-    procedure AxisProjection(const AOrigin: TGeoVec3; const AAxis: TGeoMat3; const ADir: TGeoVec3;
+    procedure AxisProjection(const AOrigin: TIdVec3; const AAxis: TGeoMat3; const ADir: TIdVec3;
       out AMin, AMax: Single); overload;
   end;
 
@@ -151,7 +151,7 @@ uses
 
 { TGeoBounds }
 
-class function TGeoBounds.Make(const AMins, AMaxs: TGeoVec3): TGeoBounds;
+class function TGeoBounds.Make(const AMins, AMaxs: TIdVec3): TGeoBounds;
 begin
   Result.Mins := AMins;
   Result.Maxs := AMaxs;
@@ -179,14 +179,14 @@ begin
   Result := Mins.X > Maxs.X;
 end;
 
-function TGeoBounds.GetCenter: TGeoVec3;
+function TGeoBounds.GetCenter: TIdVec3;
 begin
   Result.X := (Maxs.X + Mins.X) * 0.5;
   Result.Y := (Maxs.Y + Mins.Y) * 0.5;
   Result.Z := (Maxs.Z + Mins.Z) * 0.5;
 end;
 
-function TGeoBounds.AddPoint(const APoint: TGeoVec3): Boolean;
+function TGeoBounds.AddPoint(const APoint: TIdVec3): Boolean;
 var
   LAxis: Integer;
 begin
@@ -226,13 +226,13 @@ begin
   end;
 end;
 
-procedure TGeoBounds.TranslateSelf(const ATranslation: TGeoVec3);
+procedure TGeoBounds.TranslateSelf(const ATranslation: TIdVec3);
 begin
   Mins := Mins + ATranslation;
   Maxs := Maxs + ATranslation;
 end;
 
-function TGeoBounds.ContainsPoint(const APoint: TGeoVec3): Boolean;
+function TGeoBounds.ContainsPoint(const APoint: TIdVec3): Boolean;
 begin
   Result := not ((APoint.X < Mins.X) or (APoint.Y < Mins.Y) or (APoint.Z < Mins.Z) or
     (APoint.X > Maxs.X) or (APoint.Y > Maxs.Y) or (APoint.Z > Maxs.Z));
@@ -246,7 +246,7 @@ end;
 
 function TGeoBounds.PlaneDistance(const APlane: TGeoPlane): Single;
 var
-  LCenter: TGeoVec3;
+  LCenter: TIdVec3;
   LD1: Single;
   LD2: Single;
 begin
@@ -265,7 +265,7 @@ end;
 
 function TGeoBounds.PlaneSide(const APlane: TGeoPlane; AEpsilon: Single): Integer;
 var
-  LCenter: TGeoVec3;
+  LCenter: TIdVec3;
   LD1: Single;
   LD2: Single;
 begin
@@ -312,7 +312,7 @@ begin
   Result := TGeoMath.Sqrt(LTotal);
 end;
 
-function TGeoBounds.GetRadius(const ACenter: TGeoVec3): Single;
+function TGeoBounds.GetRadius(const ACenter: TIdVec3): Single;
 var
   LAxis: Integer;
   LTotal: Single;
@@ -381,7 +381,7 @@ begin
   Maxs.SetValues(Maxs.X + ADelta, Maxs.Y + ADelta, Maxs.Z + ADelta);
 end;
 
-function TGeoBounds.Translate(const ATranslation: TGeoVec3): TGeoBounds;
+function TGeoBounds.Translate(const ATranslation: TIdVec3): TGeoBounds;
 begin
   Result.Mins := Mins + ATranslation;
   Result.Maxs := Maxs + ATranslation;
@@ -389,23 +389,23 @@ end;
 
 function TGeoBounds.Rotate(const ARotation: TGeoMat3): TGeoBounds;
 begin
-  Result.FromTransformedBounds(Self, TGeoVec3.Origin, ARotation);
+  Result.FromTransformedBounds(Self, TIdVec3.Create(0, 0, 0), ARotation);
 end;
 
 procedure TGeoBounds.RotateSelf(const ARotation: TGeoMat3);
 begin
-  FromTransformedBounds(Self, TGeoVec3.Origin, ARotation);
+  FromTransformedBounds(Self, TIdVec3.Create(0, 0, 0), ARotation);
 end;
 
-function TGeoBounds.LineIntersection(const AStart, AEnd: TGeoVec3): Boolean;
+function TGeoBounds.LineIntersection(const AStart, AEnd: TIdVec3): Boolean;
 var
   LLineDistance: array[0..2] of Single;
-  LCenter: TGeoVec3;
-  LExtents: TGeoVec3;
-  LLineDir: TGeoVec3;
-  LLineCenter: TGeoVec3;
-  LDir: TGeoVec3;
-  LCross: TGeoVec3;
+  LCenter: TIdVec3;
+  LExtents: TIdVec3;
+  LLineDir: TIdVec3;
+  LLineCenter: TIdVec3;
+  LDir: TIdVec3;
+  LCross: TIdVec3;
 begin
   LCenter := (Mins + Maxs) * 0.5;
   LExtents := Maxs - LCenter;
@@ -431,7 +431,7 @@ begin
   Result := True;
 end;
 
-function TGeoBounds.RayIntersection(const AStart, ADir: TGeoVec3; out AScale: Single): Boolean;
+function TGeoBounds.RayIntersection(const AStart, ADir: TIdVec3; out AScale: Single): Boolean;
 var
   LAxis: Integer;
   LAx0: Integer;
@@ -440,7 +440,7 @@ var
   LInside: Integer;
   LSide: Integer;
   LDistance: Single;
-  LHit: TGeoVec3;
+  LHit: TIdVec3;
 begin
   AScale := 0;
   LAx0 := -1;
@@ -483,13 +483,13 @@ begin
     (LHit[LAx2] >= Mins[LAx2]) and (LHit[LAx2] <= Maxs[LAx2]);
 end;
 
-procedure TGeoBounds.FromTransformedBounds(const ABounds: TGeoBounds; const AOrigin: TGeoVec3;
+procedure TGeoBounds.FromTransformedBounds(const ABounds: TGeoBounds; const AOrigin: TIdVec3;
   const AAxis: TGeoMat3);
 var
   LAxis: Integer;
-  LCenter: TGeoVec3;
-  LExtents: TGeoVec3;
-  LRotatedExtents: TGeoVec3;
+  LCenter: TIdVec3;
+  LExtents: TIdVec3;
+  LRotatedExtents: TIdVec3;
 begin
   LCenter := (ABounds.Mins + ABounds.Maxs) * 0.5;
   LExtents := ABounds.Maxs - LCenter;
@@ -502,7 +502,7 @@ begin
   Maxs := LCenter + LRotatedExtents;
 end;
 
-procedure TGeoBounds.FromPoints(const APoints: array of TGeoVec3);
+procedure TGeoBounds.FromPoints(const APoints: array of TIdVec3);
 var
   LIndex: Integer;
 begin
@@ -511,7 +511,7 @@ begin
     AddPoint(APoints[LIndex]);
 end;
 
-procedure TGeoBounds.FromPointTranslation(const APoint, ATranslation: TGeoVec3);
+procedure TGeoBounds.FromPointTranslation(const APoint, ATranslation: TIdVec3);
 var
   LAxis: Integer;
 begin
@@ -528,8 +528,8 @@ begin
     end;
 end;
 
-procedure TGeoBounds.FromBoundsTranslation(const ABounds: TGeoBounds; const AOrigin: TGeoVec3;
-  const AAxis: TGeoMat3; const ATranslation: TGeoVec3);
+procedure TGeoBounds.FromBoundsTranslation(const ABounds: TGeoBounds; const AOrigin: TIdVec3;
+  const AAxis: TGeoMat3; const ATranslation: TIdVec3);
 var
   LAxis: Integer;
 begin
@@ -547,7 +547,7 @@ begin
       Maxs[LAxis] := Maxs[LAxis] + ATranslation[LAxis];
 end;
 
-procedure TGeoBounds.ToPoints(var APoints: array of TGeoVec3);
+procedure TGeoBounds.ToPoints(var APoints: array of TIdVec3);
 var
   LIndex: Integer;
 begin
@@ -574,37 +574,37 @@ begin
   Result.Radius := (Maxs - Result.Origin).Length;
 end;
 
-procedure TGeoBounds.AxisProjection(const ADir: TGeoVec3; out AMin, AMax: Single);
+procedure TGeoBounds.AxisProjection(const ADir: TIdVec3; out AMin, AMax: Single);
 var
-  LCenter: TGeoVec3;
-  LExtents: TGeoVec3;
+  LCenter: TIdVec3;
+  LExtents: TIdVec3;
   LD1: Single;
   LD2: Single;
 begin
   LCenter := (Mins + Maxs) * 0.5;
   LExtents := Maxs - LCenter;
-  LD1 := ADir.Dot(LCenter);
+  LD1 := ADir * LCenter;
   LD2 := TGeoMath.Fabs(LExtents.X * ADir.X) + TGeoMath.Fabs(LExtents.Y * ADir.Y) +
     TGeoMath.Fabs(LExtents.Z * ADir.Z);
   AMin := LD1 - LD2;
   AMax := LD1 + LD2;
 end;
 
-procedure TGeoBounds.AxisProjection(const AOrigin: TGeoVec3; const AAxis: TGeoMat3; const ADir: TGeoVec3;
+procedure TGeoBounds.AxisProjection(const AOrigin: TIdVec3; const AAxis: TGeoMat3; const ADir: TIdVec3;
   out AMin, AMax: Single);
 var
-  LCenter: TGeoVec3;
-  LExtents: TGeoVec3;
+  LCenter: TIdVec3;
+  LExtents: TIdVec3;
   LD1: Single;
   LD2: Single;
 begin
   LCenter := (Mins + Maxs) * 0.5;
   LExtents := Maxs - LCenter;
   LCenter := AOrigin + LCenter * AAxis;
-  LD1 := ADir.Dot(LCenter);
-  LD2 := TGeoMath.Fabs(LExtents.X * ADir.Dot(AAxis.Rows[0])) +
-    TGeoMath.Fabs(LExtents.Y * ADir.Dot(AAxis.Rows[1])) +
-    TGeoMath.Fabs(LExtents.Z * ADir.Dot(AAxis.Rows[2]));
+  LD1 := ADir * LCenter;
+  LD2 := TGeoMath.Fabs(LExtents.X * (ADir * AAxis.Rows[0])) +
+    TGeoMath.Fabs(LExtents.Y * (ADir * AAxis.Rows[1])) +
+    TGeoMath.Fabs(LExtents.Z * (ADir * AAxis.Rows[2]));
   AMin := LD1 - LD2;
   AMax := LD1 + LD2;
 end;

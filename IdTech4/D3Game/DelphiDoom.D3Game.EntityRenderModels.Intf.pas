@@ -16,7 +16,7 @@ unit DelphiDoom.D3Game.EntityRenderModels.Intf;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3;
 
 type
   /// <summary>
@@ -25,7 +25,7 @@ type
   /// </summary>
   TD3EntityRenderModel = record
     Handle: Integer;
-    Origin: TGeoVec3;
+    Origin: TIdVec3;
     Axis: TGeoMat3;
     Cached: Boolean;
   end;

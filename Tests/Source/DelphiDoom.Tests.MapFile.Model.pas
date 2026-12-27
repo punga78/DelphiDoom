@@ -124,7 +124,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.MapFile.Types, DelphiDoom.MapFile.GeometryCrc, DelphiDoom.MapFile.Primitive, DelphiDoom.MapFile.Brush,
   DelphiDoom.MapFile.BrushSide, DelphiDoom.MapFile.Patch, DelphiDoom.MapFile.Entity, DelphiDoom.MapFile.Map,
@@ -268,7 +268,7 @@ procedure TTestMapBrushSide.DovrebbeDareIVettoriDiTexturePerUnPianoOrizzontale;
 var
   LSide: TMapBrushSide;
   LS, LT: TIdVec4;
-  LMatrix: TGeoVec3;
+  LMatrix: TIdVec3;
 begin
   LSide := TMapBrushSide.Create;
   try
@@ -295,7 +295,7 @@ procedure TTestMapBrushSide.DovrebbeSommareLOrigineAlloScostamento;
 var
   LSide: TMapBrushSide;
   LS, LT: TIdVec4;
-  LMatrix: TGeoVec3;
+  LMatrix: TIdVec3;
 begin
   LSide := TMapBrushSide.Create;
   try
@@ -319,7 +319,7 @@ procedure TTestMapBrushSide.DovrebbeRipulireLeComponentiPiccoleDellaNormale;
 var
   LSide, LClean: TMapBrushSide;
   LS1, LT1, LS2, LT2: TIdVec4;
-  LMatrix: TGeoVec3;
+  LMatrix: TIdVec3;
 begin
   LSide := TMapBrushSide.Create;
   LClean := TMapBrushSide.Create;

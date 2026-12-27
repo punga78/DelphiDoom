@@ -14,7 +14,7 @@ unit DelphiDoom.Tests.D3Game.FakeNavigator;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Plane,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Plane,
   DelphiDoom.MapFile.Aas.Reachability, DelphiDoom.MapFile.Aas.Settings, DelphiDoom.MapFile.Aas.Trace,
   DelphiDoom.Aas.D3.Types, DelphiDoom.Aas.D3.Intf;
 
@@ -36,22 +36,22 @@ type
     /// <summary>idAAS::GetSettings of the fake</summary>
     function GetSettings: TAasSettings;
     /// <summary>idAAS::PointAreaNum of the fake</summary>
-    function PointAreaNum(const AOrigin: TGeoVec3): Integer;
+    function PointAreaNum(const AOrigin: TIdVec3): Integer;
     /// <summary>idAAS::PointReachableAreaNum of the fake</summary>
-    function PointReachableAreaNum(const AOrigin: TGeoVec3; const ASearchBounds: TGeoBounds;
+    function PointReachableAreaNum(const AOrigin: TIdVec3; const ASearchBounds: TGeoBounds;
       const AAreaFlags: Integer): Integer;
     /// <summary>idAAS::BoundsReachableAreaNum of the fake</summary>
     function BoundsReachableAreaNum(const ABounds: TGeoBounds; const AAreaFlags: Integer): Integer;
     /// <summary>idAAS::PushPointIntoAreaNum of the fake</summary>
-    procedure PushPointIntoAreaNum(const AAreaNum: Integer; var AOrigin: TGeoVec3);
+    procedure PushPointIntoAreaNum(const AAreaNum: Integer; var AOrigin: TIdVec3);
     /// <summary>idAAS::AreaCenter of the fake</summary>
-    function AreaCenter(const AAreaNum: Integer): TGeoVec3;
+    function AreaCenter(const AAreaNum: Integer): TIdVec3;
     /// <summary>idAAS::AreaFlags of the fake</summary>
     function AreaFlags(const AAreaNum: Integer): Integer;
     /// <summary>idAAS::AreaTravelFlags of the fake</summary>
     function AreaTravelFlags(const AAreaNum: Integer): Integer;
     /// <summary>idAAS::Trace of the fake</summary>
-    function Trace(var ATrace: TAasTrace; const AStart, AEnd: TGeoVec3): Boolean;
+    function Trace(var ATrace: TAasTrace; const AStart, AEnd: TIdVec3): Boolean;
     /// <summary>idAAS::GetPlane of the fake</summary>
     function GetPlane(const APlaneNum: Integer): TGeoPlane;
     /// <summary>idAAS::GetWallEdges of the fake</summary>
@@ -62,7 +62,7 @@ type
     /// <summary>idAAS::GetEdgeVertexNumbers of the fake</summary>
     procedure GetEdgeVertexNumbers(const AEdgeNum: Integer; out AVertex0, AVertex1: Integer);
     /// <summary>idAAS::GetEdge of the fake</summary>
-    procedure GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TGeoVec3);
+    procedure GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TIdVec3);
     /// <summary>idAAS::SetAreaState of the fake</summary>
     function SetAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer; const ADisabled: Boolean): Boolean;
     /// <summary>idAAS::AddObstacle of the fake</summary>
@@ -72,27 +72,27 @@ type
     /// <summary>idAAS::RemoveAllObstacles of the fake</summary>
     procedure RemoveAllObstacles;
     /// <summary>idAAS::TravelTimeToGoalArea of the fake</summary>
-    function TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
+    function TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum,
       ATravelFlags: Integer): Integer;
     /// <summary>idAAS::RouteToGoalArea of the fake</summary>
-    function RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
+    function RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum,
       ATravelFlags: Integer; out ATravelTime: Integer; out AReach: TAasReachability): Boolean;
     /// <summary>idAAS::WalkPathToGoal of the fake</summary>
-    function WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-      const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+    function WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+      const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
     /// <summary>idAAS::WalkPathValid of the fake</summary>
-    function WalkPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
-      const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+    function WalkPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum: Integer;
+      const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
       out AEndAreaNum: Integer): Boolean;
     /// <summary>idAAS::FlyPathToGoal of the fake</summary>
-    function FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-      const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+    function FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+      const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
     /// <summary>idAAS::FlyPathValid of the fake</summary>
-    function FlyPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
-      const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+    function FlyPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum: Integer;
+      const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
       out AEndAreaNum: Integer): Boolean;
     /// <summary>idAAS::FindNearestGoal of the fake</summary>
-    function FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TGeoVec3;
+    function FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TIdVec3;
       const ATravelFlags: Integer; var AObstacles: array of TAasObstacle;
       const ACallback: IAasAreaCallback): Boolean;
     /// <summary>The last path was asked to fly</summary>
@@ -123,12 +123,12 @@ begin
   Result := FSettings;
 end;
 
-function TD3FakeNavigator.PointAreaNum(const AOrigin: TGeoVec3): Integer;
+function TD3FakeNavigator.PointAreaNum(const AOrigin: TIdVec3): Integer;
 begin
   Result := 1;
 end;
 
-function TD3FakeNavigator.PointReachableAreaNum(const AOrigin: TGeoVec3; const ASearchBounds: TGeoBounds;
+function TD3FakeNavigator.PointReachableAreaNum(const AOrigin: TIdVec3; const ASearchBounds: TGeoBounds;
   const AAreaFlags: Integer): Integer;
 begin
   Result := 1;
@@ -139,13 +139,13 @@ begin
   Result := 1;
 end;
 
-procedure TD3FakeNavigator.PushPointIntoAreaNum(const AAreaNum: Integer; var AOrigin: TGeoVec3);
+procedure TD3FakeNavigator.PushPointIntoAreaNum(const AAreaNum: Integer; var AOrigin: TIdVec3);
 begin
 end;
 
-function TD3FakeNavigator.AreaCenter(const AAreaNum: Integer): TGeoVec3;
+function TD3FakeNavigator.AreaCenter(const AAreaNum: Integer): TIdVec3;
 begin
-  Result := Default(TGeoVec3);
+  Result := Default(TIdVec3);
 end;
 
 function TD3FakeNavigator.AreaFlags(const AAreaNum: Integer): Integer;
@@ -158,7 +158,7 @@ begin
   Result := 0;
 end;
 
-function TD3FakeNavigator.Trace(var ATrace: TAasTrace; const AStart, AEnd: TGeoVec3): Boolean;
+function TD3FakeNavigator.Trace(var ATrace: TAasTrace; const AStart, AEnd: TIdVec3): Boolean;
 begin
   Result := False;
 end;
@@ -184,10 +184,10 @@ begin
   AVertex1 := 0;
 end;
 
-procedure TD3FakeNavigator.GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TGeoVec3);
+procedure TD3FakeNavigator.GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TIdVec3);
 begin
-  AStart := Default(TGeoVec3);
-  AEnd := Default(TGeoVec3);
+  AStart := Default(TIdVec3);
+  AEnd := Default(TIdVec3);
 end;
 
 function TD3FakeNavigator.SetAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer;
@@ -209,13 +209,13 @@ procedure TD3FakeNavigator.RemoveAllObstacles;
 begin
 end;
 
-function TD3FakeNavigator.TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3;
+function TD3FakeNavigator.TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3;
   const AGoalAreaNum, ATravelFlags: Integer): Integer;
 begin
   Result := 0;
 end;
 
-function TD3FakeNavigator.RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3;
+function TD3FakeNavigator.RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3;
   const AGoalAreaNum, ATravelFlags: Integer; out ATravelTime: Integer; out AReach: TAasReachability): Boolean;
 begin
   ATravelTime := 0;
@@ -223,8 +223,8 @@ begin
   Result := False;
 end;
 
-function TD3FakeNavigator.WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-  const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+function TD3FakeNavigator.WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+  const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
 begin
   APath := Default(TAasPath);
   APath.MoveGoal := AGoalOrigin;
@@ -234,8 +234,8 @@ begin
   Result := True;
 end;
 
-function TD3FakeNavigator.WalkPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3;
-  const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+function TD3FakeNavigator.WalkPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3;
+  const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
   out AEndAreaNum: Integer): Boolean;
 begin
   AEndPos := AGoalOrigin;
@@ -243,22 +243,22 @@ begin
   Result := True;
 end;
 
-function TD3FakeNavigator.FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-  const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+function TD3FakeNavigator.FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+  const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
 begin
   Result := WalkPathToGoal(APath, AAreaNum, AOrigin, AGoalAreaNum, AGoalOrigin, ATravelFlags);
   FFlew := True;
 end;
 
-function TD3FakeNavigator.FlyPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3;
-  const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+function TD3FakeNavigator.FlyPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3;
+  const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
   out AEndAreaNum: Integer): Boolean;
 begin
   Result := WalkPathValid(AAreaNum, AOrigin, AGoalAreaNum, AGoalOrigin, ATravelFlags, AEndPos, AEndAreaNum);
 end;
 
 function TD3FakeNavigator.FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin,
-  ATarget: TGeoVec3; const ATravelFlags: Integer; var AObstacles: array of TAasObstacle;
+  ATarget: TIdVec3; const ATravelFlags: Integer; var AObstacles: array of TAasObstacle;
   const ACallback: IAasAreaCallback): Boolean;
 begin
   AGoal := Default(TAasGoal);

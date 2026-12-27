@@ -61,7 +61,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.Entity;
 
@@ -110,8 +110,8 @@ var
   LTraceModel: TTraceModel;
   LError: AnsiString;
 begin
-  LTraceModel := TTraceModel.CreateBox(TGeoBounds.Make(TGeoVec3.Make(-HALF, -HALF, -HALF),
-    TGeoVec3.Make(HALF, HALF, HALF)));
+  LTraceModel := TTraceModel.CreateBox(TGeoBounds.Make(TIdVec3.Create(-HALF, -HALF, -HALF),
+    TIdVec3.Create(HALF, HALF, HALF)));
   try
     Result := TD3AFBody.Create(AName, TD3ClipModel.Create(FRig.Collision, LTraceModel), 0.5);
   finally

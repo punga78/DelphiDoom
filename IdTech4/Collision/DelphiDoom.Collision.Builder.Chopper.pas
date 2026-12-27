@@ -21,7 +21,7 @@ unit DelphiDoom.Collision.Builder.Chopper;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.Winding, DelphiDoom.Collision.CheckCounter, DelphiDoom.Collision.Model,
   DelphiDoom.Collision.Model.Node, DelphiDoom.Collision.Model.Brush, DelphiDoom.Logging.Intf,
   DelphiDoom.MapFile.Proc.ProcFile;
@@ -45,11 +45,11 @@ type
   public
     Windings: TObjectList<TGeoWinding>;
     /// <summary>normal for all windings</summary>
-    Normal: TGeoVec3;
+    Normal: TIdVec3;
     /// <summary>bounds of all windings in list</summary>
     Bounds: TGeoBounds;
     /// <summary>origin for radius</summary>
-    Origin: TGeoVec3;
+    Origin: TIdVec3;
     /// <summary>radius relative to origin for all windings</summary>
     Radius: Single;
     /// <summary>winding surface contents</summary>
@@ -74,7 +74,7 @@ type
     FProcNodes: TArray<TCollisionProcNode>;
     FWorldModel: Boolean;
     FLog: ILog;
-    function ChoppedAwayByProcNode(ANodeNum: Integer; AWinding: TGeoWinding; const ANormal, AOrigin: TGeoVec3;
+    function ChoppedAwayByProcNode(ANodeNum: Integer; AWinding: TGeoWinding; const ANormal, AOrigin: TIdVec3;
       ARadius: Single): Boolean;
     procedure ChopWindingListWithBrush(AList: TCollisionWindingList; ABrush: TCmBrush);
     procedure ChopWindingListWithTreeBrushes(AList: TCollisionWindingList; ANode: TCmNode);
@@ -159,7 +159,7 @@ begin
 end;
 
 function TCollisionChopper.ChoppedAwayByProcNode(ANodeNum: Integer; AWinding: TGeoWinding; const ANormal,
-  AOrigin: TGeoVec3; ARadius: Single): Boolean;
+  AOrigin: TIdVec3; ARadius: Single): Boolean;
 var
   LRes: Integer;
   LBack: TGeoWinding;
@@ -168,7 +168,7 @@ var
 begin
   repeat
     LNode := FProcNodes[ANodeNum];
-    LDist := LNode.Plane.Normal.Dot(AOrigin) + LNode.Plane.D;
+    LDist := (LNode.Plane.Normal * AOrigin) + LNode.Plane.D;
     LBack := nil;
     try
       if LDist > ARadius then
@@ -188,7 +188,7 @@ begin
       else if LRes = PLANESIDE_ON then
       begin
         // continue with the side the winding faces
-        if LNode.Plane.Normal.Dot(ANormal) > 0 then
+        if (LNode.Plane.Normal * ANormal) > 0 then
           ANodeNum := LNode.Children[0]
         else
           ANodeNum := LNode.Children[1];
@@ -218,7 +218,7 @@ function TCollisionChopper.ChoppedAwayByProcBSP(AWinding: TGeoWinding; const APl
 var
   LCopy: TGeoWinding;
   LBounds: TGeoBounds;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
   LRadius: Single;
 begin
   // if the .proc file has no BSP tree
@@ -257,7 +257,7 @@ var
   LOut: TObjectList<TGeoWinding>;
   LOutNum: Integer;
   LTmp: TObjectList<TGeoWinding>;
-  LNormal: TGeoVec3;
+  LNormal: TIdVec3;
 
   procedure SetOut(APosition: Integer; AWinding: TGeoWinding);
   begin
@@ -324,7 +324,7 @@ begin
             // NOTE: disabling this can create gaps at places where Z-fighting occurs
             // only leave windings on a brush if the winding plane and brush side plane face the same direction
             LNormal := ABrush.Planes[LPlaneNum].Normal;
-            if (LRes = PLANESIDE_ON) and (AList.PrimitiveNum >= 0) and (AList.Normal.Dot(LNormal) > 0) then
+            if (LRes = PLANESIDE_ON) and (AList.PrimitiveNum >= 0) and ((AList.Normal * LNormal) > 0) then
             begin
               // return because all windings in the list will be on this brush side plane
               LBack.Free;

@@ -101,7 +101,11 @@ type
     /// Tells whether every coordinate differs from the other vector by at most AEpsilon
     /// (Port of idVec3::Compare with epsilon).
     /// </summary>
-    function Compare(const AValue: TIdVec3; const AEpsilon: Single): Boolean;
+    function Compare(const AValue: TIdVec3; const AEpsilon: Single): Boolean; overload;
+    /// <summary>
+    /// Exact comparison of the three coordinates, the same test as the = operator (Port of idVec3::Compare).
+    /// </summary>
+    function Compare(const AValue: TIdVec3): Boolean; overload;
     /// <summary>operator/=(idVec3): divides component by component</summary>
     procedure DivideComponents(const AValue: TIdVec3);
     /// <summary>
@@ -222,6 +226,9 @@ type
     /// <param name="APrecision">Decimals kept before the trailing zeros are trimmed.</param>
     function ToString(const APrecision: Integer = 2): AnsiString;
   end;
+
+  /// <summary>A pointer to a TIdVec3</summary>
+  PIdVec3 = ^TIdVec3;
 
 implementation
 
@@ -375,6 +382,11 @@ begin
   if TIdMath.Fabs(Z - AValue.Z) > AEpsilon then
     Exit(False);
   Result := True;
+end;
+
+function TIdVec3.Compare(const AValue: TIdVec3): Boolean;
+begin
+  Result := Self = AValue;
 end;
 
 procedure TIdVec3.DivideComponents(const AValue: TIdVec3);

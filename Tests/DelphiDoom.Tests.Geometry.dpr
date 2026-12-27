@@ -29,7 +29,6 @@ uses
   DelphiDoom.MathCore.Float.JointMat in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.JointMat.pas',
   DelphiDoom.Geometry.Types in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Types.pas',
   DelphiDoom.Geometry.FloatMath in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.FloatMath.pas',
-  DelphiDoom.Geometry.Vec3 in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Vec3.pas',
   DelphiDoom.Geometry.Mat3 in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Mat3.pas',
   DelphiDoom.Geometry.Plane in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Plane.pas',
   DelphiDoom.Geometry.Pluecker in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Pluecker.pas',

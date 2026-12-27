@@ -55,8 +55,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Vec6,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.AF.Types, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Vec6, DelphiDoom.D3Game.AF.Types, DelphiDoom.D3Game.ClipConvert;
 
 const
   MIN_BOUNCE_VELOCITY: Single = 2.0;

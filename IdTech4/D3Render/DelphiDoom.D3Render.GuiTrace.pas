@@ -23,7 +23,7 @@ unit DelphiDoom.D3Render.GuiTrace;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Defs.Intf,
+  DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Defs.Intf,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.GuiTrace.Intf;
 
 type
@@ -42,7 +42,7 @@ type
     FDefs: ID3RenderDefs;
     FMaterials: ID3RenderMaterials;
     FLog: IIdLibLog;
-    class function SurfacePoint(const ASurface: ID3TriSurface; const ALocalPoint: TGeoVec3; out AX,
+    class function SurfacePoint(const ASurface: ID3TriSurface; const ALocalPoint: TIdVec3; out AX,
       AY: Single): Boolean; static;
   public
     /// <summary>
@@ -51,7 +51,7 @@ type
     /// </summary>
     constructor Create(const ADefs: ID3RenderDefs; const AMaterials: ID3RenderMaterials; const ALog: IIdLibLog = nil);
     /// <inheritdoc/>
-    function GuiTrace(const AEntityHandle: Integer; const AStart, AEnd: TGeoVec3): TD3GuiPoint;
+    function GuiTrace(const AEntityHandle: Integer; const AStart, AEnd: TIdVec3): TD3GuiPoint;
   end;
 
 implementation
@@ -81,15 +81,15 @@ begin
   FLog := ALog;
 end;
 
-class function TD3RenderGuiTrace.SurfacePoint(const ASurface: ID3TriSurface; const ALocalPoint: TGeoVec3; out AX,
+class function TD3RenderGuiTrace.SurfacePoint(const ASurface: ID3TriSurface; const ALocalPoint: TIdVec3; out AX,
   AY: Single): Boolean;
 var
   LCoordinates: ID3SurfaceTextureCoordinates;
   LTextureCoordinates: TArray<TIdVec2>;
-  LPositions: TArray<TGeoVec3>;
+  LPositions: TArray<TIdVec3>;
   LVerts: TArray<TStaticDrawVert>;
   LIndex: Integer;
-  LOrigin, LCursor: TGeoVec3;
+  LOrigin, LCursor: TIdVec3;
   LAxis: TD3GuiTextureAxis;
   LAxisLength0, LAxisLength1, LDot0, LDot1: Single;
 begin
@@ -109,20 +109,20 @@ begin
     LVerts[LIndex].Xyz.Z := LPositions[LIndex].Z;
     LVerts[LIndex].St := LTextureCoordinates[LIndex];
   end;
-  LOrigin := TGeoVec3.Make(0, 0, 0);
+  LOrigin := TIdVec3.Create(0, 0, 0);
   TD3GuiSurfaceAxis.SurfaceToTextureAxis(LVerts, ASurface.Indexes, LOrigin, LAxis);
   LCursor := ALocalPoint - LOrigin;
 
   LAxisLength0 := LAxis[0].Length;
   LAxisLength1 := LAxis[1].Length;
-  LDot0 := LCursor.Dot(LAxis[0]);
-  LDot1 := LCursor.Dot(LAxis[1]);
+  LDot0 := LCursor * LAxis[0];
+  LDot1 := LCursor * LAxis[1];
   AX := LDot0 / (LAxisLength0 * LAxisLength0);
   AY := LDot1 / (LAxisLength1 * LAxisLength1);
   Result := True;
 end;
 
-function TD3RenderGuiTrace.GuiTrace(const AEntityHandle: Integer; const AStart, AEnd: TGeoVec3): TD3GuiPoint;
+function TD3RenderGuiTrace.GuiTrace(const AEntityHandle: Integer; const AStart, AEnd: TIdVec3): TD3GuiPoint;
 var
   LParms: TD3RenderEntityParms;
   LDynamic: ID3DynamicRenderModel;
@@ -132,7 +132,7 @@ var
   LShader: ID3RenderMaterial;
   LInfo: TD3MaterialInfo;
   LMatrix: TD3Matrix4;
-  LLocalStart, LLocalEnd: TGeoVec3;
+  LLocalStart, LLocalEnd: TIdVec3;
   LLocal: TD3LocalTraceResult;
   LIndex: Integer;
   LX, LY: Single;

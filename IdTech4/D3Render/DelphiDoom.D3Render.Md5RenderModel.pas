@@ -72,7 +72,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Models.Md5.JointMat,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Models.Md5.JointMat,
   DelphiDoom.Models.Md5.SurfaceBuilder, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.SurfaceModel,
   DelphiDoom.D3Render.DeformedSurface;
 
@@ -162,7 +162,7 @@ var
   LMesh: IMd5Mesh;
   LInfo: TD3MaterialInfo;
   LPosed: TArray<TIdVec3>;
-  LPositions: TArray<TGeoVec3>;
+  LPositions: TArray<TIdVec3>;
   LSkinScale: Single;
   LTri: ID3TriSurface;
 begin
@@ -203,7 +203,7 @@ begin
       LPosed := LMesh.TransformVerts(LJoints);
     SetLength(LPositions, Length(LPosed));
     for LElement := 0 to High(LPosed) do
-      LPositions[LElement] := TGeoVec3.Make(LPosed[LElement].X, LPosed[LElement].Y, LPosed[LElement].Z);
+      LPositions[LElement] := TIdVec3.Create(LPosed[LElement].X, LPosed[LElement].Y, LPosed[LElement].Z);
     LTri := TD3DeformedSurface.Make(FDeforms[LIndex].Info, FDeforms[LIndex].SilEdges, LPositions,
       FDeforms[LIndex].TexCoords);
     LSurfaces[LCount].MaterialName := LMesh.ShaderName;

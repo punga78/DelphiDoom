@@ -58,7 +58,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.AI.Missile;
+  System.SysUtils, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.AI.Missile;
 
 const
   // excludeBounds: too close to where the AI already is
@@ -81,8 +81,8 @@ begin
   FFireOffset := AFireOffset;
   FAim := AAim;
   FPvs := APvs;
-  FExcludeBounds := TGeoBounds.Make(TGeoVec3.Make(-EXCLUDE_SIDE, -EXCLUDE_SIDE, -EXCLUDE_BELOW),
-    TGeoVec3.Make(EXCLUDE_SIDE, EXCLUDE_SIDE, EXCLUDE_ABOVE));
+  FExcludeBounds := TGeoBounds.Make(TIdVec3.Create(-EXCLUDE_SIDE, -EXCLUDE_SIDE, -EXCLUDE_BELOW),
+    TIdVec3.Create(EXCLUDE_SIDE, EXCLUDE_SIDE, EXCLUDE_ABOVE));
   FExcludeBounds := TGeoBounds.Make(FExcludeBounds.Mins + TD3ClipConvert.ToGeo(AOrigin),
     FExcludeBounds.Maxs + TD3ClipConvert.ToGeo(AOrigin));
   // setup PVS

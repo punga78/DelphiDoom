@@ -63,16 +63,16 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.ViewSetup, DelphiDoom.Tests.D3Render.Sample;
 
-function Vec(const AX, AY, AZ: Single): TGeoVec3;
+function Vec(const AX, AY, AZ: Single): TIdVec3;
 begin
-  Result := TGeoVec3.Make(AX, AY, AZ);
+  Result := TIdVec3.Create(AX, AY, AZ);
 end;
 
-function Entity(const AOrigin: TGeoVec3): TD3RenderEntityParms;
+function Entity(const AOrigin: TIdVec3): TD3RenderEntityParms;
 begin
   Result := Default(TD3RenderEntityParms);
   Result.HasCallback := True;
@@ -297,7 +297,7 @@ end;
 procedure TTestD3RenderView.DovrebbeProiettareAlCentroUnPuntoDavanti;
 var
   LSetup: TD3ViewSetup;
-  LNdc: TGeoVec3;
+  LNdc: TIdVec3;
 begin
   LSetup := TD3ViewSetup.Create(TD3RenderSample.View(Vec(64, 64, 64), 0));
   try

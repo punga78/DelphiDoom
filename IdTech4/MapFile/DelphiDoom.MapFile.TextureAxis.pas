@@ -18,7 +18,7 @@ unit DelphiDoom.MapFile.TextureAxis;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>The planar texture axes the texture matrix of a brush side is relative to</summary>
@@ -29,7 +29,7 @@ type
     ///   the double functions of the C library on floats; the results are the same up to the
     ///   last bit of the float
     /// </summary>
-    class procedure ComputeAxisBase(const ANormal: TGeoVec3; out ATexS, ATexT: TGeoVec3); static;
+    class procedure ComputeAxisBase(const ANormal: TIdVec3; out ATexS, ATexT: TIdVec3); static;
   end;
 
 implementation
@@ -42,7 +42,7 @@ const
 
 { TMapTextureAxis }
 
-class procedure TMapTextureAxis.ComputeAxisBase(const ANormal: TGeoVec3; out ATexS, ATexT: TGeoVec3);
+class procedure TMapTextureAxis.ComputeAxisBase(const ANormal: TIdVec3; out ATexS, ATexT: TIdVec3);
 var
   LRotY, LRotZ: Single;
   LSinY, LCosY, LSinZ, LCosZ: Single;

@@ -649,7 +649,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Render.Decals.Intf, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ViewFov,
   DelphiDoom.D3Game.DecalWinding, DelphiDoom.Geometry.TraceModel,
@@ -869,9 +869,9 @@ begin
   Result := FRandom.CRandomFloat;
 end;
 
-function ToGeoVector(const AVector: TIdVec3): TGeoVec3;
+function ToGeoVector(const AVector: TIdVec3): TIdVec3;
 begin
-  Result := TGeoVec3.Make(AVector.X, AVector.Y, AVector.Z);
+  Result := TIdVec3.Create(AVector.X, AVector.Y, AVector.Z);
 end;
 
 procedure TD3GameLocal.ProjectDecal(const AOrigin, ADir: TIdVec3; const ADepth: Single; const AParallel: Boolean;
@@ -994,8 +994,8 @@ begin
     Exit;
   LTraceModel := TTraceModel.Create;
   try
-    LTraceModel.SetupPolygon([TGeoVec3.Make(0, AHalfSize, AHalfSize), TGeoVec3.Make(0, AHalfSize, -AHalfSize),
-      TGeoVec3.Make(0, -AHalfSize, -AHalfSize), TGeoVec3.Make(0, -AHalfSize, AHalfSize)]);
+    LTraceModel.SetupPolygon([TIdVec3.Create(0, AHalfSize, AHalfSize), TIdVec3.Create(0, AHalfSize, -AHalfSize),
+      TIdVec3.Create(0, -AHalfSize, -AHalfSize), TIdVec3.Create(0, -AHalfSize, AHalfSize)]);
     LModel := TD3ClipModel.Create(FServices.Clip.Manager, LTraceModel);
   finally
     LTraceModel.Free;
@@ -1124,8 +1124,8 @@ function TD3GameLocal.FindPortal(const AMins, AMaxs: TIdVec3): Integer;
 begin
   if not Assigned(FServices.RenderWorld) then
     Exit(0);
-  Result := FServices.RenderWorld.Portals.FindPortal(TGeoBounds.Make(TGeoVec3.Make(AMins.X, AMins.Y, AMins.Z),
-    TGeoVec3.Make(AMaxs.X, AMaxs.Y, AMaxs.Z)));
+  Result := FServices.RenderWorld.Portals.FindPortal(TGeoBounds.Make(TIdVec3.Create(AMins.X, AMins.Y, AMins.Z),
+    TIdVec3.Create(AMaxs.X, AMaxs.Y, AMaxs.Z)));
 end;
 
 procedure TD3GameLocal.SetPortalState(const AHandle, ABlockingBits: Integer);
@@ -1204,7 +1204,7 @@ function TD3GameLocal.PointInArea(const APoint: TIdVec3): Integer;
 begin
   if not Assigned(FServices.RenderWorld) then
     Exit(-1);
-  Result := FServices.RenderWorld.Areas.PointInArea(TGeoVec3.Make(APoint.X, APoint.Y, APoint.Z));
+  Result := FServices.RenderWorld.Areas.PointInArea(TIdVec3.Create(APoint.X, APoint.Y, APoint.Z));
 end;
 
 function TD3GameLocal.GetVacuumAreaNum: Integer;
@@ -1679,7 +1679,7 @@ begin
     if LEntity.IsType(LLocationType) then
     begin
       LOrigin := LEntity.SpawnArgs.GetVector('origin');
-      LAreaNum := FServices.RenderWorld.Areas.PointInArea(TGeoVec3.Make(LOrigin.X, LOrigin.Y, LOrigin.Z));
+      LAreaNum := FServices.RenderWorld.Areas.PointInArea(TIdVec3.Create(LOrigin.X, LOrigin.Y, LOrigin.Z));
       if LAreaNum < 0 then
         Printf(AnsiString(Format(SLocationNotInArea, [string(LEntity.SpawnArgs.GetString('name'))])))
       else
@@ -1711,7 +1711,7 @@ begin
   // before SpreadLocations() has been called
   if Length(FLocationEntities) = 0 then
     Exit(nil);
-  LAreaNum := FServices.RenderWorld.Areas.PointInArea(TGeoVec3.Make(APoint.X, APoint.Y, APoint.Z));
+  LAreaNum := FServices.RenderWorld.Areas.PointInArea(TIdVec3.Create(APoint.X, APoint.Y, APoint.Z));
   if LAreaNum < 0 then
     Exit(nil);
   if LAreaNum >= Length(FLocationEntities) then

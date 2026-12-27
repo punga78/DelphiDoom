@@ -54,9 +54,9 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Models.Static.Deform.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Models.Static.Deform.Types,
   DelphiDoom.Models.Static.DeformBuilder, DelphiDoom.Models.Static.SilEdgeBuilder,
-  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.TexturedTriSurface,
+  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.D3Render.TexturedTriSurface,
   DelphiDoom.D3Render.DrawVertTriSurface;
 
 { TD3ModelsSurfaceCleanup }
@@ -73,7 +73,7 @@ var
   LVerts: TArray<TStaticDrawVert>;
   LIndexes, LSilIndexes: TArray<Integer>;
   LEdges: TArray<TD3SilEdge>;
-  LPositions: TArray<TGeoVec3>;
+  LPositions: TArray<TIdVec3>;
   LTextureCoordinates: TArray<TIdVec2>;
   LIndex: Integer;
   LPerfectHull: Boolean;
@@ -94,7 +94,7 @@ begin
   SetLength(LTextureCoordinates, Length(LVerts));
   for LIndex := 0 to High(LVerts) do
   begin
-    LPositions[LIndex] := TGeoVec3.Make(LVerts[LIndex].Xyz.X, LVerts[LIndex].Xyz.Y, LVerts[LIndex].Xyz.Z);
+    LPositions[LIndex] := TIdVec3.Create(LVerts[LIndex].Xyz.X, LVerts[LIndex].Xyz.Y, LVerts[LIndex].Xyz.Z);
     LTextureCoordinates[LIndex] := LVerts[LIndex].St;
   end;
   // the texture coordinates are kept for the guis drawn on the surface (R_RenderGuiSurf)

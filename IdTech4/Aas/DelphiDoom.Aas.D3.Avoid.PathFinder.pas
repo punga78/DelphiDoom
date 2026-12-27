@@ -18,7 +18,7 @@ unit DelphiDoom.Aas.D3.Avoid.PathFinder;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Avoid.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Avoid.Types,
   DelphiDoom.Aas.D3.Avoid.Intf;
 
 type
@@ -42,7 +42,7 @@ type
     ///   the goal are pushed to the same point but were not near each other. EAasAvoidException for a tree that has no
     ///   path to follow
     /// </summary>
-    function FindPathAroundObstacles(const ABody: IAvoidBody; const AStartPos, ASeekPos: TGeoVec3;
+    function FindPathAroundObstacles(const ABody: IAvoidBody; const AStartPos, ASeekPos: TIdVec3;
       out APath: TAvoidPath): Boolean;
   end;
 
@@ -67,7 +67,7 @@ begin
   FLog := ALog;
 end;
 
-function TAvoidPathFinder.FindPathAroundObstacles(const ABody: IAvoidBody; const AStartPos, ASeekPos: TGeoVec3;
+function TAvoidPathFinder.FindPathAroundObstacles(const ABody: IAvoidBody; const AStartPos, ASeekPos: TIdVec3;
   out APath: TAvoidPath): Boolean;
 var
   LAreaNum, LInsideObstacle, LEdgeNum: Integer;
@@ -78,7 +78,7 @@ var
   LOptimizer: TAvoidPathOptimizer;
   LPoint: TIdVec2;
   LDelta: TIdVec2;
-  LBox: TGeoVec3;
+  LBox: TIdVec3;
 begin
   APath.SeekPos := ASeekPos;
   APath.FirstObstacle := AVOID_NO_ENTITY;
