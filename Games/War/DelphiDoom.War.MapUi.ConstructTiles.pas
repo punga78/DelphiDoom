@@ -29,7 +29,10 @@ const
   ///   which the remake draws for a destroyed forest wall
   /// </summary>
   WAR_DUNGEON_DESTROYED_WALL_TILE = 22;
-  /// <summary>The ruins of the dungeon (War1gus dungeon-ruins4x4..1x1): one tile for every piece, the floor of the cave</summary>
+  /// <summary>
+  ///   The ruins of the dungeon (War1gus dungeon-ruins4x4..1x1): one tile for every piece, the floor of the cave
+  ///   (unseen on the floor, it covers the edge of the cave where a piece lies on it)
+  /// </summary>
   WAR_DUNGEON_RUIN_TILE = 83;
 
 type

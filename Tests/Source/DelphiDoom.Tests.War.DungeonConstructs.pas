@@ -18,10 +18,11 @@ uses
 type
   /// <summary>
   ///   Whether a game on the dungeon tileset can make a road, a wall or ruins (issue 289). The C stops on an assert
-  ///   when it draws one, the port draws the tiles of the swamp, and the levels have none to compare with. These tests
-  ///   say from the levels of DATA.WAR and from the game of the program what makes one: no level starts with one, the
-  ///   campaign dungeons allow no building and give no gold, the custom dungeons give no building and one worker to the
-  ///   player (the C read it as a zero unit, corrected with the rules of the port) and the computer does not build.
+  ///   when it draws one, the port draws the tiles of War1gus (before issue 289 those of the swamp), and the levels have
+  ///   none to compare with. These tests say from the levels of DATA.WAR and from the game of the program what makes
+  ///   one: no level starts with one, the campaign dungeons allow no building and give no gold, the custom dungeons
+  ///   give no building and one worker to the player (the C read it as a zero unit, corrected with the rules of the
+  ///   port) and the computer does not build; and that the scene draws the pieces with the dungeon tiles.
   ///   Needs DATA.WAR: ignored when it is missing
   /// </summary>
   [TestFixture]

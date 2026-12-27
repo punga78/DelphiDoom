@@ -54,7 +54,7 @@ di Lothar e' `TWarRescue` (vittoria e sconfitta), e `Warcraft32 -data bin\War -h
   | Strada (15 tipi) | `roadsData` del remake | **81** (`dungeon-road`) | pietre grigie sul pavimento della grotta |
   | Muro integro e danneggiato (< 50%) | `wallsData` del remake | **66** (`dungeon-wall`; War1gus non ha un muro danneggiato per nessun tileset) | blocchi di pietra chiara ("wall top" in `dungeon.lua`) |
   | Muro distrutto (0 punti) | `wallsData` del remake | **22** (`dungeon-wall-construction`) | muro rotto con travi e detriti |
-  | Rovine (15 tipi) | `ruinsData` del remake | **83** (`dungeon-ruins4x4..1x1`) | pavimento: le rovine nel dungeon non si vedono |
+  | Rovine (15 tipi) | `ruinsData` del remake | **83** (`dungeon-ruins4x4..1x1`) | pavimento: invisibile sul pavimento, copre il bordo della grotta se la rovina ci sta sopra |
 
   **Come sono stati letti gli indici** (`war1tool.cpp`, solo letto): nelle righe `TU`/`RP` di `Todo[]` il numero dopo il record
   (2, 5, 14, ...) e' l'indice della **voce** di `TilesetUnitDirections[]`/`TilesetRuinParts[]`, non una tegola; le tegole sono i
