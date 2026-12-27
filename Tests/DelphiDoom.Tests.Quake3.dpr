@@ -96,6 +96,7 @@ uses
   DelphiDoom.Tests.Quake3.Udp6Recording in 'Source\DelphiDoom.Tests.Quake3.Udp6Recording.pas',
   DelphiDoom.Tests.Quake3.NetWinsock in 'Source\DelphiDoom.Tests.Quake3.NetWinsock.pas',
   DelphiDoom.Tests.Quake3.NetListener in 'Source\DelphiDoom.Tests.Quake3.NetListener.pas',
+  DelphiDoom.Tests.Quake3.GameRestart in 'Source\DelphiDoom.Tests.Quake3.GameRestart.pas',
   DelphiDoom.Tests.Quake3.MasterResolverWinsock in 'Source\DelphiDoom.Tests.Quake3.MasterResolverWinsock.pas',
   DelphiDoom.Tests.Quake3.NameUdpFake in 'Source\DelphiDoom.Tests.Quake3.NameUdpFake.pas',
   DelphiDoom.Tests.Quake3.ServerNameResolver in 'Source\DelphiDoom.Tests.Quake3.ServerNameResolver.pas',

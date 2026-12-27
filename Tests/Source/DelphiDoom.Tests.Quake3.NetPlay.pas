@@ -89,6 +89,8 @@ type
     [Test]
     procedure UnaEccezioneNelFileDeiBanDovrebbeFarEntrareIlClient;
     [Test]
+    procedure GameRestartDovrebbeFarRipartireIlProgrammaSulMod;
+    [Test]
     procedure IlMasterDelServerDovrebbeSeguireIlProtocollo;
     [Test]
     procedure UnServerPuroDovrebbeFarEntrareUnClientConIPakGiusti;
@@ -773,6 +775,17 @@ begin
   StepUntilPlaying;
   Assert.Contains(FServerOutput.ToString, 'Ban #1: 10.0.0.0/24');
   Assert.Contains(FServerOutput.ToString, 'Except #1: 10.0.0.2/32');
+end;
+
+procedure TTestQ3NetPlay.GameRestartDovrebbeFarRipartireIlProgrammaSulMod;
+begin
+  // Com_GameRestart: the program starts again (TQ3Application.Run) on the new fs_game
+  FServer := CreateProgram(['-fs_basepath', OpenArenaFolder, '-noclient', '+set', 'g_gametype', '0', '+map',
+    'oa_dm1', '+game_restart', 'mymod', '-frames', '50'], FServerOutput, 1);
+  Assert.AreEqual(Q3_EXIT_OK, FServer.Run, FServerOutput.ToString);
+  Assert.IsTrue(FServer.Parts.RestartRequested, FServerOutput.ToString);
+  Assert.AreEqual('mymod', FServer.Parts.RestartGame);
+  Assert.AreEqual('mymod', string(FServer.Parts.Console.CVars.VariableString('fs_game')));
 end;
 
 procedure TTestQ3NetPlay.IlMasterDelServerDovrebbeSeguireIlProtocollo;

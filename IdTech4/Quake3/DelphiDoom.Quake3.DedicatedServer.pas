@@ -27,7 +27,8 @@ uses
   DelphiDoom.Quake3.VideoRestart, DelphiDoom.Q3Host.Pak.Intf,
   DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Net.Http.Intf, DelphiDoom.Quake3.Restart.Intf,
   DelphiDoom.Quake3.Video.Intf, DelphiDoom.Quake3.Joystick.Intf, DelphiDoom.Q3Host.ServerBans.Intf,
-  DelphiDoom.Q3Host.ServerBans, DelphiDoom.Q3Host.Multicast6.Intf, DelphiDoom.Q3Host.Multicast6;
+  DelphiDoom.Q3Host.ServerBans, DelphiDoom.Q3Host.Multicast6.Intf, DelphiDoom.Q3Host.Multicast6,
+  DelphiDoom.Quake3.GameRestart;
 
 type
   /// <summary>
@@ -161,6 +162,8 @@ type
     StartupLines: TArray<AnsiString>;
     /// <summary>With -glwindow: "vid_restart" and "snd_restart"</summary>
     VideoRestart: TQ3VideoRestart;
+    /// <summary>"game_restart" (Com_GameRestart of ioquake3); its method is on a console: it goes after them</summary>
+    GameRestart: TQ3GameRestart;
     /// <summary>
     ///   With a client: the services that start again in place (the file system always; ui, cgame, the renderer and
     ///   the sound when they are there) and how many times each did. It holds them: it is cleared first when the
@@ -338,6 +341,8 @@ begin
   Parts.Paks := nil;
   Parts.Files := nil;
   Parts.Console.Free;
+  // registered on the console of the client or of the server
+  Parts.GameRestart.Free;
   Parts.Clock := nil;
   inherited Destroy;
 end;
