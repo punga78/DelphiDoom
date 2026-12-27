@@ -415,6 +415,13 @@ begin
     LSeed := LGame.Composition.Game.GetSaveState.RandomSeed;
     LProjectile := LGame.Launch;
     Assert.AreEqual(2, LProjectile.Beams.Count, 'one beam a target');
+    Assert.IsTrue(Supports(LGame.Composition.Game.RenderWorld, ID3RenderEntityHandles, LHandles));
+    SetLength(LDefs, LProjectile.Beams.Count);
+    for LIndex := 0 to LProjectile.Beams.Count - 1 do
+    begin
+      LDefs[LIndex] := LProjectile.Beams[LIndex].Handle;
+      Assert.IsTrue(LHandles.IsEntityDef(LDefs[LIndex]), 'a definition of the world');
+    end;
     LRandom.SetSeed(LSeed);
     for LIndex := 0 to LProjectile.Beams.Count - 1 do
     begin
@@ -452,14 +459,8 @@ begin
       Assert.AreEqual(Single(128), LProjectile.Beams[LIndex].Parms.ShaderParms[D3_SHADERPARM_BEAM_WIDTH],
         'beam_WidthExplode');
     Assert.IsTrue(LProjectile.Beams.SecondHandle < 0, 'no second model');
-    // the definitions of the beams go with the beams (or with the projectile, removed 100 ms after the explosion)
-    Assert.IsTrue(Supports(LGame.Composition.Game.RenderWorld, ID3RenderEntityHandles, LHandles));
-    SetLength(LDefs, LProjectile.Beams.Count);
-    for LIndex := 0 to LProjectile.Beams.Count - 1 do
-    begin
-      LDefs[LIndex] := LProjectile.Beams[LIndex].Handle;
-      Assert.IsTrue(LHandles.IsEntityDef(LDefs[LIndex]), 'drawn until the explosion');
-    end;
+    // the explosion of the fuse (no entity hit) frees the beams at once (<removeBeams> at 0 ms), the projectile goes
+    // 100 ms later
     LGame.Frames(50);
     for LIndex := 0 to High(LDefs) do
       Assert.IsFalse(LHandles.IsEntityDef(LDefs[LIndex]), 'freed');

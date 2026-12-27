@@ -69,7 +69,7 @@ uses
   DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.MathCore.Float.Angles, DelphiDoom.D3Host.Input.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AI, DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.SysCmds.Spawn,
   DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.Doom3.Types,
-  DelphiDoom.Tests.D3Game.MarsCityIntro;
+  DelphiDoom.D3Game.Weapon, DelphiDoom.Tests.D3Game.MarsCityIntro;
 
 const
   SPak = 'base\pak000.pk4';
@@ -83,7 +83,9 @@ const
   AMMO_SOULS = 6;
   START_FRAMES = 100;
   RAISE_FRAMES = 240;
-  FIRE_FRAMES = 120;
+  FIRE_FRAMES = 240;
+  HOLD_FRAMES = 120;
+  IDLE_FRAMES = 10;
   FLIGHT_FRAMES = 1200;
   FIGHT_FRAMES = 1500;
   // the cube goes 2 s after its return
@@ -259,25 +261,31 @@ begin
   Start;
   // the posted selectWeapon of def_weapon1 shows the weapons hidden by no_Weapons
   Give('weapon_pistol');
+  RaiseWeapon(PISTOL_SLOT);
   Give('weapon_soulcube');
   Give('ammo');
   RaiseWeapon(SOULCUBE_SLOT);
+  // the script of the cube in its idle loop: a fire on the last frame of the raise would see the lowering that the
+  // fire asks (SelectWeapon of the weapon before) first, as in the original
+  RunFrames(IDLE_FRAMES);
   Assert.AreEqual(5, Souls, 'the souls of give ammo');
 
   LVictim := Spawn(SVictim);
-  // the attack held until the cube flies (object_call Launch of the anim fire)
+  // the attack held, then let go, until the cube flies (object_call Launch of the anim fire)
   LCube := nil;
   LFrame := 0;
   while (LFrame < FIRE_FRAMES) and not Assigned(LCube) do
   begin
     Aim((LVictim.GetPhysics.GetAbsBoundsMin + LVictim.GetPhysics.GetAbsBoundsMax) * 0.5);
-    FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, True);
+    FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, LFrame < HOLD_FRAMES);
     FEngine.RunFrame;
     Inc(LFrame);
     LCube := FindCube;
   end;
   FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, False);
-  Assert.IsNotNull(LCube, 'the cube flies ' + FOutput.ToString);
+  Assert.IsNotNull(LCube, Format('the cube flies (souls %d, weapon %d, ideal %d, state %s, launched %d)', [Souls,
+    Player.Weapons.CurrentWeapon, Player.Weapons.IdealWeapon,
+    string(TD3Weapon(Player.Weapons.GetWeapon.GetEntity).Script.State), FEngine.Game.ProjectileStats.GetLaunched]));
   LLaunchFrame := LFrame;
   LNumber := LCube.EntityNumber;
   Assert.IsTrue(LCube.Enemy = LVictim, 'the zombie the player aims at');
