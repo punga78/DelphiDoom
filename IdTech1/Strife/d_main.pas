@@ -53,6 +53,7 @@ uses
   DelphiDoom.IdTech.Intf,
   DelphiDoom.Iwad.Intf,
   DelphiDoom.Engine.Renderer.Startup.Intf,
+  DelphiDoom.Engine.Renderer.ViewBlank.Intf,
   DelphiDoom.Engine.Console.Intf,
   DelphiDoom.Engine.Net.Intf,
   DelphiDoom.Engine.Configuration.Intf,
@@ -287,6 +288,9 @@ type
     //==============================================================================
     /// <summary>Gives what the start of the game asks of the renderer of the program</summary>
     class procedure D_ConfigureRendererStartup(const AStartup: IEngineRendererStartup); static;
+
+    /// <summary>Gives the blanking of the view of the renderer of the program (ComposeEngine)</summary>
+    class procedure D_ConfigureRendererViewBlank(const AViewBlank: IEngineRendererViewBlank); static;
 
     //==============================================================================
     //
@@ -529,10 +533,6 @@ type
       nodrawers: boolean; // for comparative timing purposes
       noblit: boolean;    // for comparative timing purposes
       norender: boolean;  // for comparative timing purposes
-{$IFNDEF OPENGL}
-      hom: boolean; // HOM detection
-      blancbeforerender: boolean;
-{$ENDIF}
       autoscreenshot: boolean;
       shotnumber: integer;
 {$IFNDEF OPENGL}
@@ -565,6 +565,8 @@ type
       main_endoom: IEngineEndoomScreen;
       // given by the composition root (D_ConfigureRendererStartup)
       renderer_startup: IEngineRendererStartup;
+      // given by the composition root (D_ConfigureRendererViewBlank)
+      renderer_view_blank: IEngineRendererViewBlank;
       // given by the composition root (D_ConfigureIwad)
       iwad_locator: IIwadLocator;
       iwad_identifier: IIwadIdentifier;
@@ -603,9 +605,7 @@ type
     class procedure D_AddSystemWAD; static;
     class procedure IdentifyVersion; static;
     class procedure FindResponseFile; static;
-{$IFNDEF OPENGL}
-    class procedure D_CmdHOM; static;
-{$ENDIF}
+    class function D_RendererViewBlank: IEngineRendererViewBlank; static;
     class procedure D_CmdVersion; static;
     class procedure D_CmdAddPakFile(const AParm: string); static;
     class procedure D_StartThinkers; static;
@@ -947,10 +947,6 @@ end;
 //
 //==============================================================================
 class procedure TMainLocalRoutines.D_RenderPlayerView(APlayer: Pplayer_t);
-{$IFNDEF OPENGL}
-var
-  LStime: extended;
-{$ENDIF}
 begin
   if norender then
   begin
@@ -958,18 +954,7 @@ begin
     exit;
   end;
 
-{$IFNDEF OPENGL}
-  if hom then
-  begin
-    LStime := TSystemRoutines.I_GetSysTime;
-    if round(LStime) = Trunc(LStime) then
-      TRendererDraw.R_PlayerViewBlanc(TRendererData.aprox_black)
-    else
-      TRendererDraw.R_PlayerViewBlanc(TRendererData.aprox_red);
-  end
-  else if blancbeforerender then
-    TRendererDraw.R_PlayerViewBlanc(TRendererData.aprox_black);
-{$ENDIF}
+  D_RendererViewBlank.BeforePlayerView;
 
   if Assigned(APlayer) then
     TRendererMain.R_RenderPlayerView(APlayer);
@@ -1566,6 +1551,28 @@ end;
 
 //==============================================================================
 //
+// D_ConfigureRendererViewBlank
+//
+//==============================================================================
+class procedure TMainRoutines.D_ConfigureRendererViewBlank(const AViewBlank: IEngineRendererViewBlank);
+begin
+  TMainLocalRoutines.renderer_view_blank := AViewBlank;
+end;
+
+//==============================================================================
+//
+// D_RendererViewBlank
+//
+//==============================================================================
+class function TMainLocalRoutines.D_RendererViewBlank: IEngineRendererViewBlank;
+begin
+  if not Assigned(renderer_view_blank) then
+    I_Error('D_RendererViewBlank(): the blanking of the view was not given (D_ConfigureRendererViewBlank)');
+  Result := renderer_view_blank;
+end;
+
+//==============================================================================
+//
 // D_AddFile
 //
 //==============================================================================
@@ -1754,23 +1761,6 @@ begin
     TArgvRoutines.myargv[LI] := LArguments[LI];
   TArgvRoutines.myargc := Length(LArguments);
 end;
-
-{$IFNDEF OPENGL}
-
-//==============================================================================
-//
-// D_CmdHOM
-//
-//==============================================================================
-class procedure TMainLocalRoutines.D_CmdHOM;
-begin
-  hom := not hom;
-  if hom then
-    TConsolePrinter.Printf('HOM detection enabled'#13#10)
-  else
-    TConsolePrinter.Printf('HOM detection disabled'#13#10);
-end;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -2112,9 +2102,7 @@ begin
   nodrawers := TArgvRoutines.M_CheckParm('-nodraw') <> 0;
   noblit := TArgvRoutines.M_CheckParm('-noblit') <> 0;
   norender := TArgvRoutines.M_CheckParm('-norender') <> 0;
-{$IFNDEF OPENGL}
-  blancbeforerender := TArgvRoutines.M_CheckParm('-blancbeforerender') <> 0;
-{$ENDIF}
+  TMainLocalRoutines.D_RendererViewBlank.ReadParameters;
 
   if TArgvRoutines.M_CheckParm('-usetransparentsprites') <> 0 then
     TRendererHires.usetransparentsprites := true;
@@ -2278,9 +2266,7 @@ begin
   TMainLocalRoutines.wadfiles := TDSTringList.Create;
 
   TConsolePrinter.Printf('Starting %s, %s'#13#10, [D_Version, D_VersionBuilt]);
-{$IFNDEF OPENGL}
-  TConsoleCommandRoutines.C_AddCmd('tnthom, hom', @TMainLocalRoutines.D_CmdHOM);
-{$ENDIF}
+  TMainLocalRoutines.D_RendererViewBlank.AddCommands;
   TConsoleCommandRoutines.C_AddCmd('ver, version', @TMainLocalRoutines.D_CmdVersion);
   TConsoleCommandRoutines.C_AddCmd('addpakfile, loadpakfile, addpak, loadpak', @TMainLocalRoutines.D_CmdAddPakFile);
   TConsoleCommandRoutines.C_AddCmd('startthinkers', @TMainLocalRoutines.D_StartThinkers);

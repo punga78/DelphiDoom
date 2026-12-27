@@ -597,6 +597,32 @@ La strategia e' l'ultima `class var` di `TRendererLightsState` (`renderer_lights
 
 **Resta** (non toccato): il resto di `r_data` (16 aperture: colormap, texture e `R_SetRenderingFunctions` dopo le colormap), `r_visplanes` (i record del visplane e di `visslope_t`: campi solo software, fetta 5, record caldi), i controlli `videomode` per patch di `v_video`, `r_draw` e `am_map` (servono le due varianti dallo stesso testo, par. 2.3), `TEngineDrawTextures.DrawIndex` (ciclo per pixel), `info_common` (campo `models` di `state_t`), `i_io` e `i_system` (nomi dei log: fetta 7), `R_Init`/`R_ShutDown` e `D_Display`.
 
+### 3.15 Fetta 3, sesta parte: HOM e le risorse del renderer (2026-12-27, base `eb6c2456a`)
+
+**Perche' questo passo.** Due gruppi di rami freddi senza cambio di strutture dati: la rilevazione dell'HOM con `-blancbeforerender` e il loro comando nei quattro `d_main`, e le cache e le tabelle del renderer in `R_Init`, `R_ShutDown`, `R_InitTextures`, `R_ChangeColormap` e nei comandi delle texture di `r_hires`.
+
+| Interfaccia | Software (`Base\`) | OpenGL | Chi la usa |
+|---|---|---|---|
+| `IEngineRendererViewBlank` (`ReadParameters`, `AddCommands`, `BeforePlayerView`) | `TEngineRendererViewBlank` (`Renderer.ViewBlank`: ha lo stato di `hom` e `blancbeforerender`, prima globali dei `d_main`) | `TEngineGlRendererViewBlank`: niente | i quattro `d_main` con `D_ConfigureRendererViewBlank` / `D_RendererViewBlank` (`I_Error` senza configurazione) |
+| `IEngineRendererResources` (cache, tabelle, buffer, comandi delle cache) | `TEngineRendererResources` (`Renderer.Resources`) | `TEngineGlRendererResources`: `R_ShutDownOpenGL` e `gld_ClearTextureMemory`, il resto niente | `R_Init`, `R_ShutDown`, `r_data`, `r_hires` con `R_ConfigureRendererResources` / `R_RendererResources` |
+
+Le due classi OpenGL stanno in `IdTech1\Base\` e non in `OpenGl\Legacy\`: `Legacy` non e' nel percorso di ricerca e il `.dpr` di `GLSpeedHaste32` (in `IdTech1\Speed`, da non toccare in questo passo) dovrebbe elencarle. Vanno spostate in `Legacy`, con le righe nei cinque `.dpr` OpenGL, quando `IdTech1\Speed` e' libero. Anche le unit nuove del software non sono elencate in `SpeedHaste32.dpr` (le trova il percorso di ricerca).
+
+**Identita' (letta dal codice).** Stesse chiamate nello stesso ordine. Differenze: il software chiama attraverso un'interfaccia (una chiamata per fotogramma in `D_RenderPlayerView`, il resto all'avvio, alla chiusura o da un comando); OpenGL chiama metodi vuoti. Nessuna chiamata a interfaccia per colonna, span, seg, visplane, sprite o pixel.
+
+**Effetto sul censimento**: da 716 a 676 aperture in 56 file (i quattro `d_main` -7 ciascuno, `r_main` -8, `r_hires` -3, `r_data` -2, `Composition` +1).
+
+**Verifica (nessun gioco a finestra, contesto GL o suite di test eseguiti):**
+- **Build** (Release, `-Piattaforma both`): gli undici programmi di gioco e i quattro `ddc_*` senza errori; avvisi Win32/Win64 uguali al par. 3.14 (`ddc_hexen` Win64 173). `Tests.Rules` x4, `Tests.OpenGl` x5, `Tests.Renderer`, `Tests.Mikmod` compilano (non eseguiti).
+- **Costo** (Win32, base `eb6c2456a` in un worktree con un percorso della stessa lunghezza): `Prova-Costo.ps1` su `Doom32` (31287 routine, 19 di dimensione diversa, 22 nuove): cambiano le routine toccate (`D_RenderPlayerView` 148 -> 108, `R_Init`, `R_ShutDown`, `R_InitTextures`, comandi di `r_hires`, `D_CheckCommonParams`, `ComposeRenderer`) e distanze tra simboli dovute ai metadati spostati; nessuna routine per colonna, span, seg, visplane o sprite. Sugli altri programmi lo strumento e' stato interrotto a macchina satura: confronto delle dimensioni dei segmenti di codice per unit nei `.map` di `Doom32`, `GLDoom32`, `Heretic32`, `Hexen32`, `Strife32` (cambiano le unit toccate e quelle nuove; oscillazioni di 4 byte in `Acs.Machine.Behavior`, `Voxel.FileSource`, `r_slopes`, `v_video`). Ordine di inizializzazione (`.itext`) uguale nei cinque. Misura a coppie non eseguita.
+- **Legami e banchi**: `Controlla-Rebinding.ps1 -Base eb6c2456a` 0 segnalazioni; `Omonimi-Renderer.ps1` 0 nei quattro giochi; `git apply --check hook-gl.patch` riesce.
+- **Stile e strati**: `Controlla-Stile.ps1 -Lavoro` nessuna violazione (solo S17); `build.bat strati` come prima.
+- **Golden**: `Confronta-Golden.ps1` di `Doom32`, `Heretic32`, `Hexen32`, `Strife32` Win32, modi 8 e 32: 88 voci su 88 UGUALE (con `DD_GAME_PRIORITY=Normal` e un tempo limite piu' lungo: a macchina satura la priorita' bassa non bastava).
+
+**Da eseguire**: prova a mano di `tnthom`/`hom`, `-blancbeforerender`, dei comandi delle cache delle texture e della chiusura nei due programmi; il flusso GL.
+
+**Resta**: `D_Display`/`D_PageDrawer` (`showfullhdlogo`), le pagine di `m_menu` (prova a mano), `R_PrecacheLevel` di `r_data`, `v_video`/`r_draw`/`am_map` e `DrawIndex` (cicli per patch o per pixel, servono misure), `r_visplanes` e `info_common` (record caldi), `i_io`/`i_system` (fetta 7).
+
 ## 4. Perche' nessuna fetta di codice in questo passo
 
 La consegna chiedeva una prima fetta solo se dimostrabile con build e strumenti a console, senza eseguire giochi, test o golden. I candidati visti:
