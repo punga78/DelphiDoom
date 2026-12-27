@@ -36,6 +36,7 @@ type
 
   [TestFixture]
   [Category('D3Game')]
+  // stile-ok: S05 il finto sta con la sola fixture che lo usa
   TTestD3GamePlayerPdaGame = class
   strict private
     FFiles: TIdLibMemoryFileSystem;
@@ -74,6 +75,8 @@ type
     procedure IlPdaApertoDovrebbeFermareIlMovimento;
     [Test]
     procedure IlPdaDovrebbePassareAlLivelloDopo;
+    [Test]
+    procedure IlPdaApertoDovrebbeEssereDisegnatoAlPostoDellHud;
   end;
 
 implementation
@@ -266,6 +269,23 @@ begin
   Frames(20);
   LOpen := Sqrt(Sqr(Player.GetPhysics.GetOrigin.X - LStart.X) + Sqr(Player.GetPhysics.GetOrigin.Y - LStart.Y));
   Assert.IsTrue(LOpen > 1, 'the player walks with the PDA closed');
+end;
+
+procedure TTestD3GamePlayerPdaGame.IlPdaApertoDovrebbeEssereDisegnatoAlPostoDellHud;
+var
+  LDrawn: Integer;
+begin
+  Frames(LOAD_FRAMES);
+  LDrawn := Player.Hud.Counts.Drawn;
+  Assert.IsTrue(LDrawn > 0, 'the hud is drawn before the PDA');
+  Player.GivePda('', nil);
+  Frames(5);
+  Assert.AreEqual(LDrawn, Player.Hud.Counts.Drawn, 'no hud under the objective system');
+  Assert.AreEqual(5, Player.Pda.RedrawCount);
+  Player.HandlePdaEscape;
+  Frames(2);
+  Assert.AreEqual(LDrawn + 2, Player.Hud.Counts.Drawn);
+  Assert.AreEqual(5, Player.Pda.RedrawCount);
 end;
 
 procedure TTestD3GamePlayerPdaGame.IlPdaDovrebbePassareAlLivelloDopo;

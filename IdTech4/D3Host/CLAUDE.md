@@ -155,3 +155,10 @@ Il programma `Doom3` (fase 3): composition root che costruisca `TD3LifecycleServ
   `StripFileExtension` (l'ultimo punto ovunque). Test `Doom3.SessionSaves` (`^aColor one`, `a.b/c`), falliva prima.
 - **Test**: `D3Host.SessionMenuSaves` (12, finto `TFakeSessionSaveFiles`), `D3Host.Session` +4 (11: la mappa della
   testata, la versione diversa, il salvataggio che non si apre, il salvataggio solo in partita). Nessun golden del C++.
+
+## La console nel programma (2026-12-27, #298)
+
+- `TD3Console.Locked` (`ID_CONSOLE_LOCK`): con la console chiusa e `com_allowConsole` spenta il tasto la apre solo con Ctrl e Alt tenuti, come una build Release di Windows; spento per default (le build del harness: `D3Host.HostParity` non cambia). `TD3Console` include ora `DelphiDoom.D3Host.inc` (regola S03).
+- `TD3Session.MenuActive` (`guiActive`): `TD3EngineLinks` di `IdTech4\Doom3` lo usa per l'ESC di `idSessionLocal::ProcessEvent` (la console si chiude prima del menu).
+- `TD3SessionMenuServices.ConsoleActive` (`console->Active()`): `GuiFrameEvents` inibisce lo usercmd anche a console aperta; nil = nessuna console (come prima).
+- Il collegamento al motore (`TD3EngineConsole`, `TD3ConsoleServices`, l'ordine degli eventi) e' in `IdTech4\Doom3\CLAUDE.md`, sezione "Console del motore".

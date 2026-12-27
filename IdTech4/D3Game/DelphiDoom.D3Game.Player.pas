@@ -2351,7 +2351,10 @@ var
 begin
   if not Assigned(Game) then
     Exit;
-  if Assigned(FHud) then
+  // idPlayerView::SingleView: if the objective system is up, don't do normal drawing (no scene, no hud)
+  if FPda.IsOpen and Assigned(FPda.Gui) then
+    FPda.Redraw(Game.GetTime)
+  else if Assigned(FHud) then
   begin
     LView.Camera := Assigned(Game.GetCamera) or HasPrivateCameraView;
     LView.Influence := FInfluence.Level <> D3_INFLUENCE_NONE;

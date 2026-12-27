@@ -75,6 +75,7 @@ type
     FPdaAudio: AnsiString;
     FPdaVideo: AnsiString;
     FPdaVideoWave: AnsiString;
+    FRedrawCount: Integer;
     function GetTime: Integer;
     function StateInt(const AName: AnsiString; const ADefault: Integer): Integer;
     function FindPda(const AName: AnsiString; const AMakeDefault: Boolean): IDeclPda;
@@ -109,6 +110,13 @@ type
     procedure UpdatePdaInfo(const AUpdateSelection: Boolean);
     /// <summary>idPlayer::UpdateObjectiveInfo: the three objectives of the journal into the gui</summary>
     procedure UpdateObjectiveInfo;
+    /// <summary>
+    ///   The objective system drawn by idPlayerView::SingleView in place of the scene and the hud (nothing without the
+    ///   gui); counted in <c>RedrawCount</c>
+    /// </summary>
+    procedure Redraw(const ATime: Integer);
+    /// <summary>The frames the objective system was drawn (not saved)</summary>
+    property RedrawCount: Integer read FRedrawCount;
     /// <summary>
     ///   The PDA part of idInventory::GetPersistantData: <c>pdasViewed_N</c>, <c>selPDA</c>, <c>selVideo</c>,
     ///   <c>selEmail</c>, <c>selAudio</c>, <c>pdaOpened</c>
@@ -481,6 +489,14 @@ begin
       FJournal.Objectives[LIndex].Screenshot);
   end;
   FGui.StateChanged(GetTime);
+end;
+
+procedure TD3PlayerPda.Redraw(const ATime: Integer);
+begin
+  if not Assigned(FGui) then
+    Exit;
+  FGui.Redraw(ATime);
+  Inc(FRedrawCount);
 end;
 
 procedure TD3PlayerPda.WriteInventory;

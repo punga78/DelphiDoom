@@ -54,8 +54,8 @@ const
   SPdaOpen = 'open';
   SPdaClosed = 'closed';
   SPdaNoGuiLine = 'pda: %s, %d pdas, no objective system';
-  SPdaLine = 'pda: %s, %d pdas, %d videos, %d emails, %d objectives; the objective system shows ''%s'' (personal ' +
-    '''%s''), clearance ''%s''';
+  SPdaLine = 'pda: %s, %d pdas, %d videos, %d emails, %d objectives; the objective system drawn %d frames, shows ' +
+    '''%s'' (personal ''%s''), clearance ''%s''';
   D3_HUD_SUMMARY_WEAPONS = 12;
 
 class function TD3HudSummary.Lines(const AGame: TD3GameLocal): TArray<string>;
@@ -138,7 +138,8 @@ begin
     Exit;
   end;
   Result := [Format(SPdaLine, [LState, APlayer.Journal.Pdas.Count, APlayer.Journal.Videos.Count,
-    APlayer.Journal.Emails.Count, APlayer.Journal.Objectives.Count, string(LPda.Gui.GetStateString('listPDA_item_0')),
+    APlayer.Journal.Emails.Count, APlayer.Journal.Objectives.Count, LPda.RedrawCount,
+    string(LPda.Gui.GetStateString('listPDA_item_0')),
     string(LPda.Gui.GetStateString('pda_personal')), string(LPda.Gui.GetStateString('PDASecurityClearance'))])];
 end;
 
