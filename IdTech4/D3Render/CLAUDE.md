@@ -359,7 +359,7 @@ mover), creato da `TD3GameComposition`.
   le particelle dei 9 `func_fx` nascono dalle azioni `FX_PARTICLE` di `idEntityFx`, non portate in
   `IdTech4\D3Game\DelphiDoom.D3Game.EntityFx` (altra area). Il punto di aggancio c'e': l'azione presenta un'entita' con il
   modello `.prt` per nome, che il mondo ora risolve.
-- **Non portati**: `idRenderModelBeam` (`func_beam`) e `idRenderModelLiquid` (nessuno in mars_city1: solo `.prt`),
+- **Non portati**: ~~`idRenderModelBeam`~~ (portato il 2026-12-27, sezione "Il modello `_BEAM`" in fondo; `func_beam` no) e `idRenderModelLiquid` (nessuno in mars_city1: solo `.prt`),
   `idRenderModelSprite`, il riuso dell'istantanea (`cachedModel`, mai riusata per un modello continuo), `depthHack` nel
   disegno (e' nel modello per il backend), i fumi di `idSmokeParticles` del gioco (`func_smoke` e il fumo dei proiettili,
   lato `D3Game`), `r_skipParticles` come cvar (proprieta' del risolutore). Nessun disegno: i vertici sono pronti per il
@@ -519,3 +519,11 @@ mover), creato da `TD3GameComposition`.
 - **`R_LocalTrace` spostato qui**: `DelphiDoom.D3Game.LocalTrace` e' diventato `DelphiDoom.D3Render.LocalTrace` (`tr_trace.cpp` e' del renderer; il gioco lo usa da `TD3RenderModelTrace`), stesso codice.
 - **Differenze**: un handle fuori dalle definizioni stampa il messaggio del C++, uno libero quello di `GetRenderEntity` (`handle N is NULL` di `idRenderWorld::GetRenderEntity`); una superficie senza coordinate di texture (`ID3SurfaceTextureCoordinates`) e' saltata (nel C++ ci sono sempre). Come nel C++ un primo triangolo senza area nello spazio della texture divide per zero (il programma maschera le eccezioni).
 - **Test**: `D3Render.GuiTrace` 9 (`Tests.D3Render`, finto delle definizioni e materiali finti; attesi ricavati a mano: il punto e' la coordinata di texture del punto colpito).
+
+## Il modello `_BEAM` (2026-12-27, #255)
+
+- **`TD3BeamRenderModel`** (`BeamModel`, GPL v3, `idRenderModelBeam` di `Model_beam.cpp` e il modello `_BEAM` di `idRenderModelManagerLocal::Init`): continuo, fuori da una vista nil (come il C++ con `viewDef` NULL); per la vista un quadrato dall'origine dell'entita' al punto finale dei parametri 8, 9, 10 (`D3_SHADERPARM_BEAM_END_*`), rivolto all'occhio (`minor = fine x (meta' - occhio)`, normalizzato, per meta' della larghezza del parametro 11 se non e' 0), vertici 0 e 1 all'inizio (st 0 0 e 0 1), 2 e 3 alla fine, indici `0 2 1 2 3 1`, colori `FtoiFast( parm * 255 )` tenuti in un byte. L'istantanea e' `TD3BeamSnapshotModel` (`BeamSnapshot`, `_beam_Snapshot_`, una superficie con `_default`, che la skin dell'entita' rimappa) su `TD3BeamTriSurface` (`BeamTriSurface`: `ID3TriSurface` e `ID3SurfaceVertexes`; indici di silhouette uguali agli indici come le particelle, nessun bordo: il C++ non li ha).
+- **Limiti per l'entita'**: `ID3EntityBoundsRenderModel` (`EntityBoundsModel.Intf`, GPL v2: `idRenderModel::Bounds( const renderEntity_t * )`), chiesto da `TD3EntityDefList.CreateEntityRefs` per un'entita' senza callback; il raggio da' lo zero piu' il punto finale nello spazio dell'entita', allargati di meta' della larghezza; `Bounds` senza entita' e' lo zero allargato di 8.
+- **Dove si trova**: `TD3RenderWorld.FindProcModel` risponde a `_beam` in ogni maiuscola (dopo i modelli del `.proc`, prima delle strategie; una sola istanza per mondo, fatta alla prima richiesta). Non e' una strategia `ID3RenderModelResolver`: il gestore del C++ lo ha sempre, e `NumModelResolvers` non cambia.
+- **Chi lo usa**: i raggi del BFG (`IdTech4\D3Game`, `TD3BfgBeams`). `func_beam` (`idBeam`) non e' portato.
+- **Test**: `D3Render.BeamModel` 7 (attesi ricavati a mano, nessun oracolo del C++): quadrato rivolto alla vista, entita' girata, colori, limiti, il mondo che lo trova, la superficie disegnata in una scena di `rooms`. `Tests.D3Render` 231 a Win32 e Win64.

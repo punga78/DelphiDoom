@@ -480,7 +480,8 @@ begin
   TD3MoveablePdaItem.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels);
   FProjectileStats := TD3ProjectileStats.Create;
   TD3Projectile.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity, FProjectileStats, FSmokeEmitter);
-  TD3ProjectileClasses.Declare(FClasses, FMachine.Events, FGame, FGravity, FProjectileStats, FSmokeEmitter);
+  TD3ProjectileClasses.Declare(FClasses, FMachine.Events, FGame, FGravity, FProjectileStats, FSmokeEmitter,
+    FGame.RenderWorld);
   // the damage effects of the projectiles and the hits, over the game
   FGame.DamageEffects := TD3DamageEffects.Create(FGame);
   // with the counts of the heads and of the damage zones (ID3HeadStats, ID3DamageZoneStats on the same object)

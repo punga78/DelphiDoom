@@ -45,7 +45,7 @@ uses
   DelphiDoom.D3Game.CombatModel, DelphiDoom.D3Game.PlayerHud, DelphiDoom.D3Game.PlayerHud.Types,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerFocus, DelphiDoom.D3Game.PlayerInfluence,
   DelphiDoom.D3Game.PlayerPowerUps, DelphiDoom.D3Game.HudGui.Intf, DelphiDoom.D3Game.EntityGuiCommands,
-  DelphiDoom.IdLib.Text.Lexer;
+  DelphiDoom.IdLib.Text.Lexer, DelphiDoom.D3Game.PlayerHealthPool;
 
 type
   /// <summary>
@@ -92,6 +92,7 @@ type
     FPrivateCameraView: TD3EntityPtr;
     FPowerUps: TD3PlayerPowerUps;
     FGuiCommands: TD3EntityGuiCommands;
+    FHealthPool: TD3PlayerHealthPool;
     procedure UpdateFocus;
     function FocusLinks: TD3PlayerFocusLinks;
     procedure WriteFocusInventory(const AGui: ID3HudGui);
@@ -266,12 +267,25 @@ type
     function GivePowerUp(const APowerUp, AMsec: Integer): Boolean;
     /// <summary>idPlayer::PowerUpActive</summary>
     function PowerUpActive(const APowerUp: Integer): Boolean;
+    /// <summary>idPlayer::GiveHealthPool: health given over time (a kill of the soul cube)</summary>
+    procedure GiveHealthPool(const AAmount: Single);
+    /// <summary>idPlayer::SetSoulCubeProjectile: the soul cube in the air, nil when it came back</summary>
+    procedure SetSoulCubeProjectile(const AProjectile: TD3Entity);
+    /// <summary>
+    ///   idPlayer::AddAIKill: a player with the soul cube gets a soul (<c>ammo_souls</c>) up to the maximum; when it is
+    ///   full the hud says <c>soulCubeReady</c> and <c>snd_soulcube_ready</c> starts
+    /// </summary>
+    procedure AddAIKill;
+    /// <summary>The health pool (healthPool, nextHealthPulse)</summary>
+    property HealthPool: TD3PlayerHealthPool read FHealthPool;
     /// <summary>The powerups of the inventory</summary>
     property PowerUps: TD3PlayerPowerUps read FPowerUps;
     /// <summary>The spectator flag: a spectator touches no trigger</summary>
     property Spectating: Boolean read FSpectating write FSpectating;
     /// <summary>The angles of the view; writing them is idPlayer::SetViewAngles (the deltas follow the usercmd)</summary>
     property ViewAngles: TIdAngles read GetViewAngles write SetViewAnglesValue;
+    /// <summary>viewAxis of idActor: the yaw of the view only (the model faces it)</summary>
+    property ViewAxis: TIdMat3 read FViewAxis;
     /// <summary>The first person view: angles, bob, kicks, eye, field of view, view weapon</summary>
     property View: TD3PlayerView read FView;
     /// <summary>The ammo and the weapons</summary>
@@ -445,6 +459,9 @@ const
   // the defs of idInventory::GivePowerUp, by powerup
   SPowerUpDefs: array[0..D3_MAX_POWERUPS - 1] of AnsiString = ('powerup_berserk', 'powerup_invisibility',
     'powerup_megahealth', 'powerup_adrenaline');
+  SHealthPulseSound: AnsiString = 'snd_healthpulse';
+  SSoulCubeReadySound: AnsiString = 'snd_soulcube_ready';
+  SSoulsAmmo: AnsiString = 'ammo_souls';
 
 constructor TD3Player.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
   const AGravity: ID3GravityCVar; const AStamina: ID3StaminaCVar);
@@ -475,6 +492,7 @@ begin
   FWeapons := TD3PlayerWeapons.Create(Self, AWorld, FInventory, WeaponLinks);
   FFocus := TD3PlayerFocus.Create(Game, FocusLinks);
   FInfluence := TD3PlayerInfluence.Create(Game);
+  FHealthPool := TD3PlayerHealthPool.Create;
   FItemNames.CaseSensitive := False;
   FItemNames.Duplicates := dupIgnore;
   FItemNames.Sorted := True;
@@ -490,6 +508,7 @@ begin
   // ~idActor: the threads of the animation states and of the script
   FAnimation := nil;
   FreeAndNil(FHud);
+  FHealthPool.Free;
   FInfluence.Free;
   FFocus.Free;
   FGuiCommands.Free;
@@ -565,6 +584,8 @@ begin
   LPlayer.FView.SaveTo(ASave);
   LPlayer.FMovement.SaveTo(ASave);
   LPlayer.FWeapons.SaveTo(ASave);
+  // healthPool, nextHealthPulse, healthPulse
+  LPlayer.FHealthPool.SaveTo(ASave);
   ASave.WriteBool(Assigned(LPlayer.FDamage));
   if Assigned(LPlayer.FDamage) then
     LPlayer.FDamage.SaveTo(ASave);
@@ -634,6 +655,7 @@ begin
   LPlayer.FView.RestoreFrom(ARestore);
   LPlayer.FMovement.RestoreFrom(ARestore);
   LPlayer.FWeapons.RestoreFrom(ARestore);
+  LPlayer.FHealthPool.RestoreFrom(ARestore);
   if ARestore.ReadBool <> Assigned(LPlayer.FDamage) then
     ARestore.Error(SSaveDamage);
   if Assigned(LPlayer.FDamage) then
@@ -846,6 +868,12 @@ begin
       // the hud is made after the weapons (SpawnHud): read when the weapon changes, not now
       if Assigned(LSelf.FHud) then
         LSelf.FHud.UpdateHudWeapon(LSelf.HudSlots);
+    end;
+  Result.SoulCubeNotReady :=
+    procedure
+    begin
+      if Assigned(LSelf.FHud) then
+        LSelf.FHud.SoulCubeNotReady;
     end;
 end;
 
@@ -1788,7 +1816,13 @@ begin
   // don't allow full run speed for a bit
   FMovement.FinishSpawn;
   if Assigned(FHud) then
+  begin
+    // we can spawn with a full soul cube, so we need to make sure the hud knows this
+    if (FWeapons.SoulCubeSlot > 0) and FInventory.HasWeapon(FWeapons.SoulCubeSlot) and
+      (FInventory.AmmoCount(FInventory.AmmoIndex(SSoulsAmmo)) >= FInventory.MaxAmmoForAmmoClass(SSoulsAmmo)) then
+      FHud.SoulCubeReady;
     FHud.SpawnPickup;
+  end;
   FWeapons.ApplyWorldRules;
   if Assigned(FHud) and Assigned(Game) then
     FHud.SpawnWeapons(HudSlots, Game.GetTime);
@@ -2000,6 +2034,7 @@ begin
     Result.MaxStamina := FStaminaCVar.GetStamina
   else
     Result.MaxStamina := D3_DEFAULT_STAMINA;
+  Result.HealthPulse := FHealthPool.HealthPulse;
 end;
 
 function TD3Player.HudWeapon: TD3HudWeaponInfo;
@@ -2047,6 +2082,7 @@ end;
 procedure TD3Player.DrawHud;
 var
   LView: TD3HudView;
+  LLength: Integer;
 begin
   if not Assigned(Game) then
     Exit;
@@ -2056,6 +2092,12 @@ begin
     LView.Influence := FInfluence.Level <> D3_INFLUENCE_NONE;
     LView.Spectating := FSpectating;
     FHud.Draw(LView, HudStats, HudWeapon, HudSlots, Game.GetTime);
+    // the healthPulse of UpdateHudStats: cleared and heard only when the hud showed it
+    if FHud.TakeHealthPulseShown then
+    begin
+      FHealthPool.TakePulse;
+      StartSound(SHealthPulseSound, D3_SND_CHANNEL_ITEM, 0, LLength);
+    end;
   end;
   // idPlayerView::RenderPlayerView: the fade after the view (g_skipViewEffects is off); the quad is not drawn
   FView.Fading.ScreenFade(Game.GetTime);
@@ -2357,11 +2399,46 @@ end;
 procedure TD3Player.UpdatePowerUps;
 var
   LPowerUp: Integer;
+  LHealth: Integer;
 begin
-  // the skins and the health pool are not ported; healthTake of nightmare neither
+  // the skins are not ported; healthTake of nightmare neither
   for LPowerUp := 0 to D3_MAX_POWERUPS - 1 do
     if FPowerUps.Active(LPowerUp) and (FPowerUps.EndTime(LPowerUp) <= GameTime) then
       ClearPowerup(LPowerUp);
+  LHealth := Health;
+  if FHealthPool.Pulse(LHealth, Assigned(FDamage) and FDamage.Dead, FMaxHealth, GameTime) then
+    ChangeHealth(LHealth);
+end;
+
+procedure TD3Player.GiveHealthPool(const AAmount: Single);
+begin
+  FHealthPool.Give(AAmount, Assigned(FDamage) and FDamage.Dead, Health, FMaxHealth, GameTime);
+end;
+
+procedure TD3Player.SetSoulCubeProjectile(const AProjectile: TD3Entity);
+begin
+  FWeapons.SetSoulCubeProjectile(AProjectile);
+end;
+
+procedure TD3Player.AddAIKill;
+var
+  LSlot, LAmmo, LMaxSouls, LLength: Integer;
+begin
+  LSlot := FWeapons.SoulCubeSlot;
+  if (LSlot < 0) or not FInventory.HasWeapon(LSlot) then
+    Exit;
+  LAmmo := FInventory.AmmoIndex(SSoulsAmmo);
+  LMaxSouls := FInventory.MaxAmmoForAmmoClass(SSoulsAmmo);
+  if FInventory.AmmoCount(LAmmo) < LMaxSouls then
+  begin
+    FInventory.SetAmmoCount(LAmmo, FInventory.AmmoCount(LAmmo) + 1);
+    if FInventory.AmmoCount(LAmmo) >= LMaxSouls then
+    begin
+      if Assigned(FHud) then
+        FHud.SoulCubeReady;
+      StartSound(SSoulCubeReadySound, D3_SND_CHANNEL_ANY, 0, LLength);
+    end;
+  end;
 end;
 
 end.

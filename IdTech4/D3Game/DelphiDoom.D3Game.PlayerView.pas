@@ -50,6 +50,7 @@ type
     FLargestKick: Single;
     FWeaponPlacements: Integer;
     FLargestGunAngle: Single;
+    FBfgVision: Boolean;
     class function LargestAngle(const AAngles: TIdAngles): Single; static;
   public
     /// <summary><c>ARandomInt</c> is gameLocal.random.RandomInt() (the blobs of the damage)</summary>
@@ -108,9 +109,16 @@ type
     ///   the summaries)
     /// </summary>
     property LargestGunAngle: Single read FLargestGunAngle;
+    /// <summary>idPlayerView::EnableBFGVision: a beam of a BFG reaches the player</summary>
+    procedure EnableBfgVision(const AValue: Boolean);
+    /// <summary>
+    ///   bfgVision: the screen effect of the BFG is on (idPlayerView::SingleView draws <c>textures/decals/bfgvision</c>
+    ///   over the whole screen; here the state only: nothing draws the quads of the player view)
+    /// </summary>
+    property BfgVision: Boolean read FBfgVision;
     /// <summary>
     ///   The view part of idPlayer::Save: the angles, the bob, the logged accelerations, the kicks (idPlayerView),
-    ///   zoomFov, the first person view, the three counts of the port and the fade of the view
+    ///   zoomFov, the first person view, the three counts of the port, the fade of the view and bfgVision
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
     /// <summary>The restore of <c>SaveTo</c></summary>
@@ -169,6 +177,12 @@ begin
   ASave.WriteInt(FWeaponPlacements);
   ASave.WriteFloat(FLargestGunAngle);
   FFade.SaveTo(ASave);
+  ASave.WriteBool(FBfgVision);
+end;
+
+procedure TD3PlayerView.EnableBfgVision(const AValue: Boolean);
+begin
+  FBfgVision := AValue;
 end;
 
 procedure TD3PlayerView.RestoreFrom(const ARestore: ID3RestoreGame);
@@ -184,6 +198,7 @@ begin
   FWeaponPlacements := ARestore.ReadInt;
   FLargestGunAngle := ARestore.ReadFloat;
   FFade.RestoreFrom(ARestore);
+  FBfgVision := ARestore.ReadBool;
 end;
 
 function TD3PlayerView.DefaultFov: Single;

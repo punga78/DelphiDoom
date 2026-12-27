@@ -112,7 +112,6 @@ type
     function CreateMelee: TD3AIMelee;
     function CreateEnemyOwner: TD3EnemyOwner;
     function SightEye: TD3SightEye;
-    function EnemyOf: TD3Entity;
     function HasEnemy: Boolean;
     procedure SetSpecialDamage(const AInflictor: TD3Entity);
   public
@@ -128,11 +127,14 @@ type
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     /// <summary>idAI::Think: the scripts, the movement by animation, the blink, animation, presentation</summary>
     procedure Think; override;
+    /// <summary>idAI::GetEnemy: the entity of the enemy, nil without one</summary>
+    function EnemyOf: TD3Entity;
     /// <summary>
     ///   idAI::Killed: <c>AI_SPECIAL_DAMAGE</c> from the <c>special_damage</c> of the inflictor; the AI is dead, not
     ///   solid, becomes a ragdoll if it has one, its targets are activated by the attacker and its script goes to
     ///   <c>state_Killed</c>; the drops of <c>def_drops</c> are spawned. Killed again, it only feels it
-    ///   (<c>AI_PAIN</c>, <c>AI_DAMAGE</c>). The attacker it attacks on damage alerts the others (AlertAI) and becomes its enemy; AddAIKill is not ported.
+    ///   (<c>AI_PAIN</c>, <c>AI_DAMAGE</c>). The attacker it attacks on damage alerts the others (AlertAI) and becomes its enemy; a player that kills it,
+    ///   not with the soul cube, gets a soul (AddAIKill).
     /// </summary>
     procedure Killed(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
       const ALocation: Integer); override;
@@ -307,7 +309,8 @@ uses
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.AF, DelphiDoom.D3Game.ShotWorld,
   DelphiDoom.D3Game.ActorShooter, DelphiDoom.D3Game.AI.SightWorld, DelphiDoom.D3Game.Actor.Eyes,
   DelphiDoom.D3Game.AI.AttackOffsets, DelphiDoom.D3Game.AI.AttackPosition, DelphiDoom.D3Game.AI.MeleeOwner,
-  DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.ProjectileHandle;
+  DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.ProjectileHandle, DelphiDoom.D3Game.Player,
+  DelphiDoom.D3Game.Projectile.SoulCube;
 
 const
   SMissingCinematicAnim = 'missing ''%s'' key on %s';
@@ -1589,6 +1592,10 @@ begin
   SetState(SStateKilled);
   Anims.WaitState := '';
   SpawnDrops;
+
+  // a soul for the soul cube of the player, unless the soul cube killed
+  if (AAttacker is TD3Player) and Assigned(AInflictor) and not (AInflictor is TD3SoulCubeMissile) then
+    TD3Player(AAttacker).AddAIKill;
 end;
 
 procedure TD3AI.SpawnDrops;

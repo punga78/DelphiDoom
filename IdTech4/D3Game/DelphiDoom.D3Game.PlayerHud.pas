@@ -55,6 +55,7 @@ type
     FAmmoPulse: Boolean;
     FWeaponPulse: Boolean;
     FArmorPulse: Boolean;
+    FHealthPulseShown: Boolean;
     FLastGiveTime: Integer;
     FShownPickups: Integer;
     FEvents: TDictionary<AnsiString, Integer>;
@@ -74,8 +75,8 @@ type
     /// <summary>The hud event of idPlayer::Init: <c>aim_clear</c></summary>
     procedure ClearAim;
     /// <summary>
-    ///   The hud at the end of idPlayer::Spawn, before the world rules of the weapons: <c>itemPickup</c> (the full
-    ///   soul cube check is not ported: the soul cube is not)
+    ///   The hud at the end of idPlayer::Spawn, before the world rules of the weapons: <c>itemPickup</c> (the player
+    ///   sends <c>soulCubeReady</c> before it for a full soul cube)
     /// </summary>
     procedure SpawnPickup;
     /// <summary>The hud at the very end of idPlayer::Spawn: UpdateHudWeapon, then StateChanged at the time</summary>
@@ -118,6 +119,15 @@ type
     procedure ItemWeaponPulse(const ASlots: TD3HudWeaponSlots);
     /// <summary>The <c>healthPulse</c> event of idPlayer::Give( health )</summary>
     procedure HealthPulse;
+    /// <summary>
+    ///   True once after UpdateHudStats sent the <c>healthPulse</c> of the health pool (the player then clears its
+    ///   healthPulse and starts <c>snd_healthpulse</c>, as the original does there)
+    /// </summary>
+    function TakeHealthPulseShown: Boolean;
+    /// <summary>The soul cube is full: the event <c>soulCubeReady</c></summary>
+    procedure SoulCubeReady;
+    /// <summary>The soul cube was fired: the event <c>soulCubeNotReady</c></summary>
+    procedure SoulCubeNotReady;
     /// <summary>inventory.ammoPulse = true</summary>
     procedure AmmoPulse;
     /// <summary>inventory.armorPulse = true</summary>
@@ -374,7 +384,13 @@ begin
 
   NamedEvent('updateArmorHealthAir');
 
-  // healthPulse and healthTake (the heart and the health pool) are not ported: never set
+  // healthPulse (the health pool); the player starts snd_healthpulse when it reads HealthPulseShown. healthTake of
+  // nightmare is not ported: never set
+  if AStats.HealthPulse then
+  begin
+    NamedEvent('healthPulse');
+    FHealthPulseShown := True;
+  end;
   if FAmmoPulse then
   begin
     NamedEvent('ammoPulse');
@@ -570,6 +586,22 @@ end;
 procedure TD3PlayerHud.HealthPulse;
 begin
   NamedEvent('healthPulse');
+end;
+
+function TD3PlayerHud.TakeHealthPulseShown: Boolean;
+begin
+  Result := FHealthPulseShown;
+  FHealthPulseShown := False;
+end;
+
+procedure TD3PlayerHud.SoulCubeReady;
+begin
+  NamedEvent('soulCubeReady');
+end;
+
+procedure TD3PlayerHud.SoulCubeNotReady;
+begin
+  NamedEvent('soulCubeNotReady');
 end;
 
 procedure TD3PlayerHud.AmmoPulse;

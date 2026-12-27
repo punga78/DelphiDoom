@@ -53,6 +53,9 @@ type
     procedure UpdateHudStatsDovrebbeScrivereLoStatoNellOrdineDelCpp;
     [Test]
     procedure StaminaSpentaDovrebbeMostrareCento;
+    /// <summary>The healthPulse of the health pool goes after updateArmorHealthAir and is reported once</summary>
+    [Test]
+    procedure UpdateHudStatsDovrebbeMandareIlBattitoDellaRiservaUnaVolta;
     [Test]
     procedure UnArmaSenzaCaricatoreDovrebbeMostrareTrattini;
     [Test]
@@ -136,6 +139,8 @@ end;
 
 function TTestD3GamePlayerHud.Stats: TD3HudPlayerStats;
 begin
+  // the fields not set here (the healthPulse of the health pool) are off
+  Result := Default(TD3HudPlayerStats);
   Result.Health := 87;
   Result.Armor := 12;
   Result.HeartRate := 70;
@@ -231,6 +236,21 @@ begin
     'guis/hud.gui STR player_allammo "9/24"|guis/hud.gui BOOL player_ammo_empty 0|' +
     'guis/hud.gui BOOL player_clip_empty 0|guis/hud.gui BOOL player_clip_low 0|guis/hud.gui EVENT updateAmmo|',
     LinesFrom(0));
+end;
+
+procedure TTestD3GamePlayerHud.UpdateHudStatsDovrebbeMandareIlBattitoDellaRiservaUnaVolta;
+var
+  LStats: TD3HudPlayerStats;
+begin
+  LoadHud;
+  LStats := Stats;
+  LStats.HealthPulse := True;
+  Assert.IsFalse(FHud.TakeHealthPulseShown, 'nothing before');
+  FHud.UpdateHudStats(LStats, Weapon, Slots);
+  Assert.AreEqual('guis/hud.gui EVENT updateArmorHealthAir', FGuis.Lines[5]);
+  Assert.AreEqual('guis/hud.gui EVENT healthPulse', FGuis.Lines[6]);
+  Assert.IsTrue(FHud.TakeHealthPulseShown, 'shown');
+  Assert.IsFalse(FHud.TakeHealthPulseShown, 'once');
 end;
 
 procedure TTestD3GamePlayerHud.StaminaSpentaDovrebbeMostrareCento;

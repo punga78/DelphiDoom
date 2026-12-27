@@ -89,6 +89,8 @@ type
     ///   a hud
     /// </summary>
     UpdateHudWeapon: TProc;
+    /// <summary>The event <c>soulCubeNotReady</c> of the hud when the soul cube fires; nil without a hud</summary>
+    SoulCubeNotReady: TProc;
   end;
 
   /// <summary>
@@ -114,6 +116,8 @@ type
     FHiddenWeapon: Boolean;
     FWeaponGone: Boolean;
     FWeaponSoulcube: Integer;
+    // soulCubeProjectile of idPlayer: the soul cube in the air
+    FSoulCubeProjectile: TD3EntityPtr;
     FWeaponPda: Integer;
     FWeaponFists: Integer;
     FProjectilesFired: Integer;
@@ -193,6 +197,12 @@ type
     function IdealWeaponName: AnsiString;
     /// <summary>idPlayer::AddProjectilesFired</summary>
     procedure AddProjectilesFired(const ACount: Integer);
+    /// <summary>idPlayer::SetSoulCubeProjectile: the soul cube in the air (nil when it came back)</summary>
+    procedure SetSoulCubeProjectile(const AProjectile: TD3Entity);
+    /// <summary>The soul cube in the air; nil if none or gone</summary>
+    function SoulCubeProjectile: TD3Entity;
+    /// <summary>weapon_soulcube: the slot of the soul cube, -1 without one</summary>
+    property SoulCubeSlot: Integer read FWeaponSoulcube;
     /// <summary>
     ///   idPlayer::WeaponFireFeedback: the recoil of the view from the def of the current weapon (blink_time and
     ///   AI_WEAPON_FIRED belong to the player script, which is not ported)
@@ -430,6 +440,8 @@ begin
   ASave.WriteInt(FWeaponPda);
   ASave.WriteInt(FWeaponFists);
   ASave.WriteInt(FProjectilesFired);
+  // soulCubeProjectile.Save of idPlayer::Save
+  ASave.WriteInt(FSoulCubeProjectile.Value);
 end;
 
 procedure TD3PlayerWeapons.RestoreFrom(const ARestore: ID3RestoreGame);
@@ -458,6 +470,7 @@ begin
   FWeaponPda := ReadSlot;
   FWeaponFists := ReadSlot;
   FProjectilesFired := ARestore.ReadInt;
+  FSoulCubeProjectile := TD3EntityPtr.FromValue(ARestore.ReadInt);
 end;
 
 function TD3PlayerWeapons.GetWeapon: ID3PlayerWeapon;
@@ -794,9 +807,12 @@ begin
     begin
       SetScriptFlag(SAttackHeldFlag, True);
       LWeapon.BeginAttack;
-      // the soul cube is not ported: its projectile never exists
       if (FWeaponSoulcube >= 0) and (FCurrentWeapon = FWeaponSoulcube) then
+      begin
+        if Assigned(FLinks.SoulCubeNotReady) then
+          FLinks.SoulCubeNotReady();
         SelectWeapon(FPreviousWeapon, False);
+      end;
     end
     else
       NextBestWeapon;
@@ -828,6 +844,10 @@ begin
   end
   else
     SetScriptFlag(SReloadFlag, False);
+
+  // the soul cube in the air keeps the weapon of now
+  if (FIdealWeapon = FWeaponSoulcube) and Assigned(FSoulCubeProjectile.GetEntity(FGame)) then
+    FIdealWeapon := FCurrentWeapon;
 
   if FIdealWeapon <> FCurrentWeapon then
   begin
@@ -1043,6 +1063,16 @@ end;
 procedure TD3PlayerWeapons.AddProjectilesFired(const ACount: Integer);
 begin
   Inc(FProjectilesFired, ACount);
+end;
+
+procedure TD3PlayerWeapons.SetSoulCubeProjectile(const AProjectile: TD3Entity);
+begin
+  FSoulCubeProjectile := TD3EntityPtr.Make(FGame, AProjectile);
+end;
+
+function TD3PlayerWeapons.SoulCubeProjectile: TD3Entity;
+begin
+  Result := FSoulCubeProjectile.GetEntity(FGame);
 end;
 
 procedure TD3PlayerWeapons.ScriptState(const AName: AnsiString; const AUpdate: Boolean);

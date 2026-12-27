@@ -81,16 +81,24 @@ type
     procedure SpawnProjectile;
     function GameGravity: TIdVec3;
     function IsActorEntity(const AEntity: TD3Entity): Boolean;
-    class function VectorToMat3(const AVector: TIdVec3): TIdMat3; static;
-    class function ModelAxis(const ADir: TIdVec3): TIdMat3; static;
     function ZeroCollision: TCollisionTrace;
     procedure EventExplode;
     procedure EventTouch(const AOther: TD3Entity);
     procedure EventGetProjectileState;
     class function EventDefs(const ARegistry: TDoomScriptEventRegistry): TArray<TDoomScriptEventDef>; static;
   protected
+    /// <summary>idVec3::ToMat3: the vector as the first row, a perpendicular left and their cross product</summary>
+    class function VectorToMat3(const AVector: TIdVec3): TIdMat3; static;
+    /// <summary>The axis of the model with its z axis along the direction (the swap of idProjectile::Launch)</summary>
+    class function ModelAxis(const ADir: TIdVec3): TIdMat3; static;
+    /// <summary>The state set by a subclass without the rest of Fizzle or Explode (idSoulCubeMissile)</summary>
+    procedure SetProjectileState(const AState: TD3ProjectileState);
     /// <summary>projectileFlags.noSplashDamage: Explode does no splash damage (idBFGProjectile sets it)</summary>
     property NoSplashDamage: Boolean read FNoSplashDamage write FNoSplashDamage;
+    /// <summary>smokeFlyTime: 0 stops the fly smoke (idSoulCubeMissile::ReturnToOwner)</summary>
+    property SmokeFlyTime: Integer read FSmokeFlyTime write FSmokeFlyTime;
+    /// <summary>The smoke of the game; nil when the game emits none</summary>
+    property Smoke: ID3SmokeEmitter read FSmoke;
   public
     /// <summary>
     ///   A projectile of the game. <c>AGravity</c> may be nil (the default gravity), <c>AStats</c> too (nothing counts
@@ -313,6 +321,11 @@ begin
   SetPhysics(FBody);
 end;
 
+procedure TD3Projectile.SetProjectileState(const AState: TD3ProjectileState);
+begin
+  FState := AState;
+end;
+
 function TD3Projectile.GetOwner: TD3Entity;
 begin
   Result := FOwner.GetEntity(Game);
@@ -406,7 +419,6 @@ begin
   Result := TIdVec3.Create(0, 0, -LGravity);
 end;
 
-// idVec3::ToMat3: the vector as the first row, a perpendicular left and their cross product
 class function TD3Projectile.VectorToMat3(const AVector: TIdVec3): TIdMat3;
 var
   LDistance: Single;
@@ -423,7 +435,6 @@ begin
   Result := TIdMat3.Create(AVector, LLeft, AVector.Cross(LLeft));
 end;
 
-// the z axis of the model along the direction: axis[2] = axis[0], axis[0] = -axis[2] of the ToMat3
 class function TD3Projectile.ModelAxis(const ADir: TIdVec3): TIdMat3;
 var
   LAxis: TIdMat3;

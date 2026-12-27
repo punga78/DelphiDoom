@@ -51,7 +51,7 @@ uses
   DelphiDoom.D3Game.Shaking, DelphiDoom.D3Game.FuncSmoke, DelphiDoom.D3Game.CombatNode, DelphiDoom.D3Game.Item.Powerup,
   DelphiDoom.D3Game.AFEntity.WithAttachedHead, DelphiDoom.D3Game.ForceField, DelphiDoom.D3Game.Barrel,
   DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.Projectile,
-  DelphiDoom.D3Game.Projectile.Bfg;
+  DelphiDoom.D3Game.Projectile.Guided, DelphiDoom.D3Game.Projectile.SoulCube, DelphiDoom.D3Game.Projectile.Bfg;
 
 class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
 
@@ -161,11 +161,11 @@ begin
   RegisterIfDeclared('idBarrel', TD3Barrel.SaveClass, TD3Barrel.RestoreClass);
   RegisterIfDeclared('idExplodingBarrel', TD3ExplodingBarrel.SaveClass, TD3ExplodingBarrel.RestoreClass);
   RegisterIfDeclared('idDebris', TD3Debris.SaveClass, TD3Debris.RestoreClass);
-  // the projectiles in the air and the grenade in the hand, born after the map too; the members of the guided and
-  // soul cube projectiles are not ported, the bfg has its targets
+  // the projectiles in the air and the grenade in the hand, born after the map too; the guidance, the soul cube and
+  // the beams of the bfg
   RegisterIfDeclared('idProjectile', TD3Projectile.SaveClass, TD3Projectile.RestoreClass);
-  RegisterIfDeclared('idGuidedProjectile', nil, nil);
-  RegisterIfDeclared('idSoulCubeMissile', nil, nil);
+  RegisterIfDeclared('idGuidedProjectile', TD3GuidedProjectile.SaveClass, TD3GuidedProjectile.RestoreClass);
+  RegisterIfDeclared('idSoulCubeMissile', TD3SoulCubeMissile.SaveClass, TD3SoulCubeMissile.RestoreClass);
   RegisterIfDeclared('idBFGProjectile', TD3BFGProjectile.SaveClass, TD3BFGProjectile.RestoreClass);
 end;
 

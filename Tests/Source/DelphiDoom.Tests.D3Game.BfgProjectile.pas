@@ -46,7 +46,7 @@ type
         destructor Destroy; override;
         procedure Frames(const ACount: Integer);
         function Find(const AName: AnsiString): TD3Entity;
-        function Launch: TD3BFGProjectile;
+        function Launch(const AClassName: AnsiString = 'projectile_bfg_test'): TD3BFGProjectile;
         procedure SaveTo(const AStream: TStream);
         procedure RestoreFrom(const AStream: TStream);
         function Digest: string;
@@ -77,6 +77,16 @@ type
     [TestCase('InVolo', '30')]
     [TestCase('DopoLEsplosione', '66')]
     procedure DovrebbePassareDalSalvataggioConIBersagli(const ASaveFrames: Integer);
+    /// <summary>
+    ///   Every target has a beam on the _beam model of the render world, with beam_WidthFly, the skin and the
+    ///   diversity of its random number; in the air it goes from the projectile to the centre of the target; at the
+    ///   explosion the beams of the targets reached take beam_WidthExplode, 750 ms later they are freed
+    /// </summary>
+    [Test]
+    procedure DovrebbeDisegnareUnRaggioPerBersaglio;
+    /// <summary>A player within the radius sees the BFG vision until the beams are freed</summary>
+    [Test]
+    procedure DovrebbeAccendereLaVisioneDelGiocatoreFinoAllaFineDeiRaggi;
   end;
 
 implementation
@@ -84,8 +94,13 @@ implementation
 uses
   System.IOUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Random, DelphiDoom.Decl.Factory,
   DelphiDoom.Decl.Source.Memory, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Projectile,
-  DelphiDoom.D3Game.GameSaveGame, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
+  DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Projectile.BfgBeams,
+  DelphiDoom.D3Render.BeamModel, DelphiDoom.D3Render.EntityHandles.Intf, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
   DelphiDoom.Tests.D3Game.SyntheticData;
+
+const
+  // SHADERPARM_DIVERSITY
+  D3_SHADERPARM_DIVERSITY = 5;
 
 const
   SModels =
@@ -96,7 +111,9 @@ const
     'entityDef ai_target { "spawnclass" "idAI" "model" "test_cube" "size" "16 16 64" "health" "1000" }'#10 +
     'entityDef projectile_bfg_test { "spawnclass" "idBFGProjectile" "size" "2 2 2" "mass" "1" ' +
     '"velocity" "100 0 0" "gravity" "0" "fuse" "1" "detonate_on_fuse" "1" "damageRadius" "512" ' +
-    '"def_damageFreq" "damage_bfg_freq" "def_damage" "damage_bfg" "remove_time" "100" }'#10 +
+    '"def_damageFreq" "damage_bfg_freq" "def_damage" "damage_bfg" "remove_time" "100" ' +
+    '"beam_WidthFly" "24" "beam_WidthExplode" "128" "skin_beam" "skins/test_beam" }'#10 +
+    'entityDef projectile_bfg_wide { "inherit" "projectile_bfg_test" "damageRadius" "2048" }'#10 +
     'entityDef damage_bfg_freq { "damage" "5" }'#10 +
     'entityDef damage_bfg { "damage" "50" }'#10;
   // the player of the rig is at 100 0 20; the far one is more than 512 units away along y
@@ -189,7 +206,7 @@ begin
   Assert.IsNotNull(Result, string(AName) + ' ' + FLog.Entries.Text);
 end;
 
-function TTestD3GameBfgProjectile.TGame.Launch: TD3BFGProjectile;
+function TTestD3GameBfgProjectile.TGame.Launch(const AClassName: AnsiString): TD3BFGProjectile;
 var
   LArgs: TIdDict;
   LEntity: TD3Entity;
@@ -197,7 +214,7 @@ var
 begin
   LArgs := TIdDict.Create;
   try
-    LArgs.SetValue('classname', 'projectile_bfg_test');
+    LArgs.SetValue('classname', AClassName);
     Assert.IsTrue(FComposition.Game.SpawnEntityDef(LArgs, LEntity), 'spawn ' + FLog.Entries.Text);
   finally
     LArgs.Free;
@@ -377,6 +394,105 @@ begin
     LReference.Free;
     LSecond.Free;
     LFirst.Free;
+  end;
+end;
+
+procedure TTestD3GameBfgProjectile.DovrebbeDisegnareUnRaggioPerBersaglio;
+var
+  LGame: TGame;
+  LSeed, LIndex, LFrame: Integer;
+  LRandom: TIdRandom;
+  LProjectile: TD3BFGProjectile;
+  LBeam: TD3BfgBeam;
+  LTarget: TD3Entity;
+  LCentre, LOrigin: TIdVec3;
+  LDiversity: Single;
+  LHandles: ID3RenderEntityHandles;
+  LDefs: TArray<Integer>;
+begin
+  LGame := TGame.Create;
+  try
+    LSeed := LGame.Composition.Game.GetSaveState.RandomSeed;
+    LProjectile := LGame.Launch;
+    Assert.AreEqual(2, LProjectile.Beams.Count, 'one beam a target');
+    Assert.IsTrue(Supports(LGame.Composition.Game.RenderWorld, ID3RenderEntityHandles, LHandles));
+    SetLength(LDefs, LProjectile.Beams.Count);
+    for LIndex := 0 to LProjectile.Beams.Count - 1 do
+    begin
+      LDefs[LIndex] := LProjectile.Beams[LIndex].Handle;
+      Assert.IsTrue(LHandles.IsEntityDef(LDefs[LIndex]), 'a definition of the world');
+    end;
+    LRandom.SetSeed(LSeed);
+    for LIndex := 0 to LProjectile.Beams.Count - 1 do
+    begin
+      LBeam := LProjectile.Beams[LIndex];
+      Assert.IsTrue(LBeam.Handle >= 0, 'a definition of the render world');
+      Assert.IsNotNull(LBeam.Parms.Model, 'the model');
+      Assert.AreEqual('_BEAM', string(LBeam.Parms.Model.Name));
+      Assert.AreEqual('skins/test_beam', string(LBeam.Parms.CustomSkin));
+      Assert.AreEqual(Single(24), LBeam.Parms.ShaderParms[D3_SHADERPARM_BEAM_WIDTH], 'beam_WidthFly');
+      LDiversity := LRandom.CRandomFloat * 0.75;
+      Assert.AreEqual(LDiversity, LBeam.Parms.ShaderParms[D3_SHADERPARM_DIVERSITY], 'the diversity');
+    end;
+    // the beams are moved at the start of the think, before the physics of the projectile
+    LOrigin := LProjectile.GetPhysics.GetOrigin;
+    LGame.Frames(1);
+    for LIndex := 0 to LProjectile.Beams.Count - 1 do
+    begin
+      LBeam := LProjectile.Beams[LIndex];
+      LTarget := LBeam.Target.GetEntity(LGame.Composition.Game);
+      LCentre := (LTarget.GetPhysics.GetAbsBoundsMin + LTarget.GetPhysics.GetAbsBoundsMax) * 0.5;
+      Assert.AreEqual(LCentre.X, LBeam.Parms.ShaderParms[D3_SHADERPARM_BEAM_END_X], 'the end x');
+      Assert.AreEqual(LCentre.Y, LBeam.Parms.ShaderParms[D3_SHADERPARM_BEAM_END_Y], 'the end y');
+      Assert.AreEqual(LCentre.Z, LBeam.Parms.ShaderParms[D3_SHADERPARM_BEAM_END_Z], 'the end z');
+      Assert.IsTrue(LBeam.Parms.Origin = LOrigin, 'from the projectile');
+      Assert.AreEqual(Single(1), LBeam.Parms.ShaderParms[0], 'visible');
+    end;
+    LFrame := 0;
+    while (LProjectile.State = TD3ProjectileState.Launched) and (LFrame < FUSE_FRAMES) do
+    begin
+      LGame.Frames(1);
+      Inc(LFrame);
+    end;
+    Assert.IsTrue(LProjectile.State = TD3ProjectileState.Exploded, 'exploded');
+    for LIndex := 0 to LProjectile.Beams.Count - 1 do
+      Assert.AreEqual(Single(128), LProjectile.Beams[LIndex].Parms.ShaderParms[D3_SHADERPARM_BEAM_WIDTH],
+        'beam_WidthExplode');
+    Assert.IsTrue(LProjectile.Beams.SecondHandle < 0, 'no second model');
+    // the explosion of the fuse (no entity hit) frees the beams at once (<removeBeams> at 0 ms), the projectile goes
+    // 100 ms later
+    LGame.Frames(50);
+    for LIndex := 0 to High(LDefs) do
+      Assert.IsFalse(LHandles.IsEntityDef(LDefs[LIndex]), 'freed');
+  finally
+    LGame.Free;
+  end;
+end;
+
+procedure TTestD3GameBfgProjectile.DovrebbeAccendereLaVisioneDelGiocatoreFinoAllaFineDeiRaggi;
+var
+  LGame: TGame;
+  LProjectile: TD3BFGProjectile;
+  LPlayer: TD3Player;
+  LFrame: Integer;
+begin
+  LGame := TGame.Create;
+  try
+    LPlayer := LGame.Composition.Game.GetLocalPlayer as TD3Player;
+    Assert.IsFalse(LPlayer.View.BfgVision);
+    LProjectile := LGame.Launch('projectile_bfg_wide');
+    Assert.IsTrue(HasTarget(LProjectile, LPlayer), 'the player within the radius');
+    Assert.IsTrue(LPlayer.View.BfgVision, 'the vision at the launch');
+    LFrame := 0;
+    while (LProjectile.State = TD3ProjectileState.Launched) and (LFrame < FUSE_FRAMES) do
+    begin
+      LGame.Frames(1);
+      Inc(LFrame);
+    end;
+    LGame.Frames(50);
+    Assert.IsFalse(LPlayer.View.BfgVision, 'no vision once the beams are freed');
+  finally
+    LGame.Free;
   end;
 end;
 

@@ -373,6 +373,15 @@ tempo e assi della vista): `TD3ParticleRenderModel` -> `TD3ParticleSnapshotModel
 `Tests\Data\D3Render\particle`, e mars_city1 a richiesta). Dettagli, numeri e cosa non c'e': `CLAUDE.md`, sezione
 "Particelle".
 
+## Il modello `_BEAM` (2026-12-27)
+
+`FindProcModel('_beam')` (in ogni maiuscola) da' il modello dei raggi del gestore del C++ (`idRenderModelBeam`):
+`TD3BeamRenderModel` (continuo, per la vista) -> `TD3BeamSnapshotModel` (una superficie con `_default`, che la skin
+dell'entita' rimappa) -> `TD3BeamTriSurface` (il quadrato rivolto all'occhio, dall'origine al punto finale dei parametri
+8-10, largo il parametro 11). I limiti di un'entita' vengono dai suoi parametri (`ID3EntityBoundsRenderModel`). Lo usano
+i raggi del BFG di `IdTech4\D3Game`. Unit GPL v3 (`BeamModel`, `BeamSnapshot`, `BeamTriSurface`), contratto GPL v2.
+Dettagli: `CLAUDE.md`, sezione "Il modello `_BEAM`".
+
 ## Licenza
 
 Le unit derivate da `RenderWorld*.cpp`, `tr_main.cpp`, `tr_light.cpp`, `tr_lightrun.cpp`, `Interaction.cpp`,
