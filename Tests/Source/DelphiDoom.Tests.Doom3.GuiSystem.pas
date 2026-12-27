@@ -50,7 +50,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.TexturedTriSurface,
   DelphiDoom.D3Game.EntityRenderModels.Intf, DelphiDoom.Doom3.GuiSystem;
 
@@ -123,7 +123,7 @@ end;
 function WallView: TD3RenderView;
 begin
   Result := Default(TD3RenderView);
-  Result.ViewAxis := TGeoMat3.Identity;
+  Result.ViewAxis := TIdMat3.Identity;
   Result.FovX := 90;
   Result.FovY := 90;
   Result.ZNear := 3;

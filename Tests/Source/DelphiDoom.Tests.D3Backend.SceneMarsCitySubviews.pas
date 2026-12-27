@@ -60,7 +60,7 @@ uses
   DelphiDoom.Wad.Fs.Disk,
   DelphiDoom.Wad.Fs.DiskWriter,
   DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.Geometry.Mat3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Decl.Material.Types,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.ScreenRect,
@@ -362,7 +362,7 @@ begin
       LView := Default(TD3RenderView);
       LView.ViewOrigin := LEye;
       LView.InitialViewAreaOrigin := LEye;
-      LView.ViewAxis := TGeoMat3.Make(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
+      LView.ViewAxis := TIdMat3.Create(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
       LView.FovX := 90;
       LView.FovY := 90;
       LView.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);

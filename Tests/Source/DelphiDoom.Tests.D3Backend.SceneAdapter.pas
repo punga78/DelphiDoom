@@ -108,7 +108,7 @@ implementation
 uses
   System.SysUtils,
   DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.Geometry.Mat3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Geometry.Plane,
   DelphiDoom.IdLib.Math.Vec2,
   DelphiDoom.D3Render.ScreenRect,
@@ -152,16 +152,16 @@ begin
   FDefs := TTestD3BackendRenderDefs.Create;
   FDefsReference := FDefs;
   LEntity := Default(TD3RenderEntityParms);
-  LEntity.Axis := TGeoMat3.Identity;
+  LEntity.Axis := TIdMat3.Identity;
   LEntity.Origin := TIdVec3.Create(10, 20, 30);
   FDefs.SetEntity(ENTITY_A, LEntity);
   // turned by 90 degrees around z
-  LEntity.Axis := TGeoMat3.Make(0, 1, 0, -1, 0, 0, 0, 0, 1);
+  LEntity.Axis := TIdMat3.Create(0, 1, 0, -1, 0, 0, 0, 0, 1);
   LEntity.Origin := TIdVec3.Create(-4, 0, 2);
   FDefs.SetEntity(ENTITY_B, LEntity);
   LLight := Default(TD3RenderLightParms);
   LLight.PointLight := True;
-  LLight.Axis := TGeoMat3.Identity;
+  LLight.Axis := TIdMat3.Identity;
   LLight.Origin := TIdVec3.Create(64, 0, 0);
   LLight.LightCenter := TIdVec3.Create(0, 0, 8);
   LLight.LightRadius := TIdVec3.Create(100, 200, 300);
@@ -194,7 +194,7 @@ function TTestD3BackendSceneAdapter.RenderView: TD3RenderView;
 begin
   Result := Default(TD3RenderView);
   Result.ViewOrigin := TIdVec3.Create(-100, 0, 0);
-  Result.ViewAxis := TGeoMat3.Identity;
+  Result.ViewAxis := TIdMat3.Identity;
   Result.FovX := 90;
   Result.FovY := 74;
   Result.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);
@@ -274,7 +274,7 @@ begin
   Assert.AreEqual(1, LView.DrawSurfs[1].Space);
   LSetup := TD3ViewSetup.Create(RenderView);
   try
-    LModel := TD3Transform.AxisToModelMatrix(TGeoMat3.Make(0, 1, 0, -1, 0, 0, 0, 0, 1), TIdVec3.Create(-4, 0, 2));
+    LModel := TD3Transform.AxisToModelMatrix(TIdMat3.Create(0, 1, 0, -1, 0, 0, 0, 0, 1), TIdVec3.Create(-4, 0, 2));
     AreEqualMatrices(LModel, LView.Spaces[1].ModelMatrix, 'model');
     AreEqualMatrices(TD3MatrixProduct.Multiply(LModel, LSetup.ModelViewMatrix), LView.Spaces[1].ModelViewMatrix,
       'modelview');

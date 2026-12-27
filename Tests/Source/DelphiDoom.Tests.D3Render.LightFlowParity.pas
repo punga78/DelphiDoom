@@ -51,7 +51,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
+  System.SysUtils, System.IOUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Render.Settings.Intf,
@@ -94,7 +94,7 @@ end;
 function NewLight: TFlowLight;
 begin
   Result := Default(TFlowLight);
-  Result.Parms.Axis := TGeoMat3.Identity;
+  Result.Parms.Axis := TIdMat3.Identity;
   Result.Casts := True;
 end;
 
@@ -112,7 +112,7 @@ begin
   else if LKey = 'casts' then
     ALight.Casts := AParts[1] <> '0'
   else if LKey = 'axis' then
-    ALight.Parms.Axis := TGeoMat3.Make(Num(AParts[1]), Num(AParts[2]), Num(AParts[3]), Num(AParts[4]),
+    ALight.Parms.Axis := TIdMat3.Create(Num(AParts[1]), Num(AParts[2]), Num(AParts[3]), Num(AParts[4]),
       Num(AParts[5]), Num(AParts[6]), Num(AParts[7]), Num(AParts[8]), Num(AParts[9]))
   else if LKey = 'origin' then
     ALight.Parms.Origin := Vec(AParts, 1)
@@ -298,7 +298,7 @@ begin
   Assert.IsTrue(Supports(LWorld, ID3RenderSettings, LSettings));
   Assert.IsTrue(LSettings.UseLightPortalFlow);
   LParms := Default(TD3RenderLightParms);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   LParms.PointLight := True;
   LParms.Origin := TIdVec3.Create(64, 64, 48);
   LParms.LightRadius := TIdVec3.Create(400, 400, 400);

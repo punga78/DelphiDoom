@@ -66,7 +66,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types;
+  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Render.Types;
 
 const
   SNilRunner = 'ARunner';
@@ -110,7 +110,7 @@ begin
   FSmoke.Init;
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := FModel;
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   for LIndex := 0 to 3 do
     LParms.ShaderParms[LIndex] := 1;
   // we certainly don't want particle shadows

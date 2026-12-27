@@ -18,7 +18,7 @@ unit DelphiDoom.Collision.Manager;
 interface
 
 uses
-  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
+  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Logging.Intf, DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf,
   DelphiDoom.Collision.Model, DelphiDoom.Collision.CheckCounter, DelphiDoom.Collision.Translator,
@@ -124,30 +124,30 @@ type
     ///   for an invalid handle; with <c>AStart</c> equal to <c>AEnd</c> it is a position test.
     /// </summary>
     procedure Translation(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3; ATrm: TTraceModel;
-      const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3;
-      const AModelAxis: TGeoMat3);
+      const ATrmAxis: TIdMat3; AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3;
+      const AModelAxis: TIdMat3);
     /// <summary>
     ///   Rotates the trace model about <c>ARotation</c> against the model <c>AModel</c> and reports the first
     ///   collision in <c>AResults</c>. <c>AResults</c> is cleared first and left cleared for an invalid
     ///   handle; the rotation is copied because it caches its matrix.
     /// </summary>
     procedure Rotation(var AResults: TCollisionTrace; const AStart: TIdVec3; const ARotation: TIdRotation;
-      ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: Integer;
-      const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3);
+      ATrm: TTraceModel; const ATrmAxis: TIdMat3; AContentMask: Integer; AModel: Integer;
+      const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3);
     /// <summary>
     ///   Returns the contents the trace model is stuck in at <c>AStart</c>, or 0 in free space or for an
     ///   invalid handle.
     /// </summary>
-    function Contents(const AStart: TIdVec3; ATrm: TTraceModel; const ATrmAxis: TGeoMat3;
-      AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
+    function Contents(const AStart: TIdVec3; ATrm: TTraceModel; const ATrmAxis: TIdMat3;
+      AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3): Integer;
     /// <summary>
     ///   Clears <c>AContacts</c>, then stores up to <c>AMaxContacts</c> contact points of the trace model
     ///   moving from <c>AStart</c> along <c>ADir * ADepth</c> (a translation that collects every hit instead
     ///   of the first). Returns the number of contacts, 0 for an invalid handle.
     /// </summary>
     function Contacts(AContacts: TList<TContactInfo>; AMaxContacts: Integer; const AStart, ADir: TIdVec3;
-      ADepth: Single; ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: Integer;
-      const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
+      ADepth: Single; ATrm: TTraceModel; const ATrmAxis: TIdMat3; AContentMask: Integer; AModel: Integer;
+      const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3): Integer;
   end;
 
 implementation
@@ -371,8 +371,8 @@ begin
 end;
 
 procedure TCollisionModelManager.Translation(var AResults: TCollisionTrace; const AStart,
-  AEnd: TIdVec3; ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: Integer;
-  const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3);
+  AEnd: TIdVec3; ATrm: TTraceModel; const ATrmAxis: TIdMat3; AContentMask: Integer; AModel: Integer;
+  const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3);
 var
   LModel: TCollisionModel;
 begin
@@ -385,8 +385,8 @@ begin
 end;
 
 procedure TCollisionModelManager.Rotation(var AResults: TCollisionTrace; const AStart: TIdVec3;
-  const ARotation: TIdRotation; ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer;
-  AModel: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3);
+  const ARotation: TIdRotation; ATrm: TTraceModel; const ATrmAxis: TIdMat3; AContentMask: Integer;
+  AModel: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3);
 var
   LModel: TCollisionModel;
   LRotation: TIdRotation;
@@ -401,8 +401,8 @@ begin
     AModelAxis);
 end;
 
-function TCollisionModelManager.Contents(const AStart: TIdVec3; ATrm: TTraceModel; const ATrmAxis: TGeoMat3;
-  AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
+function TCollisionModelManager.Contents(const AStart: TIdVec3; ATrm: TTraceModel; const ATrmAxis: TIdMat3;
+  AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3): Integer;
 var
   LModel: TCollisionModel;
   LResults: TCollisionTrace;
@@ -417,8 +417,8 @@ begin
 end;
 
 function TCollisionModelManager.Contacts(AContacts: TList<TContactInfo>; AMaxContacts: Integer;
-  const AStart, ADir: TIdVec3; ADepth: Single; ATrm: TTraceModel; const ATrmAxis: TGeoMat3;
-  AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
+  const AStart, ADir: TIdVec3; ADepth: Single; ATrm: TTraceModel; const ATrmAxis: TIdMat3;
+  AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3): Integer;
 var
   LModel: TCollisionModel;
   LResults: TCollisionTrace;

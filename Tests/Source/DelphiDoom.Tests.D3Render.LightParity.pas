@@ -45,7 +45,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.Math,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding,
   DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.FogMaterial.Intf,
   DelphiDoom.D3Render.LightDef, DelphiDoom.D3Render.AreaTree, DelphiDoom.D3Render.ViewSetup,
@@ -131,7 +131,7 @@ var
   LIndex: Integer;
 begin
   Result := Default(TScenario);
-  Result.Light.Axis := TGeoMat3.Identity;
+  Result.Light.Axis := TIdMat3.Identity;
   Result.FogAlpha := 1;
   LLines := TStringList.Create;
   try
@@ -148,7 +148,7 @@ begin
       else if LParts[0] = 'fogalpha' then
         Result.FogAlpha := Num(LParts[1])
       else if LParts[0] = 'axis' then
-        Result.Light.Axis := TGeoMat3.Make(Num(LParts[1]), Num(LParts[2]), Num(LParts[3]), Num(LParts[4]),
+        Result.Light.Axis := TIdMat3.Create(Num(LParts[1]), Num(LParts[2]), Num(LParts[3]), Num(LParts[4]),
           Num(LParts[5]), Num(LParts[6]), Num(LParts[7]), Num(LParts[8]), Num(LParts[9]))
       else if LParts[0] = 'origin' then
         Result.Light.Origin := Vec(LParts, 1)
@@ -222,7 +222,7 @@ begin
   LYaw := AView[3] * Single(Pi / 180);
   LSin := Sin(LYaw);
   LCos := Cos(LYaw);
-  Result.ViewAxis := TGeoMat3.Make(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
+  Result.ViewAxis := TIdMat3.Create(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
   Result.FovX := 90;
   Result.FovY := 73.739795;
   Result.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);

@@ -18,7 +18,7 @@ unit DelphiDoom.Collision.TranslationRunner;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Geometry.TraceModel, DelphiDoom.Logging.Intf, DelphiDoom.Collision.Types,
   DelphiDoom.Collision.CheckCounter, DelphiDoom.Collision.Model, DelphiDoom.Collision.Tracer,
   DelphiDoom.Collision.ContentsRunner;
@@ -42,8 +42,8 @@ type
     ///   when getContacts is set). ATrm = nil traces a point
     /// </summary>
     procedure Translate(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3; ATrm: TTraceModel;
-      const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: TCollisionModel;
-      const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3; AContacts: TList<TContactInfo> = nil;
+      const ATrmAxis: TIdMat3; AContentMask: Integer; AModel: TCollisionModel;
+      const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3; AContacts: TList<TContactInfo> = nil;
       AMaxContacts: Integer = 0);
   end;
 
@@ -68,8 +68,8 @@ begin
 end;
 
 procedure TCollisionTranslationRunner.Translate(var AResults: TCollisionTrace; const AStart,
-  AEnd: TIdVec3; ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer;
-  AModel: TCollisionModel; const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3;
+  AEnd: TIdVec3; ATrm: TTraceModel; const ATrmAxis: TIdMat3; AContentMask: Integer;
+  AModel: TCollisionModel; const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3;
   AContacts: TList<TContactInfo>; AMaxContacts: Integer);
 var
   LTw: TCmTraceWork;
@@ -80,8 +80,8 @@ var
   LModelRotated: Boolean;
   LTrmRotated: Boolean;
   LDir: TIdVec3;
-  LInvModelAxis: TGeoMat3;
-  LTmpAxis: TGeoMat3;
+  LInvModelAxis: TIdMat3;
+  LTmpAxis: TIdMat3;
   LContact: TContactInfo;
 begin
   AResults := Default(TCollisionTrace);
@@ -161,7 +161,7 @@ begin
       // store results
       AResults := LTw.Trace;
       AResults.EndPos := AStart + (AEnd - AStart) * AResults.Fraction;
-      AResults.EndAxis := TGeoMat3.Identity;
+      AResults.EndAxis := TIdMat3.Identity;
 
       if AResults.Fraction < 1 then
       begin

@@ -108,9 +108,9 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
+  System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Sphere,
-  DelphiDoom.Geometry.Box;
+  DelphiDoom.Geometry.Box, DelphiDoom.Tests.Geometry.Rotations;
 
 const
   CTolerance = 1e-4;
@@ -118,12 +118,12 @@ const
 /// <summary>Box with centre (1, 2, 3) and half sizes (1, 2, 3), axes aligned</summary>
 function SampleBox: TGeoBox;
 begin
-  Result := TGeoBox.Make(TIdVec3.Create(1, 2, 3), TIdVec3.Create(1, 2, 3), TGeoMat3.Identity);
+  Result := TGeoBox.Make(TIdVec3.Create(1, 2, 3), TIdVec3.Create(1, 2, 3), TIdMat3.Identity);
 end;
 
 function UnitBox: TGeoBox;
 begin
-  Result := TGeoBox.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(1, 1, 1), TGeoMat3.Identity);
+  Result := TGeoBox.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(1, 1, 1), TIdMat3.Identity);
 end;
 
 procedure TTestGeometryBox.DovrebbeAvereLeStesseDimensioniDelCpp;
@@ -158,7 +158,7 @@ var
   LBox: TGeoBox;
 begin
   LBox := TGeoBox.Make(TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(2, 2, 2)),
-    TIdVec3.Create(10, 0, 0), TGeoMat3.RotationAboutZ(90));
+    TIdVec3.Create(10, 0, 0), TGeometryTestRotations.AboutZ(90));
   Assert.AreEqual<Single>(1, LBox.Extents.X);
   // il centro (1, 1, 1) ruotato di 90 gradi intorno a Z diventa (-1, 1, 1), poi si somma l'origine
   Assert.AreEqual(9, LBox.Center.X, CTolerance);
@@ -266,7 +266,7 @@ var
   LIndex: Integer;
 begin
   LBox := UnitBox;
-  LOther := TGeoBox.Make(TIdVec3.Create(5, 3, -2), TIdVec3.Create(1, 2, 1), TGeoMat3.RotationAboutZ(30));
+  LOther := TGeoBox.Make(TIdVec3.Create(5, 3, -2), TIdVec3.Create(1, 2, 1), TGeometryTestRotations.AboutZ(30));
   LBox.AddBox(LOther);
   LOther.ToPoints(LPoints);
   for LIndex := 0 to 7 do
@@ -320,19 +320,19 @@ procedure TTestGeometryBox.RotateDovrebbeRuotareCentroEAssi;
 var
   LRotated: TGeoBox;
 begin
-  LRotated := TGeoBox.Make(TIdVec3.Create(2, 0, 0), TIdVec3.Create(1, 1, 1), TGeoMat3.Identity).Rotate(
-    TGeoMat3.RotationAboutZ(90));
+  LRotated := TGeoBox.Make(TIdVec3.Create(2, 0, 0), TIdVec3.Create(1, 1, 1), TIdMat3.Identity).Rotate(
+    TGeometryTestRotations.AboutZ(90));
   Assert.AreEqual(0, LRotated.Center.X, CTolerance);
   Assert.AreEqual(2, LRotated.Center.Y, CTolerance);
-  Assert.IsTrue(LRotated.Axis.Compare(TGeoMat3.RotationAboutZ(90), CTolerance));
+  Assert.IsTrue(LRotated.Axis.Compare(TGeometryTestRotations.AboutZ(90), CTolerance));
 end;
 
 procedure TTestGeometryBox.RotateSelfDovrebbeDareLoStessoRisultatoDiRotate;
 var
   LBox: TGeoBox;
-  LMatrix: TGeoMat3;
+  LMatrix: TIdMat3;
 begin
-  LMatrix := TGeoMat3.RotationAboutZ(25);
+  LMatrix := TGeometryTestRotations.AboutZ(25);
   LBox := SampleBox;
   LBox.RotateSelf(LMatrix);
   Assert.IsTrue(LBox.Compare(SampleBox.Rotate(LMatrix), CTolerance));
@@ -366,7 +366,7 @@ var
   LBox: TGeoBox;
 begin
   // lungo 4 su X, 1 su Y, ruotato di 90 gradi: diventa lungo su Y
-  LBox := TGeoBox.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(4, 1, 1), TGeoMat3.RotationAboutZ(90));
+  LBox := TGeoBox.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(4, 1, 1), TGeometryTestRotations.AboutZ(90));
   Assert.IsTrue(LBox.ContainsPoint(TIdVec3.Create(0, 3, 0)));
   Assert.IsFalse(LBox.ContainsPoint(TIdVec3.Create(3, 0, 0)));
 end;
@@ -375,7 +375,7 @@ procedure TTestGeometryBox.IntersectsBoxDovrebbeIncludereIlContatto;
 var
   LTouching: TGeoBox;
 begin
-  LTouching := TGeoBox.Make(TIdVec3.Create(2, 0, 0), TIdVec3.Create(1, 1, 1), TGeoMat3.Identity);
+  LTouching := TGeoBox.Make(TIdVec3.Create(2, 0, 0), TIdVec3.Create(1, 1, 1), TIdMat3.Identity);
   Assert.IsTrue(UnitBox.IntersectsBox(LTouching));
 end;
 
@@ -383,7 +383,7 @@ procedure TTestGeometryBox.IntersectsBoxDovrebbeDareFalsoSeDisgiunti;
 var
   LFar: TGeoBox;
 begin
-  LFar := TGeoBox.Make(TIdVec3.Create(2.5, 0, 0), TIdVec3.Create(1, 1, 1), TGeoMat3.Identity);
+  LFar := TGeoBox.Make(TIdVec3.Create(2.5, 0, 0), TIdVec3.Create(1, 1, 1), TIdMat3.Identity);
   Assert.IsFalse(UnitBox.IntersectsBox(LFar));
 end;
 
@@ -392,7 +392,7 @@ var
   LDiamond: TGeoBox;
 begin
   // un quadrato ruotato di 45 gradi ha la punta a sqrt(2) = 1,414 dal centro
-  LDiamond := TGeoBox.Make(TIdVec3.Create(2.3, 0, 0), TIdVec3.Create(1, 1, 1), TGeoMat3.RotationAboutZ(45));
+  LDiamond := TGeoBox.Make(TIdVec3.Create(2.3, 0, 0), TIdVec3.Create(1, 1, 1), TGeometryTestRotations.AboutZ(45));
   Assert.IsTrue(UnitBox.IntersectsBox(LDiamond));
   LDiamond.Center.X := 2.5;
   Assert.IsFalse(UnitBox.IntersectsBox(LDiamond));
@@ -488,7 +488,7 @@ procedure TTestGeometryBox.AxisProjectionSuTreAssiDovrebbeDareIBounds;
 var
   LBounds: TGeoBounds;
 begin
-  SampleBox.AxisProjection(TGeoMat3.Identity, LBounds);
+  SampleBox.AxisProjection(TIdMat3.Identity, LBounds);
   Assert.AreEqual(0, LBounds.Mins.X, CTolerance);
   Assert.AreEqual(2, LBounds.Maxs.X, CTolerance);
   Assert.AreEqual(0, LBounds.Mins.Z, CTolerance);

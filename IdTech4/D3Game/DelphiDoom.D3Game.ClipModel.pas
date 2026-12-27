@@ -27,7 +27,7 @@ unit DelphiDoom.D3Game.ClipModel;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.TraceModel, DelphiDoom.Geometry.TraceModel.Mass,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf;
 
@@ -70,7 +70,7 @@ type
     FId: Integer;
     FOwner: TObject;
     FOrigin: TIdVec3;
-    FAxis: TGeoMat3;
+    FAxis: TIdMat3;
     FBounds: TGeoBounds;
     FAbsBounds: TGeoBounds;
     FMaterial: TCollisionMaterial;
@@ -116,11 +116,11 @@ type
     procedure Link(const ARoot: TD3ClipSector); overload;
     /// <summary>idClipModel::Link( clp, ent, newId, newOrigin, newAxis, renderModelHandle ) without the last one</summary>
     procedure Link(const ARoot: TD3ClipSector; const AEntity: TObject; const AId: Integer; const AOrigin: TIdVec3;
-      const AAxis: TGeoMat3); overload;
+      const AAxis: TIdMat3); overload;
     /// <summary>idClipModel::Unlink: out of every sector it is linked into</summary>
     procedure Unlink;
     /// <summary>idClipModel::SetPosition: unlinks the clip model</summary>
-    procedure SetPosition(const AOrigin: TIdVec3; const AAxis: TGeoMat3);
+    procedure SetPosition(const AOrigin: TIdVec3; const AAxis: TIdMat3);
     /// <summary>idClipModel::Translate: unlinks the clip model and moves its origin</summary>
     procedure Translate(const ATranslation: TIdVec3);
     /// <summary>idClipModel::Enable: the queries see the clip model</summary>
@@ -151,7 +151,7 @@ type
     /// <summary>The position it was linked or put at</summary>
     property Origin: TIdVec3 read FOrigin;
     /// <summary>The orientation it was linked or put at</summary>
-    property Axis: TGeoMat3 read FAxis;
+    property Axis: TIdMat3 read FAxis;
     /// <summary>The bounds of the shape, relative to the origin</summary>
     property Bounds: TGeoBounds read FBounds;
     /// <summary>The bounds in the world, computed by <c>Link</c></summary>
@@ -232,7 +232,7 @@ begin
   FId := 0;
   FOwner := nil;
   FOrigin := TIdVec3.Create(0, 0, 0);
-  FAxis := TGeoMat3.Identity;
+  FAxis := TIdMat3.Identity;
   FBounds.Zero;
   FAbsBounds.Zero;
   FMaterial := nil;
@@ -378,7 +378,7 @@ begin
 end;
 
 procedure TD3ClipModel.Link(const ARoot: TD3ClipSector; const AEntity: TObject; const AId: Integer;
-  const AOrigin: TIdVec3; const AAxis: TGeoMat3);
+  const AOrigin: TIdVec3; const AAxis: TIdMat3);
 begin
   FEntity := AEntity;
   FId := AId;
@@ -387,7 +387,7 @@ begin
   Link(ARoot);
 end;
 
-procedure TD3ClipModel.SetPosition(const AOrigin: TIdVec3; const AAxis: TGeoMat3);
+procedure TD3ClipModel.SetPosition(const AOrigin: TIdVec3; const AAxis: TIdMat3);
 begin
   if Assigned(FLinks) then
     Unlink; // unlink from old position

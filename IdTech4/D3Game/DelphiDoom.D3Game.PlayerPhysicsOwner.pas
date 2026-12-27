@@ -63,7 +63,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert,
+  System.SysUtils, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Physics.Impact.Intf;
 
 const
@@ -109,7 +109,7 @@ begin
   LGround := EntityByNumber(ATrace.C.EntityNum);
   if not Assigned(LGround) then
     Exit;
-  LPoint := TD3ClipConvert.ToId(ATrace.C.Point);
+  LPoint := ATrace.C.Point;
   LImpact := LGround.GetImpactInfo(ATrace.C.Id, LPoint);
   if LImpact.InvMass <> 0.0 then
     LGround.ApplyImpulse(ATrace.C.Id, LPoint, AVelocity / (LImpact.InvMass * D3_IMPULSE_DIVISOR));

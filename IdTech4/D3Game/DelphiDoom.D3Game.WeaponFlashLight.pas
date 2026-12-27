@@ -113,7 +113,7 @@ implementation
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Collision.Types,
-  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.D3Game.Types;
 
 const
   // SEC2MS and MS2SEC
@@ -161,14 +161,14 @@ begin
   FMuzzleFlash.ShaderParms[D3_SHADERPARM_GREEN] := LColor.Y;
   FMuzzleFlash.ShaderParms[D3_SHADERPARM_BLUE] := LColor.Z;
   FMuzzleFlash.ShaderParms[D3_SHADERPARM_TIMESCALE] := 1.0;
-  FMuzzleFlash.LightRadius := TD3ClipConvert.ToGeo(TIdVec3.Create(LRadius, LRadius, LRadius));
+  FMuzzleFlash.LightRadius := TIdVec3.Create(LRadius, LRadius, LRadius);
   if not FMuzzleFlash.PointLight then
   begin
     LTarget := AWeaponDef.GetVector('flashTarget');
-    FMuzzleFlash.Target := TD3ClipConvert.ToGeo(LTarget);
-    FMuzzleFlash.Up := TD3ClipConvert.ToGeo(AWeaponDef.GetVector('flashUp'));
-    FMuzzleFlash.Right := TD3ClipConvert.ToGeo(AWeaponDef.GetVector('flashRight'));
-    FMuzzleFlash.EndPoint := TD3ClipConvert.ToGeo(LTarget);
+    FMuzzleFlash.Target := LTarget;
+    FMuzzleFlash.Up := AWeaponDef.GetVector('flashUp');
+    FMuzzleFlash.Right := AWeaponDef.GetVector('flashRight');
+    FMuzzleFlash.EndPoint := LTarget;
   end;
 
   // the world muzzle flash is the same, just positioned differently
@@ -207,8 +207,8 @@ procedure TD3WeaponFlashLight.SaveTo(const ASave: ID3SaveGame);
   var
     LParm: Integer;
   begin
-    ASave.WriteVec3(TD3ClipConvert.ToId(AParms.Origin));
-    ASave.WriteMat3(TD3ClipConvert.ToId(AParms.Axis));
+    ASave.WriteVec3(AParms.Origin);
+    ASave.WriteMat3(AParms.Axis);
     for LParm := Low(AParms.ShaderParms) to High(AParms.ShaderParms) do
       ASave.WriteFloat(AParms.ShaderParms[LParm]);
   end;
@@ -227,8 +227,8 @@ procedure TD3WeaponFlashLight.RestoreFrom(const ARestore: ID3RestoreGame; const 
   var
     LParm: Integer;
   begin
-    AParms.Origin := TD3ClipConvert.ToGeo(ARestore.ReadVec3);
-    AParms.Axis := TD3ClipConvert.ToGeo(ARestore.ReadMat3);
+    AParms.Origin := ARestore.ReadVec3;
+    AParms.Axis := ARestore.ReadMat3;
     for LParm := Low(AParms.ShaderParms) to High(AParms.ShaderParms) do
       AParms.ShaderParms[LParm] := ARestore.ReadFloat;
   end;
@@ -258,18 +258,18 @@ var
 begin
   // the flash has an explicit joint for locating it
   LOrigin := APlacement.ViewOrigin;
-  FMuzzleFlash.Axis := TD3ClipConvert.ToGeo(APlacement.ViewAxis);
+  FMuzzleFlash.Axis := APlacement.ViewAxis;
 
   // if the desired point is inside or very close to a wall, back it up until it is clear
   LStart := LOrigin - APlacement.PlayerViewAxis.Rows[0] * FLASH_BACK;
   LEnd := LOrigin + APlacement.PlayerViewAxis.Rows[0] * FLASH_AHEAD;
   LTrace := FShotWorld.Translation(LStart, LEnd, nil, TIdMat3.Identity, MASK_SHOT_RENDERMODEL, APlacement.Owner);
   // be at least 8 units away from a solid
-  FMuzzleFlash.Origin := TD3ClipConvert.ToGeo(LTrace.EndPos - APlacement.PlayerViewAxis.Rows[0] * FLASH_AHEAD);
+  FMuzzleFlash.Origin := LTrace.EndPos - APlacement.PlayerViewAxis.Rows[0] * FLASH_AHEAD;
 
   // put the world muzzle flash on the end of the joint, no matter what
-  FWorldMuzzleFlash.Origin := TD3ClipConvert.ToGeo(APlacement.WorldOrigin);
-  FWorldMuzzleFlash.Axis := TD3ClipConvert.ToGeo(APlacement.WorldAxis);
+  FWorldMuzzleFlash.Origin := APlacement.WorldOrigin;
+  FWorldMuzzleFlash.Axis := APlacement.WorldAxis;
 end;
 
 procedure TD3WeaponFlashLight.MuzzleFlashLight(const ADefs: ID3RenderDefs; const AHasViewJoint, ALightOn: Boolean;
@@ -368,15 +368,15 @@ var
   LEnd: TIdVec3;
   LSeconds: Single;
 begin
-  LOrigin := TD3ClipConvert.ToId(FMuzzleFlash.Origin);
-  LAxis := TD3ClipConvert.ToId(FMuzzleFlash.Axis);
-  LEnd := LOrigin + LAxis * TD3ClipConvert.ToId(FMuzzleFlash.Target);
+  LOrigin := FMuzzleFlash.Origin;
+  LAxis := FMuzzleFlash.Axis;
+  LEnd := LOrigin + LAxis * FMuzzleFlash.Target;
   if AIndex <> 0 then
   begin
     // jitter the trace to try to catch cases where a trace down the center doesn't hit the monster
     LSeconds := ATime * MS_TO_SEC;
-    LEnd := LEnd + LAxis * TD3ClipConvert.ToId(FMuzzleFlash.Right) * TIdMath.Sin16(LSeconds * JITTER_RIGHT);
-    LEnd := LEnd + LAxis * TD3ClipConvert.ToId(FMuzzleFlash.Up) * TIdMath.Sin16(LSeconds * JITTER_UP);
+    LEnd := LEnd + LAxis * FMuzzleFlash.Right * TIdMath.Sin16(LSeconds * JITTER_RIGHT);
+    LEnd := LEnd + LAxis * FMuzzleFlash.Up * TIdMath.Sin16(LSeconds * JITTER_UP);
   end;
   Result := FShotWorld.Translation(LOrigin, LEnd, nil, TIdMat3.Identity, MASK_FLASHLIGHT, AOwner);
 end;

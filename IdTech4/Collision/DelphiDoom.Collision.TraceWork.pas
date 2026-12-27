@@ -21,7 +21,7 @@ interface
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Pluecker, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types,
   DelphiDoom.Collision.Model;
 
 type
@@ -133,7 +133,7 @@ type
     /// <summary>rotation axis in model space</summary>
     Axis: TIdVec3;
     /// <summary>rotates the axis of rotation to the z-axis</summary>
-    Matrix: TGeoMat3;
+    Matrix: TIdMat3;
     /// <summary>angle for rotational collision, in degrees</summary>
     Angle: Single;
     /// <summary>max tangent of half the positive angle, used instead of the fraction</summary>

@@ -55,7 +55,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.EntityDef,
   DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.PreciseCull;
 
@@ -63,7 +63,7 @@ type
   // orientation_t
   TOrientation = record
     Origin: TIdVec3;
-    Axis: TGeoMat3;
+    Axis: TIdMat3;
   end;
 
 // R_MirrorPoint

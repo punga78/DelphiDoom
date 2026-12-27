@@ -62,7 +62,7 @@ implementation
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec2,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.DynamicModel.Intf,
   DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.TexturedTriSurface, DelphiDoom.D3Render.SurfaceModel,
   DelphiDoom.D3Render.GuiTrace;
@@ -324,7 +324,7 @@ var
 begin
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := ScreenModel(AMaterial);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   LParms.Origin := AOrigin;
   Result := (FDefs as ID3RenderDefs).AddEntityDef(LParms);
 end;
@@ -403,7 +403,7 @@ begin
   LDefs := FDefs as ID3RenderDefs;
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := TCachedModel.Create(ScreenModel(SScreen));
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   Assert.IsFalse(TraceAt(LDefs.AddEntityDef(LParms), 0).IsHit);
   LParms.Model := ScreenModel(SScreen);
   LParms.HasCallback := True;

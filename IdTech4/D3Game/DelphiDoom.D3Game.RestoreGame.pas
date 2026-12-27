@@ -24,7 +24,7 @@ interface
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec2,
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.MathCore.Float.Vec5,
-  DelphiDoom.MathCore.Float.Vec6, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.MathCore.Float.Vec6, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.SaveGame.Intf;
 
@@ -55,7 +55,7 @@ type
     procedure FreeObjects;
     procedure CheckTraceModel(const ATarget: TTraceModel);
     function ReadGeoVec3: TIdVec3;
-    function ReadGeoMat3: TGeoMat3;
+    function ReadGeoMat3: TIdMat3;
   public
     /// <summary>
     ///   A restore from a stream; the classes make and restore the objects, the shared state (may be nil) is read by
@@ -331,7 +331,7 @@ begin
     Result.Rows[LRow] := ReadVec3;
 end;
 
-function TD3RestoreGame.ReadGeoMat3: TGeoMat3;
+function TD3RestoreGame.ReadGeoMat3: TIdMat3;
 var
   LRow: Integer;
 begin

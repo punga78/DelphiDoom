@@ -232,7 +232,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.Scanner.IdCNumbers;
 
 const
   SUnknownCommand = 'ERROR unknown command %s';
@@ -564,15 +564,15 @@ var
 begin
   Result := Default(TCollisionTrace);
   Result.Fraction := 1.0;
-  Result.EndPos := TD3ClipConvert.ToGeo(AStart + AMove);
-  Result.EndAxis := TD3ClipConvert.ToGeo(TIdMat3.Identity);
+  Result.EndPos := AStart + AMove;
+  Result.EndAxis := TIdMat3.Identity;
   if FTraces.Count > 0 then
   begin
     LQueued := FTraces[0];
     FTraces.Delete(0);
     Result := LQueued.Trace;
     if not LQueued.Rotation then
-      Result.EndPos := TD3ClipConvert.ToGeo(AStart + AMove * Result.Fraction);
+      Result.EndPos := AStart + AMove * Result.Fraction;
   end;
 end;
 
@@ -605,7 +605,7 @@ end;
 procedure TD3PushScenarioRunner.WriteResult(const AMass: Single; const ATrace: TCollisionTrace);
 begin
   FOut.Add('RESULT' + Bits(AMass) + Bits(ATrace.Fraction) + GeoBits(ATrace.EndPos) +
-    MatrixBits(TD3ClipConvert.ToId(ATrace.EndAxis)) + GeoBits(ATrace.C.Normal) + Bits(ATrace.C.Dist) +
+    MatrixBits(ATrace.EndAxis) + GeoBits(ATrace.C.Normal) + Bits(ATrace.C.Dist) +
     GeoBits(ATrace.C.Point) + ' ' + IntToStr(ATrace.C.EntityNum) + ' ' + IntToStr(ATrace.C.Id));
 end;
 
@@ -676,7 +676,7 @@ begin
   else if LCommand = 'delta' then
     Fake(AWords[1]).DeltaViewAngles := TIdAngles.Create(Value(AWords[2]), Value(AWords[3]), Value(AWords[4]))
   else if LCommand = 'pbounds' then
-    FModel.Bounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(Vector(AWords, 1)), TD3ClipConvert.ToGeo(Vector(AWords, 4)))
+    FModel.Bounds := TGeoBounds.Make(Vector(AWords, 1), Vector(AWords, 4))
   else if LCommand = 'penabled' then
     FModel.Enabled := StrToInt(AWords[1]) <> 0
   else if LCommand = 'pid' then
@@ -693,12 +693,12 @@ begin
     LQueued.Rotation := False;
     LQueued.Trace := Default(TCollisionTrace);
     LQueued.Trace.Fraction := Value(AWords[1]);
-    LQueued.Trace.C.Normal := TD3ClipConvert.ToGeo(Vector(AWords, 2));
+    LQueued.Trace.C.Normal := Vector(AWords, 2);
     LQueued.Trace.C.Dist := Value(AWords[5]);
-    LQueued.Trace.C.Point := TD3ClipConvert.ToGeo(Vector(AWords, 6));
+    LQueued.Trace.C.Point := Vector(AWords, 6);
     LQueued.Trace.C.EntityNum := StrToInt(AWords[9]);
     LQueued.Trace.C.Id := StrToInt(AWords[10]);
-    LQueued.Trace.EndAxis := TD3ClipConvert.ToGeo(TIdMat3.Identity);
+    LQueued.Trace.EndAxis := TIdMat3.Identity;
     FTraces.Add(LQueued);
   end
   else if LCommand = 'rtrace' then
@@ -706,11 +706,11 @@ begin
     LQueued.Rotation := True;
     LQueued.Trace := Default(TCollisionTrace);
     LQueued.Trace.Fraction := Value(AWords[1]);
-    LQueued.Trace.EndPos := TD3ClipConvert.ToGeo(Vector(AWords, 2));
-    LQueued.Trace.EndAxis := TD3ClipConvert.ToGeo(Matrix(AWords, 5));
-    LQueued.Trace.C.Normal := TD3ClipConvert.ToGeo(Vector(AWords, 14));
+    LQueued.Trace.EndPos := Vector(AWords, 2);
+    LQueued.Trace.EndAxis := Matrix(AWords, 5);
+    LQueued.Trace.C.Normal := Vector(AWords, 14);
     LQueued.Trace.C.Dist := Value(AWords[17]);
-    LQueued.Trace.C.Point := TD3ClipConvert.ToGeo(Vector(AWords, 18));
+    LQueued.Trace.C.Point := Vector(AWords, 18);
     LQueued.Trace.C.EntityNum := StrToInt(AWords[21]);
     LQueued.Trace.C.Id := StrToInt(AWords[22]);
     FTraces.Add(LQueued);

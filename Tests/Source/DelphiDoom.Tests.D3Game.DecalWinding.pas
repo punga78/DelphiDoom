@@ -38,7 +38,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Decal.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Game.DecalWinding;
 
 const
@@ -108,7 +108,7 @@ begin
   // hit along +x at (100, 64, 32) on an entity at (100, 0, 0): the axes are (0, 0, 1) and (0, 1, 0), scaled by
   // 1 / 20, and the planes put the hit point at s = t = 0.5
   LAxes := TD3DecalWinding.OverlayAxes(TIdVec3.Create(100, 64, 32), TIdVec3.Create(1, 0, 0), 20, HALF_PI,
-    TIdVec3.Create(100, 0, 0), TGeoMat3.Identity);
+    TIdVec3.Create(100, 0, 0), TIdMat3.Identity);
   Assert.AreEqual(0, LAxes[0].A, TOLERANCE);
   Assert.AreEqual(0, LAxes[0].B, TOLERANCE);
   Assert.AreEqual(0.05, LAxes[0].C, TOLERANCE);

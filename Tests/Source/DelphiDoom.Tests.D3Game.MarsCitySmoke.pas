@@ -48,7 +48,7 @@ implementation
 
 uses
   System.SysUtils, System.IOUtils, DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk, DelphiDoom.Wad.Fs.DiskWriter,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Render.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.ModelSurfaces.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Projectile,
   DelphiDoom.D3Game.SmokeParticles, DelphiDoom.D3Game.SmokeRunner, DelphiDoom.D3Game.SmokeRenderModel,
   DelphiDoom.Doom3.Types,
@@ -168,7 +168,7 @@ begin
   // a view at the time of the game, looking along x: the particles of the smoke
   LView := Default(TD3RenderView);
   LView.Time := FEngine.Game.Game.GetTime;
-  LView.ViewAxis := TGeoMat3.Identity;
+  LView.ViewAxis := TIdMat3.Identity;
   LParms := Default(TD3RenderEntityParms);
   Assert.IsTrue(Supports(FEngine.Game.SmokeRunner.Model.InstantiateForView(LParms, LView), ID3RenderModelSurfaces,
     LSurfaces), 'the snapshot of the smoke');

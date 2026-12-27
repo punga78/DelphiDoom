@@ -162,9 +162,8 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Rotation,
-  DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.Geometry.TraceModel.Mass, DelphiDoom.Decl.ArticulatedFigure.Intf, DelphiDoom.Decl.Types,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types,
+  DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.Geometry.TraceModel.Mass, DelphiDoom.Decl.ArticulatedFigure.Intf, DelphiDoom.Decl.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.AF.JointResolver, DelphiDoom.D3Game.AF.Constraint, DelphiDoom.D3Game.AF.Constraint.BallAndSocket,
   DelphiDoom.D3Game.AF.Constraint.Universal, DelphiDoom.D3Game.AF.Constraint.Hinge,
   DelphiDoom.D3Game.AF.Constraint.Fixed, DelphiDoom.Collision.Types;
@@ -302,8 +301,8 @@ var
 begin
   LOrigin := ASource.Origin.Vec;
   LAxis := TIdRotationConversions.AnglesToMat(ASource.Angles);
-  LBounds.Mins := TD3ClipConvert.ToGeo(ASource.V1.Vec);
-  LBounds.Maxs := TD3ClipConvert.ToGeo(ASource.V2.Vec);
+  LBounds.Mins := ASource.V1.Vec;
+  LBounds.Maxs := ASource.V2.Vec;
 
   LTraceModel := TTraceModel.Create;
   try
@@ -339,8 +338,8 @@ begin
       FailEntity(SBodyError, ['unknown trace model of body ' + string(ASource.Name)]);
     end;
     LProperties := TTraceModelMass.Compute(LTraceModel, 1.0);
-    LCenter := TD3ClipConvert.ToId(LProperties.CenterOfMass);
-    LTraceModel.Translate(TD3ClipConvert.ToGeo(-LCenter));
+    LCenter := LProperties.CenterOfMass;
+    LTraceModel.Translate(-LCenter);
     LOrigin := LOrigin + LCenter * LAxis;
     LClipModel := TD3ClipModel.Create(FClip.Manager, LTraceModel);
   finally
@@ -746,12 +745,12 @@ begin
   for LIndex := 0 to FPhysics.GetNumBodies - 1 do
   begin
     LBody := FPhysics.GetBody(LIndex);
-    LOrigin := TD3ClipConvert.ToGeo(LBody.WorldOrigin);
-    if FClip.Translation(LTrace, LOrigin, LOrigin, LBody.ClipModel, TD3ClipConvert.ToGeo(LBody.WorldAxis),
+    LOrigin := LBody.WorldOrigin;
+    if FClip.Translation(LTrace, LOrigin, LOrigin, LBody.ClipModel, LBody.WorldAxis,
       LBody.ClipMask, FSelf) then
     begin
-      LNormal := TD3ClipConvert.ToId(LTrace.C.Normal);
-      LDepth := Abs(TD3ClipConvert.ToId(LTrace.C.Point) * LNormal - LTrace.C.Dist);
+      LNormal := LTrace.C.Normal;
+      LDepth := Abs(LTrace.C.Point * LNormal - LTrace.C.Dist);
       LBody.WorldOrigin := LBody.WorldOrigin + LNormal * (LDepth + 8.0);
       // the original tells it with gameLocal.DWarning, which prints only in developer mode
       Result := True;
@@ -805,7 +804,7 @@ begin
     LBody := FPhysics.GetBody(LMod.BodyId);
     LOrigin := (LBody.WorldOrigin - LEntityOrigin) * LEntityAxis.Transpose;
     LAxis := LBody.WorldAxis * LEntityAxis.Transpose;
-    LBounds.FromTransformedBounds(LBody.ClipModel.Bounds, TD3ClipConvert.ToGeo(LOrigin), TD3ClipConvert.ToGeo(LAxis));
+    LBounds.FromTransformedBounds(LBody.ClipModel.Bounds, LOrigin, LAxis);
     Result.AddBounds(LBounds);
   end;
 end;

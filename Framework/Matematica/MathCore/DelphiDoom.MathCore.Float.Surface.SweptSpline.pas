@@ -64,8 +64,7 @@ implementation
 uses
   System.SysUtils, DelphiDoom.Geometry.DrawVert, DelphiDoom.Geometry.Types,
   DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Curve.NURBS,
-  DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec4, DelphiDoom.MathCore.Float.Curve.Types,
-  DelphiDoom.MathCore.Float.GeometryAdapter;
+  DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec4, DelphiDoom.MathCore.Float.Curve.Types;
 
 const
   SSubdivisions = 'A swept spline surface needs at least two subdivisions per spline';
@@ -190,9 +189,9 @@ begin
     LT := LTotalTime * LI / LSweptSplineDiv;
     LSplinePos := FSweptSpline.GetCurrentValue(LT);
     LSplineD1 := FSweptSpline.GetCurrentFirstDerivative(LT);
-    FVerts[LBaseOffset + LI].Xyz := TIdGeometryAdapter.ToGeo(LSplinePos.ToVec3);
+    FVerts[LBaseOffset + LI].Xyz := LSplinePos.ToVec3;
     FVerts[LBaseOffset + LI].St.X := LSplinePos.W;
-    FVerts[LBaseOffset + LI].Tangents[0] := TIdGeometryAdapter.ToGeo(LSplineD1.ToVec3);
+    FVerts[LBaseOffset + LI].Tangents[0] := LSplineD1.ToVec3;
   end;
   // sweep the spline
   LTotalTime := FSpline.GetTime(FSpline.GetNumValues - 1) - FSpline.GetTime(0) +
@@ -213,17 +212,17 @@ begin
     begin
       // the last row is the base row itself: it is read before it is written
       LBase := FVerts[LBaseOffset + LJ];
-      LPosition := LSplinePos.ToVec3 + TIdGeometryAdapter.ToId(LBase.Xyz) * LSplineMat;
-      LTangent0 := TIdGeometryAdapter.ToId(LBase.Tangents[0]) * LSplineMat;
+      LPosition := LSplinePos.ToVec3 + LBase.Xyz * LSplineMat;
+      LTangent0 := LBase.Tangents[0] * LSplineMat;
       LTangent1 := LSplineD1.ToVec3;
       LNormal := LTangent1.Cross(LTangent0);
       LNormal.Normalize;
-      FVerts[LOffset + LJ].Xyz := TIdGeometryAdapter.ToGeo(LPosition);
+      FVerts[LOffset + LJ].Xyz := LPosition;
       FVerts[LOffset + LJ].St.X := LBase.St.X;
       FVerts[LOffset + LJ].St.Y := LSplinePos.W;
-      FVerts[LOffset + LJ].Tangents[0] := TIdGeometryAdapter.ToGeo(LTangent0);
-      FVerts[LOffset + LJ].Tangents[1] := TIdGeometryAdapter.ToGeo(LTangent1);
-      FVerts[LOffset + LJ].Normal := TIdGeometryAdapter.ToGeo(LNormal);
+      FVerts[LOffset + LJ].Tangents[0] := LTangent0;
+      FVerts[LOffset + LJ].Tangents[1] := LTangent1;
+      FVerts[LOffset + LJ].Normal := LNormal;
       FVerts[LOffset + LJ].Color[0] := 0;
       FVerts[LOffset + LJ].Color[1] := 0;
       FVerts[LOffset + LJ].Color[2] := 0;

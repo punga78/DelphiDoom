@@ -124,7 +124,7 @@ implementation
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.MathCore.Float.Curve.Arithmetic.Scalar, DelphiDoom.Geometry.Bounds, DelphiDoom.DoomScript.Types,
-  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Light, DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.StaticEntity, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.PlayerInfluence, DelphiDoom.D3Sound.Intf;
 
@@ -403,13 +403,13 @@ begin
     // idGameLocal::EntitiesWithinRadius: the spawned entities whose bounds meet the box of the radius
     LRadius := SpawnArgs.GetFloat('radius');
     LOrigin := GetPhysics.GetOrigin;
-    LBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(LOrigin - TIdVec3.Create(LRadius, LRadius, LRadius)),
-      TD3ClipConvert.ToGeo(LOrigin + TIdVec3.Create(LRadius, LRadius, LRadius)));
+    LBounds := TGeoBounds.Make(LOrigin - TIdVec3.Create(LRadius, LRadius, LRadius),
+      LOrigin + TIdVec3.Create(LRadius, LRadius, LRadius));
     LEntity := Game.GetSpawnedEntities.Next;
     while Assigned(LEntity) do
     begin
-      LEntityBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(LEntity.GetPhysics.GetAbsBoundsMin),
-        TD3ClipConvert.ToGeo(LEntity.GetPhysics.GetAbsBoundsMax));
+      LEntityBounds := TGeoBounds.Make(LEntity.GetPhysics.GetAbsBoundsMin,
+        LEntity.GetPhysics.GetAbsBoundsMax);
       if LEntityBounds.IntersectsBounds(LBounds) then
         GatherFrom(LEntity, LLights, LSounds);
       LEntity := LEntity.SpawnNode.Next;

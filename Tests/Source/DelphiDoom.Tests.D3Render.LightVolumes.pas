@@ -39,7 +39,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Material.Intf,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.FogMaterial.Intf, DelphiDoom.D3Render.FixedMaterial,
   DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Render.Factory, DelphiDoom.D3Render.LightDef,
@@ -98,7 +98,7 @@ function ProjectedLight(const AOrigin: TIdVec3): TD3RenderLightParms;
 begin
   Result := Default(TD3RenderLightParms);
   Result.Origin := AOrigin;
-  Result.Axis := TGeoMat3.Identity;
+  Result.Axis := TIdMat3.Identity;
   Result.Target := Vec(0, 0, -110);
   Result.Right := Vec(60, 0, 0);
   Result.Up := Vec(0, 60, 0);
@@ -121,7 +121,7 @@ begin
   Result := Default(TD3RenderLightParms);
   Result.PointLight := True;
   Result.Origin := Vec(64, 64, 64);
-  Result.Axis := TGeoMat3.Identity;
+  Result.Axis := TIdMat3.Identity;
   Result.LightRadius := Vec(100, 100, 100);
   Result.Shader := SFogMaterial;
 end;

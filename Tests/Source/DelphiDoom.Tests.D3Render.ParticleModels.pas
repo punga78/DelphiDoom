@@ -65,7 +65,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Models.Static.Types, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Types,
   DelphiDoom.Decl.Source.Memory, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Particle.Types, DelphiDoom.Decl.Particle.Intf,
   DelphiDoom.Decl.Particle.Generator, DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Render.Scenes.Intf,
@@ -106,7 +106,7 @@ function EntityParms(const AModel: ID3RenderModel): TD3RenderEntityParms;
 begin
   Result := Default(TD3RenderEntityParms);
   Result.Model := AModel;
-  Result.Axis := TGeoMat3.Identity;
+  Result.Axis := TIdMat3.Identity;
   // in front of the eye, over the floor of area 0
   Result.Origin := TIdVec3.Create(160, 64, 32);
 end;

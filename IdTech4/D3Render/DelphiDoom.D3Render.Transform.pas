@@ -21,7 +21,7 @@ unit DelphiDoom.D3Render.Transform;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.Types;
 
 type
@@ -32,7 +32,7 @@ type
   TD3Transform = class sealed
   public
     /// <summary>R_AxisToModelMatrix</summary>
-    class function AxisToModelMatrix(const AAxis: TGeoMat3; const AOrigin: TIdVec3): TD3Matrix4; static;
+    class function AxisToModelMatrix(const AAxis: TIdMat3; const AOrigin: TIdVec3): TD3Matrix4; static;
     /// <summary>R_LocalPointToGlobal (no skew, no scale)</summary>
     class function LocalPointToGlobal(const AMatrix: TD3Matrix4; const APoint: TIdVec3): TIdVec3; static;
     /// <summary>R_GlobalPointToLocal: a point of the world in the space of the model (no skew, no scale)</summary>
@@ -61,7 +61,7 @@ implementation
 
 { TD3Transform }
 
-class function TD3Transform.AxisToModelMatrix(const AAxis: TGeoMat3; const AOrigin: TIdVec3): TD3Matrix4;
+class function TD3Transform.AxisToModelMatrix(const AAxis: TIdMat3; const AOrigin: TIdVec3): TD3Matrix4;
 begin
   Result[0] := AAxis.Rows[0].X;
   Result[4] := AAxis.Rows[1].X;

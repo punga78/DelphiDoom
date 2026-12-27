@@ -14,7 +14,7 @@ interface
 
 uses
   System.Classes, System.Generics.Collections,
-  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.DrawVert;
 
 type
@@ -32,7 +32,7 @@ type
     function Flag: Boolean;
     function Vec3: TIdVec3;
     function Vec2: TIdVec2;
-    function Mat3: TGeoMat3;
+    function Mat3: TIdMat3;
     function Plane: TGeoPlane;
     /// <summary>Position, texture, normal, two tangents and the colour as one number</summary>
     function DrawVert: TGeoDrawVert;
@@ -52,7 +52,7 @@ type
     procedure Flag(AValue: Boolean);
     procedure Vec3(const AValue: TIdVec3);
     procedure Vec2(const AValue: TIdVec2);
-    procedure Mat3(const AValue: TGeoMat3);
+    procedure Mat3(const AValue: TIdMat3);
     procedure Plane(const AValue: TGeoPlane);
     procedure DrawVert(const AValue: TGeoDrawVert);
     procedure DrawVertShort(const AValue: TGeoDrawVert);
@@ -145,7 +145,7 @@ begin
   Result.Y := Float;
 end;
 
-function TGeoGoldenReader.Mat3: TGeoMat3;
+function TGeoGoldenReader.Mat3: TIdMat3;
 begin
   Result.Rows[0] := Vec3;
   Result.Rows[1] := Vec3;
@@ -221,7 +221,7 @@ begin
   Float(AValue.Y);
 end;
 
-procedure TGeoGoldenWriter.Mat3(const AValue: TGeoMat3);
+procedure TGeoGoldenWriter.Mat3(const AValue: TIdMat3);
 var
   LRow: Integer;
 begin

@@ -67,8 +67,8 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.FloatMath, DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Geometry.Pluecker;
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.Geometry.Pluecker, DelphiDoom.Tests.Geometry.Rotations;
 
 const
   EPS = 1e-5;
@@ -79,7 +79,7 @@ procedure TTestGeometryMath.TestRecordSizesMatchTheCppLayout;
 begin
   // idVec3 12, idMat3 36, idPlane 16, idBounds 24, idPluecker 24 bytes
   Assert.AreEqual(12, SizeOf(TIdVec3));
-  Assert.AreEqual(36, SizeOf(TGeoMat3));
+  Assert.AreEqual(36, SizeOf(TIdMat3));
   Assert.AreEqual(16, SizeOf(TGeoPlane));
   Assert.AreEqual(24, SizeOf(TGeoBounds));
   Assert.AreEqual(24, SizeOf(TGeoPluecker));
@@ -195,18 +195,18 @@ end;
 
 procedure TTestGeometryMath.TestMatrixTimesVector;
 var
-  LM: TGeoMat3;
+  LM: TIdMat3;
   LV: TIdVec3;
 begin
   // a quarter turn about Z in the idlib convention (v * M): X goes to Y
-  LM := TGeoMat3.RotationAboutZ(90);
+  LM := TGeometryTestRotations.AboutZ(90);
   LV := TIdVec3.Create(1, 0, 0) * LM;
   Assert.AreEqual(0.0, LV.X, 1e-6);
   Assert.AreEqual(1.0, LV.Y, 1e-6);
   LV := TIdVec3.Create(0, 1, 0) * LM;
   Assert.AreEqual(-1.0, LV.X, 1e-6);
   // v * (A * B) = (v * A) * B
-  LM := TGeoMat3.RotationAboutZ(30) * TGeoMat3.RotationAboutZ(60);
+  LM := TGeometryTestRotations.AboutZ(30) * TGeometryTestRotations.AboutZ(60);
   LV := TIdVec3.Create(1, 0, 0) * LM;
   Assert.AreEqual(0.0, LV.X, 1e-6);
   Assert.AreEqual(1.0, LV.Y, 1e-6);
@@ -214,16 +214,16 @@ end;
 
 procedure TTestGeometryMath.TestIdentityIsNotRotated;
 begin
-  Assert.IsFalse(TGeoMat3.Identity.IsRotated);
-  Assert.IsTrue(TGeoMat3.RotationAboutZ(1).IsRotated);
+  Assert.IsFalse(TIdMat3.Identity.IsRotated);
+  Assert.IsTrue(TGeometryTestRotations.AboutZ(1).IsRotated);
 end;
 
 procedure TTestGeometryMath.TestTransposeOfRotationIsInverse;
 var
-  LM: TGeoMat3;
+  LM: TIdMat3;
   LV: TIdVec3;
 begin
-  LM := TGeoMat3.RotationAboutZ(37);
+  LM := TGeometryTestRotations.AboutZ(37);
   LV := TIdVec3.Create(3, -2, 5) * LM * LM.Transpose;
   Assert.AreEqual(3.0, LV.X, 1e-5);
   Assert.AreEqual(-2.0, LV.Y, 1e-5);

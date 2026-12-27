@@ -97,7 +97,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.Geometry.Bounds, DelphiDoom.MathCore.Float.Conversions,
-  DelphiDoom.MathCore.Float.BoundsRotation, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.MathCore.Float.BoundsRotation, DelphiDoom.D3Game.Types;
 
 const
   // not pushed
@@ -115,8 +115,8 @@ const
 procedure ClearTrace(var ATrace: TCollisionTrace; const AEndPos: TIdVec3; const AEndAxis: TIdMat3);
 begin
   ATrace.Fraction := 1.0;
-  ATrace.EndPos := TD3ClipConvert.ToGeo(AEndPos);
-  ATrace.EndAxis := TD3ClipConvert.ToGeo(AEndAxis);
+  ATrace.EndPos := AEndPos;
+  ATrace.EndAxis := AEndAxis;
   ATrace.C := Default(TContactInfo);
 end;
 
@@ -227,18 +227,18 @@ begin
     if LTrace.Fraction >= 1.0 then
     begin
       // set bbox in final axial position
-      LBody.SetOrigin(TD3ClipConvert.ToId(LTrace.EndPos));
+      LBody.SetOrigin(LTrace.EndPos);
       LBody.SetAxis(TIdMat3.Identity);
       Exit(True);
     end
     // if partial rotation was possible
     else if LTrace.Fraction > 0.0 then
     begin
-      LBody.SetOrigin(TD3ClipConvert.ToId(LTrace.EndPos));
-      LBody.SetAxis(TD3ClipConvert.ToId(LTrace.EndAxis));
+      LBody.SetOrigin(LTrace.EndPos);
+      LBody.SetAxis(LTrace.EndAxis);
     end;
     // next rotate around collision point
-    ARotationPoint := TD3ClipConvert.ToId(LTrace.C.Point);
+    ARotationPoint := LTrace.C.Point;
   end;
   Result := False;
 end;
@@ -316,7 +316,7 @@ begin
     if AResults.Fraction >= 1.0 then
       Exit(PUSH_NO);
     // get point to rotate bbox around back to axial
-    LRotationPoint := TD3ClipConvert.ToId(AResults.C.Point);
+    LRotationPoint := AResults.C.Point;
     // angle along which the entity will be pushed
     LCheckAngle := ARotation.Angle * (1.0 - AResults.Fraction);
     // rotate the entity colliding with all other entities except the pusher itself
@@ -462,8 +462,8 @@ procedure TD3Push.Blocked(var AResults: TCollisionTrace; const APushResults: TCo
 begin
   AResults := APushResults;
   AResults.Fraction := 0.0;
-  AResults.EndAxis := TD3ClipConvert.ToGeo(AModel.GetAxis);
-  AResults.EndPos := TD3ClipConvert.ToGeo(AModel.GetOrigin);
+  AResults.EndAxis := AModel.GetAxis;
+  AResults.EndPos := AModel.GetOrigin;
   AResults.C.EntityNum := FWorld.GetEntityNumber(ACheck);
   AResults.C.Id := 0;
 end;
@@ -497,8 +497,8 @@ begin
   LBounds := LModel.GetBounds;
   if LBounds.Mins.X >= LBounds.Maxs.X then
     Exit;
-  LPushBounds.FromBoundsTranslation(LBounds, TD3ClipConvert.ToGeo(LModel.GetOrigin),
-    TD3ClipConvert.ToGeo(LModel.GetAxis), TD3ClipConvert.ToGeo(ATranslation));
+  LPushBounds.FromBoundsTranslation(LBounds, LModel.GetOrigin,
+    LModel.GetAxis, ATranslation);
 
   LWasEnabled := LModel.IsEnabled;
   // make sure we don't get the pushing clip model in the list
@@ -523,8 +523,8 @@ begin
         LModel.Enable;
       Exit;
     end;
-    LClipMove := TD3ClipConvert.ToId(AResults.EndPos) - LModel.GetOrigin;
-    LClipOrigin := TD3ClipConvert.ToId(AResults.EndPos);
+    LClipMove := AResults.EndPos - LModel.GetOrigin;
+    LClipOrigin := AResults.EndPos;
   end
   else
   begin
@@ -625,8 +625,8 @@ begin
   if LBounds.Mins.X >= LBounds.Maxs.X then
     Exit;
   LRotation := ARotation;
-  LPushBounds := TIdBoundsRotation.FromBoundsRotation(LBounds, TD3ClipConvert.ToGeo(LModel.GetOrigin),
-    TD3ClipConvert.ToGeo(LModel.GetAxis), LRotation);
+  LPushBounds := TIdBoundsRotation.FromBoundsRotation(LBounds, LModel.GetOrigin,
+    LModel.GetAxis, LRotation);
 
   LWasEnabled := LModel.IsEnabled;
   // make sure we don't get the pushing clip model in the list
@@ -651,7 +651,7 @@ begin
       Exit;
     end;
     LClipRotation := LRotation * AResults.Fraction;
-    LClipAxis := TD3ClipConvert.ToId(AResults.EndAxis);
+    LClipAxis := AResults.EndAxis;
   end
   else
   begin

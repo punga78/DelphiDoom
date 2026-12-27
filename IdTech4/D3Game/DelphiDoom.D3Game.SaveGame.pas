@@ -24,7 +24,7 @@ interface
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec2,
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.MathCore.Float.Vec5,
-  DelphiDoom.MathCore.Float.Vec6, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.MathCore.Float.Vec6, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Host.Input.Types,
   DelphiDoom.D3Game.SaveGame.Intf;
 
@@ -46,7 +46,7 @@ type
     FDebugPrint: TD3SaveDebugPrint;
     FObjects: TList<TObject>;
     procedure WriteGeoVec3(const AValue: TIdVec3);
-    procedure WriteGeoMat3(const AValue: TGeoMat3);
+    procedure WriteGeoMat3(const AValue: TIdMat3);
   public
     /// <summary>
     ///   A save on a stream; the classes say the name of an object and save it, the shared state (may be nil: nothing
@@ -257,7 +257,7 @@ begin
     WriteVec3(AValue.Rows[LRow]);
 end;
 
-procedure TD3SaveGame.WriteGeoMat3(const AValue: TGeoMat3);
+procedure TD3SaveGame.WriteGeoMat3(const AValue: TIdMat3);
 var
   LRow: Integer;
 begin

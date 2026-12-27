@@ -80,7 +80,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec2,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Types,
   DelphiDoom.Geometry.DrawVert, DelphiDoom.Geometry.Surface, DelphiDoom.Tests.Geometry.Golden;
 
 type
@@ -326,7 +326,7 @@ end;
 procedure TTestGeometrySurface.TranslateERotateDovrebberoMuovereIVertici;
 var
   LSurface: TGeoSurface;
-  LRotation: TGeoMat3;
+  LRotation: TIdMat3;
 begin
   LSurface := MakeQuad;
   try
@@ -334,7 +334,7 @@ begin
     Assert.AreEqual<Single>(3, LSurface[1].Xyz.X);
     Assert.AreEqual<Single>(4, LSurface[2].Xyz.Y);
     Assert.AreEqual<Single>(3, LSurface[0].Xyz.Z);
-    LRotation := TGeoMat3.Identity;
+    LRotation := TIdMat3.Identity;
     LRotation.Rows[0] := TIdVec3.Create(0, 1, 0);
     LRotation.Rows[1] := TIdVec3.Create(-1, 0, 0);
     LSurface.RotateSelf(LRotation);

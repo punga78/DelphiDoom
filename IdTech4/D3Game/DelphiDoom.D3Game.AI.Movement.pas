@@ -164,8 +164,7 @@ type
 implementation
 
 uses
-  DelphiDoom.MapFile.Aas.Types,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.IdLib.Math.Math;
+  DelphiDoom.MapFile.Aas.Types, DelphiDoom.IdLib.Math.Math;
 
 const
   SSaveMoveValue = 'idMoveState::Restore: bad value %d';
@@ -346,7 +345,7 @@ begin
   LAreaFlags := AREA_REACHABLE_WALK;
   if FState.MoveType = TD3MoveType.Fly then
     LAreaFlags := LAreaFlags or AREA_REACHABLE_FLY;
-  Result := FAas.PointReachableAreaNum(TD3ClipConvert.ToGeo(APosition), LBounds, LAreaFlags);
+  Result := FAas.PointReachableAreaNum(APosition, LBounds, LAreaFlags);
 end;
 
 function TD3AIMovement.PathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
@@ -357,9 +356,9 @@ begin
   APath := Default(TAasPath);
   if (not Assigned(FAas)) or (AAreaNum = 0) or (AGoalAreaNum = 0) then
     Exit(False);
-  LOrigin := TD3ClipConvert.ToGeo(AOrigin);
+  LOrigin := AOrigin;
   FAas.PushPointIntoAreaNum(AAreaNum, LOrigin);
-  LGoal := TD3ClipConvert.ToGeo(AGoalOrigin);
+  LGoal := AGoalOrigin;
   FAas.PushPointIntoAreaNum(AGoalAreaNum, LGoal);
   if FState.MoveType = TD3MoveType.Fly then
     Result := FAas.FlyPathToGoal(APath, AAreaNum, LOrigin, AGoalAreaNum, LGoal, TravelFlags)
@@ -405,9 +404,9 @@ var
   LPath: TAasPath;
 begin
   FState.ToAreaNum := PointReachableAreaNum(APosition);
-  LPoint := TD3ClipConvert.ToGeo(APosition);
+  LPoint := APosition;
   FAas.PushPointIntoAreaNum(FState.ToAreaNum, LPoint);
-  APosition := TD3ClipConvert.ToId(LPoint);
+  APosition := LPoint;
   LOrigin := FBody.GetPhysics().GetOrigin;
   Result := PathToGoal(LPath, PointReachableAreaNum(LOrigin), LOrigin, FState.ToAreaNum, APosition);
 end;
@@ -576,7 +575,7 @@ begin
   // expanded bounds: they start at zero)
   LObstacles[0] := Default(TAasObstacle);
   LObstacles[0].AbsBounds := AEntityBounds;
-  if not FAas.FindNearestGoal(LGoal, LAreaNum, TD3ClipConvert.ToGeo(LOrigin), TD3ClipConvert.ToGeo(ATargetPosition),
+  if not FAas.FindNearestGoal(LGoal, LAreaNum, LOrigin, ATargetPosition,
     TravelFlags, LObstacles, AFinder) then
   begin
     StopMove(TD3MoveStatus.DestinationUnreachable);
@@ -584,7 +583,7 @@ begin
     Exit(False);
   end;
 
-  FState.Destination := TD3ClipConvert.ToId(LGoal.Origin);
+  FState.Destination := LGoal.Origin;
   FState.ToAreaNum := LGoal.AreaNum;
   FState.GoalEntity := GoalOf(AEntity);
   FState.Command := TD3MoveCommand.ToAttackPosition;
@@ -645,7 +644,7 @@ begin
     Exit;
   if PathToGoal(LPath, PointReachableAreaNum(AOrigin), AOrigin, FState.ToAreaNum, FState.Destination) then
   begin
-    ASeekPosition := TD3ClipConvert.ToId(LPath.MoveGoal);
+    ASeekPosition := LPath.MoveGoal;
     FState.NextWanderTime := 0;
     Result := True;
   end

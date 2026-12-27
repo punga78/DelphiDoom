@@ -60,7 +60,7 @@ implementation
 
 uses
   System.SysUtils, System.IOUtils,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Sphere, DelphiDoom.Geometry.Box,
   DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.Frustum;
 
@@ -72,7 +72,7 @@ type
     function Float: Single;
     function Int: Integer;
     function Vec: TIdVec3;
-    function Mat: TGeoMat3;
+    function Mat: TIdMat3;
     function Plane: TGeoPlane;
     function Bounds: TGeoBounds;
     function Sphere: TGeoSphere;
@@ -131,7 +131,7 @@ begin
   Result.Z := Float;
 end;
 
-function TReader.Mat: TGeoMat3;
+function TReader.Mat: TIdMat3;
 begin
   Result.Rows[0] := Vec;
   Result.Rows[1] := Vec;
@@ -215,7 +215,7 @@ begin
   PutF(ALine, AValue.Z);
 end;
 
-procedure PutMat(var ALine: string; const AValue: TGeoMat3);
+procedure PutMat(var ALine: string; const AValue: TIdMat3);
 var
   LRow: Integer;
 begin
@@ -258,7 +258,7 @@ var
   LFrustum, LOther: TGeoFrustum;
   LPlane: TGeoPlane;
   LVector: TIdVec3;
-  LMat: TGeoMat3;
+  LMat: TIdMat3;
   LFloat, LEpsilon: Single;
   LPlanes: TGeoFrustumPlanes;
   LPoints: TGeoFrustumPoints;

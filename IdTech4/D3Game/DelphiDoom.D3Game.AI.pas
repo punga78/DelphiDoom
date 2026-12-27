@@ -301,10 +301,9 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.D3Game.AIAlert,
   DelphiDoom.Geometry.Bounds, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Blend.Types,
-  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.DoomScript.Types,
-  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.Aas.D3.Intf, DelphiDoom.MapFile.Aas.Settings, DelphiDoom.D3Game.AI.AvoidBody,
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.MapFile.Aas.Settings, DelphiDoom.D3Game.AI.AvoidBody,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.AF, DelphiDoom.D3Game.ShotWorld,
   DelphiDoom.D3Game.ActorShooter, DelphiDoom.D3Game.AI.SightWorld, DelphiDoom.D3Game.Actor.Eyes,
   DelphiDoom.D3Game.AI.AttackOffsets, DelphiDoom.D3Game.AI.AttackPosition, DelphiDoom.D3Game.AI.MeleeOwner,
@@ -884,7 +883,7 @@ var
   LModel: TD3ClipModel;
   LTrace: TCollisionTrace;
   LStart, LEnd: TIdVec3;
-  LAxis: TGeoMat3;
+  LAxis: TIdMat3;
 begin
   LPhysics := AEntity.GetPhysics;
   Result := LPhysics.GetOrigin;
@@ -897,11 +896,11 @@ begin
   LModel := nil;
   if LPhysics.GetNumClipModels > 0 then
     LModel := LPhysics.GetClipModel;
-  LAxis := TD3ClipConvert.ToGeo(LPhysics.GetAxis);
-  Game.GetClip.Translation(LTrace, TD3ClipConvert.ToGeo(LStart), TD3ClipConvert.ToGeo(LEnd), LModel, LAxis,
+  LAxis := LPhysics.GetAxis;
+  Game.GetClip.Translation(LTrace, LStart, LEnd, LModel, LAxis,
     CONTENTS_SOLID, AEntity);
   if LTrace.Fraction < 1.0 then
-    Result := TD3ClipConvert.ToId(LTrace.EndPos);
+    Result := LTrace.EndPos;
 end;
 
 procedure TD3AI.MoveToEntity(const AEntity: TD3Entity);
@@ -949,8 +948,8 @@ begin
     LTarget := FEnemy.LastVisibleEnemyPos
   else
     LTarget := AEntity.GetPhysics.GetOrigin;
-  LBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(AEntity.GetPhysics.GetAbsBoundsMin),
-    TD3ClipConvert.ToGeo(AEntity.GetPhysics.GetAbsBoundsMax));
+  LBounds := TGeoBounds.Make(AEntity.GetPhysics.GetAbsBoundsMin,
+    AEntity.GetPhysics.GetAbsBoundsMax);
   LMissile := FMissile;
   LEntity := AEntity;
   LSelf := Self;
@@ -1682,8 +1681,8 @@ begin
   if not (Assigned(Game) and Assigned(Game.GetClip)) then
     Exit;
   LClip := Game.GetClip;
-  LBounds.Mins := TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMin);
-  LBounds.Maxs := TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMax);
+  LBounds.Mins := GetPhysics.GetAbsBoundsMin;
+  LBounds.Maxs := GetPhysics.GetAbsBoundsMax;
   LModels := TList<TD3ClipModel>.Create;
   try
     LClip.ClipModelsTouchingBounds(LBounds, MASK_MONSTERSOLID, LModels, D3_MAX_GENTITIES);

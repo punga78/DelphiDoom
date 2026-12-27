@@ -21,7 +21,7 @@ unit DelphiDoom.D3Render.Types;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.ScreenRect;
 
 const
@@ -104,7 +104,7 @@ type
   /// </summary>
   TD3RenderView = record
     ViewOrigin: TIdVec3;
-    ViewAxis: TGeoMat3;
+    ViewAxis: TIdMat3;
     FovX: Single;
     FovY: Single;
     Viewport: TD3ScreenRect;
@@ -146,7 +146,7 @@ type
     HasCallback: Boolean;
     Bounds: TGeoBounds;
     Origin: TIdVec3;
-    Axis: TGeoMat3;
+    Axis: TIdMat3;
     ShaderParms: TD3ShaderParms;
     /// <summary>Suppress the model in the view with this id (0 = none)</summary>
     SuppressSurfaceInViewId: Integer;
@@ -200,7 +200,7 @@ type
   /// </summary>
   TD3RenderLightParms = record
     Origin: TIdVec3;
-    Axis: TGeoMat3;
+    Axis: TIdMat3;
     PointLight: Boolean;
     Parallel: Boolean;
     NoShadows: Boolean;

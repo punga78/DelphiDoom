@@ -19,7 +19,7 @@ unit DelphiDoom.Collision.Intf;
 interface
 
 uses
-  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
+  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding,
   DelphiDoom.Geometry.TraceModel, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types,
   DelphiDoom.Collision.Model;
@@ -106,8 +106,8 @@ type
     ///   AStart = AEnd it does a position test
     /// </summary>
     procedure Translation(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3; ATrm: TTraceModel;
-      const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3;
-      const AModelAxis: TGeoMat3);
+      const ATrmAxis: TIdMat3; AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3;
+      const AModelAxis: TIdMat3);
     /// <summary>
     ///   Rotates a trm (nil for a point) about the axis of ARotation (its origin, vector and
     ///   angle in degrees) and reports the first collision, if any: AResults.Fraction is the part
@@ -115,19 +115,19 @@ type
     ///   angle of 0 is a position test; 180 degrees or more is done in steps below 180
     /// </summary>
     procedure Rotation(var AResults: TCollisionTrace; const AStart: TIdVec3; const ARotation: TIdRotation;
-      ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: Integer;
-      const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3);
+      ATrm: TTraceModel; const ATrmAxis: TIdMat3; AContentMask: Integer; AModel: Integer;
+      const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3);
     /// <summary>Returns the contents the trm is stuck in or 0 if the trm is in free space</summary>
-    function Contents(const AStart: TIdVec3; ATrm: TTraceModel; const ATrmAxis: TGeoMat3;
-      AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
+    function Contents(const AStart: TIdVec3; ATrm: TTraceModel; const ATrmAxis: TIdMat3;
+      AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3): Integer;
     /// <summary>
     ///   Stores all contact points of the trm with the model along the translation ADir * ADepth;
     ///   returns the number of contacts. The rotational part of the idVec6 direction is not supported
     ///   (a FIXME in the original too)
     /// </summary>
     function Contacts(AContacts: TList<TContactInfo>; AMaxContacts: Integer; const AStart, ADir: TIdVec3;
-      ADepth: Single; ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: Integer;
-      const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
+      ADepth: Single; ATrm: TTraceModel; const ATrmAxis: TIdMat3; AContentMask: Integer; AModel: Integer;
+      const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3): Integer;
   end;
 
 implementation

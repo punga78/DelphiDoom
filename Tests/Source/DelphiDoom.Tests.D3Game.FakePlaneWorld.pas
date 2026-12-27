@@ -101,7 +101,7 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Types;
+  DelphiDoom.D3Game.Types;
 
 const
   FAKE_EPSILON: Single = 0.125;
@@ -271,7 +271,7 @@ begin
   AContact.ContactType := TContactType.ctTrmVertex;
   if APlane >= 0 then
   begin
-    AContact.Normal := TD3ClipConvert.ToGeo(ABrush.Planes[APlane].Normal);
+    AContact.Normal := ABrush.Planes[APlane].Normal;
     AContact.Dist := ABrush.Planes[APlane].Dist;
   end;
   AContact.Contents := ABrush.Contents;
@@ -312,8 +312,8 @@ begin
     LEndPos := AEnd
   else
     LEndPos := EndPos(AStart, AEnd, ATrace.Fraction);
-  ATrace.EndPos := TD3ClipConvert.ToGeo(LEndPos);
-  ATrace.EndAxis := TD3ClipConvert.ToGeo(FAxis);
+  ATrace.EndPos := LEndPos;
+  ATrace.EndAxis := FAxis;
   ATrace.C.Point := ATrace.EndPos;
 end;
 
@@ -382,7 +382,7 @@ begin
     if ClipBrush(LBrush, FOrigin, LEnd, FBounds, LFraction, LPlane) <> 1 then
       Continue;
     FillContact(LContact, LBrush, LPlane);
-    LContact.Point := TD3ClipConvert.ToGeo(EndPos(FOrigin, LEnd, LFraction));
+    LContact.Point := EndPos(FOrigin, LEnd, LFraction);
     AContacts.Add(LContact);
   end;
   Result := AContacts.Count;

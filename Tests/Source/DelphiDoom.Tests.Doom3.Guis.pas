@@ -53,7 +53,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.Decl.Intf, DelphiDoom.Decl.Factory,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Intf, DelphiDoom.Decl.Factory,
   DelphiDoom.Gui.Material.Intf, DelphiDoom.Gui.DeviceContext.Intf, DelphiDoom.Gui.Cvars, DelphiDoom.Gui.Regs.Intf,
   DelphiDoom.Gui.UserInterface, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Render.TexturedTriSurface,
@@ -104,7 +104,7 @@ end;
 function TFakeDefs.GetRenderEntity(const AHandle: Integer; out AParms: TD3RenderEntityParms): Boolean;
 begin
   AParms := Default(TD3RenderEntityParms);
-  AParms.Axis := TGeoMat3.Identity;
+  AParms.Axis := TIdMat3.Identity;
   AParms.Origin := TIdVec3.Create(0, 0, 0);
   Result := AHandle = ENTITY_HANDLE;
 end;
@@ -186,7 +186,7 @@ end;
 function WallView: TD3RenderView;
 begin
   Result := Default(TD3RenderView);
-  Result.ViewAxis := TGeoMat3.Identity;
+  Result.ViewAxis := TIdMat3.Identity;
   Result.FovX := 90;
   Result.FovY := 90;
   Result.ZNear := 3;

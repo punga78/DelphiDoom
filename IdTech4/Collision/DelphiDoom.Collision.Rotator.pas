@@ -52,7 +52,7 @@ implementation
 uses
   System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.FloatMath, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Pluecker, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Types,
-  DelphiDoom.Collision.Model, DelphiDoom.Collision.RotationMath, DelphiDoom.MathCore.Float.GeometryAdapter;
+  DelphiDoom.Collision.Model, DelphiDoom.Collision.RotationMath;
 
 { TCollisionRotator }
 
@@ -302,9 +302,9 @@ begin
     Exit;
 
   // calculate vertex end position
-  LIdPoint := TIdGeometryAdapter.ToId(AVertex.P);
+  LIdPoint := AVertex.P;
   ATraceWork.ModelVertexRotation.RotatePoint(LIdPoint);
-  LEndP := TIdGeometryAdapter.ToGeo(LIdPoint);
+  LEndP := LIdPoint;
 
   // rotate the vertex through the epsilon plane
   if not TCollisionRotationMath.RotatePointThroughEpsilonPlane(ATraceWork, AVertex.P, LEndP, LTrmPoly.Plane,

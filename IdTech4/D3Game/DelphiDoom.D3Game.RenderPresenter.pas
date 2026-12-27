@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.RenderPresenter;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local,
   DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.FramePresenter.Intf,
   DelphiDoom.D3Game.RenderPresentation.Types, DelphiDoom.D3Game.RenderPresentation.Intf,
@@ -107,7 +107,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Math, DelphiDoom.IdLib.Math.Mat3,
+  System.SysUtils, System.Math,
   DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Md5.Intf, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Light, DelphiDoom.D3Game.RenderLight, DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.Geometry.Bounds,
@@ -122,14 +122,14 @@ begin
   Result := TIdVec3.Create(AVector.X, AVector.Y, AVector.Z);
 end;
 
-function ToGeoAxis(const AMatrix: TIdMat3): TGeoMat3;
+function ToGeoAxis(const AMatrix: TIdMat3): TIdMat3;
 begin
-  Result := TGeoMat3.Make(AMatrix.Rows[0].X, AMatrix.Rows[0].Y, AMatrix.Rows[0].Z, AMatrix.Rows[1].X,
+  Result := TIdMat3.Create(AMatrix.Rows[0].X, AMatrix.Rows[0].Y, AMatrix.Rows[0].Z, AMatrix.Rows[1].X,
     AMatrix.Rows[1].Y, AMatrix.Rows[1].Z, AMatrix.Rows[2].X, AMatrix.Rows[2].Y, AMatrix.Rows[2].Z);
 end;
 
 // the rotation of a light in full form, or the single angle form (ParseSpawnArgsToRenderLight)
-function LightAxis(const AArgs: TIdDict): TGeoMat3;
+function LightAxis(const AArgs: TIdDict): TIdMat3;
 var
   LMatrix: TIdMat3;
   LYaw: Single;
@@ -137,7 +137,7 @@ begin
   if AArgs.GetMatrix('light_rotation', SIdentity, LMatrix) or AArgs.GetMatrix('rotation', SIdentity, LMatrix) then
     Exit(ToGeoAxis(LMatrix));
   LYaw := DegToRad(AArgs.GetFloat('angle', '0'));
-  Result := TGeoMat3.Make(Cos(LYaw), Sin(LYaw), 0, -Sin(LYaw), Cos(LYaw), 0, 0, 0, 1);
+  Result := TIdMat3.Create(Cos(LYaw), Sin(LYaw), 0, -Sin(LYaw), Cos(LYaw), 0, 0, 0, 1);
 end;
 
 { TD3RenderPresenter }

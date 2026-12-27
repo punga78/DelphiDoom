@@ -112,8 +112,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
-  DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Sphere, DelphiDoom.Geometry.Bounds;
+  DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
+  DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Sphere, DelphiDoom.Geometry.Bounds, DelphiDoom.Tests.Geometry.Rotations;
 
 const
   CTolerance = 1e-4;
@@ -366,7 +366,7 @@ procedure TTestGeometryBounds.RotateDiNovantaGradiDovrebbeScambiareLeDimensioni;
 var
   LRotated: TGeoBounds;
 begin
-  LRotated := UnitBox.Rotate(TGeoMat3.RotationAboutZ(90));
+  LRotated := UnitBox.Rotate(TGeometryTestRotations.AboutZ(90));
   // X e Y si scambiano: x in [-2, 2], y in [-1, 1], z invariata
   Assert.AreEqual(-2, LRotated.Mins.X, CTolerance);
   Assert.AreEqual(2, LRotated.Maxs.X, CTolerance);
@@ -378,9 +378,9 @@ end;
 procedure TTestGeometryBounds.RotateSelfDovrebbeDareLoStessoRisultatoDiRotate;
 var
   LBounds: TGeoBounds;
-  LMatrix: TGeoMat3;
+  LMatrix: TIdMat3;
 begin
-  LMatrix := TGeoMat3.RotationAboutZ(30);
+  LMatrix := TGeometryTestRotations.AboutZ(30);
   LBounds := UnitBox;
   LBounds.RotateSelf(LMatrix);
   Assert.IsTrue(LBounds.Compare(UnitBox.Rotate(LMatrix), CTolerance));
@@ -471,7 +471,7 @@ procedure TTestGeometryBounds.FromTransformedBoundsDovrebbeSpostareERuotare;
 var
   LBounds: TGeoBounds;
 begin
-  LBounds.FromTransformedBounds(UnitBox, TIdVec3.Create(10, 0, 0), TGeoMat3.RotationAboutZ(90));
+  LBounds.FromTransformedBounds(UnitBox, TIdVec3.Create(10, 0, 0), TGeometryTestRotations.AboutZ(90));
   Assert.AreEqual(8, LBounds.Mins.X, CTolerance);
   Assert.AreEqual(12, LBounds.Maxs.X, CTolerance);
   Assert.AreEqual(-1, LBounds.Mins.Y, CTolerance);
@@ -482,7 +482,7 @@ procedure TTestGeometryBounds.FromBoundsTranslationDovrebbeCoprireIlMovimento;
 var
   LBounds: TGeoBounds;
 begin
-  LBounds.FromBoundsTranslation(UnitBox, TIdVec3.Create(0, 0, 0), TGeoMat3.Identity,
+  LBounds.FromBoundsTranslation(UnitBox, TIdVec3.Create(0, 0, 0), TIdMat3.Identity,
     TIdVec3.Create(10, 0, 0));
   Assert.AreEqual(-1, LBounds.Mins.X, CTolerance);
   Assert.AreEqual(11, LBounds.Maxs.X, CTolerance);
@@ -535,7 +535,7 @@ var
   LMin: Single;
   LMax: Single;
 begin
-  UnitBox.AxisProjection(TIdVec3.Create(10, 0, 0), TGeoMat3.Identity, TIdVec3.Create(1, 0, 0), LMin, LMax);
+  UnitBox.AxisProjection(TIdVec3.Create(10, 0, 0), TIdMat3.Identity, TIdVec3.Create(1, 0, 0), LMin, LMax);
   Assert.AreEqual(9, LMin, CTolerance);
   Assert.AreEqual(11, LMax, CTolerance);
 end;

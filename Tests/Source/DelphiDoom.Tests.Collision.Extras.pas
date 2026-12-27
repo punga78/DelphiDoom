@@ -56,7 +56,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  System.SysUtils, System.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf,
@@ -99,8 +99,8 @@ begin
   // a point at (150, 0, 0) turning about the z axis through the origin: its circle of radius 150 reaches the
   // plane x = 110 + 0.25 (the clip epsilon) at acos( 110.25 / 150 ) degrees
   LRotation := TIdRotation.Create(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 1), 90);
-  LManager.Rotation(LTrace, TIdVec3.Create(150, 0, 0), LRotation, nil, TGeoMat3.Identity, -1, LModel,
-    TIdVec3.Create(0, 0, 0), TGeoMat3.Identity);
+  LManager.Rotation(LTrace, TIdVec3.Create(150, 0, 0), LRotation, nil, TIdMat3.Identity, -1, LModel,
+    TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
   LExpectedAngle := ArcCos(110.25 / 150) * 180 / Pi;
   Assert.IsTrue(LTrace.Fraction < 1, 'the point passes through the wall');
   Assert.AreEqual(LExpectedAngle / 90, Double(LTrace.Fraction), 0.002);
@@ -124,8 +124,8 @@ begin
   LModel := Handle(LManager, LCatalog, Bounds3(100, -300, -100, 110, 300, 100));
   // radius 50: the circle stays inside the wall's plane x = 100 (a point at 50 never gets to x = 100)
   LRotation := TIdRotation.Create(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 1), 300);
-  LManager.Rotation(LTrace, TIdVec3.Create(50, 0, 0), LRotation, nil, TGeoMat3.Identity, -1, LModel,
-    TIdVec3.Create(0, 0, 0), TGeoMat3.Identity);
+  LManager.Rotation(LTrace, TIdVec3.Create(50, 0, 0), LRotation, nil, TIdMat3.Identity, -1, LModel,
+    TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
   Assert.AreEqual(1.0, Double(LTrace.Fraction), 1E-6);
   // 300 degrees is turned in two steps of 150: it ends at 300 degrees
   Assert.AreEqual(50 * Cos(300 * Pi / 180), Double(LTrace.EndPos.X), 0.01);
@@ -133,8 +133,8 @@ begin
   Assert.AreEqual(-50 * Sin(300 * Pi / 180), Double(LTrace.EndPos.Y), 0.01);
   // more than 360 is turned 360 (the original does so): back at the start
   LRotation := TIdRotation.Create(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 1), 400);
-  LManager.Rotation(LTrace, TIdVec3.Create(50, 0, 0), LRotation, nil, TGeoMat3.Identity, -1, LModel,
-    TIdVec3.Create(0, 0, 0), TGeoMat3.Identity);
+  LManager.Rotation(LTrace, TIdVec3.Create(50, 0, 0), LRotation, nil, TIdMat3.Identity, -1, LModel,
+    TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
   Assert.AreEqual(1.0, Double(LTrace.Fraction), 1E-6);
   Assert.AreEqual(50.0, Double(LTrace.EndPos.X), 0.01);
   Assert.AreEqual(0.0, Double(LTrace.EndPos.Y), 0.01);
@@ -155,21 +155,21 @@ begin
   LNoRotation := TIdRotation.Create(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0), 0);
   // pure translation: the same as Translation (the point stops 0.25 before x = 100)
   Assert.IsTrue(TCollisionMotion.Motion(LManager, LTrace, TIdVec3.Create(0, 0, 0), TIdVec3.Create(200, 0, 0),
-    LNoRotation, nil, TGeoMat3.Identity, -1, LModel, TIdVec3.Create(0, 0, 0), TGeoMat3.Identity));
+    LNoRotation, nil, TIdMat3.Identity, -1, LModel, TIdVec3.Create(0, 0, 0), TIdMat3.Identity));
   Assert.AreEqual(99.75 / 200, Double(LTrace.Fraction), 1E-5);
   // no motion at all
   Assert.IsFalse(TCollisionMotion.Motion(LManager, LTrace, TIdVec3.Create(5, 0, 0), TIdVec3.Create(5, 0, 0),
-    LNoRotation, nil, TGeoMat3.Identity, -1, LModel, TIdVec3.Create(0, 0, 0), TGeoMat3.Identity));
+    LNoRotation, nil, TIdMat3.Identity, -1, LModel, TIdVec3.Create(0, 0, 0), TIdMat3.Identity));
   Assert.AreEqual(1.0, Double(LTrace.Fraction), 1E-6);
   Assert.AreEqual(5.0, Double(LTrace.EndPos.X), 1E-6);
   // pure rotation: a point at (150, 0, 0) turning about the origin hits the wall as in the rotation test
   LRotation := TIdRotation.Create(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 1), 90);
   Assert.IsTrue(TCollisionMotion.Motion(LManager, LTrace, TIdVec3.Create(150, 0, 0), TIdVec3.Create(150, 0, 0),
-    LRotation, nil, TGeoMat3.Identity, -1, LModel, TIdVec3.Create(0, 0, 0), TGeoMat3.Identity));
+    LRotation, nil, TIdMat3.Identity, -1, LModel, TIdVec3.Create(0, 0, 0), TIdMat3.Identity));
   Assert.IsTrue(LTrace.Fraction < 1);
   // a translation over a huge distance is a hit at fraction 0
   Assert.IsTrue(TCollisionMotion.Motion(LManager, LTrace, TIdVec3.Create(0, 0, 0), TIdVec3.Create(9000, 0, 0),
-    LNoRotation, nil, TGeoMat3.Identity, -1, LModel, TIdVec3.Create(0, 0, 0), TGeoMat3.Identity));
+    LNoRotation, nil, TIdMat3.Identity, -1, LModel, TIdVec3.Create(0, 0, 0), TIdMat3.Identity));
   Assert.AreEqual(0.0, Double(LTrace.Fraction), 1E-6);
 end;
 
@@ -188,12 +188,12 @@ begin
   // the translation hits the wall, the rotation of a point about itself does not move: it hits, and the
   // fraction is the larger of the two (1) as in idClip::Motion
   Assert.IsTrue(TCollisionMotion.Motion(LManager, LTrace, TIdVec3.Create(0, 0, 0), TIdVec3.Create(200, 0, 0),
-    LRotation, nil, TGeoMat3.Identity, -1, LModel, TIdVec3.Create(0, 0, 0), TGeoMat3.Identity));
+    LRotation, nil, TIdMat3.Identity, -1, LModel, TIdVec3.Create(0, 0, 0), TIdMat3.Identity));
   Assert.AreEqual(1.0, Double(LTrace.Fraction), 1E-6);
   Assert.AreEqual(99.75, Double(LTrace.EndPos.X), 1E-3);
   // free of the wall: no hit
   Assert.IsFalse(TCollisionMotion.Motion(LManager, LTrace, TIdVec3.Create(0, 0, 0), TIdVec3.Create(50, 0, 0),
-    LRotation, nil, TGeoMat3.Identity, -1, LModel, TIdVec3.Create(0, 0, 0), TGeoMat3.Identity));
+    LRotation, nil, TIdMat3.Identity, -1, LModel, TIdVec3.Create(0, 0, 0), TIdMat3.Identity));
   Assert.AreEqual(1.0, Double(LTrace.Fraction), 1E-6);
 end;
 
@@ -210,13 +210,13 @@ begin
   LModel := Handle(LManager, LCatalog, Bounds3(100, -300, -100, 110, 300, 100));
   LRotation := TIdRotation.Create(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 1), 0);
   // inside the wall: the position test finds the contents
-  LManager.Rotation(LTrace, TIdVec3.Create(105, 0, 0), LRotation, nil, TGeoMat3.Identity, -1, LModel,
-    TIdVec3.Create(0, 0, 0), TGeoMat3.Identity);
+  LManager.Rotation(LTrace, TIdVec3.Create(105, 0, 0), LRotation, nil, TIdMat3.Identity, -1, LModel,
+    TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
   Assert.AreEqual(0.0, Double(LTrace.Fraction), 1E-6);
   Assert.AreEqual(CONTENTS_SOLID, LTrace.C.Contents);
   // outside it: nothing
-  LManager.Rotation(LTrace, TIdVec3.Create(50, 0, 0), LRotation, nil, TGeoMat3.Identity, -1, LModel,
-    TIdVec3.Create(0, 0, 0), TGeoMat3.Identity);
+  LManager.Rotation(LTrace, TIdVec3.Create(50, 0, 0), LRotation, nil, TIdMat3.Identity, -1, LModel,
+    TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
   Assert.AreEqual(1.0, Double(LTrace.Fraction), 1E-6);
 end;
 

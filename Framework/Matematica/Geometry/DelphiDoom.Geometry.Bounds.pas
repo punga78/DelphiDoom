@@ -19,7 +19,7 @@ unit DelphiDoom.Geometry.Bounds;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Sphere;
 
 type
@@ -104,12 +104,12 @@ type
     /// </summary>
     function Translate(const ATranslation: TIdVec3): TGeoBounds;
     /// <summary>The tightest box around this one rotated about the origin by the matrix</summary>
-    function Rotate(const ARotation: TGeoMat3): TGeoBounds;
+    function Rotate(const ARotation: TIdMat3): TGeoBounds;
     /// <summary>
     /// Replaces the box by the tightest axis-aligned box around itself rotated by ARotation about the
     /// origin (v * M convention).
     /// </summary>
-    procedure RotateSelf(const ARotation: TGeoMat3);
+    procedure RotateSelf(const ARotation: TIdMat3);
     /// <summary>True when the segment between start and end meets the box</summary>
     function LineIntersection(const AStart, AEnd: TIdVec3): Boolean;
     /// <summary>
@@ -118,7 +118,7 @@ type
     /// </summary>
     function RayIntersection(const AStart, ADir: TIdVec3; out AScale: Single): Boolean;
     /// <summary>The tightest box for a box moved by an origin and an axis (idBounds::FromTransformedBounds)</summary>
-    procedure FromTransformedBounds(const ABounds: TGeoBounds; const AOrigin: TIdVec3; const AAxis: TGeoMat3);
+    procedure FromTransformedBounds(const ABounds: TGeoBounds; const AOrigin: TIdVec3; const AAxis: TIdMat3);
     /// <summary>The tightest box for a point set (with no points the box is inside out)</summary>
     procedure FromPoints(const APoints: array of TIdVec3);
     /// <summary>
@@ -130,7 +130,7 @@ type
     /// </summary>
     /// <param name="AAxis">Used only when it is not the identity; then the box is the tight box of the rotated one.</param>
     procedure FromBoundsTranslation(const ABounds: TGeoBounds; const AOrigin: TIdVec3;
-      const AAxis: TGeoMat3; const ATranslation: TIdVec3);
+      const AAxis: TIdMat3; const ATranslation: TIdVec3);
     /// <summary>The eight corners in the order of idBounds::ToPoints (bit 0 of x, 1 of y, 2 of z, Gray coded in x)</summary>
     procedure ToPoints(var APoints: array of TIdVec3);
     /// <summary>
@@ -140,7 +140,7 @@ type
     /// <summary>The interval the box covers along the direction</summary>
     procedure AxisProjection(const ADir: TIdVec3; out AMin, AMax: Single); overload;
     /// <summary>The same for the box moved by an origin and an axis</summary>
-    procedure AxisProjection(const AOrigin: TIdVec3; const AAxis: TGeoMat3; const ADir: TIdVec3;
+    procedure AxisProjection(const AOrigin: TIdVec3; const AAxis: TIdMat3; const ADir: TIdVec3;
       out AMin, AMax: Single); overload;
   end;
 
@@ -387,12 +387,12 @@ begin
   Result.Maxs := Maxs + ATranslation;
 end;
 
-function TGeoBounds.Rotate(const ARotation: TGeoMat3): TGeoBounds;
+function TGeoBounds.Rotate(const ARotation: TIdMat3): TGeoBounds;
 begin
   Result.FromTransformedBounds(Self, TIdVec3.Create(0, 0, 0), ARotation);
 end;
 
-procedure TGeoBounds.RotateSelf(const ARotation: TGeoMat3);
+procedure TGeoBounds.RotateSelf(const ARotation: TIdMat3);
 begin
   FromTransformedBounds(Self, TIdVec3.Create(0, 0, 0), ARotation);
 end;
@@ -484,7 +484,7 @@ begin
 end;
 
 procedure TGeoBounds.FromTransformedBounds(const ABounds: TGeoBounds; const AOrigin: TIdVec3;
-  const AAxis: TGeoMat3);
+  const AAxis: TIdMat3);
 var
   LAxis: Integer;
   LCenter: TIdVec3;
@@ -529,7 +529,7 @@ begin
 end;
 
 procedure TGeoBounds.FromBoundsTranslation(const ABounds: TGeoBounds; const AOrigin: TIdVec3;
-  const AAxis: TGeoMat3; const ATranslation: TIdVec3);
+  const AAxis: TIdMat3; const ATranslation: TIdVec3);
 var
   LAxis: Integer;
 begin
@@ -590,7 +590,7 @@ begin
   AMax := LD1 + LD2;
 end;
 
-procedure TGeoBounds.AxisProjection(const AOrigin: TIdVec3; const AAxis: TGeoMat3; const ADir: TIdVec3;
+procedure TGeoBounds.AxisProjection(const AOrigin: TIdVec3; const AAxis: TIdMat3; const ADir: TIdVec3;
   out AMin, AMax: Single);
 var
   LCenter: TIdVec3;

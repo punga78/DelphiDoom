@@ -143,8 +143,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.Collision.Types, DelphiDoom.Scanner.IdDict,
-  DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.Debris;
+  DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.Debris;
 
 const
   SExplodingBarrelClass = 'idExplodingBarrel';
@@ -312,8 +311,8 @@ begin
   Result := Default(TD3RenderEntityParms);
   Result.Model := FParticleModel;
   Result.Bounds := FParticleModel.Bounds;
-  Result.Origin := TD3ClipConvert.ToGeo(FParticleOrigin);
-  Result.Axis := TD3ClipConvert.ToGeo(TIdMat3.Identity);
+  Result.Origin := FParticleOrigin;
+  Result.Axis := TIdMat3.Identity;
   Result.ShaderParms := FParticleShaderParms;
 end;
 
@@ -378,12 +377,12 @@ var
 begin
   FreeLight;
   FLight := Default(TD3RenderLightParms);
-  FLight.Axis := TD3ClipConvert.ToGeo(TIdMat3.Identity);
+  FLight.Axis := TIdMat3.Identity;
   LRadius := SpawnArgs.GetFloat('light_radius');
-  FLight.LightRadius := TD3ClipConvert.ToGeo(TIdVec3.Create(LRadius, LRadius, LRadius));
+  FLight.LightRadius := TIdVec3.Create(LRadius, LRadius, LRadius);
   LOrigin := GetPhysics.GetOrigin;
   LOrigin.Z := LOrigin.Z + D3_LIGHT_HEIGHT;
-  FLight.Origin := TD3ClipConvert.ToGeo(LOrigin);
+  FLight.Origin := LOrigin;
   FLight.PointLight := True;
   FLight.Shader := AName;
   FLight.ShaderParms[D3_SHADERPARM_RED] := D3_LIGHT_PARM;
@@ -410,8 +409,8 @@ begin
       LPercent := (Game.GetTime - FLightTime) / D3_LIGHT_RAMP_MSEC;
       if LPercent > 1.0 then
         LPercent := 1.0;
-      FLight.Origin := TD3ClipConvert.ToGeo(AbsBoundsCenter);
-      FLight.Axis := TD3ClipConvert.ToGeo(TIdMat3.Identity);
+      FLight.Origin := AbsBoundsCenter;
+      FLight.Axis := TIdMat3.Identity;
       FLight.ShaderParms[D3_SHADERPARM_RED] := LPercent;
       FLight.ShaderParms[D3_SHADERPARM_GREEN] := LPercent;
       FLight.ShaderParms[D3_SHADERPARM_BLUE] := LPercent;
@@ -649,8 +648,8 @@ begin
     ASave.WriteFloat(LBarrel.FParticleShaderParms[LParm]);
   ASave.WriteBool(LBarrel.FLightOn);
   ASave.WriteString(LBarrel.FLight.Shader);
-  ASave.WriteVec3(TD3ClipConvert.ToId(LBarrel.FLight.Origin));
-  ASave.WriteVec3(TD3ClipConvert.ToId(LBarrel.FLight.LightRadius));
+  ASave.WriteVec3(LBarrel.FLight.Origin);
+  ASave.WriteVec3(LBarrel.FLight.LightRadius);
   for LParm := Low(LBarrel.FLight.ShaderParms) to High(LBarrel.FLight.ShaderParms) do
     ASave.WriteFloat(LBarrel.FLight.ShaderParms[LParm]);
   ASave.WriteInt(LBarrel.FParticleTime);
@@ -683,11 +682,11 @@ begin
     LBarrel.FParticleShaderParms[LParm] := ARestore.ReadFloat;
   LLightOn := ARestore.ReadBool;
   LBarrel.FLight := Default(TD3RenderLightParms);
-  LBarrel.FLight.Axis := TD3ClipConvert.ToGeo(TIdMat3.Identity);
+  LBarrel.FLight.Axis := TIdMat3.Identity;
   LBarrel.FLight.PointLight := True;
   LBarrel.FLight.Shader := ARestore.ReadString;
-  LBarrel.FLight.Origin := TD3ClipConvert.ToGeo(ARestore.ReadVec3);
-  LBarrel.FLight.LightRadius := TD3ClipConvert.ToGeo(ARestore.ReadVec3);
+  LBarrel.FLight.Origin := ARestore.ReadVec3;
+  LBarrel.FLight.LightRadius := ARestore.ReadVec3;
   for LParm := Low(LBarrel.FLight.ShaderParms) to High(LBarrel.FLight.ShaderParms) do
     LBarrel.FLight.ShaderParms[LParm] := ARestore.ReadFloat;
   LBarrel.FParticleTime := ARestore.ReadInt;

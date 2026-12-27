@@ -84,7 +84,7 @@ type
 implementation
 
 uses
-  DelphiDoom.MathCore.Float.GeometryAdapter, DelphiDoom.D3Render.TriSurface;
+  DelphiDoom.D3Render.TriSurface;
 
 { TD3ParticleTriSurface }
 
@@ -101,7 +101,7 @@ begin
   FBounds := ABounds;
   SetLength(FVerts, Length(AVerts));
   for LIndex := 0 to High(AVerts) do
-    FVerts[LIndex] := TIdGeometryAdapter.ToGeo(AVerts[LIndex].Xyz);
+    FVerts[LIndex] := AVerts[LIndex].Xyz;
 end;
 
 function TD3ParticleTriSurface.NumVerts: Integer;

@@ -49,7 +49,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.Models.Static.Types, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.Geometry.Mat3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.ViewSetup, DelphiDoom.D3Render.GuiModel.Types,
   DelphiDoom.D3Render.SurfaceTextureCoordinates.Intf, DelphiDoom.Doom3.RenderGuiAdapter;
 
@@ -127,7 +127,7 @@ begin
   if ADefs.GetRenderEntity(AGui.EntityHandle, LParms) then
     LModelMatrix := TD3Transform.AxisToModelMatrix(LParms.Axis, LParms.Origin)
   else
-    LModelMatrix := TD3Transform.AxisToModelMatrix(TGeoMat3.Identity, TIdVec3.Create(0, 0, 0));
+    LModelMatrix := TD3Transform.AxisToModelMatrix(TIdMat3.Identity, TIdVec3.Create(0, 0, 0));
   LEmitted := FRenderer.Render(TD3RenderGuiAdapter.Create(AInterface), LVerts, ADrawSurf.Ambient.Indexes,
     LModelMatrix, AWorldModelView, False, AView.Time);
   for LSurface in LEmitted do

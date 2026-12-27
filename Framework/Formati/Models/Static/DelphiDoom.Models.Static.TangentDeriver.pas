@@ -61,11 +61,6 @@ uses
   DelphiDoom.IdLib.Math.Math,
   DelphiDoom.IdLib.Math.Vec3;
 
-function ToGeo(const AValue: TIdVec3): TIdVec3;
-begin
-  Result := TIdVec3.Create(AValue.X, AValue.Y, AValue.Z);
-end;
-
 function FlipSign(const AValue: Single; const ASign: Cardinal): Single;
 var
   LBits: Cardinal;
@@ -77,8 +72,8 @@ end;
 function MakePlane(const AA: TStaticDrawVert; const ANormal: TIdVec3): TGeoPlane;
 begin
   Result.Zero;
-  Result.SetNormal(ToGeo(ANormal));
-  Result.FitThroughPoint(ToGeo(AA.Xyz));
+  Result.SetNormal(ANormal);
+  Result.FitThroughPoint(AA.Xyz);
 end;
 
 { TStaticTangentDeriver }

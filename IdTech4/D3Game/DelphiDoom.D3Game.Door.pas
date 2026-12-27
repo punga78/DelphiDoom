@@ -142,8 +142,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Scanner.IdDict, DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.Scanner.IdDict, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.Player, DelphiDoom.Decl.Sound.Types, DelphiDoom.D3Game.Portals.Intf,
   DelphiDoom.MapFile.Aas.Types;
 
@@ -571,8 +571,8 @@ var
   LOrigin: TIdVec3;
 begin
   // find the bounds of everything on the team
-  ABounds.Mins := TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMin);
-  ABounds.Maxs := TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMax);
+  ABounds.Mins := GetPhysics.GetAbsBoundsMin;
+  ABounds.Maxs := GetPhysics.GetAbsBoundsMax;
 
   TakeDamage := True;
   LOther := ActivateChain;
@@ -581,8 +581,8 @@ begin
     if LOther is TD3Door then
     begin
       // find the bounds of everything on the team
-      LOtherBounds.Mins := TD3ClipConvert.ToGeo(LOther.GetPhysics.GetAbsBoundsMin);
-      LOtherBounds.Maxs := TD3ClipConvert.ToGeo(LOther.GetPhysics.GetAbsBoundsMax);
+      LOtherBounds.Mins := LOther.GetPhysics.GetAbsBoundsMin;
+      LOtherBounds.Maxs := LOther.GetPhysics.GetAbsBoundsMax;
       ABounds.AddBounds(LOtherBounds);
 
       // set all of the slaves as shootable
@@ -603,7 +603,7 @@ begin
   FNormalAxisIndex := LBest;
   ABounds.Mins[LBest] := ABounds.Mins[LBest] - ASize;
   ABounds.Maxs[LBest] := ABounds.Maxs[LBest] + ASize;
-  LOrigin := TD3ClipConvert.ToGeo(GetPhysics.GetOrigin);
+  LOrigin := GetPhysics.GetOrigin;
   ABounds.Mins := ABounds.Mins - LOrigin;
   ABounds.Maxs := ABounds.Maxs - LOrigin;
 end;
@@ -635,7 +635,7 @@ end;
 
 function TD3Door.CreateTriggerClip(const ABounds: TGeoBounds; const AId: Integer): TD3ClipModel;
 begin
-  Result := CreateTriggerClipAt(ABounds, AId, TD3ClipConvert.ToGeo(GetPhysics.GetOrigin));
+  Result := CreateTriggerClipAt(ABounds, AId, GetPhysics.GetOrigin);
 end;
 
 function TD3Door.CreateTriggerClipAt(const ABounds: TGeoBounds; const AId: Integer;
@@ -651,7 +651,7 @@ begin
   finally
     LTraceModel.Free;
   end;
-  LClip.Link(Result, Self, AId, AOrigin, TGeoMat3.Identity);
+  LClip.Link(Result, Self, AId, AOrigin, TIdMat3.Identity);
   Result.Contents := CONTENTS_TRIGGER;
 end;
 
@@ -838,8 +838,8 @@ begin
   FAasAreaClosed := AClosed;
   if not Assigned(Game) then
     Exit;
-  LBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMin),
-    TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMax));
+  LBounds := TGeoBounds.Make(GetPhysics.GetAbsBoundsMin,
+    GetPhysics.GetAbsBoundsMax);
   Game.SetAasAreaState(LBounds, AREACONTENTS_CLUSTERPORTAL or AREACONTENTS_OBSTACLE, AClosed);
 end;
 

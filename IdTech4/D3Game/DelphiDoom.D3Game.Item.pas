@@ -108,7 +108,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.MathCore.Float.Angles, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.MathCore.Float.Angles, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types;
 
 const
@@ -415,12 +415,12 @@ begin
 
   // an item with no shape is a point (a degenerate box is not traced)
   if FDropBounds.Maxs[0] > FDropBounds.Mins[0] then
-    LClip.TraceBounds(LTrace, TD3ClipConvert.ToGeo(LStart), TD3ClipConvert.ToGeo(LEnd), FDropBounds,
+    LClip.TraceBounds(LTrace, LStart, LEnd, FDropBounds,
       CONTENTS_SOLID or CONTENTS_CORPSE, Self)
   else
-    LClip.TracePoint(LTrace, TD3ClipConvert.ToGeo(LStart), TD3ClipConvert.ToGeo(LEnd),
+    LClip.TracePoint(LTrace, LStart, LEnd,
       CONTENTS_SOLID or CONTENTS_CORPSE, Self);
-  SetOrigin(TD3ClipConvert.ToId(LTrace.EndPos));
+  SetOrigin(LTrace.EndPos);
 end;
 
 procedure TD3Item.EventTouch(const AOther: TD3Entity);

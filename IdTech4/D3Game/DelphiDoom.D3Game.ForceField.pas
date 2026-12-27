@@ -104,7 +104,7 @@ implementation
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Player, DelphiDoom.D3Game.Physics.Monster;
 
 const
@@ -283,7 +283,7 @@ begin
     Exit;
 
   LBounds.FromTransformedBounds(FClipModel.Bounds, FClipModel.Origin, FClipModel.Axis);
-  LFieldOrigin := TD3ClipConvert.ToId(FClipModel.Origin);
+  LFieldOrigin := FClipModel.Origin;
   LTorque.Zero;
   LModels := TList<TD3ClipModel>.Create;
   try
@@ -302,7 +302,7 @@ begin
         FClipModel.Axis) = 0 then
         Continue;
 
-      LModelOrigin := TD3ClipConvert.ToId(LModel.Origin);
+      LModelOrigin := LModel.Origin;
       case FFieldType of
         ffUniform:
           LForce := FDir;

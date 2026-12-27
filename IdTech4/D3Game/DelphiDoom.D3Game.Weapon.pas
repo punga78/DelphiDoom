@@ -296,7 +296,7 @@ uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Weapon.Intf,
   DelphiDoom.D3Game.ShotWorld, DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.AIAlert,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Weapon.MeleeHost,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Weapon.MeleeHost,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.ProjectileHandle;
 
 type
@@ -1536,7 +1536,7 @@ begin
     begin
       LHit := Default(TCollisionTrace);
       LHit.Fraction := LTrace.Fraction;
-      LHit.EndPos := TD3ClipConvert.ToGeo(LTrace.EndPos);
+      LHit.EndPos := LTrace.EndPos;
       LHit.C.EntityNum := TD3Entity(LTrace.Entity).EntityNumber;
       TD3Entity(LTrace.Entity).TouchedByFlashlight(LOwner, LHit);
     end;

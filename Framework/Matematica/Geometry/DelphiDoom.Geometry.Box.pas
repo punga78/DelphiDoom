@@ -22,7 +22,7 @@ unit DelphiDoom.Geometry.Box;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Sphere;
 
 type
@@ -37,23 +37,23 @@ type
   TGeoBox = record
     Center: TIdVec3;
     Extents: TIdVec3;
-    Axis: TGeoMat3;
+    Axis: TIdMat3;
     strict private
       class function Min3Index(AX, AY, AZ: Single): Integer; static;
       class function FloatNotZero(AValue: Single): Boolean; static;
       class function BoxPlaneClip(ADenominator, ANumerator: Single; var AScale0, AScale1: Single): Boolean; static;
-      class function ProjectedBounds(const ACenter, AExtents: TIdVec3; const AAxis: TGeoMat3): TGeoBounds; static;
+      class function ProjectedBounds(const ACenter, AExtents: TIdVec3; const AAxis: TIdMat3): TGeoBounds; static;
   public
     /// <summary>
     /// Builds an oriented box from centre, half sizes and axes (rows of AAxis); nothing is validated.
     /// </summary>
-    class function Make(const ACenter, AExtents: TIdVec3; const AAxis: TGeoMat3): TGeoBox; overload; static;
+    class function Make(const ACenter, AExtents: TIdVec3; const AAxis: TIdMat3): TGeoBox; overload; static;
     /// <summary>A box of size zero at the point, axes aligned</summary>
     class function Make(const APoint: TIdVec3): TGeoBox; overload; static;
     /// <summary>The box of an axis aligned box</summary>
     class function Make(const ABounds: TGeoBounds): TGeoBox; overload; static;
     /// <summary>The box of a box moved by an origin and an axis</summary>
-    class function Make(const ABounds: TGeoBounds; const AOrigin: TIdVec3; const AAxis: TGeoMat3): TGeoBox;
+    class function Make(const ABounds: TGeoBounds; const AOrigin: TIdVec3; const AAxis: TIdMat3): TGeoBox;
       overload; static;
     /// <summary>Inside out box: extents -1e30, axes the identity</summary>
     procedure Clear;
@@ -103,11 +103,11 @@ type
     /// </summary>
     procedure TranslateSelf(const ATranslation: TIdVec3);
     /// <summary>Centre and axes rotated by the matrix</summary>
-    function Rotate(const ARotation: TGeoMat3): TGeoBox;
+    function Rotate(const ARotation: TIdMat3): TGeoBox;
     /// <summary>
     /// Rotates the centre and the axes by ARotation about the origin (v * M convention) in place.
     /// </summary>
-    procedure RotateSelf(const ARotation: TGeoMat3);
+    procedure RotateSelf(const ARotation: TIdMat3);
     /// <summary>
     /// Signed distance from the plane to the nearest point of the box: positive in front, negative behind,
     /// 0 when the plane crosses the box. Epsilon free.
@@ -137,7 +137,7 @@ type
     /// <summary>The interval the box covers along the direction</summary>
     procedure AxisProjection(const ADir: TIdVec3; out AMin, AMax: Single); overload;
     /// <summary>The bounds of the box projected on the three axes of the matrix</summary>
-    procedure AxisProjection(const AAxis: TGeoMat3; out ABounds: TGeoBounds); overload;
+    procedure AxisProjection(const AAxis: TIdMat3; out ABounds: TGeoBounds); overload;
     /// <summary>
     ///   Silhouette of the box seen from a point: up to six corners, in order. Returns the count
     ///   (0 when the point is inside the box); ASilVerts needs six items
@@ -267,7 +267,7 @@ begin
 end;
 
 // the bounds of the centre projected on the axes, grown by the extents
-class function TGeoBox.ProjectedBounds(const ACenter, AExtents: TIdVec3; const AAxis: TGeoMat3): TGeoBounds;
+class function TGeoBox.ProjectedBounds(const ACenter, AExtents: TIdVec3; const AAxis: TIdMat3): TGeoBounds;
 var
   LValue: TIdVec3;
 begin
@@ -278,7 +278,7 @@ end;
 
 { TGeoBox }
 
-class function TGeoBox.Make(const ACenter, AExtents: TIdVec3; const AAxis: TGeoMat3): TGeoBox;
+class function TGeoBox.Make(const ACenter, AExtents: TIdVec3; const AAxis: TIdMat3): TGeoBox;
 begin
   Result.Center := ACenter;
   Result.Extents := AExtents;
@@ -289,17 +289,17 @@ class function TGeoBox.Make(const APoint: TIdVec3): TGeoBox;
 begin
   Result.Center := APoint;
   Result.Extents.Zero;
-  Result.Axis := TGeoMat3.Identity;
+  Result.Axis := TIdMat3.Identity;
 end;
 
 class function TGeoBox.Make(const ABounds: TGeoBounds): TGeoBox;
 begin
   Result.Center := (ABounds.Mins + ABounds.Maxs) * 0.5;
   Result.Extents := ABounds.Maxs - Result.Center;
-  Result.Axis := TGeoMat3.Identity;
+  Result.Axis := TIdMat3.Identity;
 end;
 
-class function TGeoBox.Make(const ABounds: TGeoBounds; const AOrigin: TIdVec3; const AAxis: TGeoMat3): TGeoBox;
+class function TGeoBox.Make(const ABounds: TGeoBounds; const AOrigin: TIdVec3; const AAxis: TIdMat3): TGeoBox;
 begin
   Result.Center := (ABounds.Mins + ABounds.Maxs) * 0.5;
   Result.Extents := ABounds.Maxs - Result.Center;
@@ -311,14 +311,14 @@ procedure TGeoBox.Clear;
 begin
   Center.Zero;
   Extents.SetValues(-GEO_INFINITY, -GEO_INFINITY, -GEO_INFINITY);
-  Axis := TGeoMat3.Identity;
+  Axis := TIdMat3.Identity;
 end;
 
 procedure TGeoBox.Zero;
 begin
   Center.Zero;
   Extents.Zero;
-  Axis := TGeoMat3.Identity;
+  Axis := TIdMat3.Identity;
 end;
 
 function TGeoBox.IsCleared: Boolean;
@@ -344,7 +344,7 @@ end;
 
 function TGeoBox.AddPoint(const APoint: TIdVec3): Boolean;
 var
-  LAxis2: TGeoMat3;
+  LAxis2: TIdMat3;
   LBounds1: TGeoBounds;
   LBounds2: TGeoBounds;
 begin
@@ -352,7 +352,7 @@ begin
   begin
     Extents.Zero;
     Center := APoint;
-    Axis := TGeoMat3.Identity;
+    Axis := TIdMat3.Identity;
     Exit(True);
   end;
   LBounds1 := ProjectedBounds(Center, Extents, Axis);
@@ -394,7 +394,7 @@ var
   LVolume: Single;
   LBestVolume: Single;
   LDir: TIdVec3;
-  LAxes: array[0..3] of TGeoMat3;
+  LAxes: array[0..3] of TIdMat3;
   LBounds: array[0..3] of TGeoBounds;
   LOther: TGeoBounds;
 begin
@@ -483,12 +483,12 @@ begin
   Center := Center + ATranslation;
 end;
 
-function TGeoBox.Rotate(const ARotation: TGeoMat3): TGeoBox;
+function TGeoBox.Rotate(const ARotation: TIdMat3): TGeoBox;
 begin
   Result := Make(Center * ARotation, Extents, Axis * ARotation);
 end;
 
-procedure TGeoBox.RotateSelf(const ARotation: TGeoMat3);
+procedure TGeoBox.RotateSelf(const ARotation: TIdMat3);
 begin
   Center := Center * ARotation;
   Axis := Axis * ARotation;
@@ -658,7 +658,7 @@ end;
 
 function TGeoBox.RayIntersection(const AStart, ADir: TIdVec3; out AScale1, AScale2: Single): Boolean;
 var
-  LTranspose: TGeoMat3;
+  LTranspose: TIdMat3;
   LLocalStart: TIdVec3;
   LLocalDir: TIdVec3;
 begin
@@ -677,7 +677,7 @@ end;
 
 procedure TGeoBox.ToPoints(var APoints: array of TIdVec3);
 var
-  LAxes: TGeoMat3;
+  LAxes: TIdMat3;
   LTemp: array[0..3] of TIdVec3;
 begin
   LAxes.Rows[0] := Extents.X * Axis.Rows[0];
@@ -714,7 +714,7 @@ begin
   AMax := LD1 + LD2;
 end;
 
-procedure TGeoBox.AxisProjection(const AAxis: TGeoMat3; out ABounds: TGeoBounds);
+procedure TGeoBox.AxisProjection(const AAxis: TIdMat3; out ABounds: TGeoBounds);
 var
   LIndex: Integer;
   LD1: Single;

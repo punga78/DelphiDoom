@@ -29,7 +29,6 @@ uses
   DelphiDoom.MathCore.Float.JointMat in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.JointMat.pas',
   DelphiDoom.Geometry.Types in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Types.pas',
   DelphiDoom.Geometry.FloatMath in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.FloatMath.pas',
-  DelphiDoom.Geometry.Mat3 in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Mat3.pas',
   DelphiDoom.Geometry.Plane in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Plane.pas',
   DelphiDoom.Geometry.Pluecker in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Pluecker.pas',
   DelphiDoom.Geometry.Sphere in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Sphere.pas',
@@ -43,7 +42,6 @@ uses
   DelphiDoom.Geometry.Surface.Polytope in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Surface.Polytope.pas',
   DelphiDoom.Geometry.Surface.Patch in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Surface.Patch.pas',
   DelphiDoom.Geometry.TraceModel in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.TraceModel.pas',
-  DelphiDoom.MathCore.Float.GeometryAdapter in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.GeometryAdapter.pas',
   DelphiDoom.Tests.Geometry.TraceModel in 'Source\DelphiDoom.Tests.Geometry.TraceModel.pas',
   DelphiDoom.Geometry.TraceModel.Mass in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.TraceModel.Mass.pas',
   DelphiDoom.Tests.Geometry.TraceModelMass in 'Source\DelphiDoom.Tests.Geometry.TraceModelMass.pas',
@@ -60,6 +58,7 @@ uses
   DelphiDoom.Tests.Geometry.Sphere in 'Source\DelphiDoom.Tests.Geometry.Sphere.pas',
   DelphiDoom.Tests.Geometry.Plane in 'Source\DelphiDoom.Tests.Geometry.Plane.pas',
   DelphiDoom.Tests.Geometry.Mat3 in 'Source\DelphiDoom.Tests.Geometry.Mat3.pas',
+  DelphiDoom.Tests.Geometry.Rotations in 'Source\DelphiDoom.Tests.Geometry.Rotations.pas',
   DelphiDoom.Tests.Geometry.FloatMath in 'Source\DelphiDoom.Tests.Geometry.FloatMath.pas',
   DelphiDoom.Tests.Geometry.Frustum.Values in 'Source\DelphiDoom.Tests.Geometry.Frustum.Values.pas';
 

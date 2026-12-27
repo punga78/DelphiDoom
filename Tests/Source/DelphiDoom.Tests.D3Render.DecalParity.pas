@@ -39,7 +39,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.Math,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.TexturedWinding, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Render.SurfaceModel,
   DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Decal.Types, DelphiDoom.D3Render.DecalProjection,
@@ -118,13 +118,13 @@ begin
     Bits(AVert.S), Bits(AVert.T), AVert.Color[0], AVert.Color[1], AVert.Color[2], AVert.Color[3]]);
 end;
 
-function QuarterAxis(const AQuarter: Integer): TGeoMat3;
+function QuarterAxis(const AQuarter: Integer): TIdMat3;
 var
   LIndex: Integer;
 begin
-  Result := TGeoMat3.Identity;
+  Result := TIdMat3.Identity;
   for LIndex := 1 to AQuarter do
-    Result := Result * TGeoMat3.Make(0, 1, 0, -1, 0, 0, 0, 0, 1);
+    Result := Result * TIdMat3.Create(0, 1, 0, -1, 0, 0, 0, 0, 1);
 end;
 
 { TRunner }

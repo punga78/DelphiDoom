@@ -63,7 +63,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.ViewSetup, DelphiDoom.Tests.D3Render.Sample;
 
@@ -78,7 +78,7 @@ begin
   Result.HasCallback := True;
   Result.Bounds := TGeoBounds.Make(Vec(-8, -8, -8), Vec(8, 8, 8));
   Result.Origin := AOrigin;
-  Result.Axis := TGeoMat3.Identity;
+  Result.Axis := TIdMat3.Identity;
 end;
 
 function Contains(const AViewDefs: TArray<TD3ViewDef>; const AHandle: Integer): Boolean;
@@ -253,7 +253,7 @@ begin
   LParms := Default(TD3RenderLightParms);
   LParms.PointLight := True;
   LParms.Origin := Vec(192, 192, 64);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   LParms.LightRadius := Vec(16, 16, 16);
   LLight := FWorld.Defs.AddLightDef(LParms);
   LResult := FWorld.Views.FindView(TD3RenderSample.View(Vec(64, 64, 64), 0));

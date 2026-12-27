@@ -85,7 +85,7 @@ implementation
 
 uses
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip,
-  DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Player,
+  DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.Actor.Eyes, DelphiDoom.D3Game.ActorShooter;
 
 const
@@ -240,10 +240,10 @@ begin
   if not Assigned(LClip) then
     Exit;
   LTrace := Default(TCollisionTrace);
-  LClip.TranslationEntities(LTrace, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd), nil,
-    TD3ClipConvert.ToGeo(TIdMat3.Identity), AContentMask, FActor);
+  LClip.TranslationEntities(LTrace, AStart, AEnd, nil,
+    TIdMat3.Identity, AContentMask, FActor);
   Result.Fraction := LTrace.Fraction;
-  Result.EndPos := TD3ClipConvert.ToId(LTrace.EndPos);
+  Result.EndPos := LTrace.EndPos;
   if LTrace.Fraction >= 1 then
     Exit;
   // idGameLocal::GetTraceEntity

@@ -21,7 +21,7 @@ unit DelphiDoom.Tests.D3Render.MarsCityFrontend;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Decl.Intf,
+  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Intf,
   DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.MapFile.Entity, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
@@ -51,7 +51,7 @@ type
     class var FProcText: AnsiString;
     class function Load: Boolean; static;
     procedure ExportFlowScenario(const AFolder: string);
-    class function EntityAxis(const AEntity: TMapEntity): TGeoMat3; static;
+    class function EntityAxis(const AEntity: TMapEntity): TIdMat3; static;
     class procedure AddInlineModel(const AEntity: TMapEntity; const AWorld: ID3RenderWorld;
       const AScenes: ID3RenderScenes; const ACount: Boolean); static;
     class procedure AddLights(const AMapText: AnsiString; const AWorld: ID3RenderWorld;
@@ -86,7 +86,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Zip, System.Math, Winapi.Windows, DelphiDoom.D3Render.Settings.Intf, DelphiDoom.D3Render.Materials.Intf,
-  DelphiDoom.D3Render.Material.Intf, DelphiDoom.Tests.D3Render.LightFlowParity, DelphiDoom.IdLib.Math.Mat3,
+  DelphiDoom.D3Render.Material.Intf, DelphiDoom.Tests.D3Render.LightFlowParity,
   DelphiDoom.Wad.Fs.Types, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Types, DelphiDoom.MapFile.Factory,
   DelphiDoom.MapFile.Map, DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Factory, DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.Geometry.Types,
@@ -123,17 +123,17 @@ end;
 
 { TTestD3RenderMarsCityFrontend }
 
-class function TTestD3RenderMarsCityFrontend.EntityAxis(const AEntity: TMapEntity): TGeoMat3;
+class function TTestD3RenderMarsCityFrontend.EntityAxis(const AEntity: TMapEntity): TIdMat3;
 var
   LMatrix: TIdMat3;
   LYaw: Single;
 begin
   // the rotation matrix in full form, or the single angle form
   if AEntity.Epairs.GetMatrix('rotation', '1 0 0 0 1 0 0 0 1', LMatrix) then
-    Exit(TGeoMat3.Make(LMatrix.Rows[0].X, LMatrix.Rows[0].Y, LMatrix.Rows[0].Z, LMatrix.Rows[1].X,
+    Exit(TIdMat3.Create(LMatrix.Rows[0].X, LMatrix.Rows[0].Y, LMatrix.Rows[0].Z, LMatrix.Rows[1].X,
       LMatrix.Rows[1].Y, LMatrix.Rows[1].Z, LMatrix.Rows[2].X, LMatrix.Rows[2].Y, LMatrix.Rows[2].Z));
   LYaw := DegToRad(AEntity.Epairs.GetFloat('angle', '0'));
-  Result := TGeoMat3.Make(Cos(LYaw), Sin(LYaw), 0, -Sin(LYaw), Cos(LYaw), 0, 0, 0, 1);
+  Result := TIdMat3.Create(Cos(LYaw), Sin(LYaw), 0, -Sin(LYaw), Cos(LYaw), 0, 0, 0, 1);
 end;
 
 class procedure TTestD3RenderMarsCityFrontend.AddInlineModel(const AEntity: TMapEntity;
@@ -205,12 +205,12 @@ begin
       end;
       if LEntity.Epairs.GetMatrix('light_rotation', '1 0 0 0 1 0 0 0 1', LMatrix) or
         LEntity.Epairs.GetMatrix('rotation', '1 0 0 0 1 0 0 0 1', LMatrix) then
-        LParms.Axis := TGeoMat3.Make(LMatrix.Rows[0].X, LMatrix.Rows[0].Y, LMatrix.Rows[0].Z, LMatrix.Rows[1].X,
+        LParms.Axis := TIdMat3.Create(LMatrix.Rows[0].X, LMatrix.Rows[0].Y, LMatrix.Rows[0].Z, LMatrix.Rows[1].X,
           LMatrix.Rows[1].Y, LMatrix.Rows[1].Z, LMatrix.Rows[2].X, LMatrix.Rows[2].Y, LMatrix.Rows[2].Z)
       else
       begin
         LYaw := DegToRad(LEntity.Epairs.GetFloat('angle', '0'));
-        LParms.Axis := TGeoMat3.Make(Cos(LYaw), Sin(LYaw), 0, -Sin(LYaw), Cos(LYaw), 0, 0, 0, 1);
+        LParms.Axis := TIdMat3.Create(Cos(LYaw), Sin(LYaw), 0, -Sin(LYaw), Cos(LYaw), 0, 0, 0, 1);
       end;
       LVector := LEntity.Epairs.GetVector('_color', '1 1 1');
       LParms.ShaderParms[0] := LVector.X;

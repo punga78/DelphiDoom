@@ -17,7 +17,7 @@ unit DelphiDoom.Geometry.Plane;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3;
 
 type
   /// <summary>
@@ -99,12 +99,12 @@ type
     /// </summary>
     procedure TranslateSelf(const ATranslation: TIdVec3);
     /// <summary>The plane rotated about the origin by the axis (idPlane::Rotate)</summary>
-    function Rotate(const AOrigin: TIdVec3; const AAxis: TGeoMat3): TGeoPlane;
+    function Rotate(const AOrigin: TIdVec3; const AAxis: TIdMat3): TGeoPlane;
     /// <summary>
     /// Rotates the plane about AOrigin: the normal is multiplied by AAxis and D is adjusted
     /// so that the distance of AOrigin from the plane is unchanged.
     /// </summary>
-    procedure RotateSelf(const AOrigin: TIdVec3; const AAxis: TGeoMat3);
+    procedure RotateSelf(const AOrigin: TIdVec3; const AAxis: TIdMat3);
     /// <summary>True when the segment crosses the plane (idPlane::LineIntersection)</summary>
     function LineIntersection(const AStart, AEnd: TIdVec3): Boolean;
     /// <summary>
@@ -115,7 +115,7 @@ type
     /// <summary>The line where two planes meet (idPlane::PlaneIntersection), false when parallel</summary>
     function PlaneIntersection(const APlane: TGeoPlane; out AStart, ADir: TIdVec3): Boolean;
     /// <summary>The normal is multiplied by the matrix, the distance is kept (idPlane::operator*=)</summary>
-    procedure RotateNormal(const AMatrix: TGeoMat3);
+    procedure RotateNormal(const AMatrix: TIdMat3);
   end;
 
   PGeoPlane = ^TGeoPlane;
@@ -323,7 +323,7 @@ begin
   D := D - (ATranslation * Normal);
 end;
 
-function TGeoPlane.Rotate(const AOrigin: TIdVec3; const AAxis: TGeoMat3): TGeoPlane;
+function TGeoPlane.Rotate(const AOrigin: TIdVec3; const AAxis: TIdMat3): TGeoPlane;
 var
   LNormal: TIdVec3;
   LOldDot: Single;
@@ -336,7 +336,7 @@ begin
   Result.D := D + LOldDot - LNewDot;
 end;
 
-procedure TGeoPlane.RotateSelf(const AOrigin: TIdVec3; const AAxis: TGeoMat3);
+procedure TGeoPlane.RotateSelf(const AOrigin: TIdVec3; const AAxis: TIdMat3);
 begin
   D := D + (AOrigin * Normal);
   SetNormal(Normal * AAxis);
@@ -409,7 +409,7 @@ begin
   Result := True;
 end;
 
-procedure TGeoPlane.RotateNormal(const AMatrix: TGeoMat3);
+procedure TGeoPlane.RotateNormal(const AMatrix: TIdMat3);
 begin
   SetNormal(Normal * AMatrix);
 end;

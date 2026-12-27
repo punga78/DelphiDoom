@@ -85,7 +85,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Factory, DelphiDoom.Tests.D3Render.Sample;
 
 function Vec(const AX, AY, AZ: Single): TIdVec3;
@@ -104,7 +104,7 @@ begin
   Result.HasCallback := True;
   Result.Bounds := Box(Vec(-AHalf, -AHalf, -AHalf), Vec(AHalf, AHalf, AHalf));
   Result.Origin := AOrigin;
-  Result.Axis := TGeoMat3.Identity;
+  Result.Axis := TIdMat3.Identity;
 end;
 
 function PointLight(const AOrigin: TIdVec3; const ARadius: Single): TD3RenderLightParms;
@@ -112,7 +112,7 @@ begin
   Result := Default(TD3RenderLightParms);
   Result.PointLight := True;
   Result.Origin := AOrigin;
-  Result.Axis := TGeoMat3.Identity;
+  Result.Axis := TIdMat3.Identity;
   Result.LightRadius := Vec(ARadius, ARadius, ARadius);
 end;
 

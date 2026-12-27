@@ -20,7 +20,7 @@ unit DelphiDoom.D3Render.DecalProjection;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TexturedWinding,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.TexturedWinding,
   DelphiDoom.D3Render.Decal.Types;
 
 type
@@ -36,7 +36,7 @@ type
       const AMaterialName: AnsiString; const ADecalInfo: TD3DecalInfo; const AStartTime: Integer): Boolean; static;
     /// <summary>GlobalProjectionInfoToLocal: the planes, axes, origin and bounds in the space of the model</summary>
     class function GlobalProjectionInfoToLocal(const AInfo: TD3DecalProjectionInfo; const AOrigin: TIdVec3;
-      const AAxis: TGeoMat3): TD3DecalProjectionInfo; static;
+      const AAxis: TIdMat3): TD3DecalProjectionInfo; static;
   end;
 
 implementation
@@ -145,7 +145,7 @@ begin
 end;
 
 class function TD3DecalProjection.GlobalProjectionInfoToLocal(const AInfo: TD3DecalProjectionInfo;
-  const AOrigin: TIdVec3; const AAxis: TGeoMat3): TD3DecalProjectionInfo;
+  const AOrigin: TIdVec3; const AAxis: TIdMat3): TD3DecalProjectionInfo;
 var
   LMatrix: TD3Matrix4;
   LIndex: Integer;

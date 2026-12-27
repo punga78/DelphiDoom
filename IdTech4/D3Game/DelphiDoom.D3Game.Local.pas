@@ -650,10 +650,10 @@ implementation
 
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Decal.Types,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Render.Decals.Intf, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ViewFov,
   DelphiDoom.D3Game.DecalWinding, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.EnemyLists, DelphiDoom.D3Game.GamePush;
 
 const
@@ -1002,9 +1002,9 @@ begin
   end;
   try
     LResults := Default(TCollisionTrace);
-    FServices.Clip.Translation(LResults, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd), LModel,
-      TGeoMat3.Identity, CONTENTS_SOLID, nil);
-    Result := TD3ClipConvert.ToId(LResults.EndPos);
+    FServices.Clip.Translation(LResults, AStart, AEnd, LModel,
+      TIdMat3.Identity, CONTENTS_SOLID, nil);
+    Result := LResults.EndPos;
   finally
     LModel.Free;
   end;

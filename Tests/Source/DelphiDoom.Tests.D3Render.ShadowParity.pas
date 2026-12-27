@@ -51,7 +51,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.LightDef,
   DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf,
   DelphiDoom.D3Render.InteractionCull,
@@ -102,7 +102,7 @@ var
 begin
   Result := Default(TScenario);
   Result.Light.PointLight := True;
-  Result.Light.Axis := TGeoMat3.Identity;
+  Result.Light.Axis := TIdMat3.Identity;
   LLines := TStringList.Create;
   LVerts := TList<TD3SourceVertex>.Create;
   LPosed := TList<TIdVec3>.Create;
@@ -291,7 +291,7 @@ end;
 procedure RunScenario(const AScenario: TScenario; const ALines: TStrings; out ACpuVolume: TD3ShadowVolume);
 var
   LLight: TD3RenderLightLocal;
-  LAxis: TGeoMat3;
+  LAxis: TIdMat3;
   LMatrix: TD3Matrix4;
   LCleanup: ID3SurfaceCleanup;
   LTri: ID3TriSurface;
@@ -320,9 +320,9 @@ begin
       ALines.Add(LText);
     end;
 
-    LAxis := TGeoMat3.Identity;
+    LAxis := TIdMat3.Identity;
     for LIndex := 1 to AScenario.Quarter do
-      LAxis := LAxis * TGeoMat3.Make(0, 1, 0, -1, 0, 0, 0, 0, 1);
+      LAxis := LAxis * TIdMat3.Create(0, 1, 0, -1, 0, 0, 0, 0, 1);
     LMatrix := TD3Transform.AxisToModelMatrix(LAxis, AScenario.EntityOrigin);
 
     if AScenario.Deform then

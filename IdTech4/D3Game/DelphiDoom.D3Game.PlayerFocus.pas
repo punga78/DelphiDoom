@@ -106,8 +106,7 @@ implementation
 uses
   System.Generics.Collections, DelphiDoom.Scanner.IdDict, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Collision.Types,
-  DelphiDoom.D3Render.GuiTrace.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.EntityGuiSet, DelphiDoom.D3Game.EntityGuiTrace.Intf,
+  DelphiDoom.D3Render.GuiTrace.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.EntityGuiSet, DelphiDoom.D3Game.EntityGuiTrace.Intf,
   DelphiDoom.D3Game.ClassBase;
 
 const
@@ -210,7 +209,7 @@ begin
   if not Assigned(LCandidate) then
     Exit;
   LTrace := Default(TCollisionTrace);
-  FGame.GetClip.TracePoint(LTrace, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd), MASK_SHOT_RENDERMODEL,
+  FGame.GetClip.TracePoint(LTrace, AStart, AEnd, MASK_SHOT_RENDERMODEL,
     APlayer);
   // the trace must hit this entity: the head for the head, the body for the body
   if (LTrace.Fraction >= 1.0) or (LTrace.C.EntityNum <> AEntity.EntityNumber) then
@@ -299,8 +298,8 @@ begin
   LClip := FGame.GetClip;
   if not Assigned(LClip) then
     Exit;
-  LBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AStart));
-  LBounds.AddPoint(TD3ClipConvert.ToGeo(AEnd));
+  LBounds := TGeoBounds.Make(AStart, AStart);
+  LBounds.AddPoint(AEnd);
   LModels := TList<TD3ClipModel>.Create;
   try
     LClip.ClipModelsTouchingBounds(LBounds, -1, LModels, D3_MAX_GENTITIES);

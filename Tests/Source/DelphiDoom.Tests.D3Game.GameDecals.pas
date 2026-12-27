@@ -71,7 +71,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Math.Random, DelphiDoom.D3Render.Frontend.Types,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Math.Random, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Render.DynamicModel.Intf, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.TriSurface.Intf,
   DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Render.SurfaceModel, DelphiDoom.D3Game.Types;
@@ -180,7 +180,7 @@ begin
   Inc(FAsked);
   AModel := Default(TD3EntityRenderModel);
   AModel.Handle := FHandle;
-  AModel.Axis := TGeoMat3.Identity;
+  AModel.Axis := TIdMat3.Identity;
   AModel.Cached := FCached;
   Result := FHandle >= 0;
 end;
@@ -212,7 +212,7 @@ begin
     LParms.Model := TCachedModel.Create(WallModel)
   else
     LParms.Model := WallModel;
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   Result := ARenderWorld.Defs.AddEntityDef(LParms);
 end;
 

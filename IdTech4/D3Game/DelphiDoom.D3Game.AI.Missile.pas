@@ -180,7 +180,7 @@ implementation
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Scanner.IdDict,
-  DelphiDoom.Collision.Types, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.Collision.Types, DelphiDoom.IdLib.Math.Vec2,
   DelphiDoom.D3Game.AI.Trajectory;
 
 const
@@ -334,7 +334,7 @@ begin
     AimPoints(AAimAtEntity, LTarget, LTargetPos1, LTargetPos2)
   else
   begin
-    LTargetPos1 := TD3ClipConvert.ToId(LTarget.AbsBounds.GetCenter);
+    LTargetPos1 := LTarget.AbsBounds.GetCenter;
     LTargetPos2 := LTargetPos1;
   end;
 
@@ -511,15 +511,15 @@ begin
   // check if the owner bounds is bigger than the projectile bounds
   if Wider(LOwnerBounds, AProjectileBounds) then
   begin
-    if Shrink(LOwnerBounds, AProjectileBounds).RayIntersection(TD3ClipConvert.ToGeo(AMuzzle),
-      TD3ClipConvert.ToGeo(LForward), LDistance) then
+    if Shrink(LOwnerBounds, AProjectileBounds).RayIntersection(AMuzzle,
+      LForward, LDistance) then
       Result := AMuzzle + LDistance * LForward
     else
-      Result := TD3ClipConvert.ToId(LOwnerBounds.GetCenter);
+      Result := LOwnerBounds.GetCenter;
   end
   else
     // projectile bounds bigger than the owner bounds, so just start it from the center
-    Result := TD3ClipConvert.ToId(LOwnerBounds.GetCenter);
+    Result := LOwnerBounds.GetCenter;
 end;
 
 function TD3AIMissile.LaunchProjectile(const AJointName: AnsiString; const ATarget: TObject;
@@ -558,7 +558,7 @@ begin
   if Assigned(ATarget) then
   begin
     LTargetBounds := FWorld.DescribeTarget(ATarget).AbsBounds;
-    LTemp := TD3ClipConvert.ToId(LTargetBounds.GetCenter) - LMuzzle;
+    LTemp := LTargetBounds.GetCenter - LMuzzle;
     LTemp.Normalize;
     LAxis := VectorToMat3(LTemp);
   end
@@ -569,7 +569,7 @@ begin
   LAxis := RotateCone(LAxis);
 
   // make sure the projectile starts inside the monster bounding box
-  LProjectileBounds := LLast.GetBounds.Rotate(TD3ClipConvert.ToGeo(LAxis));
+  LProjectileBounds := LLast.GetBounds.Rotate(LAxis);
   LStart := StartInsideOwner(LMuzzle, LProjectileBounds);
 
   LTrace := FWorld.Translation(LStart, LMuzzle, LLast.GetClipModel, LAxis, MASK_SHOT_RENDERMODEL,
@@ -689,7 +689,7 @@ begin
     CreateProjectile(AOrigin, LAxis.Rows[0]);
 
   // make sure the projectile starts inside the monster bounding box
-  LProjectileBounds := FProjectile.GetBounds.Rotate(TD3ClipConvert.ToGeo(FProjectile.GetClipModelAxis));
+  LProjectileBounds := FProjectile.GetBounds.Rotate(FProjectile.GetClipModelAxis);
   LStart := StartInsideOwner(AOrigin, LProjectileBounds);
 
   LTrace := FWorld.Translation(LStart, AOrigin, FProjectile.GetClipModel, FProjectile.GetClipModelAxis,

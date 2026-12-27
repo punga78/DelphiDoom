@@ -25,7 +25,7 @@ unit DelphiDoom.D3Game.DecalWinding;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TexturedPoint,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.TexturedPoint,
   DelphiDoom.D3Render.Decal.Types;
 
 type
@@ -61,7 +61,7 @@ type
     ///   <c>AEntityAxis</c>
     /// </summary>
     class function OverlayAxes(const AOrigin, ADir: TIdVec3; const ASize, AAngle: Single;
-      const AEntityOrigin: TIdVec3; const AEntityAxis: TGeoMat3): TD3OverlayAxes; static;
+      const AEntityOrigin: TIdVec3; const AEntityAxis: TIdMat3): TD3OverlayAxes; static;
   end;
 
 implementation
@@ -76,7 +76,7 @@ begin
 end;
 
 // idMat3::ProjectVector: the vector against every row
-function ProjectVector(const AAxis: TGeoMat3; const AVector: TIdVec3): TIdVec3;
+function ProjectVector(const AAxis: TIdMat3; const AVector: TIdVec3): TIdVec3;
 begin
   Result := TIdVec3.Create(AVector * AAxis.Rows[0], AVector * AAxis.Rows[1], AVector * AAxis.Rows[2]);
 end;
@@ -128,7 +128,7 @@ begin
 end;
 
 class function TD3DecalWinding.OverlayAxes(const AOrigin, ADir: TIdVec3; const ASize, AAngle: Single;
-  const AEntityOrigin: TIdVec3; const AEntityAxis: TGeoMat3): TD3OverlayAxes;
+  const AEntityOrigin: TIdVec3; const AEntityAxis: TIdMat3): TD3OverlayAxes;
 var
   LAxis0, LAxis1, LLocalOrigin, LLocalAxis0, LLocalAxis1: TIdVec3;
   LScale: Single;

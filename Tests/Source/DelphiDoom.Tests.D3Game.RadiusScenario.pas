@@ -161,7 +161,7 @@ implementation
 
 uses
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
-  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Actor.DamageGroups, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.Tests.IdLib.Fakes;
+  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Actor.DamageGroups, DelphiDoom.D3Game.ClipModel, DelphiDoom.Tests.IdLib.Fakes;
 
 const
   SEntityClass = 'idDamageRecorder';
@@ -757,7 +757,7 @@ begin
   begin
     LTrm := TTraceModel.Create;
     try
-      LTrm.SetupBox(TGeoBounds.Make(TD3ClipConvert.ToGeo(Vec(2)), TD3ClipConvert.ToGeo(Vec(5))));
+      LTrm.SetupBox(TGeoBounds.Make(Vec(2), Vec(5)));
       LModel := TD3ClipModel.Create(FWorld.Manager, LTrm);
     finally
       LTrm.Free;

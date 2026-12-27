@@ -48,7 +48,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils;
 
 constructor TD3AFClipSweep.Create(const AClip: TD3Clip);
 begin
@@ -61,8 +61,8 @@ end;
 procedure TD3AFClipSweep.Translation(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3;
   const AModel: TD3ClipModel; const AAxis: TIdMat3; const AContentMask: Integer; const APass: TObject);
 begin
-  FClip.Translation(AResults, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd), AModel,
-    TD3ClipConvert.ToGeo(AAxis), AContentMask, APass);
+  FClip.Translation(AResults, AStart, AEnd, AModel,
+    AAxis, AContentMask, APass);
 end;
 
 procedure TD3AFClipSweep.TranslationModel(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3;
@@ -75,18 +75,18 @@ begin
   begin
     AResults := Default(TCollisionTrace);
     AResults.Fraction := 1.0;
-    AResults.EndPos := TD3ClipConvert.ToGeo(AEnd);
-    AResults.EndAxis := TD3ClipConvert.ToGeo(AAxis);
+    AResults.EndPos := AEnd;
+    AResults.EndAxis := AAxis;
     Exit;
   end;
-  FClip.TranslationModel(AResults, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd), AModel,
-    TD3ClipConvert.ToGeo(AAxis), AContentMask, LOther.Handle, LOther.Origin, LOther.Axis);
+  FClip.TranslationModel(AResults, AStart, AEnd, AModel,
+    AAxis, AContentMask, LOther.Handle, LOther.Origin, LOther.Axis);
 end;
 
 procedure TD3AFClipSweep.Rotation(var AResults: TCollisionTrace; const AStart: TIdVec3; const ARotation: TIdRotation;
   const AModel: TD3ClipModel; const AAxis: TIdMat3; const AContentMask: Integer; const APass: TObject);
 begin
-  FClip.Rotation(AResults, TD3ClipConvert.ToGeo(AStart), ARotation, AModel, TD3ClipConvert.ToGeo(AAxis), AContentMask,
+  FClip.Rotation(AResults, AStart, ARotation, AModel, AAxis, AContentMask,
     APass);
 end;
 
@@ -101,10 +101,10 @@ begin
   begin
     AResults := Default(TCollisionTrace);
     AResults.Fraction := 1.0;
-    AResults.EndAxis := TD3ClipConvert.ToGeo(AAxis);
+    AResults.EndAxis := AAxis;
     Exit;
   end;
-  FClip.RotationModel(AResults, TD3ClipConvert.ToGeo(AStart), ARotation, AModel, TD3ClipConvert.ToGeo(AAxis),
+  FClip.RotationModel(AResults, AStart, ARotation, AModel, AAxis,
     AContentMask, LOther.Handle, LOther.Origin, LOther.Axis);
 end;
 

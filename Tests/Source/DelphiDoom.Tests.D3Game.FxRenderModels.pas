@@ -33,7 +33,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Mat3,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.SurfaceModel,
   DelphiDoom.D3Render.EntityHandles.Intf, DelphiDoom.D3Game.FxRenderModels.Intf, DelphiDoom.D3Game.FxRenderModels,
   DelphiDoom.Tests.D3Game.MapRig;
@@ -71,7 +71,7 @@ begin
     LParms := Default(TD3RenderEntityParms);
     LParms.Model := TD3SurfaceModel.Create(SRigModel, LSurfaces);
     LParms.Origin := TIdVec3.Create(0, -200, 16);
-    LParms.Axis := TGeoMat3.Make(1, 0, 0, 0, 1, 0, 0, 0, 1);
+    LParms.Axis := TIdMat3.Create(1, 0, 0, 0, 1, 0, 0, 0, 1);
     LHandle := LModels.AddEntityDef(LParms);
     Assert.IsTrue(Supports(LRig.Game.RenderWorld, ID3RenderEntityHandles, LHandles));
     Assert.IsTrue(LHandles.IsEntityDef(LHandle), 'added');

@@ -76,7 +76,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.Sphere, DelphiDoom.Geometry.Box, DelphiDoom.Geometry.Winding;
 
 { TTestGeometryFrustumValues }
@@ -285,7 +285,7 @@ begin
   Assert.IsTrue(LFrustum.CullSphere(TGeoSphere.Make(TIdVec3.Create(-5, 0, 0), 1)));
   Assert.IsTrue(LFrustum.CullSphere(TGeoSphere.Make(TIdVec3.Create(5, 0, 30), 1)));
   Assert.IsTrue(LFrustum.CullBox(TGeoBox.Make(TIdVec3.Create(30, 0, 0), TIdVec3.Create(1, 1, 1),
-    TGeoMat3.Identity)));
+    TIdMat3.Identity)));
 end;
 
 procedure TTestGeometryFrustumValues.LIntersezioneConLaSferaDovrebbeUsareLeRegioniDiVoronoi;
@@ -340,7 +340,7 @@ begin
   Assert.IsFalse(LFrustum.IsValid);
   // a projection origin on the centre of the box has no direction
   Assert.IsFalse(LFrustum.FromProjection(TGeoBox.Make(TIdVec3.Create(3, 3, 3), TIdVec3.Create(1, 1, 1),
-    TGeoMat3.Identity), TIdVec3.Create(3, 3, 3), 100));
+    TIdMat3.Identity), TIdVec3.Create(3, 3, 3), 100));
 end;
 
 procedure TTestGeometryFrustumValues.ConstrainToBoundsDovrebbeSpostareIlPianoLontano;

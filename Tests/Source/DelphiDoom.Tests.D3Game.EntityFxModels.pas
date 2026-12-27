@@ -65,7 +65,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.IdLib.Math.Random;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.IdLib.Math.Random;
 
 const
   SMapName = 'f';
@@ -142,7 +142,7 @@ begin
   Assert.IsTrue(LCall.Parms.Model = FFake.Model, 'the model of the name');
   Assert.IsFalse(LCall.Parms.HasCallback);
   Assert.IsTrue(LCall.Parms.Origin.Compare(TIdVec3.Create(0, -200, 16)), 'origin');
-  Assert.IsTrue(LCall.Parms.Axis.Compare(TGeoMat3.Make(1, 0, 0, 0, 1, 0, 0, 0, 1)), 'axis of the physics');
+  Assert.IsTrue(LCall.Parms.Axis.Compare(TIdMat3.Create(1, 0, 0, 0, 1, 0, 0, 0, 1)), 'axis of the physics');
   Assert.AreEqual(Double(1), Double(LCall.Parms.ShaderParms[0]));
   Assert.AreEqual(Double(1), Double(LCall.Parms.ShaderParms[1]));
   Assert.AreEqual(Double(1), Double(LCall.Parms.ShaderParms[2]));

@@ -87,7 +87,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils;
 
 constructor TD3StaticPushBody.Create(const APhysics: ID3Physics);
 begin
@@ -158,8 +158,8 @@ procedure TD3StaticPushBody.ClipTranslation(var AResults: TCollisionTrace; const
 begin
   AResults := Default(TCollisionTrace);
   AResults.Fraction := 1.0;
-  AResults.EndPos := TD3ClipConvert.ToGeo(FPhysics.GetOrigin + ATranslation);
-  AResults.EndAxis := TD3ClipConvert.ToGeo(FPhysics.GetAxis);
+  AResults.EndPos := FPhysics.GetOrigin + ATranslation;
+  AResults.EndAxis := FPhysics.GetAxis;
 end;
 
 procedure TD3StaticPushBody.ClipRotation(var AResults: TCollisionTrace; const ARotation: TIdRotation;
@@ -167,8 +167,8 @@ procedure TD3StaticPushBody.ClipRotation(var AResults: TCollisionTrace; const AR
 begin
   AResults := Default(TCollisionTrace);
   AResults.Fraction := 1.0;
-  AResults.EndPos := TD3ClipConvert.ToGeo(FPhysics.GetOrigin);
-  AResults.EndAxis := TD3ClipConvert.ToGeo(FPhysics.GetAxis);
+  AResults.EndPos := FPhysics.GetOrigin;
+  AResults.EndAxis := FPhysics.GetAxis;
 end;
 
 procedure TD3StaticPushBody.SaveState;

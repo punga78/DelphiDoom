@@ -93,8 +93,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.JointClipIds, DelphiDoom.D3Game.RadiusDamage.Intf;
+  DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.JointClipIds, DelphiDoom.D3Game.RadiusDamage.Intf;
 
 const
   SRemoveBeams = '<removeBeams>';
@@ -243,7 +242,7 @@ begin
 
   // dmgPower * radius is the target acquisition area; damage is not applied until the projectile explodes
   LRadius := SpawnArgs.GetFloat(SDamageRadiusKey, SDefaultDamageRadius);
-  LBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(GetPhysics.GetOrigin), TD3ClipConvert.ToGeo(GetPhysics.GetOrigin));
+  LBounds := TGeoBounds.Make(GetPhysics.GetOrigin, GetPhysics.GetOrigin);
   LBounds.ExpandSelf(LRadius);
 
   // beam_WidthFly, skin_beam and model_two are of the render entities of the beams: not ported

@@ -139,7 +139,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.Collision.Types;
 
 const
   SNoProjectile = 'No projectile defined on ''%s''';
@@ -336,17 +336,17 @@ begin
       LProjectile := FWorld.SpawnProjectile(FProjectileDefName);
     LProjectile.CreateAt(FHost.GetOwner, FMuzzleOrigin, LDir);
 
-    LProjectileBounds := LProjectile.GetBounds.Rotate(TD3ClipConvert.ToGeo(LProjectile.GetAxis));
+    LProjectileBounds := LProjectile.GetBounds.Rotate(LProjectile.GetAxis);
 
     // make sure the projectile starts inside the bounding box of the owner
     if LIndex = 0 then
     begin
       LMuzzlePos := FMuzzleOrigin + FPlayerViewAxis.Rows[0] * MUZZLE_FORWARD;
-      if Shrink(LOwnerBounds, LProjectileBounds).RayIntersection(TD3ClipConvert.ToGeo(LMuzzlePos),
-        TD3ClipConvert.ToGeo(FPlayerViewAxis.Rows[0]), LDistance) then
+      if Shrink(LOwnerBounds, LProjectileBounds).RayIntersection(LMuzzlePos,
+        FPlayerViewAxis.Rows[0], LDistance) then
         LStart := LMuzzlePos + LDistance * FPlayerViewAxis.Rows[0]
       else
-        LStart := TD3ClipConvert.ToId(LOwnerBounds.GetCenter);
+        LStart := LOwnerBounds.GetCenter;
       LTrace := FWorld.Translation(LStart, LMuzzlePos, LProjectile.GetClipModel, LProjectile.GetClipModelAxis,
         MASK_SHOT_RENDERMODEL, FHost.GetOwner);
       LMuzzlePos := LTrace.EndPos;

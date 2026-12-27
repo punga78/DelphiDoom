@@ -122,7 +122,7 @@ implementation
 uses
   System.SysUtils, System.IOUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Scanner.IdCNumbers, DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.MapFile.Aas.Factory,
-  DelphiDoom.Aas.D3.Factory, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.PhysicsStatic,
+  DelphiDoom.Aas.D3.Factory, DelphiDoom.D3Game.PhysicsStatic,
   DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.AttackPosition, DelphiDoom.D3Game.AI.Missile,
   DelphiDoom.Tests.Shared.Files;
 
@@ -487,7 +487,7 @@ begin
     LTarget := FEnemy.LastVisibleEnemyPos
   else
     LTarget := FActors[LId].Origin;
-  LBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(FActors[LId].AbsMins), TD3ClipConvert.ToGeo(FActors[LId].AbsMaxs));
+  LBounds := TGeoBounds.Make(FActors[LId].AbsMins, FActors[LId].AbsMaxs);
   LAims := FAims;
   LOut := FOut;
   LFinder := TD3AIAttackPosition.Create(FOrigin, TIdMat3.Identity, LTarget, FAnimOffsets[LAnim - 1],

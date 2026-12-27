@@ -47,8 +47,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.FloatMath, DelphiDoom.MathCore.Float.Rotation,
-  DelphiDoom.MathCore.Float.GeometryAdapter, DelphiDoom.Collision.Types, DelphiDoom.Collision.Model.Polygon,
+  System.SysUtils, DelphiDoom.Geometry.FloatMath, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types, DelphiDoom.Collision.Model.Polygon,
   DelphiDoom.Collision.Model.Brush;
 
 { TCollisionTracer }
@@ -234,11 +233,11 @@ begin
     for LIndex := 0 to LNumSteps - 1 do
     begin
       // calculate next point on approximated circle
-      LRotation := TIdRotation.Create(TIdGeometryAdapter.ToId(ATraceWork.Origin),
-        TIdGeometryAdapter.ToId(ATraceWork.Axis), ATraceWork.Angle * ((LIndex + 1) / LNumSteps));
-      LIdPoint := TIdGeometryAdapter.ToId(LStart);
+      LRotation := TIdRotation.Create(ATraceWork.Origin,
+        ATraceWork.Axis, ATraceWork.Angle * ((LIndex + 1) / LNumSteps));
+      LIdPoint := LStart;
       LRotation.RotatePoint(LIdPoint);
-      LEnd := TIdGeometryAdapter.ToGeo(LIdPoint);
+      LEnd := LIdPoint;
       // trace through spatial subdivision and then through leafs
       TraceThroughAxialBSPTree(ATraceWork, ATraceWork.Model.Node, 0, 1, LStart, LEnd);
       // no need to continue if something was hit already

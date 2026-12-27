@@ -89,9 +89,6 @@ type
 
 implementation
 
-uses
-  DelphiDoom.D3Game.ClipConvert;
-
 const
   SSaveClipModel: AnsiString = 'idPhysics::Restore: the clip model of the entity is not the one of the save';
 
@@ -115,7 +112,7 @@ begin
     FClipModel.Free;
   FClipModel := AModel;
   if Assigned(FClipModel) and Assigned(FClip) then
-    FClip.Link(FClipModel, FSelf, 0, TD3ClipConvert.ToGeo(AOrigin), TD3ClipConvert.ToGeo(AAxis));
+    FClip.Link(FClipModel, FSelf, 0, AOrigin, AAxis);
 end;
 
 function TD3PhysicsClip.GetClipModel: TD3ClipModel;
@@ -134,7 +131,7 @@ end;
 procedure TD3PhysicsClip.LinkClip(const AOrigin: TIdVec3; const AAxis: TIdMat3);
 begin
   if Assigned(FClipModel) and Assigned(FClip) then
-    FClip.Link(FClipModel, FSelf, 0, TD3ClipConvert.ToGeo(AOrigin), TD3ClipConvert.ToGeo(AAxis));
+    FClip.Link(FClipModel, FSelf, 0, AOrigin, AAxis);
 end;
 
 procedure TD3PhysicsClip.UnlinkClip;
@@ -186,8 +183,8 @@ begin
   Result := Assigned(FClipModel);
   if Result then
   begin
-    AMins := TD3ClipConvert.ToId(FClipModel.AbsBounds.Mins);
-    AMaxs := TD3ClipConvert.ToId(FClipModel.AbsBounds.Maxs);
+    AMins := FClipModel.AbsBounds.Mins;
+    AMaxs := FClipModel.AbsBounds.Maxs;
   end;
 end;
 

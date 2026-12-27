@@ -24,7 +24,7 @@ unit DelphiDoom.Collision.Motion;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf;
 
 type
@@ -39,19 +39,16 @@ type
     ///   result is the larger of the two fractions, as in the original
     /// </summary>
     class function Motion(const AManager: ICollisionModelManager; var AResults: TCollisionTrace;
-      const AStart, AEnd: TIdVec3; const ARotation: TIdRotation; ATrm: TTraceModel; const ATrmAxis: TGeoMat3;
+      const AStart, AEnd: TIdVec3; const ARotation: TIdRotation; ATrm: TTraceModel; const ATrmAxis: TIdMat3;
       AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3;
-      const AModelAxis: TGeoMat3): Boolean; static;
+      const AModelAxis: TIdMat3): Boolean; static;
   end;
 
 implementation
 
-uses
-  DelphiDoom.MathCore.Float.GeometryAdapter;
-
 class function TCollisionMotion.Motion(const AManager: ICollisionModelManager; var AResults: TCollisionTrace;
-  const AStart, AEnd: TIdVec3; const ARotation: TIdRotation; ATrm: TTraceModel; const ATrmAxis: TGeoMat3;
-  AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3): Boolean;
+  const AStart, AEnd: TIdVec3; const ARotation: TIdRotation; ATrm: TTraceModel; const ATrmAxis: TIdMat3;
+  AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3): Boolean;
 var
   LTranslation: TCollisionTrace;
   LRotational: TCollisionTrace;
@@ -75,7 +72,7 @@ begin
     Exit(True);
   end;
 
-  LVector := TIdGeometryAdapter.ToGeo(ARotation.Vector);
+  LVector := ARotation.Vector;
   LHasRotation := (ARotation.Angle <> 0) and not LVector.Compare(TIdVec3.Create(0, 0, 0));
   LMoved := not AStart.Compare(AEnd);
   if LHasRotation then
@@ -108,7 +105,7 @@ begin
 
   // rotational collision about the position the translation reached
   LEndRotation := ARotation;
-  LEndRotation.SetOrigin(TIdGeometryAdapter.ToId(LTranslation.EndPos));
+  LEndRotation.SetOrigin(LTranslation.EndPos);
   AManager.Rotation(LRotational, LTranslation.EndPos, LEndRotation, ATrm, ATrmAxis, AContentMask, AModel,
     AModelOrigin, AModelAxis);
 

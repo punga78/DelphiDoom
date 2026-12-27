@@ -53,7 +53,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.D3Game.ClipModel;
 
 constructor TD3ProjectileHandle.Create(const AGame: ID3EntityGame; const AProjectile: TD3Projectile);
 begin
@@ -139,7 +139,7 @@ begin
     Exit;
   LModel := LProjectile.GetPhysics.GetClipModel;
   if Assigned(LModel) then
-    Result := TD3ClipConvert.ToId(LModel.Axis);
+    Result := LModel.Axis;
 end;
 
 function TD3ProjectileHandle.GetAxis: TIdMat3;

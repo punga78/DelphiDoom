@@ -19,7 +19,7 @@ unit DelphiDoom.Aas.D3.Avoid.Types;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Mat3;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Math.Mat3;
 
 const
   /// <summary>MAX_OBSTACLE_RADIUS: the obstacles are searched this far around the path</summary>
@@ -53,7 +53,7 @@ type
     /// <summary>idClipModel::GetAbsBounds</summary>
     AbsBounds: TGeoBounds;
     Origin: TIdVec3;
-    Axis: TGeoMat3;
+    Axis: TIdMat3;
   end;
 
   /// <summary>obstaclePath_t: the answer of the search of a path around the obstacles</summary>

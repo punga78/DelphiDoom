@@ -51,7 +51,7 @@ implementation
 
 uses
   System.SysUtils,
-  DelphiDoom.Geometry.Mat3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Materials.Intf,
@@ -107,7 +107,7 @@ var
 begin
   LParms := Default(TD3RenderLightParms);
   LParms.Origin := AOrigin;
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   LParms.PointLight := True;
   LParms.LightRadius := TIdVec3.Create(ARadius, ARadius, ARadius);
   LHandle := FWorld.Defs.AddLightDef(LParms);

@@ -46,8 +46,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Physics.Intf;
+  System.SysUtils, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Physics.Intf;
 
 class function TD3EntityFloor.GetFloorPos(const AClip: TD3Clip; const AEntity: TD3Entity;
   const AGravityNormal: TIdVec3; const AClipMask: Integer; const AMaxDistance: Single; out AFloorPos: TIdVec3): Boolean;
@@ -70,15 +69,15 @@ begin
   // idPhysics_Actor::ClipTranslation: from the origin of the clip model, with its axis
   if Assigned(AClip) and Assigned(LModel) then
   begin
-    LStart := TD3ClipConvert.ToId(LModel.Origin);
-    AClip.Translation(LTrace, LModel.Origin, TD3ClipConvert.ToGeo(LStart + AGravityNormal * AMaxDistance), LModel,
+    LStart := LModel.Origin;
+    AClip.Translation(LTrace, LModel.Origin, LStart + AGravityNormal * AMaxDistance, LModel,
       LModel.Axis, AClipMask, AEntity);
   end;
   // without a clip (the rigs of the tests) nothing is hit: idPhysics_Base::ClipTranslation would give a trace
   // cleared to zero, that is the floor at the null vector
   Result := LTrace.Fraction < 1.0;
   if Result then
-    AFloorPos := TD3ClipConvert.ToId(LTrace.EndPos);
+    AFloorPos := LTrace.EndPos;
 end;
 
 end.

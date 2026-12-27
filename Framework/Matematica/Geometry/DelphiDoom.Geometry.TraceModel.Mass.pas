@@ -22,14 +22,14 @@ unit DelphiDoom.Geometry.TraceModel.Mass;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.TraceModel;
 
 type
   /// <summary>Mass, center of mass and inertia tensor (about the center of mass) of a trace model</summary>
   TTraceModelMassProperties = record
     Mass: Single;
     CenterOfMass: TIdVec3;
-    InertiaTensor: TGeoMat3;
+    InertiaTensor: TIdMat3;
   end;
 
   /// <summary>The volume integrals of a trace model (B. Mirtich's method, as idTraceModel does it)</summary>
@@ -277,7 +277,7 @@ begin
   begin
     Result.Mass := 1.0;
     Result.CenterOfMass := TIdVec3.Create(0, 0, 0);
-    Result.InertiaTensor := TGeoMat3.Identity;
+    Result.InertiaTensor := TIdMat3.Identity;
     Exit;
   end;
 
@@ -301,7 +301,7 @@ begin
   YZ := YZ + Result.Mass * LCenter.Y * LCenter.Z;
   ZX := ZX + Result.Mass * LCenter.Z * LCenter.X;
 
-  Result.InertiaTensor := TGeoMat3.Make(XX, XY, ZX, XY, YY, YZ, ZX, YZ, ZZ);
+  Result.InertiaTensor := TIdMat3.Create(XX, XY, ZX, XY, YY, YZ, ZX, YZ, ZZ);
 end;
 
 end.

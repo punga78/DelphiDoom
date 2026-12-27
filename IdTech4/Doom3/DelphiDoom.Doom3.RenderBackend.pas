@@ -84,7 +84,7 @@ uses
   System.Generics.Collections,
   DelphiDoom.IdLib.IdLibFileData,
   DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.Geometry.Mat3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Cinematic.Types,
   DelphiDoom.Cinematic.RoqDecoder.Intf,
   DelphiDoom.Cinematic.RoqPlayer.Intf,
@@ -201,7 +201,7 @@ begin
   begin
     AView.ViewOrigin := TIdVec3.Create(LPlayer.RenderView.Origin.X, LPlayer.RenderView.Origin.Y,
       LPlayer.RenderView.Origin.Z);
-    AView.ViewAxis := TGeoMat3.Make(LPlayer.RenderView.Axis.Rows[0].X, LPlayer.RenderView.Axis.Rows[0].Y,
+    AView.ViewAxis := TIdMat3.Create(LPlayer.RenderView.Axis.Rows[0].X, LPlayer.RenderView.Axis.Rows[0].Y,
       LPlayer.RenderView.Axis.Rows[0].Z, LPlayer.RenderView.Axis.Rows[1].X, LPlayer.RenderView.Axis.Rows[1].Y,
       LPlayer.RenderView.Axis.Rows[1].Z, LPlayer.RenderView.Axis.Rows[2].X, LPlayer.RenderView.Axis.Rows[2].Y,
       LPlayer.RenderView.Axis.Rows[2].Z);
@@ -213,7 +213,7 @@ begin
     // before the first CalculateRenderView: the eye of the render summary, yaw 0
     AView.ViewOrigin := TIdVec3.Create(LPlayer.GetPhysics.GetOrigin.X, LPlayer.GetPhysics.GetOrigin.Y,
       LPlayer.GetPhysics.GetOrigin.Z + EYE_HEIGHT);
-    AView.ViewAxis := TGeoMat3.Make(1, 0, 0, 0, 1, 0, 0, 0, 1);
+    AView.ViewAxis := TIdMat3.Create(1, 0, 0, 0, 1, 0, 0, 0, 1);
     AView.FovX := 90;
     AView.FovY := 90;
   end;

@@ -221,7 +221,7 @@ implementation
 
 uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Intf,
-  DelphiDoom.Aas.D3.Types, DelphiDoom.MapFile.Aas.Types, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.Aas.D3.Types, DelphiDoom.MapFile.Aas.Types, DelphiDoom.Collision.Types,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Sight,
   DelphiDoom.D3Game.EnemyList.Rules;
 
@@ -369,9 +369,9 @@ procedure TD3AIEnemy.PushIntoArea(const AAreaNum: Integer; var APosition: TIdVec
 var
   LPosition: TIdVec3;
 begin
-  LPosition := TD3ClipConvert.ToGeo(APosition);
+  LPosition := APosition;
   FMovement.Aas.PushPointIntoAreaNum(AAreaNum, LPosition);
-  APosition := TD3ClipConvert.ToId(LPosition);
+  APosition := LPosition;
 end;
 
 // idActor::GetAASLocation of the enemy, with the navigation of this AI: the area, 0 for none
@@ -387,7 +387,7 @@ begin
   LSize := FMovement.Aas.GetSettings.BoundingBoxes[0].Maxs;
   LBounds.Mins := TIdVec3.Create(-LSize.X, -LSize.Y, -LSize.Z);
   LBounds.Maxs := TIdVec3.Create(LSize.X, LSize.Y, SEARCH_HEIGHT);
-  LAreaNum := FMovement.Aas.PointReachableAreaNum(TD3ClipConvert.ToGeo(APosition), LBounds, AREA_REACHABLE_WALK);
+  LAreaNum := FMovement.Aas.PointReachableAreaNum(APosition, LBounds, AREA_REACHABLE_WALK);
   if LAreaNum <> 0 then
     PushIntoArea(LAreaNum, APosition);
   Result := LAreaNum;

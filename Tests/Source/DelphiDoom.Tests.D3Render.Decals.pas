@@ -63,7 +63,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.TexturedPoint, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.D3Render.Factory,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.DynamicModel.Intf, DelphiDoom.D3Render.TriSurface.Intf,
@@ -221,7 +221,7 @@ var
 begin
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := WallModel(AMaterial, AX);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   Result := FWorld.Defs.AddEntityDef(LParms);
 end;
 
@@ -327,7 +327,7 @@ begin
   // two walls in one model, at x = 120 and x = 136: the bounds cross the portal at x = 128
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := TwoWallsModel;
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   LHandle := FWorld.Defs.AddEntityDef(LParms);
   Assert.AreEqual(2, Integer(Length(FWorld.Defs.EntityAreas(LHandle))));
   LWinding := [TGeoTexturedPoint.Make(TIdVec3.Create(140, 56, 24), 0, 0),
@@ -353,7 +353,7 @@ var
 begin
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := TCachedWall.Create(WallModel(SWall, 100));
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   LHandle := FWorld.Defs.AddEntityDef(LParms);
   // a decal ignores the models made per entity
   ProjectOnWall(100);
@@ -462,7 +462,7 @@ begin
   LMirror := AddWall(SMirror, 100);
   // turned half round about z through x = 100: the mirror faces +x, away from the eye
   Assert.IsTrue(FWorld.Defs.GetRenderEntity(LMirror, LParms));
-  LParms.Axis := TGeoMat3.Make(-1, 0, 0, 0, -1, 0, 0, 0, 1);
+  LParms.Axis := TIdMat3.Create(-1, 0, 0, 0, -1, 0, 0, 0, 1);
   LParms.Origin := TIdVec3.Create(200, 128, 0);
   FWorld.Defs.UpdateEntityDef(LMirror, LParms);
   Assert.AreEqual(0, Integer(Length(Render(0).Subviews)));

@@ -248,7 +248,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.ClipConvert,
+  System.SysUtils, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.PushClip;
 
 const
@@ -306,7 +306,7 @@ end;
 function TD3PhysicsMonster.ModelAxis: TIdMat3;
 begin
   if Assigned(FClipModel) then
-    Result := TD3ClipConvert.ToId(FClipModel.Axis)
+    Result := FClipModel.Axis
   else
     Result := TIdMat3.Identity;
 end;
@@ -314,7 +314,7 @@ end;
 procedure TD3PhysicsMonster.LinkAt(const AOrigin: TIdVec3; const AAxis: TIdMat3);
 begin
   if Assigned(FClipModel) then
-    FClip.Link(FClipModel, FSelf, 0, TD3ClipConvert.ToGeo(AOrigin), TD3ClipConvert.ToGeo(AAxis));
+    FClip.Link(FClipModel, FSelf, 0, AOrigin, AAxis);
 end;
 
 procedure TD3PhysicsMonster.SetClipModel(const AModel: TD3ClipModel);
@@ -323,7 +323,7 @@ begin
     FreeAndNil(FClipModel);
   FClipModel := AModel;
   if Assigned(FClipModel) then
-    LinkAt(TD3ClipConvert.ToId(FClipModel.Origin), TIdMat3.Identity);
+    LinkAt(FClipModel.Origin, TIdMat3.Identity);
 end;
 
 procedure TD3PhysicsMonster.SetMass(const AMass: Single);
@@ -403,7 +403,7 @@ end;
 
 procedure TD3PhysicsMonster.Trace(var ATrace: TCollisionTrace; const AStart, AEnd: TIdVec3);
 begin
-  FClip.Translation(ATrace, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd), FClipModel,
+  FClip.Translation(ATrace, AStart, AEnd, FClipModel,
     FClipModel.Axis, FClipMask, FSelf);
 end;
 
@@ -425,7 +425,7 @@ begin
     FOnGround := False;
     Exit;
   end;
-  if (TD3ClipConvert.ToId(LTrace.C.Normal) * -FGravityNormal) < FMinFloorCosine then
+  if (LTrace.C.Normal * -FGravityNormal) < FMinFloorCosine then
   begin
     FOnGround := False;
     Exit;
@@ -440,7 +440,7 @@ begin
   LGround := EntityByNumber(LTrace.C.EntityNum);
   if not Assigned(LGround) then
     Exit;
-  LPoint := TD3ClipConvert.ToId(LTrace.C.Point);
+  LPoint := LTrace.C.Point;
   LImpact := LGround.GetImpactInfo(LTrace.C.Id, LPoint);
   if LImpact.InvMass <> 0 then
     LGround.ApplyImpulse(0, LPoint, FVelocity / (LImpact.InvMass * 10.0));
@@ -459,7 +459,7 @@ begin
   for LIndex := 0 to D3_SLIDE_STEPS - 1 do
   begin
     Trace(LTrace, AStart, AStart + LMove);
-    AStart := TD3ClipConvert.ToId(LTrace.EndPos);
+    AStart := LTrace.EndPos;
     if LTrace.Fraction = 1.0 then
     begin
       if LIndex > 0 then
@@ -469,7 +469,7 @@ begin
     if LTrace.C.EntityNum <> D3_ENTITYNUM_NONE then
       FBlocking := TD3EntityPtr.Make(FGame, EntityByNumber(LTrace.C.EntityNum));
     // clip the movement delta and velocity
-    LNormal := TD3ClipConvert.ToId(LTrace.C.Normal);
+    LNormal := LTrace.C.Normal;
     LMove.ProjectOntoPlane(LNormal, D3_OVERCLIP);
     AVelocity.ProjectOntoPlane(LNormal, D3_OVERCLIP);
   end;
@@ -503,7 +503,7 @@ begin
     Trace(LTrace, LPosition, LPosition + FGravityNormal * FMaxStepHeight);
     if LTrace.Fraction < 1.0 then
     begin
-      AStart := TD3ClipConvert.ToId(LTrace.EndPos);
+      AStart := LTrace.EndPos;
       Exit(TD3MonsterMoveResult.Stepped);
     end;
     AStart := LPosition;
@@ -514,7 +514,7 @@ begin
   begin
     // try to step down in case walking into an actor while going down steps
     Trace(LTrace, LPosition, LPosition + FGravityNormal * FMaxStepHeight);
-    AStart := TD3ClipConvert.ToId(LTrace.EndPos);
+    AStart := LTrace.EndPos;
     AVelocity := LVelocity;
     Exit(TD3MonsterMoveResult.Blocked);
   end;
@@ -544,7 +544,7 @@ begin
   end;
 
   // try to move at the stepped up position
-  LPosition := TD3ClipConvert.ToId(LTrace.EndPos);
+  LPosition := LTrace.EndPos;
   LVelocity := AVelocity;
   if SlideMove(LPosition, LVelocity, ADelta) = TD3MonsterMoveResult.Blocked then
   begin
@@ -555,13 +555,13 @@ begin
 
   // step down again
   Trace(LTrace, LPosition, LPosition + FGravityNormal * FMaxStepHeight);
-  LPosition := TD3ClipConvert.ToId(LTrace.EndPos);
+  LPosition := LTrace.EndPos;
 
   // if the move is further without stepping up, or the slope is too steep, don't step up
   LNoStepDistance := (ANoStepPosition - AStart).LengthSqr;
   LStepDistance := (LPosition - AStart).LengthSqr;
   if (LNoStepDistance >= LStepDistance) or
-    ((TD3ClipConvert.ToId(LTrace.C.Normal) * -FGravityNormal) < FMinFloorCosine) then
+    ((LTrace.C.Normal * -FGravityNormal) < FMinFloorCosine) then
   begin
     AStart := ANoStepPosition;
     AVelocity := ANoStepVelocity;
@@ -689,7 +689,7 @@ var
   LEntity: TD3Entity;
 begin
   ClearContacts;
-  FClip.Contacts(FContacts, D3_MAX_CONTACTS, FClipModel.Origin, TD3ClipConvert.ToGeo(FGravityNormal),
+  FClip.Contacts(FContacts, D3_MAX_CONTACTS, FClipModel.Origin, FGravityNormal,
     D3_CONTACT_EPSILON, FClipModel, FClipModel.Axis, FClipMask, FSelf);
   for LContact in FContacts do
   begin
@@ -834,7 +834,7 @@ procedure TD3PhysicsMonster.SetAxis(const AAxis: TIdMat3);
 begin
   // where the clip model is, not the origin: under a master SetOrigin linked it at the local origin
   if Assigned(FClipModel) then
-    LinkAt(TD3ClipConvert.ToId(FClipModel.Origin), AAxis);
+    LinkAt(FClipModel.Origin, AAxis);
   Activate;
 end;
 
@@ -883,7 +883,7 @@ end;
 function TD3PhysicsMonster.GetAbsBoundsMin: TIdVec3;
 begin
   if Assigned(FClipModel) then
-    Result := TD3ClipConvert.ToId(FClipModel.AbsBounds.Mins)
+    Result := FClipModel.AbsBounds.Mins
   else
     Result := FOrigin;
 end;
@@ -891,7 +891,7 @@ end;
 function TD3PhysicsMonster.GetAbsBoundsMax: TIdVec3;
 begin
   if Assigned(FClipModel) then
-    Result := TD3ClipConvert.ToId(FClipModel.AbsBounds.Maxs)
+    Result := FClipModel.AbsBounds.Maxs
   else
     Result := FOrigin;
 end;
@@ -997,7 +997,7 @@ var
 begin
   for LContact in FContacts do
     if (LContact.EntityNum = AEntityNum) and ((not ACheckId) or (LContact.Id = AId)) and
-      (TD3ClipConvert.ToId(LContact.Normal) * -FGravityNormal > 0.0) then
+      (LContact.Normal * -FGravityNormal > 0.0) then
       Exit(True);
   Result := False;
 end;

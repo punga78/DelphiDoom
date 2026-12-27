@@ -73,7 +73,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, DelphiDoom.Geometry.Types,
   DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding,
   DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
   DelphiDoom.Collision.Model.Types, DelphiDoom.Collision.Model.Polygon, DelphiDoom.Collision.Model.Brush,
   DelphiDoom.Collision.Model.Node, DelphiDoom.Collision.Builder, DelphiDoom.Collision.Factory,
@@ -439,10 +439,10 @@ begin
     begin
       LStart := TIdVec3.Create(-150 + LIndex * 17, -100 + (LIndex mod 7) * 160, 50);
       LEnd := TIdVec3.Create(1100 - LIndex * 11, 900 - (LIndex mod 5) * 250, 30 + LIndex);
-      LManager.Translation(LResultA, LStart, LEnd, LTrm, TGeoMat3.Identity, CONTENTS_SOLID, LHandleA,
-        TIdVec3.Create(0, 0, 0), TGeoMat3.Identity);
-      LManager.Translation(LResultB, LStart, LEnd, LTrm, TGeoMat3.Identity, CONTENTS_SOLID, LHandleB,
-        TIdVec3.Create(0, 0, 0), TGeoMat3.Identity);
+      LManager.Translation(LResultA, LStart, LEnd, LTrm, TIdMat3.Identity, CONTENTS_SOLID, LHandleA,
+        TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
+      LManager.Translation(LResultB, LStart, LEnd, LTrm, TIdMat3.Identity, CONTENTS_SOLID, LHandleB,
+        TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
       Assert.AreEqual(LResultA.Fraction, LResultB.Fraction, 1e-4, 'trace ' + IntToStr(LIndex));
       Assert.AreEqual(LResultA.C.Normal.X, LResultB.C.Normal.X, 1e-4);
     end;

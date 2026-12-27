@@ -24,7 +24,7 @@ unit DelphiDoom.Geometry.Frustum;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Sphere, DelphiDoom.Geometry.Box,
   DelphiDoom.Geometry.Winding;
 
@@ -50,7 +50,7 @@ type
   /// </summary>
   TGeoFrustum = record
     Origin: TIdVec3;
-    Axis: TGeoMat3;
+    Axis: TIdMat3;
     DNear: Single;
     DFar: Single;
     DLeft: Single;
@@ -62,7 +62,7 @@ type
     procedure ToIndexPointsAndCornerVecs(out AIndexPoints: TGeoFrustumPoints; out ACornerVecs: TGeoFrustumCorners);
     procedure AxisProjection(const AIndexPoints: TGeoFrustumPoints; const ACornerVecs: TGeoFrustumCorners;
       const ADir: TIdVec3; out AMin, AMax: Single); overload;
-    function CullLocalBox(const ALocalOrigin, AExtents: TIdVec3; const ALocalAxis: TGeoMat3): Boolean;
+    function CullLocalBox(const ALocalOrigin, AExtents: TIdVec3; const ALocalAxis: TIdMat3): Boolean;
     function CullLocalFrustum(const ALocalFrustum: TGeoFrustum; const AIndexPoints: TGeoFrustumPoints;
       const ACornerVecs: TGeoFrustumCorners): Boolean;
     function CullLocalWinding(const APoints: TArray<TIdVec3>; var APointCull: TArray<Integer>): Boolean;
@@ -89,8 +89,8 @@ type
     class function SignBitNotSet(AValue: Single): Integer; static; inline;
     class function NotZero(AValue: Single): Boolean; static; inline;
     class procedure SwapPoints(var ALeft, ARight: TIdVec3); static; inline;
-    class function VectorToMat3(const AVector: TIdVec3): TGeoMat3; static;
-    class procedure BoxToPoints(const ACenter, AExtents: TIdVec3; const AAxis: TGeoMat3;
+    class function VectorToMat3(const AVector: TIdVec3): TIdMat3; static;
+    class procedure BoxToPoints(const ACenter, AExtents: TIdVec3; const AAxis: TIdMat3;
       out APoints: TGeoFrustumPoints); static;
   public
     /// <summary>Origin zero, axis the identity, every distance 0 (not valid)</summary>
@@ -102,7 +102,7 @@ type
     /// <summary>
     /// Sets the axes: rows 0, 1, 2 are forward, left and up; they are not orthonormalised here.
     /// </summary>
-    procedure SetAxis(const AAxis: TGeoMat3);
+    procedure SetAxis(const AAxis: TIdMat3);
     /// <summary>
     /// Sets near, far, half width and half height at the far plane (not at the near one) and the cached 1 / far.
     /// </summary>
@@ -144,11 +144,11 @@ type
     /// <summary>
     /// Returns a copy whose axes are multiplied by ARotation; the origin is left where it is.
     /// </summary>
-    function Rotate(const ARotation: TGeoMat3): TGeoFrustum;
+    function Rotate(const ARotation: TIdMat3): TGeoFrustum;
     /// <summary>
     /// Multiplies the axes by ARotation in place; the origin does not move.
     /// </summary>
-    procedure RotateSelf(const ARotation: TGeoMat3);
+    procedure RotateSelf(const ARotation: TIdMat3);
     /// <summary>
     /// Signed distance from the plane to the nearest point of the frustum: positive in front, negative behind,
     /// 0 when the plane crosses it.
@@ -275,7 +275,7 @@ type
     /// The bounds of the frustum seen along the three rows of AAxis: X, Y, Z of the result are the
     /// intervals along row 0, 1 and 2.
     /// </summary>
-    procedure AxisProjection(const AAxis: TGeoMat3; out ABounds: TGeoBounds); overload;
+    procedure AxisProjection(const AAxis: TIdMat3; out ABounds: TGeoBounds); overload;
     // the bounds of the projection of a volume in this frustum
     /// <summary>
     /// Projection of the bounds in this frustum: X is the distance along the forward axis, Y and Z the
@@ -354,7 +354,7 @@ begin
 end;
 
 // idVec3::ToMat3: the vector as forward axis, a perpendicular left and an up axis
-class function TGeoFrustum.VectorToMat3(const AVector: TIdVec3): TGeoMat3;
+class function TGeoFrustum.VectorToMat3(const AVector: TIdVec3): TIdMat3;
 var
   LDist: Single;
 begin
@@ -377,7 +377,7 @@ begin
 end;
 
 // BoxToPoints of Frustum.cpp: the eight corners of a box
-class procedure TGeoFrustum.BoxToPoints(const ACenter, AExtents: TIdVec3; const AAxis: TGeoMat3;
+class procedure TGeoFrustum.BoxToPoints(const ACenter, AExtents: TIdVec3; const AAxis: TIdMat3;
   out APoints: TGeoFrustumPoints);
 var
   LAxisX, LAxisY, LAxisZ: TIdVec3;
@@ -405,7 +405,7 @@ end;
 class function TGeoFrustum.Make: TGeoFrustum;
 begin
   Result.Origin.Zero;
-  Result.Axis := TGeoMat3.Identity;
+  Result.Axis := TIdMat3.Identity;
   Result.DNear := 0;
   Result.DFar := 0;
   Result.DLeft := 0;
@@ -418,7 +418,7 @@ begin
   Origin := AOrigin;
 end;
 
-procedure TGeoFrustum.SetAxis(const AAxis: TGeoMat3);
+procedure TGeoFrustum.SetAxis(const AAxis: TIdMat3);
 begin
   Axis := AAxis;
 end;
@@ -498,13 +498,13 @@ begin
   Origin := Origin + ATranslation;
 end;
 
-function TGeoFrustum.Rotate(const ARotation: TGeoMat3): TGeoFrustum;
+function TGeoFrustum.Rotate(const ARotation: TIdMat3): TGeoFrustum;
 begin
   Result := Self;
   Result.Axis := Result.Axis * ARotation;
 end;
 
-procedure TGeoFrustum.RotateSelf(const ARotation: TGeoMat3);
+procedure TGeoFrustum.RotateSelf(const ARotation: TIdMat3);
 begin
   Axis := Axis * ARotation;
 end;
@@ -551,11 +551,11 @@ begin
   Result := False;
 end;
 
-function TGeoFrustum.CullLocalBox(const ALocalOrigin, AExtents: TIdVec3; const ALocalAxis: TGeoMat3): Boolean;
+function TGeoFrustum.CullLocalBox(const ALocalOrigin, AExtents: TIdVec3; const ALocalAxis: TIdMat3): Boolean;
 var
   LD1, LD2: Single;
   LTestOrigin: TIdVec3;
-  LTestAxis: TGeoMat3;
+  LTestAxis: TIdMat3;
 begin
   // near plane
   LD1 := DNear - ALocalOrigin.X;
@@ -606,7 +606,7 @@ end;
 function TGeoFrustum.CullBounds(const ABounds: TGeoBounds): Boolean;
 var
   LCenter, LExtents, LLocalOrigin: TIdVec3;
-  LLocalAxis: TGeoMat3;
+  LLocalAxis: TIdMat3;
 begin
   LCenter := (ABounds.Mins + ABounds.Maxs) * 0.5;
   LExtents := ABounds.Maxs - LCenter;
@@ -619,7 +619,7 @@ end;
 function TGeoFrustum.CullBox(const ABox: TGeoBox): Boolean;
 var
   LLocalOrigin: TIdVec3;
-  LLocalAxis: TGeoMat3;
+  LLocalAxis: TIdMat3;
 begin
   LLocalOrigin := (ABox.Center - Origin) * Axis.Transpose;
   LLocalAxis := ABox.Axis * Axis.Transpose;
@@ -757,7 +757,7 @@ var
   LIndex: Integer;
   LLocalPoints: TArray<TIdVec3>;
   LPointCull: TArray<Integer>;
-  LTranspose: TGeoMat3;
+  LTranspose: TIdMat3;
 begin
   SetLength(LLocalPoints, AWinding.NumPoints);
   SetLength(LPointCull, AWinding.NumPoints);
@@ -1124,7 +1124,7 @@ end;
 function TGeoFrustum.IntersectsBounds(const ABounds: TGeoBounds): Boolean;
 var
   LCenter, LExtents, LLocalOrigin: TIdVec3;
-  LLocalAxis: TGeoMat3;
+  LLocalAxis: TIdMat3;
   LIndexPoints: TGeoFrustumPoints;
   LCornerVecs: TGeoFrustumCorners;
 begin
@@ -1153,7 +1153,7 @@ end;
 function TGeoFrustum.IntersectsBox(const ABox: TGeoBox): Boolean;
 var
   LLocalOrigin: TIdVec3;
-  LLocalAxis: TGeoMat3;
+  LLocalAxis: TIdMat3;
   LIndexPoints: TGeoFrustumPoints;
   LCornerVecs: TGeoFrustumCorners;
   LLocalFrustum: TGeoFrustum;
@@ -1338,7 +1338,7 @@ var
   LPointCull: TArray<Integer>;
   LIndexPoints: TGeoFrustumPoints;
   LCornerVecs: TGeoFrustumCorners;
-  LTranspose: TGeoMat3;
+  LTranspose: TIdMat3;
   LPlane: TGeoPlane;
 begin
   SetLength(LLocalPoints, AWinding.NumPoints);
@@ -1400,7 +1400,7 @@ end;
 function TGeoFrustum.FromProjection(const ABounds: TGeoBounds; const AProjectionOrigin: TIdVec3;
   AFar: Single): Boolean;
 begin
-  Result := FromProjection(TGeoBox.Make(ABounds, TIdVec3.Create(0, 0, 0), TGeoMat3.Identity), AProjectionOrigin, AFar);
+  Result := FromProjection(TGeoBox.Make(ABounds, TIdVec3.Create(0, 0, 0), TIdMat3.Identity), AProjectionOrigin, AFar);
 end;
 
 function TGeoFrustum.FromProjection(const ABox: TGeoBox; const AProjectionOrigin: TIdVec3;
@@ -1742,7 +1742,7 @@ begin
   AxisProjection(LIndexPoints, LCornerVecs, ADir, AMin, AMax);
 end;
 
-procedure TGeoFrustum.AxisProjection(const AAxis: TGeoMat3; out ABounds: TGeoBounds);
+procedure TGeoFrustum.AxisProjection(const AAxis: TIdMat3; out ABounds: TGeoBounds);
 var
   LIndexPoints: TGeoFrustumPoints;
   LCornerVecs: TGeoFrustumCorners;
@@ -2107,7 +2107,7 @@ end;
 
 function TGeoFrustum.ProjectionBounds(const ABounds: TGeoBounds; out AProjectionBounds: TGeoBounds): Boolean;
 begin
-  Result := ProjectionBounds(TGeoBox.Make(ABounds, TIdVec3.Create(0, 0, 0), TGeoMat3.Identity), AProjectionBounds);
+  Result := ProjectionBounds(TGeoBox.Make(ABounds, TIdVec3.Create(0, 0, 0), TIdMat3.Identity), AProjectionBounds);
 end;
 
 function TGeoFrustum.ProjectionBounds(const ABox: TGeoBox; out AProjectionBounds: TGeoBounds): Boolean;
@@ -2117,7 +2117,7 @@ var
   LScale1, LScale2, LBoxMin, LBoxMax, LBase: Single;
   LPoints: TGeoFrustumPoints;
   LLocalOrigin: TIdVec3;
-  LLocalAxis, LLocalScaled: TGeoMat3;
+  LLocalAxis, LLocalScaled: TIdMat3;
   LBounds: TGeoBounds;
 begin
   FillChar(LPointCull, SizeOf(LPointCull), 0);
@@ -2273,7 +2273,7 @@ var
   LLocalFrustum: TGeoFrustum;
   LPoints: TGeoFrustumPoints;
   LLocalOrigin: TIdVec3;
-  LLocalScaled: TGeoMat3;
+  LLocalScaled: TIdMat3;
 begin
   FillChar(LPointCull, SizeOf(LPointCull), 0);
 
@@ -2397,7 +2397,7 @@ var
   LScale: Single;
   LLocalPoints: TArray<TIdVec3>;
   LPointCull: TArray<Integer>;
-  LTranspose, LScaled: TGeoMat3;
+  LTranspose, LScaled: TIdMat3;
   LPlane: TGeoPlane;
   LCount: Integer;
 begin
@@ -2474,7 +2474,7 @@ procedure TGeoFrustum.ClipFrustumToBox(const ABox: TGeoBox; var AClipFractions: 
 var
   LIndex, LSide: Integer;
   LF, LMinF: Single;
-  LScaled, LLocalAxis, LTranspose: TGeoMat3;
+  LScaled, LLocalAxis, LTranspose: TIdMat3;
   LLocalOrigin: TIdVec3;
   LCornerVecs: TGeoFrustumCorners;
   LBounds: array[0..1] of TIdVec3;
@@ -2718,7 +2718,7 @@ var
   LEndPoints: array[0..3] of TIdVec3;
   LEndPointCull: array[0..3] of Integer;
   LLocalOrigin1, LLocalOrigin2, LStart, LEnd: TIdVec3;
-  LLocalAxis1, LLocalAxis2, LTranspose: TGeoMat3;
+  LLocalAxis1, LLocalAxis2, LTranspose: TIdMat3;
   LClipBounds: TGeoBounds;
   LClipBoxMin, LClipBoxMax, LFrustumMin, LFrustumMax, LBase: Single;
 

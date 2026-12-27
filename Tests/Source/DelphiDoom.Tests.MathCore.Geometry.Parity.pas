@@ -56,7 +56,7 @@ implementation
 uses
   System.SysUtils,
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Rotation,
-  DelphiDoom.MathCore.Float.BoundsRotation, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.MathCore.Float.BoundsRotation, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Sphere, DelphiDoom.Geometry.Box,
   DelphiDoom.Tests.IdLib.Golden;
 
@@ -70,7 +70,7 @@ type
     function Float: Single;
     function Int: Integer;
     function Vec: TIdVec3;
-    function Mat: TGeoMat3;
+    function Mat: TIdMat3;
     function Plane: TGeoPlane;
     function Bounds: TGeoBounds;
     function Sphere: TGeoSphere;
@@ -105,7 +105,7 @@ begin
   Result.Z := Float;
 end;
 
-function TReader.Mat: TGeoMat3;
+function TReader.Mat: TIdMat3;
 begin
   Result.Rows[0] := Vec;
   Result.Rows[1] := Vec;
@@ -179,7 +179,7 @@ begin
   PutF(ALine, AValue.Z);
 end;
 
-procedure PutMat(var ALine: string; const AValue: TGeoMat3);
+procedure PutMat(var ALine: string; const AValue: TIdMat3);
 var
   LRow: Integer;
 begin
@@ -223,7 +223,7 @@ function ComputePlane(const AName: string; var AR: TReader; var ALine: string): 
 var
   LPlane, LOther, LResult: TGeoPlane;
   LA, LB, LC, LStart, LDir: TIdVec3;
-  LMat: TGeoMat3;
+  LMat: TIdMat3;
   LOk: Boolean;
   LScale: Single;
 begin
@@ -310,7 +310,7 @@ function ComputeBounds(const AName: string; var AR: TReader; var ALine: string):
 var
   LBounds, LOther, LResult: TGeoBounds;
   LA, LB: TIdVec3;
-  LMat: TGeoMat3;
+  LMat: TIdMat3;
   LPlane: TGeoPlane;
   LScale, LMin, LMax, LEps: Single;
   LIndex, LCount: Integer;
@@ -487,7 +487,7 @@ function ComputeBoundsRotation(const AName: string; var AR: TReader; var ALine: 
 var
   LBounds: TGeoBounds;
   LA, LB: TIdVec3;
-  LMat: TGeoMat3;
+  LMat: TIdMat3;
   LRotation: TIdRotation;
 begin
   Result := True;
@@ -644,7 +644,7 @@ function ComputeBox(const AName: string; var AR: TReader; var ALine: string): Bo
 var
   LBox: TGeoBox;
   LA, LB: TIdVec3;
-  LMat: TGeoMat3;
+  LMat: TIdMat3;
   LPlane: TGeoPlane;
   LBounds, LResult: TGeoBounds;
   LScale1, LScale2, LMin, LMax, LEps: Single;

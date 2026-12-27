@@ -22,7 +22,7 @@ unit DelphiDoom.D3Render.Frontend.Types;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf;
 
@@ -232,7 +232,7 @@ type
     Kind: TD3SubviewKind;
     ScissorRect: TD3ScreenRect;
     ViewOrigin: TIdVec3;
-    ViewAxis: TGeoMat3;
+    ViewAxis: TIdMat3;
     ClipPlane: TGeoPlane;
     InitialViewAreaOrigin: TIdVec3;
     /// <summary>The mirror flag of the subview (isMirror of the parent xor the subview's own)</summary>

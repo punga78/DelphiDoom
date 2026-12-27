@@ -18,7 +18,7 @@ unit DelphiDoom.Collision.ContentsRunner;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.CheckCounter, DelphiDoom.Collision.Model,
   DelphiDoom.Collision.Model.Node, DelphiDoom.Collision.Tracer;
 
@@ -37,14 +37,14 @@ type
     function PointContents(const APoint: TIdVec3; AModel: TCollisionModel): Integer;
     /// <summary>PointContents for a model placed at an origin with an axis (TransformedPointContents)</summary>
     function TransformedPointContents(const APoint: TIdVec3; AModel: TCollisionModel;
-      const AOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
+      const AOrigin: TIdVec3; const AModelAxis: TIdMat3): Integer;
     /// <summary>
     ///   Position test of a trace model (ContentsTrm). AResults.Fraction is 1 when nothing is
     ///   touched, else 0; returns the contents. ATrm may be nil for a point
     /// </summary>
     function ContentsTrm(var AResults: TCollisionTrace; const AStart: TIdVec3; ATrm: TTraceModel;
-      const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: TCollisionModel;
-      const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
+      const ATrmAxis: TIdMat3; AContentMask: Integer; AModel: TCollisionModel;
+      const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3): Integer;
   end;
 
 implementation
@@ -107,7 +107,7 @@ begin
 end;
 
 function TCollisionContentsRunner.TransformedPointContents(const APoint: TIdVec3; AModel: TCollisionModel;
-  const AOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
+  const AOrigin: TIdVec3; const AModelAxis: TIdMat3): Integer;
 var
   LLocal: TIdVec3;
 begin
@@ -119,16 +119,16 @@ begin
 end;
 
 function TCollisionContentsRunner.ContentsTrm(var AResults: TCollisionTrace; const AStart: TIdVec3;
-  ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: TCollisionModel;
-  const AModelOrigin: TIdVec3; const AModelAxis: TGeoMat3): Integer;
+  ATrm: TTraceModel; const ATrmAxis: TIdMat3; AContentMask: Integer; AModel: TCollisionModel;
+  const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3): Integer;
 var
   LTw: TCmTraceWork;
   LIndex: Integer;
   LAxis: Integer;
   LModelRotated: Boolean;
   LTrmRotated: Boolean;
-  LInvModelAxis: TGeoMat3;
-  LTmpAxis: TGeoMat3;
+  LInvModelAxis: TIdMat3;
+  LTmpAxis: TIdMat3;
   LDir: TIdVec3;
 begin
   // fast point case

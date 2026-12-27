@@ -66,8 +66,7 @@ implementation
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.AFAttachment,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.Player;
 
 const
@@ -152,10 +151,10 @@ begin
     if OFFSETS[LIndex, 2] <> 0 then
       LDest.Z := LDest.Z + OFFSETS[LIndex, 2];
     LTrace := Default(TCollisionTrace);
-    LClip.TracePoint(LTrace, TD3ClipConvert.ToGeo(AOrigin), TD3ClipConvert.ToGeo(LDest), MASK_SOLID, nil);
+    LClip.TracePoint(LTrace, AOrigin, LDest, MASK_SOLID, nil);
     if (LTrace.Fraction = 1.0) or (TraceEntity(LTrace.C.EntityNum) = LEntity) then
     begin
-      ADamagePoint := TD3ClipConvert.ToId(LTrace.EndPos);
+      ADamagePoint := LTrace.EndPos;
       Exit(True);
     end;
   end;
@@ -195,7 +194,7 @@ begin
   if LRadius < 1 then
     LRadius := 1;
 
-  LBounds.Mins := TD3ClipConvert.ToGeo(AOrigin);
+  LBounds.Mins := AOrigin;
   LBounds.Maxs := LBounds.Mins;
   LBounds := LBounds.Expand(LRadius);
 
@@ -283,7 +282,7 @@ begin
   if not Assigned(LClip) then
     Exit;
 
-  LBounds.Mins := TD3ClipConvert.ToGeo(AOrigin);
+  LBounds.Mins := AOrigin;
   LBounds.Maxs := LBounds.Mins;
   LBounds := LBounds.Expand(ARadius);
 
@@ -313,7 +312,7 @@ begin
       if IsEntityOrItsAttachment(LEntity, LIgnore) then
         Continue;
 
-      if Assigned(FWorldTrace) and FWorldTrace.Blocked(AOrigin, TD3ClipConvert.ToId(LModel.Origin)) then
+      if Assigned(FWorldTrace) and FWorldTrace.Blocked(AOrigin, LModel.Origin) then
         Continue;
 
       // scale the push for the inflictor
@@ -337,10 +336,10 @@ var
 begin
   // the original never takes the branch of the polygons of the trace model ( !trm || 1 )
   LModel := TD3ClipModel(AModel);
-  LImpulse := TD3ClipConvert.ToId(LModel.AbsBounds.GetCenter) - AOrigin;
+  LImpulse := LModel.AbsBounds.GetCenter - AOrigin;
   LImpulse.Normalize;
   LImpulse.Z := LImpulse.Z + 1.0;
-  TD3Entity(LModel.Entity).ApplyImpulse(LModel.Id, TD3ClipConvert.ToId(LModel.Origin), LImpulse * APush);
+  TD3Entity(LModel.Entity).ApplyImpulse(LModel.Id, LModel.Origin, LImpulse * APush);
 end;
 
 end.

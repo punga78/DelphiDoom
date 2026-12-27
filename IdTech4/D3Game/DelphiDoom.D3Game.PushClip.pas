@@ -49,9 +49,6 @@ type
 
 implementation
 
-uses
-  DelphiDoom.D3Game.ClipConvert;
-
 class procedure TD3PushClip.Translation(var AResults: TCollisionTrace; const AClip: TD3Clip;
   const AOwn: TD3ClipModel; const AClipMask: Integer; const ASelf: TObject; const ATranslation: TIdVec3;
   const AModel: ID3PushClipModel);
@@ -60,7 +57,7 @@ var
   LStart, LEnd: TIdVec3;
 begin
   LStart := AOwn.Origin;
-  LEnd := TD3ClipConvert.ToGeo(TD3ClipConvert.ToId(LStart) + ATranslation);
+  LEnd := LStart + ATranslation;
   if Assigned(AModel) and Assigned(AModel.GetClipModel) then
   begin
     LOther := AModel.GetClipModel;

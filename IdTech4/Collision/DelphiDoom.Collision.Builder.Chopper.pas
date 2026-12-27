@@ -101,7 +101,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Mat3, DelphiDoom.Collision.Types;
+  System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Collision.Types;
 
 const
   CHOP_EPSILON: Single = 0.1;

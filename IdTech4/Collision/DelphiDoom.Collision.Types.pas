@@ -19,7 +19,7 @@ unit DelphiDoom.Collision.Types;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3;
 
 const
   /// <summary>Always stay this distance away from any model (CM_CLIP_EPSILON)</summary>
@@ -149,7 +149,7 @@ type
     /// <summary>final position of trace model</summary>
     EndPos: TIdVec3;
     /// <summary>final axis of trace model</summary>
-    EndAxis: TGeoMat3;
+    EndAxis: TIdMat3;
     /// <summary>contact information, only valid if Fraction &lt; 1.0</summary>
     C: TContactInfo;
   end;

@@ -88,7 +88,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.D3Game.ClipModel;
 
 constructor TD3PlayerPushBody.Create(const APhysics: TD3PhysicsPlayer; const AClip: TD3Clip; const AEntity: TObject);
 begin
@@ -112,7 +112,7 @@ begin
   begin
     LContact := FPhysics.GetContact(LIndex);
     if (LContact.EntityNum = AEntityNum) and ((not ACheckId) or (LContact.Id = AId)) and
-      (TD3ClipConvert.ToId(LContact.Normal) * -FPhysics.GetGravityNormal > 0.0) then
+      (LContact.Normal * -FPhysics.GetGravityNormal > 0.0) then
       Exit(True);
   end;
   Result := False;
@@ -189,11 +189,11 @@ begin
   if Assigned(AModel) and Assigned(AModel.GetClipModel) then
   begin
     LOther := AModel.GetClipModel;
-    FClip.TranslationModel(AResults, LStart, TD3ClipConvert.ToGeo(TD3ClipConvert.ToId(LStart) + ATranslation), LOwn,
+    FClip.TranslationModel(AResults, LStart, LStart + ATranslation, LOwn,
       LOwn.Axis, FPhysics.GetClipMask, LOther.Handle, LOther.Origin, LOther.Axis);
   end
   else
-    FClip.Translation(AResults, LStart, TD3ClipConvert.ToGeo(TD3ClipConvert.ToId(LStart) + ATranslation), LOwn,
+    FClip.Translation(AResults, LStart, LStart + ATranslation, LOwn,
       LOwn.Axis, FPhysics.GetClipMask, FEntity);
 end;
 

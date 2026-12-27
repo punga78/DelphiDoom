@@ -75,8 +75,7 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.ClipModel,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Physics.Monster;
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Physics.Monster;
 
 constructor TD3ActorShooter.Create(const AActor: TD3Actor; const ACurrentYaw: TFunc<Single>);
 begin
@@ -142,8 +141,8 @@ end;
 
 function TD3ActorShooter.GetAbsBounds: TGeoBounds;
 begin
-  Result := TGeoBounds.Make(TD3ClipConvert.ToGeo(FActor.GetPhysics.GetAbsBoundsMin),
-    TD3ClipConvert.ToGeo(FActor.GetPhysics.GetAbsBoundsMax));
+  Result := TGeoBounds.Make(FActor.GetPhysics.GetAbsBoundsMin,
+    FActor.GetPhysics.GetAbsBoundsMax);
 end;
 
 function TD3ActorShooter.GetGravityNormal: TIdVec3;

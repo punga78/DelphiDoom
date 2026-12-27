@@ -56,7 +56,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Math, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
+  System.SysUtils, System.Math, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Scenes.Intf,
   DelphiDoom.D3Render.DrawPass.Types, DelphiDoom.D3Render.DrawViewPlan, DelphiDoom.D3Render.Decal.Types,
@@ -111,7 +111,7 @@ begin
     LView.ViewOrigin := LEye;
     LView.InitialViewAreaOrigin := LEye;
     // forward, left, up
-    LView.ViewAxis := TGeoMat3.Make(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
+    LView.ViewAxis := TIdMat3.Create(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
     LView.FovX := 90;
     LView.FovY := 90;
     LView.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);

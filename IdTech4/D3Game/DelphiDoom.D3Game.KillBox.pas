@@ -47,7 +47,7 @@ implementation
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.Physics.Intf;
 
 const
@@ -76,8 +76,8 @@ begin
   LPhysics := AEntity.GetPhysics;
   if (not Assigned(LClip)) or (LPhysics.GetNumClipModels = 0) then
     Exit;
-  LBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(LPhysics.GetAbsBoundsMin),
-    TD3ClipConvert.ToGeo(LPhysics.GetAbsBoundsMax));
+  LBounds := TGeoBounds.Make(LPhysics.GetAbsBoundsMin,
+    LPhysics.GetAbsBoundsMax);
   LModels := TList<TD3ClipModel>.Create;
   try
     LClip.ClipModelsTouchingBounds(LBounds, AClipMask, LModels, D3_MAX_GENTITIES);

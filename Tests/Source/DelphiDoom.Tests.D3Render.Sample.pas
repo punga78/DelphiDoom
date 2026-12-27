@@ -17,7 +17,7 @@ unit DelphiDoom.Tests.D3Render.Sample;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.World.Intf, DelphiDoom.Tests.IdLib.Fakes;
 
@@ -98,7 +98,7 @@ begin
   Result.ViewOrigin := AEye;
   Result.InitialViewAreaOrigin := AEye;
   // forward, left, up
-  Result.ViewAxis := TGeoMat3.Make(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
+  Result.ViewAxis := TIdMat3.Create(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
   Result.FovX := 90;
   Result.FovY := 90;
   Result.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);

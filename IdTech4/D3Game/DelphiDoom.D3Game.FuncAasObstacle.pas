@@ -57,7 +57,7 @@ implementation
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
-  DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.Types, DelphiDoom.D3Game.Types;
 
 const
   SFuncAasObstacleClass = 'idFuncAASObstacle';
@@ -97,8 +97,8 @@ var
 begin
   if not Assigned(Game) then
     Exit;
-  LBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMin),
-    TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMax));
+  LBounds := TGeoBounds.Make(GetPhysics.GetAbsBoundsMin,
+    GetPhysics.GetAbsBoundsMax);
   Game.SetAasAreaState(LBounds, AREACONTENTS_OBSTACLE, FState);
 end;
 

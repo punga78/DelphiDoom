@@ -65,8 +65,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.D3Game.SaveGame.Intf,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.Tests.D3Game.FakeSaveClasses;
+  System.SysUtils, System.Classes, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Tests.D3Game.FakeSaveClasses;
 
 const
   // SURFTYPE_WOOD and SURFTYPE_NONE of Material.h
@@ -118,7 +117,7 @@ begin
   FHost.Hit.Trace.C.Normal := TIdVec3.Create(-1, 0, 0);
   FHost.Hit.Trace.C.Id := -3;
   FHost.Hit.Trace.C.Material := FMaterial;
-  FHost.Hit.Trace.EndAxis := TD3ClipConvert.ToGeo(TIdMat3.Identity);
+  FHost.Hit.Trace.EndAxis := TIdMat3.Identity;
   FHost.Hit.Entity := FTarget;
 end;
 

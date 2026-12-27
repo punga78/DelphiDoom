@@ -24,7 +24,7 @@ unit DelphiDoom.Geometry.Surface;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.DrawVert;
 
 type
@@ -131,7 +131,7 @@ type
     /// <summary>
     /// Rotates positions, normals and both tangents of every vertex by ARotation (v * M convention).
     /// </summary>
-    procedure RotateSelf(const ARotation: TGeoMat3);
+    procedure RotateSelf(const ARotation: TIdMat3);
     /// <summary>
     ///   Splits into a front and a back surface (new objects owned by the caller; nil when empty);
     ///   this surface is unchanged. The optional arrays receive, ended by -1, the indexes of the
@@ -350,7 +350,7 @@ begin
     FVerts[LIndex].Xyz := FVerts[LIndex].Xyz + ATranslation;
 end;
 
-procedure TGeoSurface.RotateSelf(const ARotation: TGeoMat3);
+procedure TGeoSurface.RotateSelf(const ARotation: TIdMat3);
 var
   LIndex: Integer;
 begin

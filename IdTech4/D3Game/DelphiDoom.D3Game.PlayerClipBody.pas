@@ -70,8 +70,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.Geometry.TraceModel;
 
 const
   D3_WORLD_EXPAND: Single = 128.0;
@@ -102,24 +101,24 @@ end;
 procedure TD3PlayerClipBody.Translation(var ATrace: TCollisionTrace; const AStart, AEnd: TIdVec3;
   const AContentMask: Integer);
 begin
-  FClip.Translation(ATrace, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd), FModel, FModel.Axis,
+  FClip.Translation(ATrace, AStart, AEnd, FModel, FModel.Axis,
     AContentMask, FEntity);
 end;
 
 function TD3PlayerClipBody.Contents(const AOrigin: TIdVec3; const AContentMask: Integer): Integer;
 begin
-  Result := FClip.Contents(TD3ClipConvert.ToGeo(AOrigin), FModel, FModel.Axis, AContentMask, FEntity);
+  Result := FClip.Contents(AOrigin, FModel, FModel.Axis, AContentMask, FEntity);
 end;
 
 function TD3PlayerClipBody.PointContents(const APoint: TIdVec3; const AContentMask: Integer): Integer;
 begin
-  Result := FClip.Contents(TD3ClipConvert.ToGeo(APoint), nil, TGeoMat3.Identity, AContentMask, FEntity);
+  Result := FClip.Contents(APoint, nil, TIdMat3.Identity, AContentMask, FEntity);
 end;
 
 function TD3PlayerClipBody.Contacts(const AContacts: TList<TContactInfo>; const AMaxContacts: Integer;
   const ADirection: TIdVec3; const ADepth: Single; const AContentMask: Integer): Integer;
 begin
-  Result := FClip.Contacts(AContacts, AMaxContacts, FModel.Origin, TD3ClipConvert.ToGeo(ADirection), ADepth,
+  Result := FClip.Contacts(AContacts, AMaxContacts, FModel.Origin, ADirection, ADepth,
     FModel, FModel.Axis, AContentMask, FEntity);
 end;
 
@@ -152,22 +151,22 @@ end;
 
 function TD3PlayerClipBody.GetOrigin: TIdVec3;
 begin
-  Result := TD3ClipConvert.ToId(FModel.Origin);
+  Result := FModel.Origin;
 end;
 
 function TD3PlayerClipBody.GetAxis: TIdMat3;
 begin
-  Result := TD3ClipConvert.ToId(FModel.Axis);
+  Result := FModel.Axis;
 end;
 
 procedure TD3PlayerClipBody.SetPosition(const AOrigin: TIdVec3; const AAxis: TIdMat3);
 begin
-  FModel.SetPosition(TD3ClipConvert.ToGeo(AOrigin), TD3ClipConvert.ToGeo(AAxis));
+  FModel.SetPosition(AOrigin, AAxis);
 end;
 
 procedure TD3PlayerClipBody.Link(const AOrigin: TIdVec3; const AAxis: TIdMat3);
 begin
-  FClip.Link(FModel, FEntity, 0, TD3ClipConvert.ToGeo(AOrigin), TD3ClipConvert.ToGeo(AAxis));
+  FClip.Link(FModel, FEntity, 0, AOrigin, AAxis);
 end;
 
 procedure TD3PlayerClipBody.Unlink;

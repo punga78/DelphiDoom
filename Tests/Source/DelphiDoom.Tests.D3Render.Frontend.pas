@@ -91,7 +91,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.Classes, System.IOUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.Models.Md5.Intf, DelphiDoom.Models.Md5.Factory, DelphiDoom.D3Render.Factory,
@@ -176,7 +176,7 @@ var
 begin
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := TD3RenderModelFactory.CreateSurfaceModel('box', [Surface(AMaterial, AHalf)]);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   LParms.Origin := AOrigin;
   Result := FWorld.Defs.AddEntityDef(LParms);
 end;
@@ -187,7 +187,7 @@ var
 begin
   LParms := Default(TD3RenderLightParms);
   LParms.Origin := TIdVec3.Create(64, 64, 64);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   LParms.PointLight := True;
   LParms.LightRadius := TIdVec3.Create(ARadius, ARadius, ARadius);
   LParms.Shader := AShader;
@@ -472,7 +472,7 @@ begin
   LBox := AddBox(SFloor, TIdVec3.Create(110, 64, 32), 8);
   LParms := Default(TD3RenderLightParms);
   LParms.Origin := TIdVec3.Create(64, 64, 64);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   LParms.PointLight := True;
   LParms.LightRadius := TIdVec3.Create(100, 100, 100);
   // a prelight shadow model in front of the eye (any model with bounds will do)
@@ -548,7 +548,7 @@ begin
   LModel := TMd5Factory.CreateModelParser.Parse(SMesh, 'models/t/body.md5mesh');
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := TD3RenderModelFactory.CreateMd5Model(LModel, FMaterialsObject as ID3RenderMaterials, nil);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   LParms.Origin := TIdVec3.Create(110, 64, 16);
   // the pose of the game: the root at the origin, the head joint above it
   LParms.Joints := [Identity(TIdVec3.Create(0, 0, 0)), Identity(TIdVec3.Create(0, 0, 64))];
@@ -574,7 +574,7 @@ begin
   LModel := TMd5Factory.CreateModelParser.Parse(SMesh, 'models/t/body.md5mesh');
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := TD3RenderModelFactory.CreateMd5Model(LModel, FMaterialsObject as ID3RenderMaterials, nil);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   LParms.Origin := TIdVec3.Create(110, 64, 16);
   LHandle := FWorld.Defs.AddEntityDef(LParms);
   LScene := Render;
@@ -596,7 +596,7 @@ begin
   Assert.IsTrue(Supports(TD3RenderModelFactory.CreateMd5Model(LModel, FMaterialsObject as ID3RenderMaterials, nil),
     ID3DynamicRenderModel, LDynamic));
   LParms := Default(TD3RenderEntityParms);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   // the root moved by (10 20 30): every weight is on the root
   LParms.Joints := [Identity(TIdVec3.Create(10, 20, 30)), Identity(TIdVec3.Create(10, 20, 94))];
   LPosed := LDynamic.InstantiateDynamicModel(LParms);

@@ -92,8 +92,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3,
-  DelphiDoom.Geometry.Plane;
+  DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
+  DelphiDoom.Geometry.Plane, DelphiDoom.Tests.Geometry.Rotations;
 
 const
   CTolerance = 1e-4;
@@ -337,7 +337,7 @@ var
   LRotated: TGeoPlane;
 begin
   // x = 2 ruotato di 90 gradi intorno a Z (X diventa Y): y = 2
-  LRotated := TGeoPlane.Make(1, 0, 0, -2).Rotate(TIdVec3.Create(0, 0, 0), TGeoMat3.RotationAboutZ(90));
+  LRotated := TGeoPlane.Make(1, 0, 0, -2).Rotate(TIdVec3.Create(0, 0, 0), TGeometryTestRotations.AboutZ(90));
   Assert.AreEqual(0, LRotated.A, CTolerance);
   Assert.AreEqual(1, LRotated.B, CTolerance);
   Assert.AreEqual(-2, LRotated.D, CTolerance);
@@ -347,10 +347,10 @@ procedure TTestGeometryPlane.RotateSelfDovrebbeDareLoStessoRisultatoDiRotate;
 var
   LPlane: TGeoPlane;
   LOrigin: TIdVec3;
-  LMatrix: TGeoMat3;
+  LMatrix: TIdMat3;
 begin
   LOrigin := TIdVec3.Create(1, 2, 3);
-  LMatrix := TGeoMat3.RotationAboutZ(40);
+  LMatrix := TGeometryTestRotations.AboutZ(40);
   LPlane := TGeoPlane.Make(1, 0, 0, -2);
   LPlane.RotateSelf(LOrigin, LMatrix);
   Assert.IsTrue(LPlane.Compare(TGeoPlane.Make(1, 0, 0, -2).Rotate(LOrigin, LMatrix), CTolerance));
@@ -361,7 +361,7 @@ var
   LPlane: TGeoPlane;
 begin
   LPlane := TGeoPlane.Make(1, 0, 0, -2);
-  LPlane.RotateNormal(TGeoMat3.RotationAboutZ(90));
+  LPlane.RotateNormal(TGeometryTestRotations.AboutZ(90));
   Assert.AreEqual(1, LPlane.B, CTolerance);
   Assert.AreEqual<Single>(-2, LPlane.D);
 end;

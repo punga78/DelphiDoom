@@ -113,7 +113,7 @@ type
 implementation
 
 uses
-  System.Math, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.GeometryAdapter,
+  System.Math, DelphiDoom.IdLib.Math.Math,
   DelphiDoom.Geometry.Bounds;
 
 const
@@ -707,7 +707,7 @@ begin
       LGen.Age := LInCycleTime * MS_TO_SEC;
 
       ParticleOrigin(AStage, LGen, LOrigin);
-      AStage.Bounds.AddPoint(TIdGeometryAdapter.ToGeo(LOrigin));
+      AStage.Bounds.AddPoint(LOrigin);
       Inc(LInCycleTime, 16);
     end;
   end;

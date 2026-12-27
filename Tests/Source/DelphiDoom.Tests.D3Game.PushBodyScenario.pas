@@ -69,7 +69,7 @@ implementation
 
 uses
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
-  DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.AF.Body,
+  DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.AF.Body,
   DelphiDoom.Tests.D3Game.PusherModelFake;
 
 const
@@ -236,8 +236,8 @@ begin
       VectorBits(FMonster.GetPushedLinearVelocity);
     LModel := FMonster.GetClipModel;
   end;
-  FOut.Add(LLine + ' clip ' + IntToStr(LModel.Id) + VectorBits(TD3ClipConvert.ToId(LModel.Origin)) +
-    MatrixBits(TD3ClipConvert.ToId(LModel.Axis)));
+  FOut.Add(LLine + ' clip ' + IntToStr(LModel.Id) + VectorBits(LModel.Origin) +
+    MatrixBits(LModel.Axis));
 end;
 
 procedure TD3PushBodyScenarioRunner.WriteFigureState;
@@ -263,8 +263,8 @@ begin
     for LValue := 0 to 5 do
       LLine := LLine + Bits(LBody.Current^.ExternalForce.P[LValue]);
     LLine := LLine + VectorBits(LBody.Saved.WorldOrigin) + MatrixBits(LBody.Saved.WorldAxis);
-    FOut.Add(LLine + ' clip ' + IntToStr(LBody.ClipModel.Id) + VectorBits(TD3ClipConvert.ToId(LBody.ClipModel.Origin)) +
-      MatrixBits(TD3ClipConvert.ToId(LBody.ClipModel.Axis)));
+    FOut.Add(LLine + ' clip ' + IntToStr(LBody.ClipModel.Id) + VectorBits(LBody.ClipModel.Origin) +
+      MatrixBits(LBody.ClipModel.Axis));
   end;
   for LIndex := 0 to FJoints.Count - 1 do
     FOut.Add('JOINT ' + IntToStr(LIndex) + VectorBits(FJoints[LIndex].GetAnchor));
@@ -297,7 +297,7 @@ begin
     LBody.ClipRotation(LTrace, LRotation, LPusher);
   end;
   FOut.Add('TRACE' + Bits(LTrace.Fraction) + ' ' + IntToStr(LTrace.C.EntityNum) + ' ' + IntToStr(LTrace.C.Id) +
-    VectorBits(TD3ClipConvert.ToId(LTrace.EndPos)) + MatrixBits(TD3ClipConvert.ToId(LTrace.EndAxis)));
+    VectorBits(LTrace.EndPos) + MatrixBits(LTrace.EndAxis));
 end;
 
 function TD3PushBodyScenarioRunner.FigureCommand(const AWords: TArray<string>): Boolean;

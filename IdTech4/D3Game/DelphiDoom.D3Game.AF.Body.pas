@@ -218,8 +218,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Math, DelphiDoom.Geometry.TraceModel.Mass,
-  DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, System.Math, DelphiDoom.Geometry.TraceModel.Mass;
 
 const
   SInvalidMass = 'idAFBody::SetDensity: invalid mass for body ''%s''';
@@ -273,8 +272,8 @@ begin
   if Assigned(AClipModel) then
   begin
     SetDensity(ADensity, TIdMat3.Identity, FDensityWarning);
-    FCurrent^.WorldOrigin := TD3ClipConvert.ToId(AClipModel.Origin);
-    FCurrent^.WorldAxis := TD3ClipConvert.ToId(AClipModel.Axis);
+    FCurrent^.WorldOrigin := AClipModel.Origin;
+    FCurrent^.WorldAxis := AClipModel.Axis;
     FNext^ := FCurrent^;
   end;
 end;
@@ -351,8 +350,8 @@ begin
   // get the body mass properties
   LProperties := FClipModel.GetMassProperties(ADensity);
   FMass := LProperties.Mass;
-  FCenterOfMass := TD3ClipConvert.ToId(LProperties.CenterOfMass);
-  FInertiaTensor := TD3ClipConvert.ToId(LProperties.InertiaTensor);
+  FCenterOfMass := LProperties.CenterOfMass;
+  FInertiaTensor := LProperties.InertiaTensor;
 
   // make sure we have a valid mass
   if (FMass <= 0.0) or IsNan(FMass) then

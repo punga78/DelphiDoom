@@ -26,7 +26,7 @@ unit DelphiDoom.MathCore.Float.BoundsRotation;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.Sphere, DelphiDoom.MathCore.Float.Rotation;
 
 type
@@ -54,7 +54,7 @@ type
     ///   (not the centre) of the box as the point: kept
     /// </summary>
     class function FromBoundsRotation(const ABounds: TGeoBounds; const AOrigin: TIdVec3;
-      const AAxis: TGeoMat3; var ARotation: TIdRotation): TGeoBounds; static;
+      const AAxis: TIdMat3; var ARotation: TIdRotation): TGeoBounds; static;
     /// <summary>idSphere::FromPointRotation</summary>
     class function SphereFromPointRotation(const APoint: TIdVec3; var ARotation: TIdRotation): TGeoSphere; static;
     /// <summary>idSphere::FromSphereRotation</summary>
@@ -65,7 +65,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.FloatMath, DelphiDoom.MathCore.Float.GeometryAdapter;
+  DelphiDoom.Geometry.FloatMath;
 
 class function TIdBoundsRotation.MinSingle(const AX, AY: Single): Single;
 begin
@@ -85,7 +85,7 @@ end;
 
 class function TIdBoundsRotation.RotatePoint(const APoint: TIdVec3; var ARotation: TIdRotation): TIdVec3;
 begin
-  Result := TIdGeometryAdapter.ToGeo(ARotation.Rotate(TIdGeometryAdapter.ToId(APoint)));
+  Result := ARotation.Rotate(APoint);
 end;
 
 { TIdBoundsRotation }
@@ -104,8 +104,8 @@ var
   LRoot: Single;
 begin
   LEnd := RotatePoint(AStart, ARotation);
-  LAxis := TIdGeometryAdapter.ToGeo(ARotation.Vector);
-  LRotationOrigin := TIdGeometryAdapter.ToGeo(ARotation.Origin);
+  LAxis := ARotation.Vector;
+  LRotationOrigin := ARotation.Origin;
   LOrigin := LRotationOrigin + LAxis * (LAxis * (AStart - LRotationOrigin));
   LRadiusSqr := (AStart - LOrigin).LengthSqr;
   LV1 := (AStart - LOrigin).Cross(LAxis);
@@ -149,13 +149,13 @@ var
 begin
   if Abs(ARotation.Angle) < 180.0 then
     Exit(ForPointRotation(APoint, ARotation));
-  LRadius := (APoint - TIdGeometryAdapter.ToGeo(ARotation.Origin)).Length;
+  LRadius := (APoint - ARotation.Origin).Length;
   Result.Mins.SetValues(-LRadius, -LRadius, -LRadius);
   Result.Maxs.SetValues(LRadius, LRadius, LRadius);
 end;
 
 class function TIdBoundsRotation.FromBoundsRotation(const ABounds: TGeoBounds; const AOrigin: TIdVec3;
-  const AAxis: TGeoMat3; var ARotation: TIdRotation): TGeoBounds;
+  const AAxis: TIdMat3; var ARotation: TIdRotation): TGeoBounds;
 var
   LIndex: Integer;
   LRadius: Single;
@@ -183,7 +183,7 @@ begin
     Exit;
   end;
   LPoint := (ABounds.Maxs - ABounds.Mins) * 0.5;
-  LRadius := (ABounds.Maxs - LPoint).Length + (LPoint - TIdGeometryAdapter.ToGeo(ARotation.Origin)).Length;
+  LRadius := (ABounds.Maxs - LPoint).Length + (LPoint - ARotation.Origin).Length;
   Result.Mins.SetValues(-LRadius, -LRadius, -LRadius);
   Result.Maxs.SetValues(LRadius, LRadius, LRadius);
 end;

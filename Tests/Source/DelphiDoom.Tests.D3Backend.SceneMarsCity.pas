@@ -73,7 +73,7 @@ uses
   DelphiDoom.Clock.ManualClock,
   DelphiDoom.Wad.Fs.Disk,
   DelphiDoom.Wad.Fs.DiskWriter,
-  DelphiDoom.Geometry.Mat3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Decl.Types,
   DelphiDoom.Decl.Material.Types,
   DelphiDoom.Decl.Material.Intf,
@@ -170,7 +170,7 @@ begin
   Result := TTestD3BackendScenarioWriter.MatrixText(AMatrix);
 end;
 
-function AxisText(const AOrigin: TIdVec3; const AAxis: TGeoMat3): string;
+function AxisText(const AOrigin: TIdVec3; const AAxis: TIdMat3): string;
 var
   LRow: Integer;
 begin
@@ -535,7 +535,7 @@ begin
       LView := Default(TD3RenderView);
       LView.ViewOrigin := LEye;
       LView.InitialViewAreaOrigin := LEye;
-      LView.ViewAxis := TGeoMat3.Make(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
+      LView.ViewAxis := TIdMat3.Create(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
       LView.FovX := 90;
       LView.FovY := 90;
       LView.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);
@@ -759,7 +759,7 @@ begin
       LView := Default(TD3RenderView);
       LView.ViewOrigin := LEye;
       LView.InitialViewAreaOrigin := LEye;
-      LView.ViewAxis := TGeoMat3.Make(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
+      LView.ViewAxis := TIdMat3.Create(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
       LView.FovX := 90;
       LView.FovY := 90;
       LView.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);

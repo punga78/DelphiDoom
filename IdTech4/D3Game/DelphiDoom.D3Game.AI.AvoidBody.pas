@@ -69,7 +69,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Types,
+  System.SysUtils, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Moveable;
 
 const
@@ -113,17 +113,17 @@ end;
 
 function TD3AvoidBody.GetGravityNormal: TIdVec3;
 begin
-  Result := TD3ClipConvert.ToGeo(FPhysics.GetGravityNormal);
+  Result := FPhysics.GetGravityNormal;
 end;
 
 function TD3AvoidBody.GetOrigin: TIdVec3;
 begin
-  Result := TD3ClipConvert.ToGeo(FPhysics.GetOrigin);
+  Result := FPhysics.GetOrigin;
 end;
 
 function TD3AvoidBody.GetLinearVelocity: TIdVec3;
 begin
-  Result := TD3ClipConvert.ToGeo(FPhysics.GetLinearVelocity);
+  Result := FPhysics.GetLinearVelocity;
 end;
 
 // an actor that goes about the same way as the AI is not in its way

@@ -76,7 +76,7 @@ uses
   dglOpenGL,
   DelphiDoom.Logging.Intf,
   DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.Geometry.Mat3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Geometry.Types,
   DelphiDoom.D3Render.TriSurface,
@@ -110,14 +110,14 @@ begin
   FDefs := TTestD3BackendRenderDefs.Create;
   FDefsReference := FDefs;
   LEntity := Default(TD3RenderEntityParms);
-  LEntity.Axis := TGeoMat3.Identity;
+  LEntity.Axis := TIdMat3.Identity;
   LEntity.Origin := TIdVec3.Create(10, 20, 30);
   FDefs.SetEntity(ENTITY_A, LEntity);
   LEntity.Origin := TIdVec3.Create(-4, 0, 2);
   FDefs.SetEntity(ENTITY_B, LEntity);
   LLight := Default(TD3RenderLightParms);
   LLight.PointLight := True;
-  LLight.Axis := TGeoMat3.Identity;
+  LLight.Axis := TIdMat3.Identity;
   LLight.Origin := TIdVec3.Create(64, 0, 0);
   LLight.LightCenter := TIdVec3.Create(0, 0, 8);
   LLight.LightRadius := TIdVec3.Create(100, 200, 300);
@@ -196,7 +196,7 @@ var
 begin
   Result := Default(TD3SceneResult);
   Result.RenderView.ViewOrigin := TIdVec3.Create(-100, 0, 0);
-  Result.RenderView.ViewAxis := TGeoMat3.Identity;
+  Result.RenderView.ViewAxis := TIdMat3.Identity;
   Result.RenderView.FovX := 90;
   Result.RenderView.FovY := 74;
   Result.RenderView.Viewport := TD3ScreenRect.Make(100, 50, 739, 529);

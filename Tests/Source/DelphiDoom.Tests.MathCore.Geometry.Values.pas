@@ -68,9 +68,8 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Rotation,
-  DelphiDoom.MathCore.Float.GeometryAdapter, DelphiDoom.MathCore.Float.BoundsRotation,
-  DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Mat3,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.MathCore.Float.BoundsRotation,
+  DelphiDoom.Geometry.Types,
   DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Sphere,
   DelphiDoom.Geometry.Box;
 
@@ -89,9 +88,9 @@ begin
 end;
 
 // a rotation of 90 degrees about z, in the matrix convention of idlib (a vector times it)
-function Turn90: TGeoMat3;
+function Turn90: TIdMat3;
 begin
-  Result := TGeoMat3.Make(0, 1, 0, -1, 0, 0, 0, 0, 1);
+  Result := TIdMat3.Create(0, 1, 0, -1, 0, 0, 0, 0, 1);
 end;
 
 procedure CheckVec(const AExpected, AActual: TIdVec3; const AMessage: string = '');
@@ -125,7 +124,7 @@ begin
   Assert.AreEqual(16, SizeOf(TGeoSphere), 'sfera');
   Assert.AreEqual(24, SizeOf(TGeoBounds), 'bounds');
   Assert.AreEqual(60, SizeOf(TGeoBox), 'scatola');
-  Assert.AreEqual(36, SizeOf(TGeoMat3), 'matrice');
+  Assert.AreEqual(36, SizeOf(TIdMat3), 'matrice');
 end;
 
 procedure TTestGeometryValues.IlPianoDovrebbeIntersecareRaggiSegmentiEPiani;
@@ -358,7 +357,7 @@ begin
   LBounds.AxisProjection(V(0, 1, 0), LMin, LMax);
   Assert.AreEqual(-2.0, Double(LMin), EPS);
   Assert.AreEqual(2.0, Double(LMax), EPS);
-  LBounds.AxisProjection(V(10, 0, 0), TGeoMat3.Identity, V(1, 0, 0), LMin, LMax);
+  LBounds.AxisProjection(V(10, 0, 0), TIdMat3.Identity, V(1, 0, 0), LMin, LMax);
   Assert.AreEqual(9.0, Double(LMin), EPS);
   Assert.AreEqual(11.0, Double(LMax), EPS);
   Assert.AreEqual(Sqrt(14.0), Double(LBounds.ToSphere.Radius), EPS);
@@ -378,7 +377,7 @@ begin
   LBounds.FromPointTranslation(V(1, 1, 1), V(-1, 2, 0));
   CheckBounds(TGeoBounds.Make(V(0, 1, 1), V(1, 3, 1)), LBounds, 'punto che si muove');
   // a box that is not rotated is only moved, then grown along the translation
-  LBounds.FromBoundsTranslation(UnitBounds, V(10, 0, 0), TGeoMat3.Identity, V(0, -1, 2));
+  LBounds.FromBoundsTranslation(UnitBounds, V(10, 0, 0), TIdMat3.Identity, V(0, -1, 2));
   CheckBounds(TGeoBounds.Make(V(9, -3, -3), V(11, 2, 5)), LBounds, 'box che si muove');
   LBounds.FromBoundsTranslation(UnitBounds, V(10, 0, 0), Turn90, V(0, 0, 0));
   CheckBounds(TGeoBounds.Make(V(8, -1, -3), V(12, 1, 3)), LBounds, 'box ruotato');
@@ -404,14 +403,14 @@ begin
   // a box under 180 degrees: contains the box before and after
   LRotation := TIdRotation.Create(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 1), 90);
   LBounds := TIdBoundsRotation.FromBoundsRotation(TGeoBounds.Make(V(1, 0, 0), V(2, 1, 1)), V(0, 0, 0),
-    TGeoMat3.Identity, LRotation);
+    TIdMat3.Identity, LRotation);
   Assert.IsTrue(LBounds.ContainsPoint(V(1, 0, 0)), 'punto di partenza');
   // (cos 90 is about -4e-8 in a float: the point is taken a little inside)
   Assert.IsTrue(LBounds.ContainsPoint(V(0.001, -1.999, 0.999)), 'punto di arrivo');
   // above 180: the cube around the origin of the rotation, radius from half the size
   LRotation := TIdRotation.Create(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 1), 200);
   LBounds := TIdBoundsRotation.FromBoundsRotation(TGeoBounds.Make(V(-1, -1, -1), V(1, 1, 1)), V(0, 0, 0),
-    TGeoMat3.Identity, LRotation);
+    TIdMat3.Identity, LRotation);
   Assert.IsTrue(LBounds.Maxs.X > 1, 'cubo grande');
   LRotation := TIdRotation.Create(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 1), 180);
   LSphere := TIdBoundsRotation.SphereFromPointRotation(V(1, 0, 0), LRotation);
@@ -426,7 +425,7 @@ procedure TTestGeometryValues.LaScatolaDovrebbeCrescereConUnPuntoEUnaScatola;
 var
   LBox, LOther: TGeoBox;
 begin
-  LBox := TGeoBox.Make(V(0, 0, 0), V(1, 1, 1), TGeoMat3.Identity);
+  LBox := TGeoBox.Make(V(0, 0, 0), V(1, 1, 1), TIdMat3.Identity);
   Assert.IsFalse(LBox.AddPoint(V(0.5, 0.5, 0.5)), 'punto dentro');
   // a point on the x axis keeps the axes: the extents grow to 2, the centre moves to x = 1
   Assert.IsTrue(LBox.AddPoint(V(3, 0, 0)));
@@ -439,7 +438,7 @@ begin
   Assert.IsTrue(LBox.AddPoint(V(1, 2, 3)));
   CheckVec(V(1, 2, 3), LBox.Center);
   CheckVec(V(0, 0, 0), LBox.Extents);
-  LOther := TGeoBox.Make(V(5, 0, 0), V(1, 1, 1), TGeoMat3.Identity);
+  LOther := TGeoBox.Make(V(5, 0, 0), V(1, 1, 1), TIdMat3.Identity);
   LBox.Clear;
   Assert.IsTrue(LBox.AddBox(LOther));
   Assert.IsTrue(LBox.Compare(LOther));
@@ -448,13 +447,13 @@ begin
   Assert.IsFalse(LBox.AddBox(LOther));
   Assert.AreEqual(5.0, Double(LBox.Center.X), EPS);
   // a box inside is not added; a box that contains this one replaces it
-  LOther := TGeoBox.Make(V(5, 0, 0), V(0.5, 0.5, 0.5), TGeoMat3.Identity);
+  LOther := TGeoBox.Make(V(5, 0, 0), V(0.5, 0.5, 0.5), TIdMat3.Identity);
   Assert.IsFalse(LBox.AddBox(LOther), 'dentro');
-  LOther := TGeoBox.Make(V(5, 0, 0), V(2, 2, 2), TGeoMat3.Identity);
+  LOther := TGeoBox.Make(V(5, 0, 0), V(2, 2, 2), TIdMat3.Identity);
   Assert.IsTrue(LBox.AddBox(LOther), 'contenitore');
   Assert.IsTrue(LBox.Compare(LOther));
   // two separate boxes: the result contains both (the original returns false: kept)
-  LOther := TGeoBox.Make(V(10, 0, 0), V(1, 1, 1), TGeoMat3.Identity);
+  LOther := TGeoBox.Make(V(10, 0, 0), V(1, 1, 1), TIdMat3.Identity);
   Assert.IsFalse(LBox.AddBox(LOther), 'il C++ restituisce false anche se e'' cresciuta');
   Assert.IsTrue(LBox.ContainsPoint(V(11, 0, 0)));
   Assert.IsTrue(LBox.ContainsPoint(V(3, 0, 0)));
@@ -474,8 +473,8 @@ var
   LBounds: TGeoBounds;
   LMin, LMax: Single;
 begin
-  LBox := TGeoBox.Make(V(0, 0, 0), V(1, 2, 3), TGeoMat3.Identity);
-  LOther := TGeoBox.Make(V(2, 0, 0), V(1, 1, 1), TGeoMat3.Identity);
+  LBox := TGeoBox.Make(V(0, 0, 0), V(1, 2, 3), TIdMat3.Identity);
+  LOther := TGeoBox.Make(V(2, 0, 0), V(1, 1, 1), TIdMat3.Identity);
   Assert.IsTrue(LBox.IntersectsBox(LOther), 'toccare conta');
   LOther.Center := V(2.5, 0, 0);
   Assert.IsFalse(LBox.IntersectsBox(LOther));
@@ -487,15 +486,15 @@ begin
   Assert.IsTrue(LResult.ContainsPoint(V(0, 0, 2.9)));
   Assert.IsFalse(LResult.ContainsPoint(V(0, 0, 3.1)));
   // two boxes at 45 degrees apart on a corner: the cross product axes separate them
-  LBox := TGeoBox.Make(V(0, 0, 0), V(1, 1, 1), TGeoMat3.Identity);
-  LOther := TGeoBox.Make(V(2.6, 2.6, 0), V(1, 1, 1), TGeoMat3.Make(0.7071068, 0.7071068, 0, -0.7071068, 0.7071068, 0, 0, 0, 1));
+  LBox := TGeoBox.Make(V(0, 0, 0), V(1, 1, 1), TIdMat3.Identity);
+  LOther := TGeoBox.Make(V(2.6, 2.6, 0), V(1, 1, 1), TIdMat3.Create(0.7071068, 0.7071068, 0, -0.7071068, 0.7071068, 0, 0, 0, 1));
   Assert.IsFalse(LBox.IntersectsBox(LOther), 'angolo');
   LOther.Center := V(1.5, 1.5, 0);
   Assert.IsTrue(LBox.IntersectsBox(LOther), 'angolo vicino');
-  LOther := TGeoBox.Make(V(0, 5, 5), V(1, 1, 1), TGeoMat3.Make(0, 0.7071068, 0.7071068, 1, 0, 0, 0, 0.7071068, -0.7071068));
+  LOther := TGeoBox.Make(V(0, 5, 5), V(1, 1, 1), TIdMat3.Create(0, 0.7071068, 0.7071068, 1, 0, 0, 0, 0.7071068, -0.7071068));
   Assert.IsFalse(LBox.IntersectsBox(LOther), 'assi ruotati');
   // rays and segments
-  LBox := TGeoBox.Make(V(0, 0, 0), V(1, 1, 1), TGeoMat3.Identity);
+  LBox := TGeoBox.Make(V(0, 0, 0), V(1, 1, 1), TIdMat3.Identity);
   Assert.IsTrue(LBox.RayIntersection(V(-5, 0, 0), V(1, 0, 0), LScale1, LScale2));
   Assert.AreEqual(4.0, Double(LScale1), EPS);
   Assert.AreEqual(6.0, Double(LScale2), EPS);
@@ -526,7 +525,7 @@ begin
   LBox.AxisProjection(V(1, 0, 0), LMin, LMax);
   Assert.AreEqual(-1.0, Double(LMin), EPS);
   Assert.AreEqual(1.0, Double(LMax), EPS);
-  LBox.AxisProjection(TGeoMat3.Identity, LBounds);
+  LBox.AxisProjection(TIdMat3.Identity, LBounds);
   CheckBounds(TGeoBounds.Make(V(-1, -1, -1), V(1, 1, 1)), LBounds, 'proiezione sugli assi');
   Assert.AreEqual(Sqrt(3.0), Double(LBox.ToSphere.Radius), EPS);
   // translation, expansion, in place
@@ -546,7 +545,7 @@ var
   LSilhouette: array[0..5] of TIdVec3;
   LPoints: array[0..7] of TIdVec3;
 begin
-  LBox := TGeoBox.Make(V(0, 0, 0), V(1, 1, 1), TGeoMat3.Identity);
+  LBox := TGeoBox.Make(V(0, 0, 0), V(1, 1, 1), TIdMat3.Identity);
   LBox.ToPoints(LPoints);
   CheckVec(V(-1, -1, -1), LPoints[0], 'angolo 0');
   CheckVec(V(1, -1, -1), LPoints[1], 'angolo 1');
@@ -567,7 +566,7 @@ var
 begin
   // idBox::GetVolume is ( extents * 2 ).LengthSqr(), not the volume: (2, 4, 4) gives 4 + 16 + 16
   // where the volume is 32
-  LBox := TGeoBox.Make(V(0, 0, 0), V(1, 2, 2), TGeoMat3.Identity);
+  LBox := TGeoBox.Make(V(0, 0, 0), V(1, 2, 2), TIdMat3.Identity);
   Assert.AreEqual(36.0, Double(LBox.GetVolume), EPS);
 end;
 
@@ -575,16 +574,16 @@ procedure TTestGeometryValues.LAdattatoreDovrebbeConvertireEIndietro;
 var
   LVector: TIdVec3;
   LMatrix: TIdMat3;
-  LGeoMatrix: TGeoMat3;
+  LGeoMatrix: TIdMat3;
 begin
   LVector := TIdVec3.Create(1, 2, 3);
-  CheckVec(V(1, 2, 3), TIdGeometryAdapter.ToGeo(LVector));
-  LGeoMatrix := TGeoMat3.Make(1, 2, 3, 4, 5, 6, 7, 8, 9);
-  LMatrix := TIdGeometryAdapter.ToId(LGeoMatrix);
+  CheckVec(V(1, 2, 3), LVector);
+  LGeoMatrix := TIdMat3.Create(1, 2, 3, 4, 5, 6, 7, 8, 9);
+  LMatrix := LGeoMatrix;
   Assert.AreEqual(6.0, Double(LMatrix.Rows[1].Z), EPS);
-  Assert.IsTrue(LGeoMatrix.Compare(TIdGeometryAdapter.ToGeo(LMatrix)));
-  Assert.IsFalse(LGeoMatrix.Compare(TGeoMat3.Identity, Single(0.5)));
-  Assert.AreEqual(3.0, Double(TIdGeometryAdapter.ToId(V(1, 2, 3)).Z), EPS);
+  Assert.IsTrue(LGeoMatrix.Compare(LMatrix));
+  Assert.IsFalse(LGeoMatrix.Compare(TIdMat3.Identity, Single(0.5)));
+  Assert.AreEqual(3.0, Double(V(1, 2, 3).Z), EPS);
 end;
 
 initialization

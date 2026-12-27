@@ -73,7 +73,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Mat3, DelphiDoom.Aas.D3.Intf,
+  DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Aas.D3.Intf,
   DelphiDoom.Aas.D3.Factory, DelphiDoom.Aas.D3.Avoid.Obstacle, DelphiDoom.Aas.D3.Avoid.ObstacleSet,
   DelphiDoom.Aas.D3.Avoid.PathTree, DelphiDoom.Aas.D3.Avoid.PathOptimizer, DelphiDoom.Aas.D3.Avoid.PathFinder,
   DelphiDoom.Aas.D3.Avoid.Ballistics, DelphiDoom.Tests.Aas.D3.Support;
@@ -324,7 +324,7 @@ begin
         LModel.Origin := LOrigin;
         LModel.AbsBounds := TGeoBounds.Make(TIdVec3.Create(LOrigin.X - LR, LOrigin.Y - LR, 0.0),
           TIdVec3.Create(LOrigin.X + LR, LOrigin.Y + LR, LHZ));
-        LModel.Axis := TGeoMat3.Make(AXC[LAx], AXS[LAx], 0.0, -AXS[LAx], AXC[LAx], 0.0, 0.0, 0.0, 1.0);
+        LModel.Axis := TIdMat3.Create(AXC[LAx], AXS[LAx], 0.0, -AXS[LAx], AXC[LAx], 0.0, 0.0, 0.0, 1.0);
         LBody.AddModel(LKind, LModel);
       end;
       LOk := LFinder.FindPathAroundObstacles(LBodyIntf, LStart, LSeek, LPath);

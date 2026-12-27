@@ -98,7 +98,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.MaterialRegisters.Intf,
   DelphiDoom.D3Render.ModelSurfaces.Intf, DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.LightDef,
   DelphiDoom.D3Render.Interaction, DelphiDoom.D3Render.ViewLight, DelphiDoom.D3Render.Transform,
@@ -170,7 +170,7 @@ var
   LLightRegisters: ID3RenderMaterialRegisters;
   LAddsLight: Boolean;
 begin
-  LIdentity := TD3Transform.AxisToModelMatrix(TGeoMat3.Identity, TIdVec3.Create(0, 0, 0));
+  LIdentity := TD3Transform.AxisToModelMatrix(TIdMat3.Identity, TIdVec3.Create(0, 0, 0));
   // go through each visible light, possibly removing some from the list
   for LIndex := 0 to AView.NumLights - 1 do
   begin

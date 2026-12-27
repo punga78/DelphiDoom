@@ -90,7 +90,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Physics.Intf,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Physics.Player, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Moveable,
   DelphiDoom.D3Game.StaticPushBody, DelphiDoom.D3Game.PlayerPushBody;
 
@@ -282,15 +282,15 @@ end;
 procedure TD3GamePushWorld.ClipTranslation(var AResults: TCollisionTrace; const AModel: ID3PushClipModel;
   const AStart, AEnd: TIdVec3; const AAxis: TIdMat3; const AContentMask: Integer);
 begin
-  FGame.GetClip.Translation(AResults, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd), AModel.GetClipModel,
-    TD3ClipConvert.ToGeo(AAxis), AContentMask, nil);
+  FGame.GetClip.Translation(AResults, AStart, AEnd, AModel.GetClipModel,
+    AAxis, AContentMask, nil);
 end;
 
 procedure TD3GamePushWorld.ClipRotation(var AResults: TCollisionTrace; const AModel: ID3PushClipModel;
   const AStart: TIdVec3; const ARotation: TIdRotation; const AAxis: TIdMat3; const AContentMask: Integer);
 begin
-  FGame.GetClip.Rotation(AResults, TD3ClipConvert.ToGeo(AStart), ARotation, AModel.GetClipModel,
-    TD3ClipConvert.ToGeo(AAxis), AContentMask, nil);
+  FGame.GetClip.Rotation(AResults, AStart, ARotation, AModel.GetClipModel,
+    AAxis, AContentMask, nil);
 end;
 
 procedure TD3GamePushWorld.Error(const AText: AnsiString);

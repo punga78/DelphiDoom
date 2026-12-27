@@ -123,7 +123,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert,
+  System.SysUtils, DelphiDoom.Scanner.IdCNumbers,
   DelphiDoom.Tests.D3Game.MissileScenario;
 
 const
@@ -166,7 +166,7 @@ end;
 
 function Box(const AWords: TArray<string>; const AIndex: Integer): TGeoBounds;
 begin
-  Result := TGeoBounds.Make(TD3ClipConvert.ToGeo(Vector(AWords, AIndex)), TD3ClipConvert.ToGeo(Vector(AWords, AIndex + 3)));
+  Result := TGeoBounds.Make(Vector(AWords, AIndex), Vector(AWords, AIndex + 3));
 end;
 
 constructor TD3WeaponScenarioRunner.Create;
@@ -408,8 +408,8 @@ var
 begin
   LLine := 'TRACE' + VectorBits(AStart) + VectorBits(AEnd);
   if AModel is TD3MissileFakeClipModel then
-    LLine := LLine + VectorBits(TD3ClipConvert.ToId(TD3MissileFakeClipModel(AModel).Bounds.Mins)) +
-      VectorBits(TD3ClipConvert.ToId(TD3MissileFakeClipModel(AModel).Bounds.Maxs))
+    LLine := LLine + VectorBits(TD3MissileFakeClipModel(AModel).Bounds.Mins) +
+      VectorBits(TD3MissileFakeClipModel(AModel).Bounds.Maxs)
   else
     LLine := LLine + VectorBits(TIdVec3.Create(0, 0, 0)) + VectorBits(TIdVec3.Create(0, 0, 0));
   FOut.Add(LLine + MatrixBits(AAxis) + ' ' + IntToStr(AContentMask));

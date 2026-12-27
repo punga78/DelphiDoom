@@ -68,7 +68,7 @@ uses
   DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.IdLib.Math.Vec2,
   DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.Geometry.Mat3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Wad.Fs.Types,
   DelphiDoom.Decl.Types,
   DelphiDoom.Decl.Material.Intf,
@@ -232,7 +232,7 @@ begin
     FLines.Add('projection' + MatrixText(LSetup.ProjectionMatrix));
     // only the models of the areas are in the world: their model matrix is the identity, the space of every surface
     // is the world space (R_SetViewMatrix, then myGlMultMatrix with the identity)
-    LIdentity := TD3Transform.AxisToModelMatrix(TGeoMat3.Identity, TIdVec3.Create(0, 0, 0));
+    LIdentity := TD3Transform.AxisToModelMatrix(TIdMat3.Identity, TIdVec3.Create(0, 0, 0));
     LModelView := TD3MatrixProduct.Multiply(LIdentity, LSetup.ModelViewMatrix);
     FLines.Add('space 0 0' + MatrixText(LIdentity) + MatrixText(LModelView));
     LText := TStringBuilder.Create;

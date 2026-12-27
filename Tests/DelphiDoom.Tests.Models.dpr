@@ -95,7 +95,6 @@ uses
   DelphiDoom.MathCore.Float.Rotation in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Rotation.pas',
   DelphiDoom.MathCore.Float.Conversions in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Conversions.pas',
   DelphiDoom.Geometry.FloatMath in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.FloatMath.pas',
-  DelphiDoom.Geometry.Mat3 in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Mat3.pas',
   DelphiDoom.Geometry.Types in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Types.pas',
   DelphiDoom.Geometry.Plane in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Plane.pas',
   DelphiDoom.Geometry.Bounds in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Bounds.pas',
