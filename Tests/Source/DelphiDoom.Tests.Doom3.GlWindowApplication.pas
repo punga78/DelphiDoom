@@ -57,6 +57,9 @@ type
     /// <summary>A Quit of the menu clicked with the mouse: exit 0, the lines of the run written</summary>
     [Test]
     procedure IlQuitDelMenuDovrebbeUscireConZeroEScrivereIlResoconto;
+    /// <summary>ESC in game opens the main menu, its Quit clicked: exit 0 with the map loaded</summary>
+    [Test]
+    procedure IlQuitDelMenuPrincipaleInPartitaDovrebbeUscireConZero;
     /// <summary>With -events the devices of the window are not asked: one source of events</summary>
     [Test]
     procedure ConEventsNonDovrebbeLeggereIDispositivi;
@@ -68,13 +71,16 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Host.InputFeed.Types, DelphiDoom.D3Host.RecordedInput, DelphiDoom.D3Backend.GlDevice.Intf,
+  DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Host.InputFeed.Types, DelphiDoom.D3Host.RecordedInput,
+  DelphiDoom.D3Backend.GlDevice.Intf,
   DelphiDoom.D3Backend.RecordingGlDevice, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.GlWindowApplication,
   DelphiDoom.Tests.D3Backend.FakeRecorder, DelphiDoom.Tests.Doom3.SyntheticGame;
 
 const
   // the restart menu of TTestDoom3SyntheticGame with a Quit instead of Restart
   SRestartGui = 'c:\doom3\base\guis\restart.gui';
+  // the main menu that ESC opens in game: the same Quit on the whole screen
+  SMainMenuGui = 'c:\doom3\base\guis\mainmenu.gui';
   SQuitMenu = 'windowDef Desktop {'#10 +
     '  rect 0, 0, 640, 480'#10 +
     '  menugui 1'#10 +
@@ -200,6 +206,19 @@ begin
   Assert.IsTrue(Output.Contains('the menu quit the program in frame '), Output);
   Assert.IsTrue(Output.Contains(' frames drawn, 0 failures'), Output);
   Assert.IsTrue(Output.Contains('session maps: '), Output);
+  Assert.IsFalse(Output.Contains('Fatal'), Output);
+  Assert.IsTrue(FContext.Swaps < 40, 'nothing after the quit: ' + IntToStr(FContext.Swaps));
+end;
+
+procedure TTestDoom3GlWindowApplication.IlQuitDelMenuPrincipaleInPartitaDovrebbeUscireConZero;
+begin
+  FDisk.AddText(SMainMenuGui, SQuitMenu);
+  FDevices := TD3RecordedInput.Create([TD3InputEvent.Make(30, iekKey, K_ESCAPE, 1),
+    TD3InputEvent.Make(31, iekKey, K_ESCAPE, 0), TD3InputEvent.Make(35, iekMouseButton, 1, 1),
+    TD3InputEvent.Make(36, iekMouseButton, 1, 0)]);
+  Assert.AreEqual(D3_EXIT_OK, Run(['-frames', '80', '+map', 'a']), Output);
+  Assert.IsTrue(Output.Contains('the menu quit the program in frame '), Output);
+  Assert.IsTrue(Output.Contains(' frames drawn, 0 failures'), Output);
   Assert.IsFalse(Output.Contains('Fatal'), Output);
   Assert.IsTrue(FContext.Swaps < 40, 'nothing after the quit: ' + IntToStr(FContext.Swaps));
 end;

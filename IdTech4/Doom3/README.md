@@ -229,7 +229,7 @@ della sessione (il puntatore delle gui si muove con il mouse) fuori. **Fuoco**: 
 (alt-tab, minimizzata) nulla si legge, i tasti e i pulsanti tenuti si rilasciano una volta e il cursore e' libero (come
 `IN_DeactivateMouse` con `win32.activeApp` falso); al ritorno il primo fotogramma riporta solo il cursore al centro.
 Alt e F10 non aprono il menu della finestra (sono tasti del gioco). **Uscita**: la X della finestra (nel C++ `quit` in
-coda) o il Quit di un menu (`common->Quit`: righe `the menu quit the program in frame N`, poi il resoconto del backend,
+coda; con il fuoco il cursore e' preso, quindi Alt+F4 o la X dopo un alt-tab) o il Quit di un menu (`common->Quit`: righe `the menu quit the program in frame N`, poi il resoconto del backend,
 uscita 0); tastiera e mouse si fermano prima che la finestra si chiuda. Con i dispositivi girano anche i fotogrammi
 fuori dal gioco (come con `-events`). **Differenze dall'originale**: niente DirectInput (il mouse in pixel del cursore,
 non in mickey; niente `in_mouse`, `in_nograb`); la tastiera e' quella US dei tasti virtuali (`sys_lang` non cambia la
