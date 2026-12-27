@@ -45,6 +45,16 @@ riga c'e' `the game ended the session after N frames` e il codice di uscita e' 0
 il menu di riavvio `guis/restart.gui` e' la gui attiva: nessuno lo clicca senza `-events`/`-guievents`). Una mappa
 chiesta che non esiste e' un errore (1).
 
+**Con `-events` la corsa non si ferma fuori dal gioco (2026-12-27, #255)**: dopo `died` (menu di riavvio) o
+`disconnect` (menu principale) girano tutti i fotogrammi, e gli eventi registrati arrivano al menu attivo: un clic su
+`Restart` carica l'autosave (o la mappa di nuovo) e la corsa finisce in gioco con il riepilogo (la riga
+`session command: died` resta: e' l'ultimo comando del gioco). `frames:` conta i fotogrammi del gioco (meno di `-frames`
+con il menu su); `-savegame F` conta quelli del programma ed e' rifiutato a un fotogramma senza mappa
+(`savegame: frame F, refused: no map is running`, uscita 1). In coda, dopo la riga `input:`,
+`session maps: N frames of the program, G game frames; M maps loaded, R restarts, A autosaves`; un `died` che nessuno
+clicca stampa anche queste due righe dopo `the game ended...`. Senza `-events` nulla cambia (la corsa si ferma).
+Le stesse regole valgono per `-record` e `-glwindow` (sotto).
+
 **Autosave e riavvio (2026-12-26, #255)**: all'inizio di ogni mappa che non e' un `devmap` (`+map`, il `map` di
 `target_endlevel`) il gioco e' salvato in `savegames/AutoSave__<nome della mapDef>.save` di `fs_savepath`
 (`base\savegames\AutoSave__Mars_City.save` per `mars_city1`; `idSessionLocal::MoveToNewMap`); un salvataggio rifiutato
@@ -198,6 +208,21 @@ bin\Win32\Release\Tools\Doom3.exe -glwindow +set fs_basepath <cartella> +set fs_
 | `-frames N` | fotogrammi del gioco (60 con `-record`; senza limite con `-glwindow`) |
 | `-from F` | `-record`: il primo fotogramma disegnato (1); quelli prima girano senza disegno |
 | `-width W -height H` | misura della vista (640 x 480); con `-glwindow` anche della finestra, che si puo' ridimensionare |
+| `-events <file>` | eventi registrati, come in `-headless`: arrivano alle associazioni, al giocatore e ai menu della sessione; con loro girano anche i fotogrammi fuori dal gioco (menu di riavvio, menu principale), che non disegnano nulla; in coda la riga `session maps:` |
+
+**Un renderer per mappa (2026-12-27, #255).** Ogni mappa caricata mentre si disegna (il livello dopo, il riavvio del
+menu, una `map` della console) ha un renderer nuovo sul suo mondo (`TD3MapBackend`, che guarda
+`TD3Session.MapLoads`): quello di prima restituisce tutte le sue texture al dispositivo (`PurgeAllImages`, come
+`vid_restart`), poi programmi, tabella delle immagini e cache rinascono sullo stesso dispositivo e sulla stessa finestra.
+`-record` lo scrive come un fotogramma `start <fotogramma>` (il primo resta `start`) e stampa
+`backend prepared N times: ...` (solo con piu' di uno); i totali di `backend frames:` non contano i `start`. Su
+`mars_city1` -> `mc_underground` (`-frames 310 -from 295 ... +wait 300 +map game/mc_underground`, Win32) i fotogrammi
+hanno le stesse chiamate e gli stessi disegni di prima salvo il primo dopo il cambio (919 contro 816: le texture
+create di nuovo), le impronte cambiano (nomi delle texture) e la tabella delle immagini e' quella della mappa nuova (48
+immagini, 26 di file, invece delle 98 delle due mappe insieme). **Differenza dall'originale**: il C++ tiene il renderer
+e, a fine caricamento, libera solo le immagini che il livello nuovo non nomina (`idImageManager::EndLevelLoad`); qui il
+backend risolve i materiali al disegno e non sa quali immagini il livello nominera', quindi le libera tutte (come
+`com_purgeAll`) e le ricarica al primo `Bind`.
 
 Riepilogo di `-record` (dopo i fotogrammi, un fotogramma in piu' con le 8 viste del riepilogo di `-headless`):
 
@@ -247,7 +272,10 @@ eseguito con un contesto vero** (`-glwindow` compila soltanto: la prova e' dell'
 programmi ARB non sono mai stati compilati da un driver; nessuna immagine e' stata guardata. Differenze dall'originale
 (dettagli in `IdTech4\D3Backend\CLAUDE.md`, fetta 9): le immagini si caricano al primo `Bind` (come con `image_preload 0`),
 le `.dds` precompresse non si leggono (come con `image_usePrecompressedTextures 0`), le gui non si disegnano, il suono delle
-`soundMap` non c'e', il ridimensionamento cambia il viewport ma non `glConfig.vidWidth`, nessun input in `-glwindow`.
+`soundMap` non c'e', il ridimensionamento cambia il viewport ma non `glConfig.vidWidth`, in `-glwindow` nessun input
+dalla finestra (solo gli eventi registrati di `-events`). La logica di `-glwindow` (cambio di livello, riavvio, eventi)
+e' provata con una finestra finta e il dispositivo che registra (`Doom3.GlWindowApplication`, la fabbrica del
+dispositivo e' data dal programma); il contesto vero no.
 
 ## Visualizzatore della mappa (`-viewmap`)
 

@@ -53,6 +53,7 @@ type
     FScreenUpdates: Integer;
     FAutosaves: Integer;
     FRestarts: Integer;
+    FMapLoads: Integer;
     procedure ExecuteGameCommand;
     procedure ExecuteMapChange(const AMapName: AnsiString; const AReload: Boolean);
     procedure MoveToNewMap(const AMapName: AnsiString; const ADevMap, AReload: Boolean);
@@ -115,6 +116,11 @@ type
     property Autosaves: Integer read FAutosaves;
     /// <summary>The restarts of the restart menu</summary>
     property Restarts: Integer read FRestarts;
+    /// <summary>
+    ///   The maps loaded so far (ExecuteMapChange that succeeded): a new map, the next level, a restart that loads
+    ///   the same map again; what was made on the world of a map is made again when it changes
+    /// </summary>
+    property MapLoads: Integer read FMapLoads;
   end;
 
 implementation
@@ -244,6 +250,7 @@ begin
     raise;
   end;
   FMapName := AMapName;
+  Inc(FMapLoads);
   if Assigned(FMenu) then
   begin
     FMenu.FinishMapChange(Self);

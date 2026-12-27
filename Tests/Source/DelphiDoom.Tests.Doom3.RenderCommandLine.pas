@@ -27,6 +27,9 @@ type
     procedure DovrebbeNonAvereLimiteDiFotogrammiNellaFinestra;
     [Test]
     procedure DovrebbeRifiutareLeOpzioniSbagliate;
+    /// <summary>-events and its file, in both modes; without a file (or a + command in its place) it is wrong</summary>
+    [Test]
+    procedure DovrebbeLeggereIlFileDegliEventi;
   end;
 
 implementation
@@ -89,6 +92,20 @@ begin
   Assert.IsFalse(TD3RenderCommandLine.TryParse(['-record', 'a', '-unknown'], LLine));
   Assert.IsFalse(TD3RenderCommandLine.TryParse(['-frames', '10'], LLine), 'no mode');
   Assert.IsFalse(TD3RenderCommandLine.TryParse(['-record', 'a', '-glwindow'], LLine), 'two modes');
+end;
+
+procedure TTestDoom3RenderCommandLine.DovrebbeLeggereIlFileDegliEventi;
+var
+  LLine: TD3RenderCommandLine;
+begin
+  Assert.IsTrue(TD3RenderCommandLine.TryParse(['-record', 'a.txt', '-events', 'c:\in\a.events', '+map', 'x'], LLine));
+  Assert.AreEqual('c:\in\a.events', LLine.EventsFile);
+  Assert.IsTrue(TD3RenderCommandLine.TryParse(['-events', 'b.events', '-glwindow'], LLine));
+  Assert.AreEqual('b.events', LLine.EventsFile);
+  Assert.IsTrue(TD3RenderCommandLine.TryParse(['-record', 'a.txt'], LLine));
+  Assert.AreEqual('', LLine.EventsFile, 'no input without the option');
+  Assert.IsFalse(TD3RenderCommandLine.TryParse(['-record', 'a.txt', '-events'], LLine), 'no file');
+  Assert.IsFalse(TD3RenderCommandLine.TryParse(['-record', 'a.txt', '-events', '+map', 'x'], LLine), 'a command');
 end;
 
 end.

@@ -33,6 +33,9 @@ type
   ///   <c>-gamedigest</c> prints the digest of the state of the game (<c>TD3GameDigest</c>) at the end, and at the
   ///   save and after the restore. With <c>-guievents</c> (the menus start the game) saves and restores are not
   ///   allowed.</para>
+  ///   <para>With <c>-events</c> every frame runs also when the map is no longer in game (died, disconnect): the
+  ///   recorded events can click the restart menu or the main menu; <c>-savegame F</c> counts the frames of the program
+  ///   and is refused at a frame without a map. Without it the run stops there, as before.</para>
   /// </summary>
   TD3HeadlessApplication = class
   strict private
@@ -50,6 +53,8 @@ type
     FLoadFile: string;
     FGameDigest: Boolean;
     FSaveFailed: Boolean;
+    // the frames the loop of Play ran
+    FProgramFrames: Integer;
     function LoadEvents: ID3InputFeed;
     procedure PrintInput(const AEngine: TD3Engine);
     procedure Print(const AText: string);
@@ -83,7 +88,7 @@ uses
   DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerAnimation, DelphiDoom.D3Game.PlayerAnimation.Types,
   DelphiDoom.Models.Anim.Types, DelphiDoom.Audio.SoundSample.Statistics,
   DelphiDoom.Doom3.AICombatSummary, DelphiDoom.Doom3.DeadActorsSummary, System.Classes, DelphiDoom.D3Host.Types,
-  DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Host.InputEventFile,
+  DelphiDoom.D3Host.Input.Types, DelphiDoom.Doom3.EventsFile, DelphiDoom.Doom3.SessionMapsLine,
   DelphiDoom.Doom3.HudSummary, DelphiDoom.Doom3.GuiWindowProbe.Intf, DelphiDoom.Doom3.SessionReport,
   DelphiDoom.Doom3.GameDigest, DelphiDoom.Doom3.SaveGameFile, DelphiDoom.Doom3.HudGuis;
 
@@ -100,7 +105,7 @@ const
   SUsage = 'usage: Doom3 -headless [-frames N] [-events <file> | -guievents "frame action; ..."] [-sound] ' +
     '[-soundrecord <file.wav>] [-savegame <frame> <file>] [-loadgame <file>] [-gamedigest] ' +
     '+set fs_basepath <folder> [+map <name>]';
-  SNoEventsFile = 'cannot read the events file %s';
+  SNoMapToSave = 'no map is running';
   SSummaryInput = 'input: %d events of %d read from %s, %d keys bound';
   SBadGuiEvents = 'bad -guievents: %s';
   SMenuQuit = 'the menu quit the program in frame %d';
@@ -280,25 +285,12 @@ begin
 end;
 
 function TD3HeadlessApplication.LoadEvents: ID3InputFeed;
-var
-  LStream: TStream;
-  LText: AnsiString;
 begin
   Result := nil;
   FRecorded := nil;
   if FEventsFile = '' then
     Exit;
-  LStream := FEnvironment.Disk.OpenRead(FEventsFile);
-  if not Assigned(LStream) then
-    raise ED3HostException.CreateFmt(SNoEventsFile, [FEventsFile]);
-  try
-    SetLength(LText, LStream.Size);
-    if Length(LText) > 0 then
-      LStream.ReadBuffer(LText[1], Length(LText));
-  finally
-    LStream.Free;
-  end;
-  FRecorded := TD3RecordedInput.Create(TD3InputEventFile.Parse(LText));
+  FRecorded := TD3EventsFile.Load(FEnvironment.Disk, FEventsFile);
   Result := FRecorded;
 end;
 
@@ -370,13 +362,27 @@ end;
 function TD3HeadlessApplication.Play(const AEngine: TD3Engine): Integer;
 var
   LFrame: Integer;
+  LGoesOn: Boolean;
 begin
+  // with recorded events the menus can take the game back (the restart menu after died, the main menu after
+  // disconnect): every frame runs; without them nobody can, and the run stops when the map is no longer in game
+  LGoesOn := Assigned(FRecorded);
   for LFrame := 1 to FFrames do
   begin
     AEngine.RunFrame;
+    FProgramFrames := LFrame;
     // the first frame runs the map command; a frame that drops stops the game
     if AEngine.Session.Status <> TD3SessionState.ssInGame then
-      Break;
+    begin
+      if not LGoesOn then
+        Break;
+      if LFrame = FSaveFrame then
+      begin
+        FSaveFailed := True;
+        Print(Format(SSaveRefused, [LFrame, SNoMapToSave]));
+      end;
+      Continue;
+    end;
     if LFrame = FSaveFrame then
       SaveGame(AEngine, LFrame);
   end;
@@ -388,10 +394,13 @@ begin
       (TD3SessionCommand.Parse(AEngine.Session.GameCommand).Action in [saStop, saDied]) then
     begin
       Print(Format(SGameEnded, [AEngine.Session.GameFrames]));
+      PrintInput(AEngine);
       Exit(D3_EXIT_OK);
     end;
   end;
-  if (AEngine.Session.Status <> TD3SessionState.ssInGame) or (AEngine.Session.GameFrames <> FFrames) then
+  // when the run goes on outside the game the frames of the game are fewer than those of the program
+  if (AEngine.Session.Status <> TD3SessionState.ssInGame) or
+    (not LGoesOn and (AEngine.Session.GameFrames <> FFrames)) then
   begin
     Print(Format(SNoMap, [AEngine.Session.GameFrames, FFrames]));
     Exit(D3_EXIT_FAILURE);
@@ -421,6 +430,7 @@ begin
     if AEngine.Keys.GetBinding(LKey) <> '' then
       Inc(LBound);
   Print(Format(SSummaryInput, [FRecorded.Delivered, FRecorded.Count, FEventsFile, LBound]));
+  Print(TD3SessionMapsLine.Line(AEngine.Session, FProgramFrames));
 end;
 
 function TD3HeadlessApplication.PlayWithGuiEvents(const AEngine: TD3Engine;

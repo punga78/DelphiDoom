@@ -2,13 +2,16 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 program - the frames of the backend in a window          }
 {                                                                              }
-{  Doom3 -glwindow [-frames N] [-width W] [-height H] +set fs_basepath         }
-{  <folder> +map <name>: runs the map and draws the view of the player of      }
-{  every frame with the ARB2 backend on the OpenGL context of a window         }
-{  (TD3GlDevice), at the pace of the game (one frame every 16 ms), until the   }
-{  window is closed or N frames have run (0 = no limit). There is no input:    }
-{  the game plays by itself (the intro of mars_city1). The window comes from   }
-{  the factory the program gives. Written for this repository.                 }
+{  Doom3 -glwindow [-frames N] [-width W] [-height H] [-events <file>] +set    }
+{  fs_basepath <folder> +map <name>: runs the map and draws the view of the    }
+{  player of every frame with the ARB2 backend on the OpenGL context of a      }
+{  window, at the pace of the game (one frame every 16 ms), until the window   }
+{  is closed or N frames have run (0 = no limit). Without -events there is no  }
+{  input: the game plays by itself (the intro of mars_city1) and the run ends  }
+{  when the map is no longer in game; with it the frames outside the game run  }
+{  too (the menus can take the game back) and draw nothing. Every map loaded   }
+{  gets a new renderer (TD3MapBackend). The window and the device come from    }
+{  the factories the program gives. Written for this repository.              }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 3 or later, as the   }
 {  units derived from the Doom 3 GPL source code that it puts together         }
@@ -22,7 +25,9 @@ interface
 
 uses
   System.SysUtils,
+  DelphiDoom.D3Host.RecordedInput,
   DelphiDoom.D3Backend.GlContext.Intf,
+  DelphiDoom.D3Backend.GlDevice.Intf,
   DelphiDoom.Doom3.Types,
   DelphiDoom.Doom3.Engine,
   DelphiDoom.Doom3.Render.CommandLine;
@@ -31,21 +36,34 @@ type
   /// <summary>The window and its context of AWidth x AHeight, made by the program (the tests never make one)</summary>
   TD3GlContextFactory = reference to function(const ATitle: string; const AWidth, AHeight: Integer): ID3GlContext;
 
+  /// <summary>
+  ///   The device of the backend on the context just made: TD3GlDevice in the program, a recording device in the
+  ///   tests
+  /// </summary>
+  TD3GlDeviceFactory = reference to function: ID3GlDevice;
+
   /// <summary>Doom3 -glwindow: the frames of the game drawn by the backend in a window</summary>
   TD3GlWindowApplication = class
   strict private
     FEnvironment: TD3EngineEnvironment;
     FContexts: TD3GlContextFactory;
+    FDevices: TD3GlDeviceFactory;
     FCommandLine: TD3RenderCommandLine;
+    // the events of -events (nil without); not counted: the engine keeps it alive
+    FRecorded: TD3RecordedInput;
     procedure Print(const AText: string);
     function Execute(const AArguments: TArray<string>): Integer;
     function Play(const AEngine: TD3Engine): Integer;
   public
-    /// <summary>A program on the environment, with the factory of the window</summary>
-    constructor Create(const AEnvironment: TD3EngineEnvironment; const AContexts: TD3GlContextFactory);
+    /// <summary>
+    ///   A program on the environment, with the factories of the window and of the device; EArgumentNilException if
+    ///   one is nil
+    /// </summary>
+    constructor Create(const AEnvironment: TD3EngineEnvironment; const AContexts: TD3GlContextFactory;
+      const ADevices: TD3GlDeviceFactory);
     /// <summary>The exit code: 0 done, 1 the engine, the map or the window failed, 2 wrong command line</summary>
     class function Run(const AArguments: TArray<string>; const AEnvironment: TD3EngineEnvironment;
-      const AContexts: TD3GlContextFactory): Integer; static;
+      const AContexts: TD3GlContextFactory; const ADevices: TD3GlDeviceFactory): Integer; static;
   end;
 
 implementation
@@ -53,23 +71,28 @@ implementation
 uses
   dglOpenGL,
   DelphiDoom.D3Host.Session,
-  DelphiDoom.D3Backend.GlDevice.Intf,
-  DelphiDoom.D3Backend.GlDevice,
+  DelphiDoom.D3Host.InputFeed.Intf,
   DelphiDoom.D3Backend.GlDriverConfig,
   DelphiDoom.D3Backend.FloatMask,
   DelphiDoom.D3Backend.Renderer.Types,
   DelphiDoom.Doom3.BackendLog,
-  DelphiDoom.Doom3.RenderBackend,
+  DelphiDoom.Doom3.MapBackend,
+  DelphiDoom.Doom3.EventsFile,
+  DelphiDoom.Doom3.SessionMapsLine,
   DelphiDoom.Doom3.RenderReport;
 
 const
-  SUsage = 'usage: Doom3 -glwindow [-frames N] [-width W] [-height H] +set fs_basepath <folder> +map <name>';
+  SUsage = 'usage: Doom3 -glwindow [-frames N] [-width W] [-height H] [-events <file>] +set fs_basepath <folder> ' +
+    '+map <name>';
   STitle = 'Doom 3 (DelphiDoom, ARB2 backend)';
   SFailure = 'Fatal: %s: %s';
   SNoMap = 'no map is running after %d frames';
   SDriver = 'backend driver: %s, %s, %s';
   SDone = 'backend: %d frames drawn, %d failures';
   SFirstFailure = 'backend first failure: %s';
+  SPreparations = 'backend prepared %d times: once for every map loaded while frames were drawn';
+  SContextsNil = 'AContexts';
+  SDevicesNil = 'ADevices';
   // the frame of the game (USERCMD_MSEC)
   FRAME_MILLISECONDS = 16;
   MILLISECONDS_PER_SECOND = 1000;
@@ -77,21 +100,24 @@ const
 { TD3GlWindowApplication }
 
 constructor TD3GlWindowApplication.Create(const AEnvironment: TD3EngineEnvironment;
-  const AContexts: TD3GlContextFactory);
+  const AContexts: TD3GlContextFactory; const ADevices: TD3GlDeviceFactory);
 begin
   inherited Create;
   if not Assigned(AContexts) then
-    raise EArgumentNilException.Create('AContexts');
+    raise EArgumentNilException.Create(SContextsNil);
+  if not Assigned(ADevices) then
+    raise EArgumentNilException.Create(SDevicesNil);
   FEnvironment := AEnvironment;
   FContexts := AContexts;
+  FDevices := ADevices;
 end;
 
 class function TD3GlWindowApplication.Run(const AArguments: TArray<string>; const AEnvironment: TD3EngineEnvironment;
-  const AContexts: TD3GlContextFactory): Integer;
+  const AContexts: TD3GlContextFactory; const ADevices: TD3GlDeviceFactory): Integer;
 var
   LApplication: TD3GlWindowApplication;
 begin
-  LApplication := TD3GlWindowApplication.Create(AEnvironment, AContexts);
+  LApplication := TD3GlWindowApplication.Create(AEnvironment, AContexts, ADevices);
   try
     Result := LApplication.Execute(AArguments);
   finally
@@ -107,6 +133,7 @@ end;
 function TD3GlWindowApplication.Execute(const AArguments: TArray<string>): Integer;
 var
   LEngine: TD3Engine;
+  LInput: ID3InputFeed;
 begin
   if not TD3RenderCommandLine.TryParse(AArguments, FCommandLine) or
     (FCommandLine.Mode <> TD3RenderMode.GlWindow) then
@@ -115,7 +142,13 @@ begin
     Exit(D3_EXIT_USAGE);
   end;
   try
-    LEngine := TD3Engine.Create(FEnvironment);
+    LInput := nil;
+    if FCommandLine.EventsFile <> '' then
+    begin
+      FRecorded := TD3EventsFile.Load(FEnvironment.Disk, FCommandLine.EventsFile);
+      LInput := FRecorded;
+    end;
+    LEngine := TD3Engine.Create(FEnvironment, LInput);
     try
       LEngine.Init(FCommandLine.EngineArguments);
       Result := Play(LEngine);
@@ -139,7 +172,7 @@ var
   LDevice: ID3GlDevice;
   LLog: TD3BackendLog;
   LLogReference: IInterface;
-  LBackend: TD3RenderBackend;
+  LMapBackend: TD3MapBackend;
   LFrame, LFailures, LDrawn: Integer;
   LFirstFailure: string;
   LStats: TD3BackendFrameStats;
@@ -147,6 +180,7 @@ var
   LLine: string;
   LMask: TD3FloatMask;
   LConfig: TD3BackendRendererConfig;
+  LGoesOn: Boolean;
 begin
   // the map command runs in the first frame: the backend needs its declarations and its world
   AEngine.RunFrame;
@@ -155,14 +189,17 @@ begin
     Print(Format(SNoMap, [AEngine.Session.GameFrames]));
     Exit(D3_EXIT_FAILURE);
   end;
+  // with recorded events the menus can take the game back: the frames outside the game run and draw nothing
+  LGoesOn := Assigned(FRecorded);
   LContext := FContexts(STitle, FCommandLine.Width, FCommandLine.Height);
-  LDevice := TD3GlDevice.Create;
+  LDevice := FDevices;
   // the lines of R_ARB2_Init, of the programs (GL_PROGRAM_ERROR_STRING_ARB) and of GL_CheckErrors as they come
   LLog := TD3BackendLog.Create(FEnvironment.Output);
   LLogReference := LLog;
-  LBackend := nil;
+  LMapBackend := nil;
   LFailures := 0;
   LDrawn := 0;
+  LFrame := 1;
   try
     // only the graphics calls run masked: the logic of the game computes as in -record
     LMask := TD3FloatMask.Create;
@@ -173,18 +210,24 @@ begin
     finally
       LMask.Free;
     end;
-    LBackend := TD3RenderBackend.Create(AEngine, LDevice, LConfig, LLog, LContext);
-    LFrame := 1;
+    LMapBackend := TD3MapBackend.Create(AEngine, LDevice, LConfig, LLog, LContext);
+    LMapBackend.Prepare;
     LNext := FEnvironment.Clock.Steps(MILLISECONDS_PER_SECOND);
     while LContext.Pump and ((FCommandLine.Frames <= 0) or (LFrame <= FCommandLine.Frames)) and
-      (AEngine.Session.Status = TD3SessionState.ssInGame) do
+      (LGoesOn or (AEngine.Session.Status = TD3SessionState.ssInGame)) do
     begin
-      // the view follows the size of the window; glConfig.vidWidth stays the one of the start
-      LStats := LBackend.RenderPlayerFrame(LContext.ClientWidth, LContext.ClientHeight, LFrame);
-      Inc(LDrawn);
-      if (LFailures = 0) and (LStats.Failures > 0) then
-        LFirstFailure := LStats.FirstFailure;
-      Inc(LFailures, LStats.Failures);
+      if AEngine.Session.Status = TD3SessionState.ssInGame then
+      begin
+        // a map loaded since the last frame drawn (the next level, the restart): a new renderer on its world
+        if LMapBackend.NeedsPreparation then
+          LMapBackend.Prepare;
+        // the view follows the size of the window; glConfig.vidWidth stays the one of the start
+        LStats := LMapBackend.Backend.RenderPlayerFrame(LContext.ClientWidth, LContext.ClientHeight, LFrame);
+        Inc(LDrawn);
+        if (LFailures = 0) and (LStats.Failures > 0) then
+          LFirstFailure := LStats.FirstFailure;
+        Inc(LFailures, LStats.Failures);
+      end;
       Inc(LNext, FRAME_MILLISECONDS);
       LNow := FEnvironment.Clock.Steps(MILLISECONDS_PER_SECOND);
       if LNext > LNow then
@@ -195,12 +238,17 @@ begin
     Print(Format(SDone, [LDrawn, LFailures]));
     if LFailures > 0 then
       Print(Format(SFirstFailure, [LFirstFailure]));
-    for LLine in TD3RenderReport.Lines(LBackend.Renderer, LLog) do
+    for LLine in TD3RenderReport.Lines(LMapBackend.Backend.Renderer, LLog) do
       Print(LLine);
+    // only when the map changed or with -events: the lines of a run on one map do not change
+    if LMapBackend.Preparations > 1 then
+      Print(Format(SPreparations, [LMapBackend.Preparations]));
+    if LGoesOn then
+      Print(TD3SessionMapsLine.Line(AEngine.Session, LFrame));
     Result := D3_EXIT_OK;
   finally
     // the textures and the programs go while the context is there
-    LBackend.Free;
+    LMapBackend.Free;
     LDevice := nil;
     LContext := nil;
   end;

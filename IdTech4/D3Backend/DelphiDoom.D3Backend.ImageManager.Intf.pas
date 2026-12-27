@@ -44,6 +44,11 @@ type
     function DefaultedFileCount: Integer;
     /// <summary>The names of the images of DefaultedFileCount, in the order they failed</summary>
     function DefaultedFileNames: TArray<AnsiString>;
+    /// <summary>
+    ///   idImageManager::PurgeAllImages: the texture of every image given back to the device; an image bound again is
+    ///   loaded again (and counted again by LoadedFileCount)
+    /// </summary>
+    procedure PurgeAllImages;
   end;
 
 implementation

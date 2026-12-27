@@ -85,6 +85,9 @@ type
     /// <summary>A restart before any map does nothing</summary>
     [Test]
     procedure IlRiavvioSenzaMappaNonDovrebbeFareNulla;
+    /// <summary>Every map loaded counts, the next level and the restart of the same map too; died does not</summary>
+    [Test]
+    procedure DovrebbeContareOgniMappaCaricataAncheIlRiavvio;
   end;
 
 implementation
@@ -248,6 +251,22 @@ begin
   Assert.AreEqual(0, FWorld.Log.Count);
   Assert.AreEqual(0, FSession.Restarts);
   Assert.AreEqual(TD3SessionState.ssIdle, FSession.Status);
+end;
+
+procedure TTestD3HostSession.DovrebbeContareOgniMappaCaricataAncheIlRiavvio;
+begin
+  Assert.AreEqual(0, FSession.MapLoads);
+  FSession.Map('maps/game/test1');
+  Assert.AreEqual(1, FSession.MapLoads);
+  FWorld.SessionCommand := 'map game/test2';
+  FSession.Frame;
+  Assert.AreEqual(2, FSession.MapLoads, 'the next level');
+  Die;
+  Assert.AreEqual(2, FSession.MapLoads, 'died unloads, it loads nothing');
+  FSaves.HasSave := True;
+  FSession.RestartMap;
+  Assert.AreEqual(3, FSession.MapLoads, 'the same map loaded again');
+  Assert.AreEqual('maps/game/test2', string(FSession.MapName));
 end;
 
 initialization

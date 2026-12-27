@@ -2,8 +2,9 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 program - the command line of the modes with a backend   }
 {                                                                              }
-{  Doom3 -record <file> [-frames N] [-from F] [-width W] [-height H] +...      }
-{  Doom3 -glwindow [-frames N] [-width W] [-height H] +...                     }
+{  Doom3 -record <file> [-frames N] [-from F] [-width W] [-height H]           }
+{    [-events <file>] +...                                                     }
+{  Doom3 -glwindow [-frames N] [-width W] [-height H] [-events <file>] +...    }
 {                                                                              }
 {  Written for this repository; licensed under the GNU General Public License, }
 {  version 2 or later.                                                         }
@@ -34,6 +35,8 @@ type
     /// <summary>The size of the view (and of the window)</summary>
     Width: Integer;
     Height: Integer;
+    /// <summary>The file of the recorded events of -events (empty: no input)</summary>
+    EventsFile: string;
     /// <summary>The arguments of the engine</summary>
     EngineArguments: TArray<AnsiString>;
     /// <summary>True when the arguments ask for -record or -glwindow</summary>
@@ -66,6 +69,7 @@ const
   SFromOption = '-from';
   SWidthOption = '-width';
   SHeightOption = '-height';
+  SEventsOption = '-events';
 
 { TD3RenderCommandLine }
 
@@ -151,6 +155,13 @@ begin
     begin
       if not NextNumber(ACommandLine.Height) then
         Exit(False);
+    end
+    else if SameText(LArgument, SEventsOption) then
+    begin
+      Inc(LIndex);
+      if (LIndex > High(AArguments)) or (AArguments[LIndex] = '') or AArguments[LIndex].StartsWith('+') then
+        Exit(False);
+      ACommandLine.EventsFile := AArguments[LIndex];
     end
     else
       Exit(False);

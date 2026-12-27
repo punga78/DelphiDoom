@@ -483,6 +483,7 @@ uses
   DelphiDoom.Tests.D3Game.Bind in 'Source\DelphiDoom.Tests.D3Game.Bind.pas',
   DelphiDoom.Tests.D3Game.EventCatalog in 'Source\DelphiDoom.Tests.D3Game.EventCatalog.pas',
   DelphiDoom.Tests.D3Game.SysWorldEvents in 'Source\DelphiDoom.Tests.D3Game.SysWorldEvents.pas',
+  DelphiDoom.Tests.Doom3.SyntheticGame in 'Source\DelphiDoom.Tests.Doom3.SyntheticGame.pas',
   DelphiDoom.Tests.Doom3.Application in 'Source\DelphiDoom.Tests.Doom3.Application.pas',
   DelphiDoom.Tests.Doom3.Guis in 'Source\DelphiDoom.Tests.Doom3.Guis.pas',
   DelphiDoom.Tests.Doom3.GuiSystem in 'Source\DelphiDoom.Tests.Doom3.GuiSystem.pas',

@@ -82,6 +82,9 @@ type
     procedure DovrebbeDareLeStesseIstanzeAlleInterazioniEAiMateriali;
     [Test]
     procedure DovrebbeRisolvereLImmagineDiUnoStadio;
+    /// <summary>PurgeAllImages: the textures of the files and the built in images go, a bind loads them</summary>
+    [Test]
+    procedure DovrebbeRestituireOgniTexturaERicaricarlaAlBind;
   end;
 
 implementation
@@ -348,6 +351,29 @@ begin
   LReference.AllowPicmip := True;
   Assert.AreEqual(Pointer(FManager.ResolveImage(LReference)), Pointer(FileImage('textures/a',
     TMaterialTextureFilter.Linear, TMaterialTextureRepeat.Clamp)));
+end;
+
+procedure TTestD3BackendImageManager.DovrebbeRestituireOgniTexturaERicaricarlaAlBind;
+var
+  LFile: ID3BackendImage;
+  LWhite: ID3BackendImage;
+begin
+  FLoader.Add('a/b', 8);
+  LFile := FileImage('a/b');
+  LWhite := FImages.GetImage('_white');
+  LFile.Bind;
+  LWhite.Bind;
+  Assert.IsTrue(GlImage(LFile).Texture <> D3_TEXTURE_NOT_LOADED);
+  Assert.IsTrue(GlImage(LWhite).Texture <> D3_TEXTURE_NOT_LOADED);
+  FImages.PurgeAllImages;
+  Assert.AreEqual(D3_TEXTURE_NOT_LOADED, GlImage(LFile).Texture, 'the file');
+  Assert.AreEqual(D3_TEXTURE_NOT_LOADED, GlImage(LWhite).Texture, 'the built in image');
+  LFile.Bind;
+  LWhite.Bind;
+  Assert.IsTrue(GlImage(LFile).Texture <> D3_TEXTURE_NOT_LOADED);
+  Assert.IsTrue(GlImage(LWhite).Texture <> D3_TEXTURE_NOT_LOADED);
+  Assert.AreEqual('image a/b'#13#10'image a/b', FLoader.Requests.Text.Trim, 'read again');
+  Assert.AreEqual(2, FImages.LoadedFileCount, 'counted again');
 end;
 
 end.
