@@ -95,7 +95,8 @@ resourcestring
 
 class function TMcpLevelDescriptionReader.EmptyBehavior: TBytes;
 begin
-  // "ACS\0", the offset of the script table (8), no scripts, no strings: what ACC writes for an empty script
+  // "ACS\0", the offset of the script table (8), no scripts, no strings: TAcsBehavior.TryReadTable of
+  // IdTech1\Acs accepts a table of zero scripts and then reads no strings
   Result := TBytes.Create(Ord('A'), Ord('C'), Ord('S'), 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 end;
 
