@@ -14,6 +14,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.IdLib.Math.Vec3;
 
 {$Q-}

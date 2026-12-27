@@ -16,6 +16,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Models.Static.TangentDeriver;
+{$I DelphiDoom.Models.inc}
 
 interface
 
