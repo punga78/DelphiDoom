@@ -211,11 +211,32 @@ bin\Win32\Release\Tools\Doom3.exe -glwindow +set fs_basepath <cartella> +set fs_
 | Argomento | Significato |
 |---|---|
 | `-record <file>` | nessuna finestra ne' contesto: il dispositivo che registra (`TD3RecordingGlDevice`) scrive nel file le chiamate GL di ogni fotogramma, ognuno chiuso dalla riga `FRAME <nome> calls=N sum=<FNV-1a>` |
-| `-glwindow` | una finestra con un contesto OpenGL vero (`TD3GlDevice` su `dglOpenGL`); gira finche' la si chiude (o per `-frames N`), un fotogramma del gioco ogni 16 ms; **nessun input**: si guarda il gioco che va da solo. Prova a mano: `docs\PROVE_A_MANO.md`, O1 |
+| `-glwindow` | una finestra con un contesto OpenGL vero (`TD3GlDevice` su `dglOpenGL`); gira finche' la si chiude (o per `-frames N`), un fotogramma del gioco ogni 16 ms; **senza `-events` si gioca con tastiera e mouse della finestra** (sotto, "Tastiera e mouse"); esce con 0 anche col Quit di un menu. Prova a mano: `docs\PROVE_A_MANO.md`, O1 |
 | `-frames N` | fotogrammi del gioco (60 con `-record`; senza limite con `-glwindow`) |
 | `-from F` | `-record`: il primo fotogramma disegnato (1); quelli prima girano senza disegno |
 | `-width W -height H` | misura della vista (640 x 480); con `-glwindow` anche della finestra, che si puo' ridimensionare |
-| `-events <file>` | eventi registrati, come in `-headless`: arrivano alle associazioni, al giocatore e ai menu della sessione; con loro girano anche i fotogrammi fuori dal gioco (menu di riavvio, menu principale), che non disegnano nulla; in coda la riga `session maps:` |
+| `-events <file>` | eventi registrati, come in `-headless`: arrivano alle associazioni, al giocatore e ai menu della sessione; con loro girano anche i fotogrammi fuori dal gioco (menu di riavvio, menu principale), che non disegnano nulla; in coda la riga `session maps:`. Con `-glwindow` **prendono il posto** di tastiera e mouse (una sola sorgente di eventi: la corsa si ripete) |
+
+**Tastiera e mouse (`-glwindow`, 2026-12-27, #255).** Senza `-events`, appena la finestra e' aperta (come
+`Sys_InitInput` dopo la finestra in `R_InitOpenGL`) il programma stampa `input: the keyboard and the mouse of the
+window` e il motore legge i dispositivi della finestra a ogni fotogramma (`Sys_GenerateEvents`): i tasti che cambiano
+(`GetKeyboardState`, tasti virtuali US -> `K_*` di `TD3WindowsKeyMap`), il mouse come distanza dal centro dell'area
+client con il cursore riportato al centro (il mouse "preso" di `IN_ActivateMouse`; il cursore di sistema non si vede
+sopra l'area client), i tre pulsanti visti dalla finestra, i caratteri (`WM_CHAR`: anche 8, 9, 13, 27 di backspace,
+tab, invio, escape, che le caselle di testo dei menu usano) e la rotella in scatti (`WM_MOUSEWHEEL / WHEEL_DELTA`).
+Tutto passa da `TD3SystemInput` come gli eventi registrati: associazioni di `default.cfg` e usercmd in partita, menu
+della sessione (il puntatore delle gui si muove con il mouse) fuori. **Fuoco**: quando la finestra non e' in primo piano
+(alt-tab, minimizzata) nulla si legge, i tasti e i pulsanti tenuti si rilasciano una volta e il cursore e' libero (come
+`IN_DeactivateMouse` con `win32.activeApp` falso); al ritorno il primo fotogramma riporta solo il cursore al centro.
+Alt e F10 non aprono il menu della finestra (sono tasti del gioco). **Uscita**: la X della finestra (nel C++ `quit` in
+coda) o il Quit di un menu (`common->Quit`: righe `the menu quit the program in frame N`, poi il resoconto del backend,
+uscita 0); tastiera e mouse si fermano prima che la finestra si chiuda. Con i dispositivi girano anche i fotogrammi
+fuori dal gioco (come con `-events`). **Differenze dall'originale**: niente DirectInput (il mouse in pixel del cursore,
+non in mickey; niente `in_mouse`, `in_nograb`); la tastiera e' quella US dei tasti virtuali (`sys_lang` non cambia la
+tabella); niente console su schermo (non portata: il tasto della console non fa nulla); il cursore resta nascosto
+sopra l'area client anche quando la finestra non ha il fuoco; il mouse non si rilascia durante il caricamento di una
+mappa (`Sys_GrabMouseCursor( false )` di `ExecuteMapChange`). Classi: `TD3GlWindowInput` (`GlWindowInput`),
+`TD3WindowEvents`, `TD3InputFeedChain`, `TD3LateInputFeed`, `ID3GlWindowInput` (dato da `TD3RenderGlWindow`).
 
 **Un renderer per mappa (2026-12-27, #255).** Ogni mappa caricata mentre si disegna (il livello dopo, il riavvio del
 menu, una `map` della console) ha un renderer nuovo sul suo mondo (`TD3MapBackend`, che guarda
@@ -279,10 +300,10 @@ eseguito con un contesto vero** (`-glwindow` compila soltanto: la prova e' dell'
 programmi ARB non sono mai stati compilati da un driver; nessuna immagine e' stata guardata. Differenze dall'originale
 (dettagli in `IdTech4\D3Backend\CLAUDE.md`, fetta 9): le immagini si caricano al primo `Bind` (come con `image_preload 0`),
 le `.dds` precompresse non si leggono (come con `image_usePrecompressedTextures 0`), le gui non si disegnano, il suono delle
-`soundMap` non c'e', il ridimensionamento cambia il viewport ma non `glConfig.vidWidth`, in `-glwindow` nessun input
-dalla finestra (solo gli eventi registrati di `-events`). La logica di `-glwindow` (cambio di livello, riavvio, eventi)
-e' provata con una finestra finta e il dispositivo che registra (`Doom3.GlWindowApplication`, la fabbrica del
-dispositivo e' data dal programma); il contesto vero no.
+`soundMap` non c'e', il ridimensionamento cambia il viewport ma non `glConfig.vidWidth`. La logica di `-glwindow` (cambio di livello,
+riavvio, eventi, dispositivi, Quit del menu) e' provata con una finestra finta, il dispositivo che registra e
+dispositivi finti (`Doom3.GlWindowApplication`, `Doom3.GlWindowInput`: le fabbriche del dispositivo e dell'input sono
+date dal programma); il contesto vero e tastiera e mouse veri **no** (mai eseguiti).
 
 ## Visualizzatore della mappa (`-viewmap`)
 
