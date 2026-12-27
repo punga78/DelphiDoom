@@ -571,6 +571,8 @@ uses
   DelphiDoom.Tests.D3Game.SaveBornAfter in 'Source\DelphiDoom.Tests.D3Game.SaveBornAfter.pas',
   DelphiDoom.Tests.D3Game.MarsCityGuiFocus in 'Source\DelphiDoom.Tests.D3Game.MarsCityGuiFocus.pas',
   DelphiDoom.Tests.D3Game.RealPlay in 'Source\DelphiDoom.Tests.D3Game.RealPlay.pas',
+  DelphiDoom.Tests.D3Game.LevelWalker in 'Source\DelphiDoom.Tests.D3Game.LevelWalker.pas',
+  DelphiDoom.Tests.D3Game.LevelWalk in 'Source\DelphiDoom.Tests.D3Game.LevelWalk.pas',
   DelphiDoom.Tests.D3Game.TargetCallObjectFunction in 'Source\DelphiDoom.Tests.D3Game.TargetCallObjectFunction.pas',
   DelphiDoom.Tests.D3Game.EntityPlaceEvents in 'Source\DelphiDoom.Tests.D3Game.EntityPlaceEvents.pas',
   DelphiDoom.Tests.D3Host.Session in 'Source\DelphiDoom.Tests.D3Host.Session.pas',
