@@ -1,0 +1,65 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: MCP server (issue #47) - JSON-RPC 2.0 over stdin/stdout          }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+program DDMcp;
+
+{$APPTYPE CONSOLE}
+
+uses
+  Winapi.Windows,
+  System.SysUtils,
+  System.Classes,
+  DelphiDoom.Mcp.Types in 'DelphiDoom.Mcp.Types.pas',
+  DelphiDoom.Mcp.Transport.Intf in 'DelphiDoom.Mcp.Transport.Intf.pas',
+  DelphiDoom.Mcp.StreamTransport in 'DelphiDoom.Mcp.StreamTransport.pas',
+  DelphiDoom.Mcp.Tool.Intf in 'DelphiDoom.Mcp.Tool.Intf.pas',
+  DelphiDoom.Mcp.ToolRegistry.Intf in 'DelphiDoom.Mcp.ToolRegistry.Intf.pas',
+  DelphiDoom.Mcp.ToolRegistry in 'DelphiDoom.Mcp.ToolRegistry.pas',
+  DelphiDoom.Mcp.Server.Intf in 'DelphiDoom.Mcp.Server.Intf.pas',
+  DelphiDoom.Mcp.Server in 'DelphiDoom.Mcp.Server.pas',
+  DelphiDoom.Mcp.Workspace.Intf in 'DelphiDoom.Mcp.Workspace.Intf.pas',
+  DelphiDoom.Mcp.Workspace in 'DelphiDoom.Mcp.Workspace.pas',
+  DelphiDoom.Mcp.WadLibrary.Intf in 'DelphiDoom.Mcp.WadLibrary.Intf.pas',
+  DelphiDoom.Mcp.WadLibrary in 'DelphiDoom.Mcp.WadLibrary.pas',
+  DelphiDoom.Mcp.Arguments in 'DelphiDoom.Mcp.Arguments.pas',
+  DelphiDoom.Mcp.LumpData in 'DelphiDoom.Mcp.LumpData.pas',
+  DelphiDoom.Mcp.LevelCheck.Types in 'DelphiDoom.Mcp.LevelCheck.Types.pas',
+  DelphiDoom.Mcp.LevelChecker in 'DelphiDoom.Mcp.LevelChecker.pas',
+  DelphiDoom.Mcp.Tools.WadToolBase in 'DelphiDoom.Mcp.Tools.WadToolBase.pas',
+  DelphiDoom.Mcp.Tools.WadInfo in 'DelphiDoom.Mcp.Tools.WadInfo.pas',
+  DelphiDoom.Mcp.Tools.WadListLumps in 'DelphiDoom.Mcp.Tools.WadListLumps.pas',
+  DelphiDoom.Mcp.Tools.WadReadLump in 'DelphiDoom.Mcp.Tools.WadReadLump.pas',
+  DelphiDoom.Mcp.Tools.WadCreate in 'DelphiDoom.Mcp.Tools.WadCreate.pas',
+  DelphiDoom.Mcp.Tools.WadPutLump in 'DelphiDoom.Mcp.Tools.WadPutLump.pas',
+  DelphiDoom.Mcp.Tools.LevelCheck in 'DelphiDoom.Mcp.Tools.LevelCheck.pas',
+  DelphiDoom.Mcp.Factory in 'DelphiDoom.Mcp.Factory.pas',
+  DelphiDoom.Mcp.CommandLine in 'DelphiDoom.Mcp.CommandLine.pas',
+  DelphiDoom.Mcp.Launcher in 'DelphiDoom.Mcp.Launcher.pas';
+
+var
+  LArguments: TArray<string>;
+  LIndex: Integer;
+  LInput: THandleStream;
+  LOutput: THandleStream;
+  LErrors: THandleStream;
+
+begin
+  SetLength(LArguments, ParamCount);
+  for LIndex := 1 to ParamCount do
+    LArguments[LIndex - 1] := ParamStr(LIndex);
+  // the raw handles: the bytes of the protocol are UTF-8 and must not pass through the console code page
+  LInput := THandleStream.Create(GetStdHandle(STD_INPUT_HANDLE));
+  LOutput := THandleStream.Create(GetStdHandle(STD_OUTPUT_HANDLE));
+  LErrors := THandleStream.Create(GetStdHandle(STD_ERROR_HANDLE));
+  try
+    ExitCode := TMcpLauncher.Run(LArguments, LInput, LOutput, LErrors);
+  finally
+    LErrors.Free;
+    LOutput.Free;
+    LInput.Free;
+  end;
+end.
