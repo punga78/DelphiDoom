@@ -112,6 +112,12 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   `Doom3.MapBackend` 3, `Doom3.RecordApplication` 3, `Doom3.GlWindowApplication` 3, `Doom3.RenderCommandLine` (+1)
   nel progetto `Tests.D3BackendScene` sul gioco in memoria di `TTestDoom3SyntheticGame` (mappe `a` e `b`,
   `target_sessioncommand` con `died`, `target_endlevel`, un `restart.gui` con la finestra `Restart` su tutto lo schermo).
+  Totali, uguali a Win32 e Win64: `Tests.D3Host` 1180, `Tests.D3BackendScene` 72 (71 passati, 1 ignorato come prima),
+  `Tests.D3Backend` 291, tutti verdi. `-record` sul cambio `mars_city1` -> `mc_underground` (dati veri): stesse
+  chiamate e disegni per fotogramma a Win32 e Win64, 0 fallimenti, `backend prepared 2 times`. **Non provati**: il
+  riavvio dai programmi sui dati veri (solo sul gioco in memoria; sui dati veri lo prova `D3Game.RealPlay` dando gli
+  eventi alla sessione), `-glwindow` con un contesto vero; i test nuovi falliscono su `master` per costruzione (righe
+  che `master` non stampa) ma non vi sono stati eseguiti.
 - **`-guievents`**: ogni fotogramma gira anche senza mappa; il `quit` di un menu e' `ED3ProgramExit` (0) che
   `PlayWithGuiEvents` prende **prima** di liberare il motore per stampare il resoconto. La sonda dei clic legge il
   motore: `Execute` la stacca prima di `LEngine.Free`.
