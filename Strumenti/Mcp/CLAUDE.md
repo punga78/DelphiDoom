@@ -1,6 +1,6 @@
 # Strumenti\Mcp — note per Claude
 
-Fette 1, 2, 3 (senza `defs_edit`) e `game_run` della 4 della issue #47 (progetto e decisioni in `docs\MCP_SERVER.md`; la fetta 2 e' la sezione piu' sotto). Programma `DDMcp` (`Strumenti\Mcp\DDMcp.dpr`, console, Win32 e Win64, uscita in `bin\<Piattaforma>\<Configurazione>\Tools`), test in `Tests\DelphiDoom.Tests.Mcp`. Modulo `Strumenti` (`docs\Strati.psd1`): nella fetta 1 usava solo `Framework\Formati\Wad` e la RTL (le dipendenze delle fette 2 e 3 sono nelle loro sezioni) (`System.JSON`, `System.NetEncoding`, `Winapi.Windows` per gli attributi dei file e gli handle standard).
+Fette 1, 2, 3 (`defs_edit` in fondo) e `game_run` della 4 della issue #47 (progetto e decisioni in `docs\MCP_SERVER.md`; la fetta 2 e' la sezione piu' sotto). Programma `DDMcp` (`Strumenti\Mcp\DDMcp.dpr`, console, Win32 e Win64, uscita in `bin\<Piattaforma>\<Configurazione>\Tools`), test in `Tests\DelphiDoom.Tests.Mcp`. Modulo `Strumenti` (`docs\Strati.psd1`): nella fetta 1 usava solo `Framework\Formati\Wad` e la RTL (le dipendenze delle fette 2 e 3 sono nelle loro sezioni) (`System.JSON`, `System.NetEncoding`, `Winapi.Windows` per gli attributi dei file e gli handle standard).
 
 ## Fetta 1
 
@@ -73,3 +73,15 @@ Dipendenze nuove (strati invariati, modulo `Strumenti` -> `IdTech1` e L0): `IdTe
 
 **Prova vera** (2026-12-27, Win32 Release): `DDMcp.exe --workspace <scratchpad>\ws2 --read-only C:\Progetti\DelphiDoom\bin\Doom --game doom=<worktree>\bin\Win32\Release\Doom\Doom32.exe` su una pipe: `game_run` con FREEDOOM2.WAD, MAP01, 120 tic, cartella `run a` (con lo spazio): `ok`, 121 righe di stato, fotogramma 640x480 (guardato: la vista di MAP01 con la barra di stato); `tics` 21000 e `timeoutSeconds` 4: `timeout` dopo 4078 ms, nessun `Doom32.exe` rimasto. **Non provato**: un client MCP vero, `game_run` con Heretic, Hexen e Strife, il server a 64 bit con un gioco, `crash.txt` vero (solo col finto).
 
+
+## `defs_edit` (2026-12-27, chiude la fetta 3)
+
+**Dipendenze nuove** (modulo `Strumenti` -> `IdTech1` e L2, nessuna unit delle librerie toccata): `IdTech1\Dehacked` (`TDehackedFactory.CreateParser`), `IdTech1\MapInfo` (`TMapInfoFactory.CreateParser`, `TMapName`), `Framework\Base\Scanner` (per il parser di UMAPINFO), `Framework\Base\Logging` (gia' usata: `TLogRecorder` raccoglie gli avvisi). **Non** collegato `IdTech1\ActorDef`: `TActorDefParser` vuole cataloghi di flag, nomi, attori, stati e script che solo il motore ha (`IdTech1\Base\DelphiDoom.Engine.ActorDef.*`).
+
+**Unit nuove**: `LogMessages` (`TMcpLogMessages.Collect`: esegue una procedura con un `ILog` che registra e da' le righe del canale degli errori, con `I_Warning: ` come il gioco), `DefinitionChecker.Intf` (`IMcpDefinitionChecker`: tipo, lump, giochi, `Check`), `DehackedChecker` (parser del motore per il gioco; un testo senza blocchi e' un avviso), `MapInfoGameServices` (validatore dei nomi con `TMapName` e le regole del gioco, lump tra quelli dati, numero di musica 1, ogni nome di cosa accettato), `MapInfoChecker` (parser del motore, regola dei `bossaction` di Doom 11/51/52/124, Heretic 11/51/52/105, Strife aperta; niente Hexen; una `music = "X"` che non e' un lump e' un avviso, perche' il parser la toglie in silenzio), `ActorDefChecker` (solo la forma: graffe, stringhe, commenti, almeno un `ACTOR`), `Tools.DefsEdit`.
+
+**Regole**: il testo (`text` un carattere per byte come i lump, o `source`) va nel lump del tipo (`DEHACKED`, `UMAPINFO`, `ACTORDEF`, `DECORATE`) del WAD `path` con `TMcpLumpPlacer` (sostituisce l'ultimo con quel nome o aggiunge; il WAD si crea PWAD); `mode` `append` aggiunge in fondo al lump che c'e' e controlla **il lump intero**; i lump noti a UMAPINFO sono quelli del WAD e di `iwad`; con avvisi `written` e' falso e non si scrive niente, tranne con `force`. Un byte 0 e' rifiutato. **Limiti**: gli avvisi di DEHACKED sono quelli del parser, non quelli dell'applicatore (un frame oltre la tabella...), e i nomi delle cose di `bossaction` non sono controllati: li dice il gioco con `game_run`.
+
+**Test** (22 nuovi, 410 in tutto con il test di `mapFrom` di `game_run`, Win32 e Win64): `DehackedChecker` 4 (avviso vero del parser per un campo sconosciuto), `MapInfoChecker` 5, `ActorDefChecker` 6, `DefsEditTool` 7 (scrittura, niente scrittura con avvisi, `force`, `append`, musica dell'IWAD, gioco e tipo sbagliati, 20 strumenti).
+
+**Esempio guidato provato** (fetta 5, a mano): vedi `docs\MCP_SERVER.md`, fetta 5. Immagine: `frame.png` della cartella `corsa` dell'area di lavoro (stanza generata, 122 colpi nel HUD dopo `Initial Bullets = 123`).

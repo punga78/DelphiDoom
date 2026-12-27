@@ -24,6 +24,7 @@ uses
   DelphiDoom.Mcp.ScriptCompiler.Intf,
   DelphiDoom.Mcp.ProcessRunner.Intf,
   DelphiDoom.Mcp.FrameConverter.Intf,
+  DelphiDoom.Mcp.DefinitionChecker.Intf,
   DelphiDoom.Mcp.Server.Intf;
 
 const
@@ -51,6 +52,8 @@ type
     class function CreateMusicConverter: IMcpMusicConverter; static;
     /// <summary>The script compilers: ACS in the same process, DDScript with the ddc_*.dll of the games</summary>
     class function CreateScriptCompilers: TArray<IMcpScriptCompiler>; static;
+    /// <summary>The checkers of defs_edit: DEHACKED, UMAPINFO, ACTORDEF, DECORATE</summary>
+    class function CreateDefinitionCheckers: TArray<IMcpDefinitionChecker>; static;
     /// <summary>The runner of the programs started by game_run (CreateProcess)</summary>
     class function CreateProcessRunner: IMcpProcessRunner; static;
     /// <summary>The converter of the frames of the game to PNG</summary>
@@ -99,6 +102,10 @@ uses
   DelphiDoom.Mcp.WindowsProcessRunner,
   DelphiDoom.Mcp.FrameConverter,
   DelphiDoom.Mcp.Tools.GameRun,
+  DelphiDoom.Mcp.DehackedChecker,
+  DelphiDoom.Mcp.MapInfoChecker,
+  DelphiDoom.Mcp.ActorDefChecker,
+  DelphiDoom.Mcp.Tools.DefsEdit,
   DelphiDoom.Blockmap.Intf,
   DelphiDoom.Blockmap.Factory,
   DelphiDoom.Zlib.Provider,
@@ -161,6 +168,12 @@ begin
     TMcpDdcScriptCompiler.Create(TDdcLibraryScriptCompiler.Create)];
 end;
 
+class function TMcpFactory.CreateDefinitionCheckers: TArray<IMcpDefinitionChecker>;
+begin
+  Result := [TMcpDehackedChecker.Create, TMcpMapInfoChecker.Create,
+    TMcpActorDefChecker.Create('actordef', 'ACTORDEF'), TMcpActorDefChecker.Create('decorate', 'DECORATE')];
+end;
+
 class function TMcpFactory.CreateProcessRunner: IMcpProcessRunner;
 begin
   Result := TMcpWindowsProcessRunner.Create;
@@ -209,6 +222,7 @@ begin
   Result.Add(TMcpSoundExportTool.Create(AWorkspace, ALibrary, LSounds));
   Result.Add(TMcpMusicImportTool.Create(AWorkspace, ALibrary, CreateMusicConverter));
   Result.Add(TMcpScriptCompileTool.Create(AWorkspace, ALibrary, CreateScriptCompilers));
+  Result.Add(TMcpDefsEditTool.Create(AWorkspace, ALibrary, CreateDefinitionCheckers));
   LRunner := ARunner;
   if not Assigned(LRunner) then
     LRunner := CreateProcessRunner;

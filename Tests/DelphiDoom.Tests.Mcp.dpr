@@ -100,6 +100,13 @@ uses
   DelphiDoom.Mcp.StateHashReader in '..\Strumenti\Mcp\DelphiDoom.Mcp.StateHashReader.pas',
   DelphiDoom.Mcp.GameRunArguments in '..\Strumenti\Mcp\DelphiDoom.Mcp.GameRunArguments.pas',
   DelphiDoom.Mcp.Tools.GameRun in '..\Strumenti\Mcp\DelphiDoom.Mcp.Tools.GameRun.pas',
+  DelphiDoom.Mcp.LogMessages in '..\Strumenti\Mcp\DelphiDoom.Mcp.LogMessages.pas',
+  DelphiDoom.Mcp.DefinitionChecker.Intf in '..\Strumenti\Mcp\DelphiDoom.Mcp.DefinitionChecker.Intf.pas',
+  DelphiDoom.Mcp.DehackedChecker in '..\Strumenti\Mcp\DelphiDoom.Mcp.DehackedChecker.pas',
+  DelphiDoom.Mcp.MapInfoGameServices in '..\Strumenti\Mcp\DelphiDoom.Mcp.MapInfoGameServices.pas',
+  DelphiDoom.Mcp.MapInfoChecker in '..\Strumenti\Mcp\DelphiDoom.Mcp.MapInfoChecker.pas',
+  DelphiDoom.Mcp.ActorDefChecker in '..\Strumenti\Mcp\DelphiDoom.Mcp.ActorDefChecker.pas',
+  DelphiDoom.Mcp.Tools.DefsEdit in '..\Strumenti\Mcp\DelphiDoom.Mcp.Tools.DefsEdit.pas',
   DelphiDoom.Mcp.Factory in '..\Strumenti\Mcp\DelphiDoom.Mcp.Factory.pas',
   DelphiDoom.Mcp.CommandLine in '..\Strumenti\Mcp\DelphiDoom.Mcp.CommandLine.pas',
   DelphiDoom.Mcp.Launcher in '..\Strumenti\Mcp\DelphiDoom.Mcp.Launcher.pas',
@@ -150,7 +157,11 @@ uses
   DelphiDoom.Tests.Mcp.GameLogReader in 'Source\DelphiDoom.Tests.Mcp.GameLogReader.pas',
   DelphiDoom.Tests.Mcp.StateHashReader in 'Source\DelphiDoom.Tests.Mcp.StateHashReader.pas',
   DelphiDoom.Tests.Mcp.GameRunArguments in 'Source\DelphiDoom.Tests.Mcp.GameRunArguments.pas',
-  DelphiDoom.Tests.Mcp.GameRunTool in 'Source\DelphiDoom.Tests.Mcp.GameRunTool.pas';
+  DelphiDoom.Tests.Mcp.GameRunTool in 'Source\DelphiDoom.Tests.Mcp.GameRunTool.pas',
+  DelphiDoom.Tests.Mcp.DehackedChecker in 'Source\DelphiDoom.Tests.Mcp.DehackedChecker.pas',
+  DelphiDoom.Tests.Mcp.MapInfoChecker in 'Source\DelphiDoom.Tests.Mcp.MapInfoChecker.pas',
+  DelphiDoom.Tests.Mcp.ActorDefChecker in 'Source\DelphiDoom.Tests.Mcp.ActorDefChecker.pas',
+  DelphiDoom.Tests.Mcp.DefsEditTool in 'Source\DelphiDoom.Tests.Mcp.DefsEditTool.pas';
 
 var
   Runner: ITestRunner;

@@ -75,6 +75,8 @@ type
     [Test]
     procedure DovrebbeRifiutareUnaMappaCheNessunWadHa;
     [Test]
+    procedure DovrebbeDireDaQualeWadVieneLaMappa;
+    [Test]
     procedure DovrebbeTogliereIlFotogrammaDiUnaCorsaPrecedente;
     [Test]
     procedure DovrebbeEssereElencatoTraGliStrumentiDelServer;
@@ -367,6 +369,27 @@ begin
   Assert.AreEqual(0, FRunner.Calls);
   Call(Arguments.Replace('MAP01', 'MAP07'));
   Assert.AreEqual(1, FRunner.Calls, 'la mappa del PWAD');
+end;
+
+procedure TTestMcpGameRunTool.DovrebbeDireDaQualeWadVieneLaMappa;
+var
+  LReport: TJSONObject;
+begin
+  // the PWAD has no MAP01: the run plays the map of the IWAD, and says so
+  LReport := Report(Arguments);
+  try
+    Assert.IsTrue(LReport.GetValue<Boolean>('mapFromIwad'));
+    Assert.AreEqual(TPath.Combine(FIwads, 'FREEDOOM2.WAD'), LReport.GetValue<string>('mapFrom'));
+  finally
+    LReport.Free;
+  end;
+  LReport := Report(Arguments.Replace('MAP01', 'MAP07'));
+  try
+    Assert.IsFalse(LReport.GetValue<Boolean>('mapFromIwad'));
+    Assert.AreEqual('prova.wad', LReport.GetValue<string>('mapFrom'));
+  finally
+    LReport.Free;
+  end;
 end;
 
 procedure TTestMcpGameRunTool.DovrebbeTogliereIlFotogrammaDiUnaCorsaPrecedente;

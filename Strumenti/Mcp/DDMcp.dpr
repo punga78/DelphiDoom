@@ -94,6 +94,13 @@ uses
   DelphiDoom.Mcp.StateHashReader in 'DelphiDoom.Mcp.StateHashReader.pas',
   DelphiDoom.Mcp.GameRunArguments in 'DelphiDoom.Mcp.GameRunArguments.pas',
   DelphiDoom.Mcp.Tools.GameRun in 'DelphiDoom.Mcp.Tools.GameRun.pas',
+  DelphiDoom.Mcp.LogMessages in 'DelphiDoom.Mcp.LogMessages.pas',
+  DelphiDoom.Mcp.DefinitionChecker.Intf in 'DelphiDoom.Mcp.DefinitionChecker.Intf.pas',
+  DelphiDoom.Mcp.DehackedChecker in 'DelphiDoom.Mcp.DehackedChecker.pas',
+  DelphiDoom.Mcp.MapInfoGameServices in 'DelphiDoom.Mcp.MapInfoGameServices.pas',
+  DelphiDoom.Mcp.MapInfoChecker in 'DelphiDoom.Mcp.MapInfoChecker.pas',
+  DelphiDoom.Mcp.ActorDefChecker in 'DelphiDoom.Mcp.ActorDefChecker.pas',
+  DelphiDoom.Mcp.Tools.DefsEdit in 'DelphiDoom.Mcp.Tools.DefsEdit.pas',
   DelphiDoom.Mcp.Factory in 'DelphiDoom.Mcp.Factory.pas',
   DelphiDoom.Mcp.CommandLine in 'DelphiDoom.Mcp.CommandLine.pas',
   DelphiDoom.Mcp.Launcher in 'DelphiDoom.Mcp.Launcher.pas';

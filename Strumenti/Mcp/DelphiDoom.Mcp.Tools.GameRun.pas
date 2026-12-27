@@ -41,7 +41,7 @@ type
     function ReadSettings(const AArguments: TJSONObject; out AFolder: string): TMcpGameRunSettings;
     function ReadFiles(const AArguments: TJSONObject): TArray<string>;
     function GamesText: string;
-    procedure CheckMap(const ASettings: TMcpGameRunSettings);
+    function MapSource(const ASettings: TMcpGameRunSettings): string;
     class procedure PrepareFolder(const AFolder: string); static;
     class procedure WriteConfig(const AFileName: string); static;
     class function ReadText(const AFileName: string): string; static;
@@ -135,7 +135,8 @@ resourcestring
     'engine (-autodemo) runs, shoots and uses for "tics" tics, then the game ends. Gives back "outcome" ' +
     '(ok, error, timeout, crash) and "passed", the exit code, the I_Error and I_Warning lines of the log, ' +
     'the PWADs the game did not find (an error here, a warning for the engine), the last tic of the state ' +
-    '(position and health of the player), the end of the output and the frame of "frameTic" as a PNG ' +
+    '(position and health of the player), "mapFrom" (the WAD whose map is played: check that it is not ' +
+    'the IWAD, "mapFromIwad"), the end of the output and the frame of "frameTic" as a PNG ' +
     'picture (also saved as frame.png in "folder"). Only the executable configured for the game is started; ' +
     'its data folder (-data) is "folder", inside the workspace.';
   SNoGames = 'game_run has no game: start the server with --game <game>=<executable>, e.g. ' +
@@ -266,23 +267,26 @@ begin
   Result.StateFile := TPath.Combine(AFolder, STATE_NAME);
 end;
 
-procedure TMcpGameRunTool.CheckMap(const ASettings: TMcpGameRunSettings);
+function TMcpGameRunTool.MapSource(const ASettings: TMcpGameRunSettings): string;
 var
   LPath: string;
   LMap: string;
   LMaps: string;
 begin
-  // with -warp to a map nobody has the engine plays another one without a word
+  // with -warp to a map nobody has the engine plays another one without a word; the last WAD
+  // that has the map is the one the engine plays
+  Result := '';
   LMaps := '';
   for LPath in [ASettings.Iwad] + ASettings.Files do
     for LMap in TMcpLevelChecker.ListMaps(FLibrary.Open(LPath)) do
     begin
       if SameText(LMap, ASettings.Map) then
-        Exit;
-      if Length(LMaps) < MAX_MAP_LIST_TEXT then
+        Result := LPath
+      else if Length(LMaps) < MAX_MAP_LIST_TEXT then
         LMaps := LMaps + ' ' + LMap;
     end;
-  raise EMcpToolException.CreateFmt(SNoMap, [ASettings.Map, Trim(LMaps)]);
+  if Result = '' then
+    raise EMcpToolException.CreateFmt(SNoMap, [ASettings.Map, Trim(LMaps)]);
 end;
 
 class procedure TMcpGameRunTool.PrepareFolder(const AFolder: string);
@@ -388,6 +392,7 @@ var
   LImage: TMcpImageContent;
   LArgument: string;
   LCommand: TJSONArray;
+  LMapSource: string;
 begin
   Result := Default(TMcpToolContent);
   LGame := LowerCase(TMcpArguments.RequireString(AArguments, 'game'));
@@ -395,7 +400,7 @@ begin
     raise EMcpToolException.CreateFmt(SNoGame, [LGame, GamesText]);
   LExecutable := FindExecutable(LGame);
   LSettings := ReadSettings(AArguments, LFolder);
-  CheckMap(LSettings);
+  LMapSource := MapSource(LSettings);
 
   LRequest := Default(TMcpProcessRequest);
   LRequest.Executable := LExecutable;
@@ -449,6 +454,9 @@ begin
   try
     LResult.AddPair('game', LGame);
     LResult.AddPair('map', LSettings.Map);
+    // a PWAD without the map leaves the one of the IWAD: the run would not test the PWAD
+    LResult.AddPair('mapFrom', FWorkspace.DisplayPath(LMapSource));
+    LResult.AddPair('mapFromIwad', TJSONBool.Create(SameText(LMapSource, LSettings.Iwad)));
     LResult.AddPair('outcome', LOutcome);
     LResult.AddPair('passed', TJSONBool.Create(LOutcome = OUTCOME_OK));
     LResult.AddPair('exitCode', TJSONNumber.Create(Int64(LRun.ExitCode)));
