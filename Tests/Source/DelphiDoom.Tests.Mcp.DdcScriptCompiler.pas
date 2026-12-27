@@ -33,6 +33,8 @@ type
     [TestCase('I', '{$I lib.inc}')]
     [TestCase('INCLUDE', '{$include ''lib.inc''}')]
     [TestCase('parentesi', '(*$I lib.inc*)')]
+    [TestCase('minuscole', '{$i lib.inc}')]
+    [TestCase('senza nome', '{$I}')]
     procedure DovrebbeRifiutareLeDirettiveDiInclusione(const ADirective: string);
     [Test]
     procedure DovrebbeAccettareIfdefEIoCheck;

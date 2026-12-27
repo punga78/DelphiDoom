@@ -65,6 +65,8 @@ type
     [Test]
     procedure DovrebbeNonScrivereNullaSeLoScriptHaErrori;
     [Test]
+    procedure DovrebbeNonScrivereLUscitaSeLaMappaManca;
+    [Test]
     procedure DovrebbeRifiutareUnGiocoDDScriptFuoriDallElenco;
     [Test]
     procedure DovrebbeRifiutareUnaMappaPerDDScript;
@@ -454,6 +456,19 @@ begin
     LResult.Free;
   end;
   Assert.IsFalse(TFile.Exists(TPath.Combine(FRoot, 'bad.o')));
+end;
+
+procedure TTestMcpResourceTools.DovrebbeNonScrivereLUscitaSeLaMappaManca;
+var
+  LBuilder: IWadBuilder;
+begin
+  LBuilder := TWadFactory.CreateBuilder(TWadKind.PWad);
+  LBuilder.AddLump('OTHER', nil);
+  LBuilder.SaveToFile(TPath.Combine(FRoot, 'nomap.wad'));
+  // before the correction output was written and then the missing map was an error
+  Assert.Contains(CallError('script_compile', '{"language":"acs","text":"script 1 (void) {}",' +
+    '"output":"half.o","path":"nomap.wad","map":"MAP01"}'), 'no map');
+  Assert.IsFalse(TFile.Exists(TPath.Combine(FRoot, 'half.o')), 'l''uscita e'' stata scritta');
 end;
 
 procedure TTestMcpResourceTools.DovrebbeRifiutareUnGiocoDDScriptFuoriDallElenco;

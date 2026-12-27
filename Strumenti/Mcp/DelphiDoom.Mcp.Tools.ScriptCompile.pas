@@ -204,15 +204,36 @@ var
   LMarker: Integer;
   LLump: Integer;
   LTarget: TJSONObject;
+  LOutputPath: string;
 begin
+  // every target is resolved, and the map looked for, before anything is written
+  LOutputPath := '';
   if TMcpArguments.Has(AArguments, 'output') then
+    LOutputPath := Workspace.ResolveForWrite(TMcpArguments.RequireString(AArguments, 'output'));
+  LBuilder := nil;
+  LLump := -1;
+  LMapName := '';
+  LFullPath := '';
+  if TMcpArguments.Has(AArguments, 'map') then
   begin
-    LFullPath := Workspace.ResolveForWrite(TMcpArguments.RequireString(AArguments, 'output'));
-    TFile.WriteAllBytes(LFullPath, ACode);
-    AResult.AddPair('output', Workspace.DisplayPath(LFullPath));
+    LMapName := TMcpLumpNames.Check(TMcpArguments.RequireString(AArguments, 'map'));
+    LFullPath := Workspace.ResolveForWrite(TMcpArguments.RequireString(AArguments, 'path'));
+    LBuilder := LoadForChange(LFullPath);
+    LMarker := TMcpLevelLumpNames.FindMap(LBuilder, LMapName);
+    if LMarker < 0 then
+      raise EMcpToolException.CreateFmt(SNoMap, [LMapName]);
+    LLump := TMcpLevelLumpNames.FindMapLump(LBuilder, LMarker, BEHAVIOR_NAME);
+    if LLump < 0 then
+      raise EMcpToolException.CreateFmt(SNotHexenMap, [LMapName]);
+  end
+  else if TMcpArguments.Has(AArguments, 'lump') then
+    Workspace.ResolveForWrite(TMcpArguments.RequireString(AArguments, 'path'));
+
+  if LOutputPath <> '' then
+  begin
+    TFile.WriteAllBytes(LOutputPath, ACode);
+    AResult.AddPair('output', Workspace.DisplayPath(LOutputPath));
   end;
-  if not TMcpArguments.Has(AArguments, 'path') then
-    Exit;
 
   if TMcpArguments.Has(AArguments, 'lump') then
   begin
@@ -220,27 +241,19 @@ begin
     AResult.AddPair('wad', LTarget);
     PutLump(AArguments, TMcpLumpNames.Check(TMcpArguments.RequireString(AArguments, 'lump')), ACode,
       TMcpLumpNamespace.None, LTarget);
-    Exit;
+  end
+  else if Assigned(LBuilder) then
+  begin
+    LBuilder.ReplaceLump(LLump, ACode);
+    LBuilder.SaveToFile(LFullPath);
+    LTarget := TJSONObject.Create;
+    AResult.AddPair('wad', LTarget);
+    LTarget.AddPair('path', Workspace.DisplayPath(LFullPath));
+    LTarget.AddPair('map', LMapName);
+    LTarget.AddPair('index', TJSONNumber.Create(LLump));
+    LTarget.AddPair('name', BEHAVIOR_NAME);
+    LTarget.AddPair('size', TJSONNumber.Create(Length(ACode)));
   end;
-
-  LMapName := TMcpLumpNames.Check(TMcpArguments.RequireString(AArguments, 'map'));
-  LFullPath := Workspace.ResolveForWrite(TMcpArguments.RequireString(AArguments, 'path'));
-  LBuilder := LoadForChange(LFullPath);
-  LMarker := TMcpLevelLumpNames.FindMap(LBuilder, LMapName);
-  if LMarker < 0 then
-    raise EMcpToolException.CreateFmt(SNoMap, [LMapName]);
-  LLump := TMcpLevelLumpNames.FindMapLump(LBuilder, LMarker, BEHAVIOR_NAME);
-  if LLump < 0 then
-    raise EMcpToolException.CreateFmt(SNotHexenMap, [LMapName]);
-  LBuilder.ReplaceLump(LLump, ACode);
-  LBuilder.SaveToFile(LFullPath);
-  LTarget := TJSONObject.Create;
-  AResult.AddPair('wad', LTarget);
-  LTarget.AddPair('path', Workspace.DisplayPath(LFullPath));
-  LTarget.AddPair('map', LMapName);
-  LTarget.AddPair('index', TJSONNumber.Create(LLump));
-  LTarget.AddPair('name', BEHAVIOR_NAME);
-  LTarget.AddPair('size', TJSONNumber.Create(Length(ACode)));
 end;
 
 function TMcpScriptCompileTool.Run(const AArguments: TJSONObject): TJSONObject;
