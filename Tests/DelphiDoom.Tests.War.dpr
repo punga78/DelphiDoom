@@ -450,6 +450,7 @@ uses
   DelphiDoom.Tests.War.MoveMapEdge in 'Source\DelphiDoom.Tests.War.MoveMapEdge.pas',
   DelphiDoom.Tests.War.FollowBlocked in 'Source\DelphiDoom.Tests.War.FollowBlocked.pas',
   DelphiDoom.Tests.War.StuckEscape in 'Source\DelphiDoom.Tests.War.StuckEscape.pas',
+  DelphiDoom.Tests.War.FlowSteeringMapEdge in 'Source\DelphiDoom.Tests.War.FlowSteeringMapEdge.pas',
   DelphiDoom.Tests.War.AppMapSymbols in 'Source\DelphiDoom.Tests.War.AppMapSymbols.pas',
   DelphiDoom.Tests.War.AppCrashReport in 'Source\DelphiDoom.Tests.War.AppCrashReport.pas',
   DelphiDoom.Tests.War.CombatScenario in 'Source\DelphiDoom.Tests.War.CombatScenario.pas',

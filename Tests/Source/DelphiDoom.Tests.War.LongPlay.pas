@@ -22,7 +22,7 @@ type
   ///   play. The games are played with commands given to the model, as the panel and the mouse give them, and with the
   ///   output of the sounds and the rules of the port of the program. Ignored without DATA.WAR and without
   ///   DELPHIDOOM_WAR_LONGPLAY (they take minutes); DELPHIDOOM_WAR_LONGPLAY_OUT is a file where they write what they
-  ///   saw
+  ///   saw, DELPHIDOOM_WAR_LONGPLAY_SEED the seed of the games (1 if not given)
   /// </summary>
   [TestFixture]
   [Category('warlong')]
@@ -220,10 +220,12 @@ begin
     AMission]), ' ' + GetEnvironmentVariable('DELPHIDOOM_WAR_LONGPLAY_ONLY') + ',') = 0) then
     raise ETestIgnored.Create(SLongPlayOnly);
   FreeAndNil(FGame);
-  // as the program: an output for the sounds (they give back their place in the pool) and the rules of the port
+  // as the program: an output for the sounds (they give back their place in the pool) and the rules of the port;
+  // DELPHIDOOM_WAR_LONGPLAY_SEED gives another seed (the same pilot then plays another game)
   FAudio := TFakeAudio.Create;
   FAudioIntf := FAudio;
-  FGame := TWarUiRig.CreateRealMapGame(TWarPortMissions.Create, FAudio);
+  FGame := TWarUiRig.CreateRealMapGame(TWarPortMissions.Create, FAudio,
+    StrToIntDef(GetEnvironmentVariable('DELPHIDOOM_WAR_LONGPLAY_SEED'), 1));
   LOutput := TWarUiRig.RunScript(FGame, [Format('campaign %s %d', [ACampaign, AMission]), 'move 190 100', 'run 10 0'],
     nil);
   LOutput.Free;
