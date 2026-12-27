@@ -153,6 +153,7 @@ uses
   DelphiDoom.D3Game.DeclFxDecls in '..\IdTech4\D3Game\DelphiDoom.D3Game.DeclFxDecls.pas',
   DelphiDoom.D3Game.EntityFx in '..\IdTech4\D3Game\DelphiDoom.D3Game.EntityFx.pas',
   DelphiDoom.D3Game.PlayerJournal in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.pas',
+  DelphiDoom.D3Game.PlayerItems in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerItems.pas',
   DelphiDoom.D3Game.PlayerJournal.Types in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.Types.pas',
   DelphiDoom.D3Game.LocationSeparator in '..\IdTech4\D3Game\DelphiDoom.D3Game.LocationSeparator.pas',
   DelphiDoom.D3Game.PVS.Types in '..\IdTech4\D3Game\DelphiDoom.D3Game.PVS.Types.pas',

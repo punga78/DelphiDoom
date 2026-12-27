@@ -37,8 +37,9 @@ uses
   System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4,
   DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerJournal, DelphiDoom.D3Game.EntityEvents,
-  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Camera.Types, DelphiDoom.D3Game.PlayerWeapons,
+  DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerJournal, DelphiDoom.D3Game.PlayerItems,
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Camera.Types,
+  DelphiDoom.D3Game.PlayerWeapons,
   DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView,
   DelphiDoom.D3Game.PlayerAnimation.Intf, DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.GravityCVar.Intf,
   DelphiDoom.D3Game.StaminaCVar.Intf, DelphiDoom.D3Game.PlayerMovement, DelphiDoom.D3Game.PlayerDamage,
@@ -50,8 +51,8 @@ uses
 type
   /// <summary>
   ///   idPlayer, reduced to its state: it takes damage (<c>fl.takedamage</c>), can be a spectator (it then touches no
-  ///   trigger), has the angles of its view and an inventory of items by name. Its think runs the physics and touches
-  ///   the triggers it is in.
+  ///   trigger), has the angles of its view and an inventory of items (copies of their keys). Its think runs the
+  ///   physics and touches the triggers it is in.
   /// </summary>
   TD3Player = class(TD3Entity)
   strict private
@@ -60,7 +61,7 @@ type
     FViewAxis: TIdMat3;
     FSpawnAngles: TIdAngles;
     FSpawnAnglesSet: Boolean;
-    FItemNames: TStringList;
+    FItems: TD3PlayerItems;
     FInventory: TD3Inventory;
     FJournal: TD3PlayerJournal;
     FMaxHealth: Integer;
@@ -229,15 +230,15 @@ type
     procedure TeleportDeath(const AKiller: Integer);
     /// <summary>
     ///   idPlayer::SavePersistantInfo with idInventory::GetPersistantData, into <c>ADict</c> (emptied first): what
-    ///   the next map gives back at the spawn (armor, ammo, the names of the items, <c>weapon_bits</c>, health,
-    ///   <c>current_weapon</c>). The PDAs, videos, emails and level triggers are not kept.
+    ///   the next map gives back at the spawn (armor, ammo, the <c>inv_</c> keys of the items, <c>weapon_bits</c>,
+    ///   health, <c>current_weapon</c>). The PDAs, videos, emails and level triggers are not kept.
     /// </summary>
     procedure SavePersistantInfo(const ADict: TIdDict);
-    /// <summary>Puts an item of that name in the inventory</summary>
+    /// <summary>An item with only that <c>inv_name</c> in the inventory (the tests and the parity harness)</summary>
     procedure GiveInventoryItem(const AName: AnsiString); overload;
     /// <summary>
-    ///   idPlayer::GiveInventoryItem: an item carried with all its keys. Only its <c>inv_name</c> is kept (the
-    ///   inventory is a list of names with no duplicates).
+    ///   idPlayer::GiveInventoryItem: a copy of the item with all its keys at the end of the inventory (an item can
+    ///   be there twice), then its pickup on the hud
     /// </summary>
     function GiveInventoryItem(const AItemArgs: TIdDict): Boolean; overload;
     /// <summary>
@@ -429,8 +430,6 @@ const
   SDefaultPush: AnsiString = '300';
   // the keys of the persistent info (idPlayer::SavePersistantInfo, idInventory::GetPersistantData)
   SArmorKey: AnsiString = 'armor';
-  SItemsKey: AnsiString = 'items';
-  SItemKey = 'item_%d inv_name';
   SHealthKey: AnsiString = 'health';
   SCurrentWeaponKey: AnsiString = 'current_weapon';
   // idLocationEntity::GetLocation
@@ -444,13 +443,10 @@ const
   D3_RANDOM_RANGE = 32768;
 
   SUnknownStat = 'Unknown stat ''%s'' added to player''s inventory' + #10;
-  SSaveItems = 'idPlayer::Restore: invalid number of items (%d)';
   SSaveDamage: AnsiString = 'idPlayer::Restore: the damage of the player is not the one of the save';
   SSaveHud: AnsiString = 'idPlayer::Restore: the hud of the player is not the one of the save';
   SSaveAnimation: AnsiString = 'idPlayer::Restore: the animations of the player (g_playerScript) are not the ones of ' +
     'the save';
-  // more items than this is a damaged save
-  D3_MAX_SAVED_ITEMS = 65536;
   SAutoSwitch = 'ui_autoSwitch';
   SDied = 'died';
   // SEC2MS
@@ -485,7 +481,7 @@ begin
   // keeps its angles
   FSpawnAnglesSet := True;
   FTeleportKiller := -1;
-  FItemNames := TStringList.Create;
+  FItems := TD3PlayerItems.Create;
   FInventory := TD3Inventory.Create(AWorld, SpawnArgs);
   FPowerUps := TD3PlayerPowerUps.Create;
   FJournal := TD3PlayerJournal.Create;
@@ -493,9 +489,6 @@ begin
   FFocus := TD3PlayerFocus.Create(Game, FocusLinks);
   FInfluence := TD3PlayerInfluence.Create(Game);
   FHealthPool := TD3PlayerHealthPool.Create;
-  FItemNames.CaseSensitive := False;
-  FItemNames.Duplicates := dupIgnore;
-  FItemNames.Sorted := True;
 end;
 
 destructor TD3Player.Destroy;
@@ -515,7 +508,7 @@ begin
   FJournal.Free;
   FPowerUps.Free;
   FInventory.Free;
-  FItemNames.Free;
+  FItems.Free;
   FView.Free;
   FMovement.Free;
   inherited Destroy;
@@ -556,7 +549,6 @@ end;
 class procedure TD3Player.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
 var
   LPlayer: TD3Player;
-  LIndex: Integer;
 begin
   LPlayer := TD3Player(AInstance);
   ASave.WriteBool(LPlayer.FSpectating);
@@ -571,9 +563,7 @@ begin
   ASave.WriteAngles(LPlayer.FSpawnAngles);
   ASave.WriteBool(LPlayer.FSpawnAnglesSet);
   ASave.WriteMat3(LPlayer.FViewAxis);
-  ASave.WriteInt(LPlayer.FItemNames.Count);
-  for LIndex := 0 to LPlayer.FItemNames.Count - 1 do
-    ASave.WriteString(AnsiString(LPlayer.FItemNames[LIndex]));
+  LPlayer.FItems.SaveTo(ASave);
   ASave.WriteInt(LPlayer.FTeleportEntity.Value);
   ASave.WriteInt(LPlayer.FTeleportKiller);
   ASave.WriteInt(LPlayer.FLastSavingThrowTime);
@@ -607,8 +597,6 @@ end;
 class procedure TD3Player.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
 var
   LPlayer: TD3Player;
-  LIndex: Integer;
-  LCount: Integer;
   LValue: Integer;
   LNumber: Integer;
   LTarget: TD3Entity;
@@ -633,12 +621,7 @@ begin
   LPlayer.FSpawnAngles := ARestore.ReadAngles;
   LPlayer.FSpawnAnglesSet := ARestore.ReadBool;
   LPlayer.FViewAxis := ARestore.ReadMat3;
-  LCount := ARestore.ReadInt;
-  if (LCount < 0) or (LCount > D3_MAX_SAVED_ITEMS) then
-    ARestore.Error(AnsiString(Format(SSaveItems, [LCount])));
-  LPlayer.FItemNames.Clear;
-  for LIndex := 1 to LCount do
-    LPlayer.FItemNames.Add(string(ARestore.ReadString));
+  LPlayer.FItems.RestoreFrom(ARestore);
   // spawnId shl GENTITYNUM_BITS or number: an entity that is gone (another spawn id) is no entity
   LValue := ARestore.ReadInt;
   LNumber := LValue and (D3_MAX_GENTITIES - 1);
@@ -931,21 +914,10 @@ end;
 
 procedure TD3Player.WriteFocusInventory(const AGui: ID3HudGui);
 var
-  LIndex: Integer;
-  LName: AnsiString;
   LMaxStamina: Single;
 begin
-  // going to see if we have anything in inventory a gui might be interested in: the port keeps the names of the items
-  // only (sorted), so their icon and text are empty and there is no inv_id; the PDAs (pdaSecurity) are not ported
-  AGui.SetStateInt('inv_count', FItemNames.Count);
-  for LIndex := 0 to FItemNames.Count - 1 do
-  begin
-    LName := AnsiString(FItemNames[LIndex]);
-    AGui.SetStateString(AnsiString(Format('inv_name_%d', [LIndex])), LName);
-    AGui.SetStateString(AnsiString(Format('inv_icon_%d', [LIndex])), '');
-    AGui.SetStateString(AnsiString(Format('inv_text_%d', [LIndex])), '');
-    AGui.SetStateInt(LName, 1);
-  end;
+  // going to see if we have anything in inventory a gui might be interested in
+  FItems.WriteToGui(AGui, FJournal.PdaSecurity);
   if Assigned(FStaminaCVar) then
     LMaxStamina := FStaminaCVar.GetStamina
   else
@@ -1775,25 +1747,17 @@ end;
 
 function TD3Player.FindInventoryItem(const AName: AnsiString): Boolean;
 begin
-  Result := FItemNames.IndexOf(string(AName)) >= 0;
+  Result := Assigned(FItems.Find(AName));
 end;
 
 procedure TD3Player.RemoveInventoryItem(const AName: AnsiString);
-var
-  LIndex: Integer;
 begin
-  LIndex := FItemNames.IndexOf(string(AName));
-  if LIndex >= 0 then
-    FItemNames.Delete(LIndex);
+  FItems.Remove(AName);
 end;
 
 function TD3Player.ItemsText: string;
-var
-  LIndex: Integer;
 begin
-  Result := '';
-  for LIndex := 0 to FItemNames.Count - 1 do
-    Result := Result + ' ' + FItemNames[LIndex];
+  Result := FItems.NamesText;
 end;
 
 procedure TD3Player.SpawnToPoint(const AOrigin: TIdVec3; const AAngles: TIdAngles);
@@ -1914,33 +1878,21 @@ begin
 end;
 
 procedure TD3Player.SavePersistantInfo(const ADict: TIdDict);
-var
-  LIndex: Integer;
 begin
   ADict.Clear;
   // armor (don't bother with powerups, maxhealth, maxarmor, or the clip)
   ADict.SetInt(SArmorKey, FArmor);
   FInventory.GetPersistantAmmoAndWeapons(ADict);
-  // items: only the inv_name of each one is kept here
-  for LIndex := 0 to FItemNames.Count - 1 do
-    ADict.SetValue(AnsiString(Format(SItemKey, [LIndex])), AnsiString(FItemNames[LIndex]));
-  ADict.SetInt(SItemsKey, FItemNames.Count);
+  // items
+  FItems.GetPersistantData(ADict);
   ADict.SetInt(SHealthKey, Health);
   ADict.SetInt(SCurrentWeaponKey, FWeapons.CurrentWeapon);
 end;
 
 procedure TD3Player.RestorePersistantItems;
-var
-  LIndex: Integer;
-  LName: AnsiString;
 begin
   // the items of idInventory::RestoreInventory (the keys of a previous map)
-  for LIndex := 0 to SpawnArgs.GetInt(SItemsKey) - 1 do
-  begin
-    LName := SpawnArgs.GetString(AnsiString(Format(SItemKey, [LIndex])));
-    if LName <> '' then
-      GiveInventoryItem(LName);
-  end;
+  FItems.RestorePersistantData(SpawnArgs);
 end;
 
 class procedure TD3Player.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
@@ -2135,17 +2087,15 @@ end;
 
 procedure TD3Player.GiveInventoryItem(const AName: AnsiString);
 begin
-  FItemNames.Add(string(AName));
+  FItems.GiveNamed(AName);
 end;
 
 function TD3Player.GiveInventoryItem(const AItemArgs: TIdDict): Boolean;
 var
   LName: AnsiString;
 begin
+  FItems.Give(AItemArgs);
   LName := AItemArgs.GetString('inv_name');
-  // FindInventoryItem never matches an item with no name
-  if LName <> '' then
-    GiveInventoryItem(LName);
   if Assigned(FHud) then
     FHud.GiveInventoryItem(LName, AItemArgs.GetString('inv_icon'));
   Result := True;
