@@ -6,7 +6,8 @@
 {  NET_AdrToString, NET_StringToAdr) for the IPv4 and IPv6 address of          }
 {  ioquake3. Copyright (C) 1999-2005 Id Software, Inc. for the 1.32 parts, which }
 {  keep their behaviour (UiNetAddress); the IPv6 parts are written from the    }
-{  description of ioquake3: its source is not in the repository.               }
+{  description of ioquake3, the text of NET_AdrToString checked against        }
+{  net_ip.c of Reference\ioquake3 and getnameinfo of Windows (issue #295).     }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }

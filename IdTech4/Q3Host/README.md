@@ -156,3 +156,15 @@ I ping dei client sono `SV_CalcPings` (`PingHistory`, `TQ3ServerSettings.CalcPin
 - uno slot liberato (bot cacciato, zombie scaduto) restava `Used` e un bot aggiunto dopo in quello slot non entrava mai negli snapshot;
 - i bot non avevano il nome lato server (`SV_SetUserinfo` del C lo copia in `client->name`): `status`, `kick` per nome e "was kicked" lo leggono ora dallo userinfo;
 - `map` cacciava i bot (nel C li tiene: li tolgono solo `devmap` e `sp*`) e metteva `sv_cheats` prima di caricare la mappa.
+
+## Ban, heartbeat e multicast di ioquake3 (issue #295)
+
+| C (ioquake3) | Pascal |
+|---|---|
+| `SV_MasterHeartbeat`, `SV_MasterShutdown`, `SV_Heartbeat_f` (sv_main.c, sv_ccmds.c) | `TQ3Ioq3MasterHeartbeat` (`MasterHeartbeat.Ioquake3`); 1.32 resta `TQ3MasterHeartbeat` |
+| `NET_StringToAdr` (net_chan.c) | `TQ3NetStringToAdr.Resolve` (`NetStringToAdr`) |
+| `SV_RehashBans_f`, `SV_WriteBans`, `SV_AddBanToList`, `SV_DelBanFromList`, `SV_ListBans_f`, `SV_FlushBans_f`, `SV_IsBanned`, `NET_CompareBaseAdrMask` | `TQ3ServerBans` (`ServerBans`), file `TQ3BanDiskFile` (`ServerBans.DiskFile`) |
+| `NET_SetMulticast6`, `NET_JoinMulticast6`, `NET_LeaveMulticast6` (net_ip.c) | `TQ3Multicast6` (`Multicast6`) |
+| `NET_AdrToString` per IPv6 (`getnameinfo` di Windows) | `TQ3NetAddressesEx.BaseToText` |
+
+Oracoli con il C vero: `Tools\Verifica\295\build-heartbeat.sh` e `build-bans.sh` (golden `heartbeat-ioq3` e `bans` in `Tests\Data\Q3Host`). Regole, difetti conservati e differenze: `CLAUDE.md`.
