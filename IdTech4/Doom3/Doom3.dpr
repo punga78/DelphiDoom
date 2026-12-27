@@ -6,7 +6,8 @@
 {         +set fs_basepath <folder> +map <name>                                }
 {  Doom3 -viewmap +set fs_basepath <folder> +map <name>                       }
 {  Doom3 -record <file> [-frames N] [-from F] +set fs_basepath <folder> +map   }
-{  Doom3 -glwindow [-frames N] +set fs_basepath <folder> +map <name>           }
+{  Doom3 -glwindow [-frames N] [-events <file>] +set fs_basepath <folder>      }
+{         +map <name>: without -events the keyboard and the mouse play         }
 {                                                                              }
 {  The program links units derived from the Doom 3 GPL source code, so it is   }
 {  available under the GNU General Public License, version 3 or (at your       }
@@ -39,9 +40,13 @@ uses
   DelphiDoom.D3Backend.GlContext.Intf,
   DelphiDoom.D3Backend.GlDevice.Intf,
   DelphiDoom.Doom3.GlWindowApplication in 'DelphiDoom.Doom3.GlWindowApplication.pas',
-  // the window and OpenGL are named here only
+  DelphiDoom.D3Host.InputFeed.Intf,
+  // the window, OpenGL, the keyboard and the mouse are named here only
+  DelphiDoom.Input.Factory,
   DelphiDoom.D3Backend.GlDevice,
   DelphiDoom.Doom3.View.Gl.Screen in 'DelphiDoom.Doom3.View.Gl.Screen.pas',
+  DelphiDoom.Doom3.GlWindowInput.Intf in 'DelphiDoom.Doom3.GlWindowInput.Intf.pas',
+  DelphiDoom.Doom3.GlWindowInput in 'DelphiDoom.Doom3.GlWindowInput.pas',
   DelphiDoom.Doom3.Render.GlWindow in 'DelphiDoom.Doom3.Render.GlWindow.pas';
 
 var
@@ -89,6 +94,15 @@ begin
         function: ID3GlDevice
         begin
           Result := TD3GlDevice.Create;
+        end,
+        function(const AContext: ID3GlContext): ID3InputFeed
+        var
+          LWindow: ID3GlWindowInput;
+        begin
+          Result := nil;
+          if Supports(AContext, ID3GlWindowInput, LWindow) then
+            Result := TD3GlWindowInput.Create(TInputFactory.CreateWindowsKeyboard, TInputFactory.CreateWindowsMouse,
+              LWindow);
         end)
     else if TD3RenderCommandLine.RequestedMode(LArguments) = TD3RenderMode.Recording then
       ExitCode := TD3RecordApplication.Run(LArguments, LEnvironment)
