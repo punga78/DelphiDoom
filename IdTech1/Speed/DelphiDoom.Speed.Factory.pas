@@ -8,15 +8,21 @@
 {******************************************************************************}
 unit DelphiDoom.Speed.Factory;
 
+{$I DelphiDoom.Speed.inc}
+
 interface
 
 uses
   System.SysUtils,
-  DelphiDoom.Logging.Intf, DelphiDoom.Speed.Intf, DelphiDoom.Speed.CarSpriteBuilder, DelphiDoom.Speed.SkyTextures, DelphiDoom.GameData.Intf;
+  DelphiDoom.Logging.Intf, DelphiDoom.Speed.Intf, DelphiDoom.Speed.CarSpriteBuilder, DelphiDoom.Speed.SkyTextures,
+  DelphiDoom.GameData.Intf, DelphiDoom.Speed.CarPictures.Types, DelphiDoom.Speed.FileSource.Intf,
+  DelphiDoom.Speed.GamePalettes.Intf, DelphiDoom.Speed.CarPreview.Intf;
 
 type
   /// <summary>The only place that knows the classes behind the contracts of the library</summary>
   TSpeedFactory = class
+  strict private
+    class function CarAxes: TSpeedModelAxes; static;
   public
     /// <summary>Opens the container SPEEDH.JCL; ESpeedException when it is not a JCL container</summary>
     class function OpenContainer(const APath: string): ISpeedContainer; static;
@@ -40,6 +46,12 @@ type
     class function CreateCarSpriteBuilder: TSpeedCarSpriteBuilder; static;
     /// <summary>Adds the sky textures of the circuits (the clouds and the mountains as one picture) to a WAD</summary>
     class function AppendSkyTextures(const AWad: IGameWadComposer): TArray<TSpeedSkyEntry>; static;
+    /// <summary>
+    ///   The turning car of the menu (mn_drawmodel of the fork): the models and the textures from AFiles, the
+    ///   colors from APalettes, the problems of a model in ALog
+    /// </summary>
+    class function CreateCarPreview(const AFiles: ISpeedFileSource; const APalettes: ISpeedGamePalettes;
+      const ALog: ILog): ISpeedCarPreview; static;
   end;
 
 implementation
@@ -52,7 +64,7 @@ uses
   DelphiDoom.Speed.MapBitmapBuilder, DelphiDoom.Speed.CircuitReader, DelphiDoom.Speed.LevelBuilder,
   DelphiDoom.Speed.FontBuilder, DelphiDoom.Speed.Translator, DelphiDoom.Models.I3d.Intf,
   DelphiDoom.Models.I3dMeshBuilder.Intf,
-  DelphiDoom.Models.I3d.Factory, DelphiDoom.Speed.CarSpriteRenderer;
+  DelphiDoom.Models.I3d.Factory, DelphiDoom.Speed.CarPreview;
 
 { TSpeedFactory }
 
@@ -110,27 +122,45 @@ begin
     TGamePatchOptions.Speed.TransparentIndex);
 end;
 
+class function TSpeedFactory.CarAxes: TSpeedModelAxes;
+begin
+  // the cars in a model of the game: the front is +Z, the left +X and the top +Y (read on the extents of the models)
+  Result.ForwardAxis := 2;
+  Result.ForwardSign := 1;
+  Result.LeftAxis := 0;
+  Result.LeftSign := 1;
+  Result.UpAxis := 1;
+  Result.UpSign := 1;
+end;
+
 class function TSpeedFactory.CreateCarSpriteBuilder: TSpeedCarSpriteBuilder;
 const
-  // the cars in a model of the game: the front is +Z, the left +X and the top +Y (read on the extents of the models)
   CAR_LENGTH_PIXELS = 112;
   CAR_EYE_DEGREES = 15;
-var
-  LAxes: TSpeedModelAxes;
 begin
-  LAxes.ForwardAxis := 2;
-  LAxes.ForwardSign := 1;
-  LAxes.LeftAxis := 0;
-  LAxes.LeftSign := 1;
-  LAxes.UpAxis := 1;
-  LAxes.UpSign := 1;
   Result := TSpeedCarSpriteBuilder.Create(TI3dFactory.CreateParser, TI3dFactory.CreateRenderer,
     function: II3dMeshBuilder
     begin
       Result := TI3dFactory.CreateMeshBuilder;
     end,
-    TGameDataFactory.CreatePatchBuilder(TGamePatchOptions.Speed, TPaletteFactory.CreateColorMatcher), LAxes,
+    TGameDataFactory.CreatePatchBuilder(TGamePatchOptions.Speed, TPaletteFactory.CreateColorMatcher), CarAxes,
     CAR_LENGTH_PIXELS, CAR_EYE_DEGREES, TGamePatchOptions.Speed.TransparentIndex);
+end;
+
+class function TSpeedFactory.CreateCarPreview(const AFiles: ISpeedFileSource; const APalettes: ISpeedGamePalettes;
+  const ALog: ILog): ISpeedCarPreview;
+const
+  // the menu of the fork looked at the car from Pi / 6 over the horizon; the car fits in the corner of the menu
+  PREVIEW_LENGTH_PIXELS = 96;
+  PREVIEW_EYE_DEGREES = 30;
+begin
+  Result := TSpeedCarPreview.Create(TI3dFactory.CreateParser, TI3dFactory.CreateRenderer,
+    function: II3dMeshBuilder
+    begin
+      Result := TI3dFactory.CreateMeshBuilder;
+    end,
+    AFiles, APalettes, ALog, CarAxes, PREVIEW_LENGTH_PIXELS, PREVIEW_EYE_DEGREES,
+    TGamePatchOptions.Speed.TransparentIndex);
 end;
 
 end.

@@ -13,6 +13,9 @@
 {******************************************************************************}
 unit DelphiDoom.Speed.CarSpriteRenderer;
 
+{$I DelphiDoom.Speed.inc}
+
+// as when the unit was written: no overflow or range checks in the arithmetic of the colors and of the pixels
 {$Q-}
 {$R-}
 
@@ -20,8 +23,8 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Models.I3d.Intf,
-  DelphiDoom.Models.I3dMeshBuilder.Intf, DelphiDoom.Models.I3dModelRenderer.Intf, DelphiDoom.Models.I3dParser.Intf, DelphiDoom.Models.I3d.Types,
-  DelphiDoom.Speed.TriangleRasterizer;
+  DelphiDoom.Models.I3dMeshBuilder.Intf, DelphiDoom.Models.I3dModelRenderer.Intf, DelphiDoom.Models.I3dParser.Intf,
+  DelphiDoom.Models.I3d.Types, DelphiDoom.Speed.TriangleRasterizer, DelphiDoom.Speed.CarPictures.Types;
 
 const
   /// <summary>The number of sides of a sprite of Doom (the rotations 1..8)</summary>
@@ -31,37 +34,9 @@ const
 
 type
   /// <summary>
-  ///   Which axis of the model is the front, the left and the top of the car, and in which direction.
-  ///   Axis 0, 1, 2 are X, Y, Z of the mesh; the sign is 1 or -1
+  ///   Draws a loaded I3D model with the rasterizer as a picture of the colors of the game, seen from a side of a
+  ///   sprite of Doom or from any angle, with the light of the rows of COLORMAP and a color variant or a livery
   /// </summary>
-  TSpeedModelAxes = record
-    ForwardAxis: Integer;
-    ForwardSign: Integer;
-    LeftAxis: Integer;
-    LeftSign: Integer;
-    UpAxis: Integer;
-    UpSign: Integer;
-  end;
-
-  /// <summary>
-  ///   A picture of a car: Width x Height indexes of the palette of the game, row after row from the
-  ///   top, and the pixel of the picture that sits on the point of the ground under the car
-  /// </summary>
-  TSpeedCarSpriteImage = record
-    Width: Integer;
-    Height: Integer;
-    LeftOffset: Integer;
-    TopOffset: Integer;
-    Pixels: TBytes;
-  end;
-
-  /// <summary>A texture already in the colors of the game: indexes of the palette, row after row</summary>
-  TSpeedPalettePicture = record
-    Width: Integer;
-    Height: Integer;
-    Pixels: TBytes;
-  end;
-
   TSpeedCarSpriteRenderer = class
   strict private
     FParser: II3dParser;
@@ -116,6 +91,11 @@ type
     ///   at the viewer, 5: it goes away, counterclockwise) with the colors of a variant (0..5)
     /// </summary>
     function Render(ARotation, AVariant: Integer): TSpeedCarSpriteImage;
+    /// <summary>
+    ///   The picture of the loaded car seen from the side AAngle radians counterclockwise from its front (Render
+    ///   of the rotation N is the angle (N - 1) * Pi / 4) with the colors of a variant (0..5)
+    /// </summary>
+    function RenderAngle(AAngle: Single; AVariant: Integer): TSpeedCarSpriteImage;
     /// <summary>The longest side of the loaded model in the units of its mesh (to find the axes)</summary>
     function Extent(AAxis: Integer; out AMinimum, AMaximum: Single): Boolean;
     /// <summary>Pixels for each unit of the mesh when the picture keeps the size of the model (0: the length of the car is fixed)</summary>
@@ -355,6 +335,13 @@ begin
 end;
 
 function TSpeedCarSpriteRenderer.Render(ARotation, AVariant: Integer): TSpeedCarSpriteImage;
+begin
+  // the viewer is on the side ARotation-1 steps counterclockwise from the front of the car; the angle is rounded
+  // to Single as it was when it was computed here, so the sprites stay the same byte for byte
+  Result := RenderAngle((ARotation - 1) * Pi / 4, AVariant);
+end;
+
+function TSpeedCarSpriteRenderer.RenderAngle(AAngle: Single; AVariant: Integer): TSpeedCarSpriteImage;
 type
   TVector = array[0..2] of Single;
 var
@@ -428,8 +415,7 @@ begin
   if (AVariant < 0) or (AVariant >= SPEED_CAR_VARIANTS) then
     AVariant := 0;
   LColorMap := FColorMaps[AVariant];
-  // the viewer is on the side ARotation-1 steps counterclockwise from the front of the car
-  LAngle := (ARotation - 1) * Pi / 4;
+  LAngle := AAngle;
   LCosPitch := Cos(FPitch);
   LSinPitch := Sin(FPitch);
   LUp[0] := 0; LUp[1] := 0; LUp[2] := 1;

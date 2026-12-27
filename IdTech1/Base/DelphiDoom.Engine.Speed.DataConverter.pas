@@ -15,21 +15,24 @@ interface
 uses
   System.SysUtils,
   DelphiDoom.Logging.Intf, DelphiDoom.Speed.Types, DelphiDoom.Speed.Intf, DelphiDoom.Speed.FileSource.Intf,
-  DelphiDoom.Engine.Wad.Converter.Intf;
+  DelphiDoom.Speed.GamePalettes.Intf, DelphiDoom.Engine.Wad.Converter.Intf;
 
 type
   /// <summary>
   ///   The converter of Speed Haste: a file with the signature of SPEEDH.JCL is translated by the
   ///   library IdTech1\Speed into the lumps of a WAD (SH_ConvertSpeedDataToWAD of the old fork). It keeps
-  ///   the last container it translated: the 3D models of OpenGL are read from it later (ISpeedFileSource)
+  ///   the last container it translated: the 3D models of OpenGL are read from it later (ISpeedFileSource), and
+  ///   the colors of that translation, in which the car of the menu is drawn (ISpeedGamePalettes)
   /// </summary>
-  TEngineSpeedDataConverter = class(TInterfacedObject, IEngineWadConverter, ISpeedFileSource)
+  TEngineSpeedDataConverter = class(TInterfacedObject, IEngineWadConverter, ISpeedFileSource, ISpeedGamePalettes)
   strict private
     FLog: ILog;
     FModels: TArray<TSpeedPakEntry>;
     FContainer: ISpeedContainer;
     FFolder: string;
     FTextures: ISpeedTextureSource;
+    FPlayPal: TBytes;
+    FColorMap: TBytes;
     function UsableModels(const AContainer: ISpeedContainer): TArray<string>;
   public
     /// <summary>
@@ -52,6 +55,8 @@ type
     function TryRead(const AName: string; out ABytes: TBytes): Boolean;
     /// <summary>The PNG textures of the folder TEXTURES beside the last container, nil when it has none</summary>
     function Textures: ISpeedTextureSource;
+    /// <summary>The PLAYPAL and COLORMAP of the last container converted; False, with nil bytes, before one</summary>
+    function TryGetPalettes(out APlayPal, AColorMap: TBytes): Boolean;
     /// <summary>
     ///   The 3D models (MODELS\name.I3D) of the last container converted: where they lie inside the
     ///   file. The OpenGL adapter reads them through TryRead
@@ -73,6 +78,8 @@ const
   ACTOR_DEFINITIONS_LUMP = 'ACTORDEF';
   MODEL_DEFINITIONS_LUMP = 'MODELDEF';
   MODELS_FOLDER = 'MODELS';
+  PLAYPAL_LUMP = 'PLAYPAL';
+  COLORMAP_LUMP = 'COLORMAP';
 
 { TEngineSpeedDataConverter }
 
@@ -134,6 +141,13 @@ begin
     LWad.AddLump(SPEED_UMAPINFO_LUMP, TEncoding.ASCII.GetBytes(LMapInfo));
   AWad := LWad.ToBytes;
   FContainer := LContainer;
+  FPlayPal := nil;
+  FColorMap := nil;
+  if (LWad.IndexOf(PLAYPAL_LUMP) >= 0) and (LWad.IndexOf(COLORMAP_LUMP) >= 0) then
+  begin
+    FPlayPal := LWad.LumpData[LWad.IndexOf(PLAYPAL_LUMP)];
+    FColorMap := LWad.LumpData[LWad.IndexOf(COLORMAP_LUMP)];
+  end;
   FFolder := ExtractFilePath(ExpandFileName(AFileName));
   if LTextures.HasFiles then
     FTextures := LTexturesReference
@@ -186,6 +200,13 @@ end;
 function TEngineSpeedDataConverter.Textures: ISpeedTextureSource;
 begin
   Result := FTextures;
+end;
+
+function TEngineSpeedDataConverter.TryGetPalettes(out APlayPal, AColorMap: TBytes): Boolean;
+begin
+  APlayPal := FPlayPal;
+  AColorMap := FColorMap;
+  Result := Length(FPlayPal) > 0;
 end;
 
 end.

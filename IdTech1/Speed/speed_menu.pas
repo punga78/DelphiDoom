@@ -26,7 +26,9 @@
 //  computer drivers). The menus of Doom are not copied: M_ConfigureExtension
 //  (m_menu) lets the game change its items and draw them, and the menu of the
 //  skills of Doom becomes the menu of the race: "New Game" opens it at once (the
-//  episodes are not chosen: there is one, the courses are its maps).
+//  episodes are not chosen: there is one, the courses are its maps). Beside the
+//  items the chosen car turns, drawn from its 3D model (M_DrawCarModel of
+//  mn_drawmodel in the fork, which had a screen of its own for the car).
 //
 //------------------------------------------------------------------------------
 
@@ -37,7 +39,8 @@ unit speed_menu;
 interface
 
 uses
-  m_menu;
+  m_menu,
+  DelphiDoom.Speed.CarPreview.Intf;
 
 type
   /// <summary>
@@ -66,9 +69,14 @@ type
     class function SH_MenuCursor(const AMenu: Pmenu_t; const AItem: integer): boolean; static;
     class function SH_MenuPatch(const AX, AY: integer; const AName: string): boolean; static;
     class procedure SH_MenuInit(const ASet: menuset_t); static;
+    class procedure SH_MenuCarPreview; static;
   public
     /// <summary>What the game gives to M_ConfigureExtension</summary>
     class function SH_MenuExtension: menuextension_t; static;
+    /// <summary>
+    ///   The pictures of the turning car of the menu of the race; without it (nil) the menu has no car, as before
+    /// </summary>
+    class procedure SH_ConfigureCarPreview(const APreview: ISpeedCarPreview); static;
     /// <summary>How many courses the data have</summary>
     class function SH_MenuCourseCount: integer; static;
   end;
@@ -81,12 +89,15 @@ uses
   doomdef,
   d_main,
   g_game,
+  i_system,
+  r_data,
   v_data,
   w_wad,
   speed_controls,
   speed_text,
   DelphiDoom.Racing.CarData,
-  DelphiDoom.Racing.Types;
+  DelphiDoom.Racing.Types,
+  DelphiDoom.Speed.CarPictures.Types;
 
 const
   ITEM_COURSE = 0;
@@ -101,6 +112,14 @@ const
   MENU_X = 40;
   MENU_Y = 50;
   MAX_COURSES = 8;
+  // the point of the ground under the turning car: the corner on the right of the menu, under the values
+  // (seen in a picture of the menu: the whole car stays inside the screen and right of the values)
+  PREVIEW_X = 262;
+  PREVIEW_Y = 162;
+  // the fork turned the car one radian every 100 tics: a side of the 64 of a turn is about 10 tics
+  PREVIEW_TICS_PER_STEP = 10;
+  MENU_SCREEN_WIDTH = 320;
+  MENU_SCREEN_HEIGHT = 200;
   SKILL_NAMES: array[0..4] of string = ('Baby', 'Easy', 'Medium', 'Hard', 'Nightmare');
   GAME_NAMES: array[0..2] of string = ('Championship', 'Single race', 'Practice');
   LABELS: array[0..NUM_ITEMS - 1] of string = ('Course', 'Car', 'Laps', 'Gearbox', 'Game', 'Skill', 'Start the race');
@@ -150,6 +169,7 @@ type
     class var
       speedmenu: array[0..NUM_ITEMS - 1] of menuitem_t;
       menus: menuset_t;
+      carpreview: ISpeedCarPreview;
     // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
     const
       speedskill: integer = Ord(sk_medium);
@@ -321,6 +341,65 @@ begin
     TSpeedTextRoutines.SH_DrawText(AX, AY, LABELS[AItem], LFont, SCN_TMP);
     TSpeedTextRoutines.SH_DrawText(AX + 100, AY, SH_MenuValue(AItem), LFont, SCN_TMP);
   end;
+  if AItem = ITEM_CAR then
+    SH_MenuCarPreview;
+end;
+
+//==============================================================================
+//
+// SH_MenuCarPreview
+// The chosen car, turning, in the corner of the menu of the race (M_DrawCarModel
+// of the fork). The time is the one of the engine (I_GetTime): the menu reads
+// it and does not change the state of the game
+//
+//==============================================================================
+class procedure TSpeedMenuRoutines.SH_MenuCarPreview;
+var
+  LImage: TSpeedCarSpriteImage;
+  LTransparent: byte;
+  LColor: byte;
+  LLeft, LTop: integer;
+  LX, LY: integer;
+  LScreenX, LScreenY: integer;
+begin
+  if not Assigned(TSpeedMenuData.carpreview) then
+    exit;
+  // minus: the car turns as in the fork, where the angle was (select_car_tic - gametic) / 100
+  if not TSpeedMenuData.carpreview.TryPicture(TSpeedControlsRoutines.speed_car,
+    -(TSystemRoutines.I_GetTime div PREVIEW_TICS_PER_STEP), LImage) then
+    exit;
+  LTransparent := TSpeedMenuData.carpreview.TransparentIndex;
+  LLeft := PREVIEW_X - LImage.LeftOffset;
+  LTop := PREVIEW_Y - LImage.TopOffset;
+  for LY := 0 to LImage.Height - 1 do
+  begin
+    LScreenY := LTop + LY;
+    if (LScreenY < 0) or (LScreenY >= MENU_SCREEN_HEIGHT) then
+      continue;
+    for LX := 0 to LImage.Width - 1 do
+    begin
+      LScreenX := LLeft + LX;
+      if (LScreenX < 0) or (LScreenX >= MENU_SCREEN_WIDTH) then
+        continue;
+      LColor := LImage.Pixels[LY * LImage.Width + LX];
+      if LColor = LTransparent then
+        continue;
+      // 0 is "no pixel" when SCN_TMP is copied on the screen (V_CopyRectTransparent)
+      if LColor = 0 then
+        LColor := TRendererData.aprox_black;
+      TVideoDataRoutines.screens[SCN_TMP][LScreenY * MENU_SCREEN_WIDTH + LScreenX] := LColor;
+    end;
+  end;
+end;
+
+//==============================================================================
+//
+// SH_ConfigureCarPreview
+//
+//==============================================================================
+class procedure TSpeedMenuRoutines.SH_ConfigureCarPreview(const APreview: ISpeedCarPreview);
+begin
+  TSpeedMenuData.carpreview := APreview;
 end;
 
 //==============================================================================

@@ -262,6 +262,7 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 - **`R_DrawPSprite` senza controllo dei fotogrammi** (`IdTech1\Base\r_things.pas`): uno sprite dell'arma senza fotogrammi (`numframes = 0`, `spriteframes = nil`) e' letto lo stesso; `R_ProjectSprite` ha gia' il ripiego. Ora la protezione c'e' solo sotto `{$IFDEF SPEED}` (per non cambiare il codice compilato degli altri giochi senza rifare le demo); va resa generale con una prova `-timedemo`.
 - **`Invalid WAD file speedh.jcl` / `Unknown file type`**: due avvisi all'avvio di `SpeedHaste32` (e di `Radix32` per `radix.dat`): dopo la traduzione il file dei dati e' proposto anche al lettore dei WAD e al file system PAK. Innocui, non indagati.
 - Speed: che cosa manca per il gioco e' in `IdTech1\Speed\CLAUDE.md` ("Cosa resta").
+- **Modello dell'auto del giocatore in `GLSpeedHaste32` (#290, 2026-12-27)**: il fork disegnava con `gld_DrawPlayerModel` l'auto del giocatore vista da fuori; qui il giocatore e' il `mobj_t` di Doom (stati `S_PLAY*`) e `MODELDEF` non puo' legare il modello dell'auto scelta nel menu. Serve un aggancio nel painter GL per il mobj del giocatore (sotto `mt_extension`, inerte negli altri giochi GL). Le auto del computer, lo scenario e l'auto del menu usano gia' i modelli I3D.
 
 ## Radix (#169)
 
