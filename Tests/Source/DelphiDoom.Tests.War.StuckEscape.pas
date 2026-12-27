@@ -32,6 +32,9 @@ type
     ///   move to the east, 20 tiles away; the static tiles are given as x, y pairs; the peasant
     /// </summary>
     function StuckPeasant(ACenterX, ACenterY: Single; APortMovement: Boolean; const AStatic: array of Integer): Integer;
+    /// <summary>StuckPeasant for a unit of another type</summary>
+    function StuckUnit(AUnitType: Integer; ACenterX, ACenterY: Single; APortMovement: Boolean;
+      const AStatic: array of Integer): Integer;
     function Center(ASlot: Integer): TWarVec2;
     /// <summary>The x, y pairs of the eight tiles around the start tile, but AX, AY</summary>
     class function RingBut(AX, AY: Integer): TArray<Integer>; static;
@@ -52,6 +55,12 @@ type
     procedure DovrebbeRestareFermoSeNonCiSonoCaselleLibereVicine;
     [Test]
     procedure DovrebbeNonMuoversiPrimaDiDueSecondi;
+    [Test]
+    procedure DovrebbeSpostareAncheUnPeone;
+    [Test]
+    [TestCase('fante', '0')]
+    [TestCase('grunt', '1')]
+    procedure DovrebbeLasciareFermoUnSoldato(AUnitType: Integer);
   end;
 
 implementation
@@ -98,13 +107,19 @@ end;
 
 function TTestWarStuckEscape.StuckPeasant(ACenterX, ACenterY: Single; APortMovement: Boolean;
   const AStatic: array of Integer): Integer;
+begin
+  Result := StuckUnit(WAR_UNIT_PEASANT, ACenterX, ACenterY, APortMovement, AStatic);
+end;
+
+function TTestWarStuckEscape.StuckUnit(AUnitType: Integer; ACenterX, ACenterY: Single; APortMovement: Boolean;
+  const AStatic: array of Integer): Integer;
 var
   LIndex: Integer;
   LMove: PWarStateMove;
 begin
   FRig.World.Context.Steering := TPushingSteering.Create(FRig.Machine, TWarModelMath.Vec(0, 0));
   FRig.World.Context.PortMovement := APortMovement;
-  Result := FRig.AddDude(WAR_UNIT_PEASANT, START_TILE, START_TILE);
+  Result := FRig.AddDude(AUnitType, START_TILE, START_TILE);
   TWarUnitGeometry.SetCenterPosition(FRig.Entity(Result), TWarModelMath.Vec(ACenterX, ACenterY));
   LIndex := 0;
   while LIndex < High(AStatic) do
@@ -207,6 +222,30 @@ begin
   LCenter := Center(LPeasant);
   Assert.AreEqual(Single(START_CENTER), LCenter.Y, 0, 'y');
   Assert.IsTrue(FRig.Machine.Contains(LPeasant, WAR_STATE_MOVE));
+end;
+
+procedure TTestWarStuckEscape.DovrebbeSpostareAncheUnPeone;
+var
+  LPeon: Integer;
+begin
+  LPeon := StuckUnit(WAR_UNIT_PEON, START_CENTER, START_CENTER, True, RingBut(START_TILE, START_TILE + 1));
+  FRig.Run(3.5);
+  Assert.AreEqual(Single(START_CENTER + WAR_MODEL_MEGA_TILE), Center(LPeon).Y, 0.5,
+    'y: il centro della casella a sud');
+end;
+
+procedure TTestWarStuckEscape.DovrebbeLasciareFermoUnSoldato(AUnitType: Integer);
+var
+  LSoldier: Integer;
+  LCenter: TWarVec2;
+begin
+  // the decision of the user (issue #253): the step is only for the workers, a soldier stands as in the C
+  LSoldier := StuckUnit(AUnitType, START_CENTER, START_CENTER, True, RingBut(START_TILE, START_TILE + 1));
+  FRig.Run(3.5);
+  LCenter := Center(LSoldier);
+  Assert.AreEqual(Single(START_CENTER), LCenter.X, 0, 'x');
+  Assert.AreEqual(Single(START_CENTER), LCenter.Y, 0, 'y');
+  Assert.IsFalse(FRig.Machine.Contains(LSoldier, WAR_STATE_MOVE), 'il movimento e'' finito bloccato');
 end;
 
 end.
