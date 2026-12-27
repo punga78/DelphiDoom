@@ -91,7 +91,8 @@ uses
   DelphiDoom.Models.Anim.Types, DelphiDoom.Audio.SoundSample.Statistics,
   DelphiDoom.Doom3.AICombatSummary, DelphiDoom.Doom3.DeadActorsSummary, System.Classes, DelphiDoom.D3Host.Types,
   DelphiDoom.D3Host.Input.Types, DelphiDoom.Doom3.EventsFile, DelphiDoom.Doom3.SessionMapsLine,
-  DelphiDoom.Doom3.HudSummary, DelphiDoom.Doom3.GuiWindowProbe.Intf, DelphiDoom.Doom3.SessionReport,
+  DelphiDoom.Doom3.HudSummary, DelphiDoom.Doom3.ViewScreen, DelphiDoom.Doom3.GuiWindowProbe.Intf,
+  DelphiDoom.Doom3.SessionReport,
   DelphiDoom.Doom3.GameDigest, DelphiDoom.Doom3.SaveGameFile, DelphiDoom.Doom3.HudGuis;
 
 const
@@ -180,6 +181,8 @@ const
   SSummarySoundMix = 'sound mix: %d blocks, %d values, digest %s';
   SSummarySoundRecord = 'sound record: %s, %d bytes of samples';
   SSummarySoundDevice = 'sound device: %s, %d blocks queued, %d dropped, %d underruns';
+  SSummaryViewScreen = 'view screen: %d pictures over the view (textures/decals/bfgvision %d)';
+  SBfgVisionMaterial: AnsiString = 'textures/decals/bfgvision';
   SDeviceOpen = 'open';
   SDeviceClosed = 'not open';
 
@@ -545,6 +548,7 @@ var
   LEntities: Integer;
   LSound: TD3SoundWorldStatistics;
   LLine: string;
+  LScreen: TD3ViewScreen;
 begin
   LEntities := 0;
   for LNumber := 0 to D3_MAX_GENTITIES - 1 do
@@ -569,6 +573,13 @@ begin
   // the hud of the player, last: the lines before do not move
   for LLine in TD3HudSummary.Lines(AEngine.Game.Game) do
     Print(LLine);
+  // the pictures idPlayerView drew over the view (the BFG vision), only when there are some
+  if Assigned(AEngine.Game.Game.ViewScreen) and ((AEngine.Game.Game.ViewScreen as TObject) is TD3ViewScreen) then
+  begin
+    LScreen := TD3ViewScreen(AEngine.Game.Game.ViewScreen as TObject);
+    if LScreen.Total > 0 then
+      Print(Format(SSummaryViewScreen, [LScreen.Total, LScreen.Pictures(SBfgVisionMaterial)]));
+  end;
 end;
 
 procedure TD3HeadlessApplication.PrintRenderSummary(const AEngine: TD3Engine);

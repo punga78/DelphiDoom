@@ -175,7 +175,7 @@ uses
   DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light,
   DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity, DelphiDoom.D3Game.Sound,
   DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.VacuumSeparator, DelphiDoom.D3Game.VacuumEntity,
-  DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Item.Classes,
+  DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.Item.Classes,
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls, DelphiDoom.D3Game.DeclFigures,
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders, DelphiDoom.D3Game.ScriptActors,
   DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter,
@@ -496,6 +496,7 @@ begin
   TD3VacuumSeparator.Declare(FClasses, FEvents, FGame);
   TD3VacuumEntity.Declare(FClasses, FGame);
   TD3SplinePath.Declare(FClasses, FGame);
+  TD3Beam.Declare(FClasses, FEvents, FGame);
   // the model and particle actions of the effects are entity definitions of the render world, when the entities are
   // presented to it
   LFxRenderModels := nil;

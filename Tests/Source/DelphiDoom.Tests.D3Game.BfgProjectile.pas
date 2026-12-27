@@ -46,7 +46,8 @@ type
         destructor Destroy; override;
         procedure Frames(const ACount: Integer);
         function Find(const AName: AnsiString): TD3Entity;
-        function Launch(const AClassName: AnsiString = 'projectile_bfg_test'): TD3BFGProjectile;
+        function Launch(const AClassName: AnsiString = 'projectile_bfg_test';
+          const AOwner: TD3Entity = nil): TD3BFGProjectile;
         procedure SaveTo(const AStream: TStream);
         procedure RestoreFrom(const AStream: TStream);
         function Digest: string;
@@ -87,6 +88,34 @@ type
     /// <summary>A player within the radius sees the BFG vision until the beams are freed</summary>
     [Test]
     procedure DovrebbeAccendereLaVisioneDelGiocatoreFinoAllaFineDeiRaggi;
+    /// <summary>
+    ///   The explosion of the BFG of the player is a hit for every actor it reaches (AddProjectileHits) and the time
+    ///   of the last hit (SetLastHitTime, with the toggle); the damage is the one of the defs without powerups
+    /// </summary>
+    [Test]
+    procedure DovrebbeContareIColpiDelBfgDelGiocatore;
+    /// <summary>
+    ///   With the berserk the explosion of the BFG of the player does 2 times def_damage (PROJECTILE_DAMAGE) and every
+    ///   damage of the player is 1.7 times, truncated (DamageFeedback passes BERSERK, which is SPEED, as the original):
+    ///   5 in the air is 8, 50 at the explosion is 100 and then 170
+    /// </summary>
+    [Test]
+    procedure DovrebbeMoltiplicareIlDannoDelGiocatoreConIlBerserk;
+    /// <summary>
+    ///   idProjectile::Collide of a projectile of the player on an actor: one hit, the damage of the berserk; on the
+    ///   projectile of an AI nothing is counted
+    /// </summary>
+    [Test]
+    [TestCase('SenzaBerserk', 'False,950')]
+    [TestCase('ConBerserk', 'True,830')]
+    procedure DovrebbeContareIlColpoDiUnProiettileDelGiocatoreSuUnAttore(const ABerserk: Boolean;
+      const AHealth: Integer);
+    /// <summary>
+    ///   While the player sees the BFG vision every frame draws, after the hud, one white picture of
+    ///   textures/decals/bfgvision over the 640 x 480 screen of the game; nothing before, after or for a spectator
+    /// </summary>
+    [Test]
+    procedure DovrebbeDisegnareLaVisioneDelBfgSulloSchermo;
   end;
 
 implementation
@@ -96,7 +125,45 @@ uses
   DelphiDoom.Decl.Source.Memory, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Projectile,
   DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Projectile.BfgBeams,
   DelphiDoom.D3Render.BeamModel, DelphiDoom.D3Render.EntityHandles.Intf, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
-  DelphiDoom.Tests.D3Game.SyntheticData;
+  DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Collision.Types,
+  DelphiDoom.D3Game.PlayerPowerUps, DelphiDoom.D3Game.ViewScreen.Intf;
+
+type
+  /// <summary>A screen that writes the calls it gets</summary>
+  TRecordingScreen = class(TInterfacedObject, ID3ViewScreen)
+  strict private
+    FCalls: TStringList;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure SetColor4(const ARed, AGreen, ABlue, AAlpha: Single);
+    procedure DrawStretchPic(const AX, AY, AW, AH, AS1, AT1, AS2, AT2: Single; const AMaterialName: AnsiString);
+    property Calls: TStringList read FCalls;
+  end;
+
+constructor TRecordingScreen.Create;
+begin
+  inherited Create;
+  FCalls := TStringList.Create;
+end;
+
+destructor TRecordingScreen.Destroy;
+begin
+  FCalls.Free;
+  inherited Destroy;
+end;
+
+procedure TRecordingScreen.SetColor4(const ARed, AGreen, ABlue, AAlpha: Single);
+begin
+  FCalls.Add(Format('color %g %g %g %g', [ARed, AGreen, ABlue, AAlpha], TFormatSettings.Invariant));
+end;
+
+procedure TRecordingScreen.DrawStretchPic(const AX, AY, AW, AH, AS1, AT1, AS2, AT2: Single;
+  const AMaterialName: AnsiString);
+begin
+  FCalls.Add(Format('pic %g %g %g %g %g %g %g %g %s', [AX, AY, AW, AH, AS1, AT1, AS2, AT2, string(AMaterialName)],
+    TFormatSettings.Invariant));
+end;
 
 const
   // SHADERPARM_DIVERSITY
@@ -114,6 +181,8 @@ const
     '"def_damageFreq" "damage_bfg_freq" "def_damage" "damage_bfg" "remove_time" "100" ' +
     '"beam_WidthFly" "24" "beam_WidthExplode" "128" "skin_beam" "skins/test_beam" }'#10 +
     'entityDef projectile_bfg_wide { "inherit" "projectile_bfg_test" "damageRadius" "2048" }'#10 +
+    'entityDef projectile_plain_test { "spawnclass" "idProjectile" "size" "2 2 2" "mass" "1" ' +
+    '"velocity" "100 0 0" "gravity" "0" "fuse" "4" "detonate_on_actor" "1" "def_damage" "damage_bfg" }'#10 +
     'entityDef damage_bfg_freq { "damage" "5" }'#10 +
     'entityDef damage_bfg { "damage" "50" }'#10;
   // the player of the rig is at 100 0 20; the far one is more than 512 units away along y
@@ -206,12 +275,16 @@ begin
   Assert.IsNotNull(Result, string(AName) + ' ' + FLog.Entries.Text);
 end;
 
-function TTestD3GameBfgProjectile.TGame.Launch(const AClassName: AnsiString): TD3BFGProjectile;
+function TTestD3GameBfgProjectile.TGame.Launch(const AClassName: AnsiString;
+  const AOwner: TD3Entity): TD3BFGProjectile;
 var
   LArgs: TIdDict;
-  LEntity: TD3Entity;
+  LEntity, LOwner: TD3Entity;
   LStart, LDir: TIdVec3;
 begin
+  LOwner := AOwner;
+  if not Assigned(LOwner) then
+    LOwner := Find('owner1');
   LArgs := TIdDict.Create;
   try
     LArgs.SetValue('classname', AClassName);
@@ -224,7 +297,7 @@ begin
   // 550 units from the player along x: the player is beyond the radius
   LStart := TIdVec3.Create(-450, -100, 60);
   LDir := TIdVec3.Create(1, 0, 0);
-  Result.CreateProjectile(Find('owner1'), LStart, LDir);
+  Result.CreateProjectile(LOwner, LStart, LDir);
   Result.Launch(LStart, LDir, TIdVec3.Create(0, 0, 0), 0);
   Assert.IsTrue(Result.State = TD3ProjectileState.Launched, 'launched');
 end;
@@ -491,6 +564,177 @@ begin
     end;
     LGame.Frames(50);
     Assert.IsFalse(LPlayer.View.BfgVision, 'no vision once the beams are freed');
+  finally
+    LGame.Free;
+  end;
+end;
+
+procedure TTestD3GameBfgProjectile.DovrebbeContareIColpiDelBfgDelGiocatore;
+var
+  LGame: TGame;
+  LProjectile: TD3BFGProjectile;
+  LPlayer: TD3Player;
+  LTargets: TArray<TD3Entity>;
+  LFrame, LIndex: Integer;
+begin
+  LGame := TGame.Create;
+  try
+    LPlayer := LGame.Composition.Game.GetLocalPlayer as TD3Player;
+    Assert.AreEqual(0, LPlayer.Hits.ProjectileHits, 'no hit at the spawn');
+    Assert.AreEqual(0, LPlayer.Hits.LastHitTime, 'SetLastHitTime( 0 ) of the spawn');
+    LProjectile := LGame.Launch('projectile_bfg_test', LPlayer);
+    LTargets := LProjectile.BeamTargets;
+    // the owner of the other tests is near enough to be a target of the projectile of the player
+    Assert.AreEqual(3, Integer(Length(LTargets)), 'three targets');
+    LFrame := 0;
+    while (LProjectile.State = TD3ProjectileState.Launched) and (LFrame < FUSE_FRAMES) do
+    begin
+      LGame.Frames(1);
+      Inc(LFrame);
+    end;
+    Assert.IsTrue(LProjectile.State = TD3ProjectileState.Exploded, 'exploded');
+    Assert.AreEqual(Integer(Length(LTargets)), LPlayer.Hits.ProjectileHits, 'one hit a target reached');
+    Assert.AreEqual(LGame.Composition.Game.Time, LPlayer.Hits.LastHitTime, 'the time of the explosion');
+    Assert.AreEqual(FULL_HEALTH - 3 * FREQ_DAMAGE - EXPLODE_DAMAGE, LTargets[0].Health, 'no powerup');
+    for LIndex := 1 to Length(LTargets) - 1 do
+      Assert.AreEqual(FULL_HEALTH - EXPLODE_DAMAGE, LTargets[LIndex].Health, string(LTargets[LIndex].GetName));
+  finally
+    LGame.Free;
+  end;
+end;
+
+procedure TTestD3GameBfgProjectile.DovrebbeMoltiplicareIlDannoDelGiocatoreConIlBerserk;
+const
+  // Trunc( 5 * 1.7 ) in the air, Trunc( Trunc( 50 * 2 ) * 1.7 ) at the explosion
+  BERSERK_FREQ_DAMAGE = 8;
+  BERSERK_EXPLODE_DAMAGE = 170;
+var
+  LGame: TGame;
+  LProjectile: TD3BFGProjectile;
+  LPlayer: TD3Player;
+  LTargets: TArray<TD3Entity>;
+  LFrame, LIndex: Integer;
+begin
+  LGame := TGame.Create;
+  try
+    LPlayer := LGame.Composition.Game.GetLocalPlayer as TD3Player;
+    LPlayer.PowerUps.Give(D3_POWERUP_BERSERK, 60000, LGame.Composition.Game.Time, 0);
+    LProjectile := LGame.Launch('projectile_bfg_test', LPlayer);
+    LTargets := LProjectile.BeamTargets;
+    LFrame := 0;
+    while (LProjectile.State = TD3ProjectileState.Launched) and (LFrame < FUSE_FRAMES) do
+    begin
+      LGame.Frames(1);
+      Inc(LFrame);
+    end;
+    Assert.IsTrue(LProjectile.State = TD3ProjectileState.Exploded, 'exploded');
+    Assert.AreEqual(FULL_HEALTH - 3 * BERSERK_FREQ_DAMAGE - BERSERK_EXPLODE_DAMAGE, LTargets[0].Health,
+      'in the air and at the explosion');
+    for LIndex := 1 to Length(LTargets) - 1 do
+      Assert.AreEqual(FULL_HEALTH - BERSERK_EXPLODE_DAMAGE, LTargets[LIndex].Health,
+        string(LTargets[LIndex].GetName));
+  finally
+    LGame.Free;
+  end;
+end;
+
+procedure TTestD3GameBfgProjectile.DovrebbeContareIlColpoDiUnProiettileDelGiocatoreSuUnAttore(
+  const ABerserk: Boolean; const AHealth: Integer);
+var
+  LGame: TGame;
+  LPlayer: TD3Player;
+  LTarget, LEntity: TD3Entity;
+
+  function Fire(const AOwner: TD3Entity): TD3Projectile;
+  var
+    LArgs: TIdDict;
+    LStart, LDir: TIdVec3;
+    LTrace: TCollisionTrace;
+  begin
+    LArgs := TIdDict.Create;
+    try
+      LArgs.SetValue('classname', 'projectile_plain_test');
+      Assert.IsTrue(LGame.Composition.Game.SpawnEntityDef(LArgs, LEntity), 'spawn ' + LGame.Recorder.Entries.Text);
+    finally
+      LArgs.Free;
+    end;
+    Assert.IsTrue(LEntity is TD3Projectile, 'a projectile');
+    Result := TD3Projectile(LEntity);
+    LStart := TIdVec3.Create(-200, -100, 60);
+    LDir := TIdVec3.Create(1, 0, 0);
+    Result.CreateProjectile(AOwner, LStart, LDir);
+    Result.Launch(LStart, LDir, TIdVec3.Create(0, 0, 0), 0);
+    // the body hits the actor
+    LTrace := Default(TCollisionTrace);
+    LTrace.EndPos := LStart;
+    LTrace.EndAxis := TIdMat3.Identity;
+    LTrace.C.EntityNum := LTarget.EntityNumber;
+    LTrace.C.Point := LTarget.GetPhysics.GetOrigin;
+    Assert.IsTrue(Result.Collide(LTrace, LDir * 100), 'it stops on the actor');
+  end;
+
+begin
+  LGame := TGame.Create;
+  try
+    LPlayer := LGame.Composition.Game.GetLocalPlayer as TD3Player;
+    if ABerserk then
+      LPlayer.PowerUps.Give(D3_POWERUP_BERSERK, 60000, LGame.Composition.Game.Time, 0);
+    LTarget := LGame.Find('near2');
+    Fire(LPlayer);
+    Assert.AreEqual(AHealth, LTarget.Health, 'the damage of the projectile');
+    Assert.AreEqual(1, LPlayer.Hits.ProjectileHits, 'one hit');
+    Assert.AreEqual(LGame.Composition.Game.Time, LPlayer.Hits.LastHitTime, 'DamageFeedback on an actor');
+    Assert.IsTrue(LPlayer.Hits.LastHitToggle, 'the toggle of the new time');
+    Fire(LGame.Find('owner1'));
+    Assert.AreEqual(1, LPlayer.Hits.ProjectileHits, 'the projectile of an AI is not a hit of the player');
+  finally
+    LGame.Free;
+  end;
+end;
+
+procedure TTestD3GameBfgProjectile.DovrebbeDisegnareLaVisioneDelBfgSulloSchermo;
+const
+  SColor = 'color 1 1 1 1';
+  SPicture = 'pic 0 0 640 480 0 0 1 1 textures/decals/bfgvision';
+var
+  LGame: TGame;
+  LScreen: TRecordingScreen;
+  LScreenRef: ID3ViewScreen;
+  LPlayer: TD3Player;
+  LProjectile: TD3BFGProjectile;
+  LFrame: Integer;
+begin
+  LGame := TGame.Create;
+  try
+    LScreen := TRecordingScreen.Create;
+    LScreenRef := LScreen;
+    LGame.Composition.Game.ViewScreen := LScreenRef;
+    LPlayer := LGame.Composition.Game.GetLocalPlayer as TD3Player;
+    LGame.Frames(2);
+    Assert.AreEqual(0, LScreen.Calls.Count, 'no vision, no picture');
+    LProjectile := LGame.Launch('projectile_bfg_wide');
+    Assert.IsTrue(LPlayer.View.BfgVision, 'the vision at the launch');
+    LGame.Frames(2);
+    Assert.AreEqual(4, LScreen.Calls.Count, 'two frames: colour and picture each ' + LScreen.Calls.Text);
+    Assert.AreEqual(SColor, LScreen.Calls[0]);
+    Assert.AreEqual(SPicture, LScreen.Calls[1]);
+    // a spectator draws no view effect
+    LPlayer.Spectating := True;
+    LGame.Frames(1);
+    Assert.AreEqual(4, LScreen.Calls.Count, 'nothing for a spectator');
+    LPlayer.Spectating := False;
+    LFrame := 0;
+    while (LProjectile.State = TD3ProjectileState.Launched) and (LFrame < FUSE_FRAMES) do
+    begin
+      LGame.Frames(1);
+      Inc(LFrame);
+    end;
+    LGame.Frames(50);
+    Assert.IsFalse(LPlayer.View.BfgVision, 'the beams are freed');
+    LScreen.Calls.Clear;
+    LGame.Frames(2);
+    Assert.AreEqual(0, LScreen.Calls.Count, 'no picture once the vision is off');
+    LGame.Composition.Game.ViewScreen := nil;
   finally
     LGame.Free;
   end;

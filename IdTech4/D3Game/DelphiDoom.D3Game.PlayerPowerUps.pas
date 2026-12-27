@@ -36,6 +36,14 @@ const
   D3_POWERUP_ADRENALINE = 3;
   /// <summary>MAX_POWERUPS</summary>
   D3_MAX_POWERUPS = 4;
+  /// <summary>SPEED of Player.h, the first type of idPlayer::PowerUpModifier (the same value as BERSERK)</summary>
+  D3_POWERUP_MODIFIER_SPEED = 0;
+  /// <summary>PROJECTILE_DAMAGE</summary>
+  D3_POWERUP_MODIFIER_PROJECTILE_DAMAGE = 1;
+  /// <summary>MELEE_DAMAGE</summary>
+  D3_POWERUP_MODIFIER_MELEE_DAMAGE = 2;
+  /// <summary>MELEE_DISTANCE</summary>
+  D3_POWERUP_MODIFIER_MELEE_DISTANCE = 3;
 
 type
   /// <summary>
@@ -60,6 +68,13 @@ type
     function Active(const APowerUp: Integer): Boolean;
     /// <summary>powerupEndTime[ APowerUp ]</summary>
     function EndTime(const APowerUp: Integer): Integer;
+    /// <summary>
+    ///   idPlayer::PowerUpModifier in single player: with the berserk the speed is 1.7 times, the damage of the
+    ///   projectiles 2 times, the damage of the melee 30 times and its distance 2 times; 1 otherwise. The type is one
+    ///   of the <c>D3_POWERUP_MODIFIER_*</c> constants; idPlayer::DamageFeedback passes BERSERK, which is SPEED (1.7,
+    ///   as the original). The healthPool of the megahealth is of the multiplayer and is not ported
+    /// </summary>
+    function Modifier(const AType: Integer): Single;
     /// <summary>powerups</summary>
     property Bits: Integer read FPowerUps;
     /// <summary>powerups and powerupEndTime of idInventory::Save</summary>
@@ -108,6 +123,28 @@ end;
 function TD3PlayerPowerUps.EndTime(const APowerUp: Integer): Integer;
 begin
   Result := FEndTime[APowerUp];
+end;
+
+function TD3PlayerPowerUps.Modifier(const AType: Integer): Single;
+const
+  SPEED_MODIFIER: Single = 1.7;
+  PROJECTILE_DAMAGE_MODIFIER: Single = 2.0;
+  MELEE_DAMAGE_MODIFIER: Single = 30.0;
+  MELEE_DISTANCE_MODIFIER: Single = 2.0;
+begin
+  Result := 1.0;
+  if not Active(D3_POWERUP_BERSERK) then
+    Exit;
+  case AType of
+    D3_POWERUP_MODIFIER_SPEED:
+      Result := SPEED_MODIFIER;
+    D3_POWERUP_MODIFIER_PROJECTILE_DAMAGE:
+      Result := PROJECTILE_DAMAGE_MODIFIER;
+    D3_POWERUP_MODIFIER_MELEE_DAMAGE:
+      Result := MELEE_DAMAGE_MODIFIER;
+    D3_POWERUP_MODIFIER_MELEE_DISTANCE:
+      Result := MELEE_DISTANCE_MODIFIER;
+  end;
 end;
 
 procedure TD3PlayerPowerUps.SaveTo(const ASave: ID3SaveGame);

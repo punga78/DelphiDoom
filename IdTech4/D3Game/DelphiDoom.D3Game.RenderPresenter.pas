@@ -36,8 +36,8 @@ type
   ///   <c>_prelight_NAME</c> of the .proc), an entity that is not hidden and whose model is a model of the .proc
   ///   (other than the areas) or an MD5 mesh of its modelDef (posed by its animator, the joints of the frame of the
   ///   game) is an entity definition; the model is the <c>model</c> key, for the head of an actor (idAFAttachment)
-  ///   the model SetBody gave it. A definition is added the first time, updated when what it gives the world
-  ///   changes, freed when the entity hides or goes away.
+  ///   the model SetBody gave it, for a beam (idBeam) <c>_BEAM</c>. A definition is added the first time, updated
+  ///   when what it gives the world changes, freed when the entity hides or goes away.
   ///   <para>Differences from the original: the think flag TH_UPDATEVISUALS of the entities is not ported, so the
   ///   change is found by comparing the parameters (an animated entity changes when its animator makes a new frame);
   ///   the animator makes the frame of every animated entity at every frame (the original only for those in view);
@@ -111,7 +111,8 @@ uses
   DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Md5.Intf, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Light, DelphiDoom.D3Game.RenderLight, DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Models.Anim.Animator, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PlayerBodyModel.Intf;
+  DelphiDoom.Models.Anim.Animator, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PlayerBodyModel.Intf,
+  DelphiDoom.D3Game.Beam;
 
 const
   SPrelightPrefix = '_prelight_';
@@ -243,6 +244,9 @@ begin
   // the head of an actor has its model from SetBody, not from a model key (idActor::SetupHead)
   if AEntity is TD3AFAttachment then
     Result := TD3AFAttachment(AEntity).ModelName
+  // and idBeam has its model from SetModel( "_BEAM" )
+  else if AEntity is TD3Beam then
+    Result := TD3Beam(AEntity).ModelName
   else
     Result := AEntity.SpawnArgs.GetString('model');
 end;

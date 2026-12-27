@@ -31,7 +31,8 @@ uses
   DelphiDoom.D3Host.Session, DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.CVars,
   DelphiDoom.Doom3.DeclSubsystem, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSound,
   DelphiDoom.D3Game.SysCmds.Script, DelphiDoom.D3Game.Usercmds.Intf, DelphiDoom.D3Game.HudGuis.Intf,
-  DelphiDoom.Doom3.HudGuis, DelphiDoom.Doom3.SaveGameCommands;
+  DelphiDoom.Doom3.HudGuis, DelphiDoom.Doom3.SaveGameCommands, DelphiDoom.D3Game.ViewScreen.Intf,
+  DelphiDoom.Doom3.ViewScreen;
 
 type
   /// <summary>
@@ -65,6 +66,9 @@ type
     FEntityGuisRef: ID3HudGuis;
     // saveGame and loadGame of the session (not owned)
     FSaveGameCommands: TD3SaveGameCommands;
+    // the screen of the view of the player, over the gui model of the hud (the class for the summary, as above)
+    FViewScreen: TD3ViewScreen;
+    FViewScreenRef: ID3ViewScreen;
     procedure MapCommand(const AArgs: TIdCmdArgs);
     procedure DisconnectCommand(const AArgs: TIdCmdArgs);
     procedure DamageCommand(const AArgs: TIdCmdArgs);
@@ -98,6 +102,10 @@ type
     property HudGuis: TD3HudGuis read FHudGuis;
     /// <summary>The guis of the entities (nil before <c>LoadGameDLL</c> and after <c>UnloadGameDLL</c>)</summary>
     property EntityGuis: TD3HudGuis read FEntityGuis;
+    /// <summary>
+    ///   The screen of the view of the player (nil before <c>LoadGameDLL</c> and after <c>UnloadGameDLL</c>)
+    /// </summary>
+    property ViewScreen: TD3ViewScreen read FViewScreen;
     { ID3StartupSteps }
     /// <summary>Nothing: the code is Pascal only</summary>
     procedure InitSIMD;
@@ -326,6 +334,10 @@ begin
   FHudGuis := TD3HudGuis.Create(FFiles, FDeclarations.Manager);
   FHudGuisRef := FHudGuis;
   FGame.Game.HudGuis := FHudGuisRef;
+  // renderSystem of idPlayerView (the BFG vision): the same gui model as the hud, tr.guiModel
+  FViewScreen := TD3ViewScreen.Create(FHudGuis.Model, FHudGuis.Materials);
+  FViewScreenRef := FViewScreen;
+  FGame.Game.ViewScreen := FViewScreenRef;
   FEntityGuis := TD3HudGuis.Create(FFiles, FDeclarations.Manager);
   FEntityGuisRef := FEntityGuis;
   FGame.Game.EntityGuis := FEntityGuisRef;
@@ -337,6 +349,9 @@ begin
   if Assigned(FLinks) then
     FLinks.SetGame(nil);
   FreeAndNil(FGame);
+  // the screen draws into the model of the hud: it goes first
+  FViewScreen := nil;
+  FViewScreenRef := nil;
   FHudGuis := nil;
   FHudGuisRef := nil;
   FEntityGuis := nil;

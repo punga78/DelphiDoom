@@ -51,7 +51,8 @@ uses
   DelphiDoom.D3Game.Shaking, DelphiDoom.D3Game.FuncSmoke, DelphiDoom.D3Game.CombatNode, DelphiDoom.D3Game.Item.Powerup,
   DelphiDoom.D3Game.AFEntity.WithAttachedHead, DelphiDoom.D3Game.ForceField, DelphiDoom.D3Game.Barrel,
   DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.Projectile,
-  DelphiDoom.D3Game.Projectile.Guided, DelphiDoom.D3Game.Projectile.SoulCube, DelphiDoom.D3Game.Projectile.Bfg;
+  DelphiDoom.D3Game.Projectile.Guided, DelphiDoom.D3Game.Projectile.SoulCube, DelphiDoom.D3Game.Projectile.Bfg,
+  DelphiDoom.D3Game.Beam;
 
 class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
 
@@ -167,6 +168,8 @@ begin
   RegisterIfDeclared('idGuidedProjectile', TD3GuidedProjectile.SaveClass, TD3GuidedProjectile.RestoreClass);
   RegisterIfDeclared('idSoulCubeMissile', TD3SoulCubeMissile.SaveClass, TD3SoulCubeMissile.RestoreClass);
   RegisterIfDeclared('idBFGProjectile', TD3BFGProjectile.SaveClass, TD3BFGProjectile.RestoreClass);
+  // func_beam (#296): its target and master
+  RegisterIfDeclared('idBeam', TD3Beam.SaveClass, TD3Beam.RestoreClass);
 end;
 
 end.

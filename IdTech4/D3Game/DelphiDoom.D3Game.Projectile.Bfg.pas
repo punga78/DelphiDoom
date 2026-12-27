@@ -5,8 +5,8 @@
 {  Port of Doom 3 (id Software): game\Projectile.h, Projectile.cpp             }
 {  (idBFGProjectile: Spawn, Save, Restore, FreeBeams, Think, Launch, Explode,  }
 {  Event_RemoveBeams). The beams and the second model are render entities of  }
-{  the game (TD3BfgBeams); the hits and the power ups of the player are not    }
-{  ported.                                                                     }
+{  the game (TD3BfgBeams); the hits and the power ups of a player owner are    }
+{  those of idPlayer (SetLastHitTime, AddProjectileHits, PowerUpModifier).     }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -40,8 +40,8 @@ type
   ///   vision); when it explodes every target it reaches takes <c>def_damage</c> with the beams at
   ///   <c>beam_WidthExplode</c>, and the projectile does no splash damage when it explodes on its own (fuse, death).
   ///   The beams are entities of the render world on the model <c>_beam</c> with the skin <c>skin_beam</c>, the
-  ///   second model <c>model_two</c> follows the projectile.
-  ///   <para>Differences: the hits and the power ups of the player are not counted.</para>
+  ///   second model <c>model_two</c> follows the projectile. A target that is an actor hit by the explosion of the
+  ///   projectile of a player is a hit of that player, with the damage of its power ups.
   /// </summary>
   TD3BFGProjectile = class(TD3Projectile)
   strict private
@@ -107,7 +107,7 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds, DelphiDoom.DoomScript.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.JointClipIds,
-  DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.Player;
+  DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.PlayerPowerUps, DelphiDoom.D3Game.Player;
 
 const
   SRemoveBeams = '<removeBeams>';
@@ -366,7 +366,13 @@ begin
     LScale := DamagePower;
     if LScale = 0 then
       LScale := 1.0;
-    // the hits and the power ups of a player owner are not ported
+    // if the projectile owner is a player and the projectile hit an actor
+    if LOwner.IsPlayer and LTarget.IsActor then
+    begin
+      LOwner.SetLastHitTime(Game.GetTime);
+      LOwner.AddProjectileHits(1);
+      LScale := LScale * LOwner.PowerUpModifier(D3_POWERUP_MODIFIER_PROJECTILE_DAMAGE);
+    end;
     if (LDamage <> '') and (LTarget.EntityNumber > NUM_CLIENTS - 1) then
     begin
       LDir := LTarget.GetPhysics.GetOrigin - GetPhysics.GetOrigin;
