@@ -41,10 +41,33 @@ di Lothar e' `TWarRescue` (vittoria e sconfitta), e `Warcraft32 -data bin\War -h
 - War1gus (`war1tool.cpp:228..623`) estrae per il dungeon **tegole proprie**: muro (66), strada (81), rovine 4x4..1x1 (83),
   muro in costruzione (22), ingresso della miniera 2x3, pentagramma, pareti nord con botti/armadio. Quindi l'originale ha muri,
   strade e rovine nel dungeon: l'`assert` e' una lacuna del remake.
-- Nostro codice: per il dungeon usiamo le tegole della palude (differenza voluta, `Games\War\CLAUDE.md`, parte B). Non provato su dati: la
-  mappa dungeon con muri/rovine non e' mai stata disegnata, e senza trucchi non si puo' creare (censimento della #289, §2.1). Livelli dungeon del `DATA.WAR` (tileset 2): 123 124 131 132 161..167 182..188
+- Nostro codice **fino al 2026-12-25**: per il dungeon le tegole della palude (gli indici della colonna palude presi dal tileset
+  del dungeon: botti, porte e pietre a caso). Livelli dungeon del `DATA.WAR` (tileset 2): 123 124 131 132 161..167 182..188
   (gli ultimi sono mappe del menu di una partita personalizzata).
-- Proposta: usare le tegole dungeon vere del tileset (War1gus elenca gli indici 66, 81, 83, ...: da verificare sul tileset del DATA.WAR), dopo aver visto in DOSBox come sono i muri del dungeon.
+- **Dal 2026-12-27 (issue #289, decisione dell'utente: War1gus e' il riferimento, niente confronto in DOSBox)**: le tegole del
+  dungeon di War1gus, `TWarConstructTiles` (`Games\War\DelphiDoom.War.MapUi.ConstructTiles.pas`, chiamata da
+  `TWarMapRenderer.DrawRoad/DrawWall/DrawRuin`). **Un pezzo solo senza raccordi, come War1gus** (la stessa tegola per tutte le
+  16 direzioni e per tutte le parti delle rovine):
+
+  | Pezzo | Foresta / palude | Dungeon (War1gus) | Cosa si vede (tileset 195 del `DATA.WAR`) |
+  |---|---|---|---|
+  | Strada (15 tipi) | `roadsData` del remake | **81** (`dungeon-road`) | pietre grigie sul pavimento della grotta |
+  | Muro integro e danneggiato (< 50%) | `wallsData` del remake | **66** (`dungeon-wall`; War1gus non ha un muro danneggiato per nessun tileset) | blocchi di pietra chiara ("wall top" in `dungeon.lua`) |
+  | Muro distrutto (0 punti) | `wallsData` del remake | **22** (`dungeon-wall-construction`) | muro rotto con travi e detriti |
+  | Rovine (15 tipi) | `ruinsData` del remake | **83** (`dungeon-ruins4x4..1x1`) | pavimento: invisibile sul pavimento, copre il bordo della grotta se la rovina ci sta sopra |
+
+  **Come sono stati letti gli indici** (`war1tool.cpp`, solo letto): nelle righe `TU`/`RP` di `Todo[]` il numero dopo il record
+  (2, 5, 14, ...) e' l'indice della **voce** di `TilesetUnitDirections[]`/`TilesetRuinParts[]`, non una tegola; le tegole sono i
+  numeri dentro le voci, e `ConvertTilesetUnit`/`ConvertRuin` li usano come indice della **megatile** (`mega + n * 8`), che e'
+  l'indice della tegola nell'immagine 512 x 256 del port: la prova e' che le voci della foresta e della palude di War1gus (strada
+  56..70 e 57..71, rovine 41..49 con 55 e 42..50 con 54) sono numeri delle tabelle del remake per lo stesso pezzo. Le quattro tegole sono state viste
+  sul `DATA.WAR` vero (PNG di ispezione di `GraphicsParity`, `DELPHIDOOM_WAR_PNG_OUT`, e la scena di `DungeonConstructs`).
+  **Il muro "in costruzione"** di War1gus (22) non ha un corrispondente: nel remake il muro nasce integro (`PlaceWall` da' subito
+  60 punti); la stessa voce per la foresta e' 34, che il remake disegna per il muro distrutto della foresta: per questo 22 e' il
+  muro distrutto del dungeon. **La strada**: War1gus estrae la 81 ma in gioco disegna `contrib\graphics\buildings\dungeon_road.png`
+  (un'immagine aggiunta dai suoi autori, 16 direzioni di sole pietre su fondo trasparente: non viene dal `DATA.WAR`, non si usa
+  ne' si copia); il port usa la 81, che e' la tegola dell'originale con lo stesso disegno (pietre) ma con il pavimento sotto.
+  Foresta e palude non cambiano (golden 197 uguali); solo disegno: nessun dato del modello, `WAR_SAVE_MODEL_VERSION` resta 10.
 
 ### 2.1 La roccia del dungeon non e' un bosco (2026-12-16, corretto)
 
@@ -64,9 +87,9 @@ di Lothar e' `TWarRescue` (vittoria e sconfitta), e `Warcraft32 -data bin\War -h
   caselle 128 restano fisse nella griglia e non diventano boschi; foresta e palude non cambiano. Nessuno script dei golden 197
   usa un dungeon. `WAR_SAVE_MODEL_VERSION` **6** (meno entita' sui dungeon, quindi gli id delle unita' cambiano). Test che
   falliva prima: `DungeonRock.DovrebbeLasciareLaRocciaComeNelLivelloNellaScena` (2301 caselle cambiate, ora 0).
-- **Non provabile dai dati** (vanno nella lista DOSBox, §8): strade, muri e rovine nel dungeon. **Nessun livello dungeon ha
-  strade o muri di partenza** (contati sui 18 livelli), quindi non c'e' una tegola dell'originale con cui confrontarli; restano le
-  tegole della palude. Nei dungeon della campagna non ci sono edifici (niente rovine) e nessun lavoratore del giocatore costruisce;
+- **Non provabile dai dati**: strade, muri e rovine nel dungeon. **Nessun livello dungeon ha
+  strade o muri di partenza** (contati sui 18 livelli), quindi non c'e' una tegola dell'originale con cui confrontarli; dal
+  2026-12-27 si usano quelle di War1gus (§2). Nei dungeon della campagna non ci sono edifici (niente rovine) e nessun lavoratore del giocatore costruisce;
   le mappe dungeon della partita personalizzata (161..167, 182..188), provate senza finestra (`-script` con `custom N`, 900
   fotogrammi, codice 0 per tutte e 14), partivano con la camera in (0, 0) e nessuna unita' in vista: era l'unita' nulla del
   lettore (punto sotto e §4 punto 12, corretto).
@@ -82,9 +105,9 @@ di Lothar e' `TWarRescue` (vittoria e sconfitta), e `Warcraft32 -data bin\War -h
   strada, muro o rovina; il copione del computer chiede un municipio, ma `wu_getProducerUnitOfType` da' -1 per ogni edificio,
   quindi il suo lavoratore non costruisce mai, e al lavoratore del giocatore nessuno da' ordini. **Con la correzione** il
   giocatore delle 162..167 ha 1000 oro, 400 legna, la maschera tutta a 1 e un lavoratore: giocando puo' costruire municipio,
-  strade e muri, quindi nel port **le tegole della palude sul dungeon si vedono senza trucchi** (nessun oracolo per le tegole
-  vere). Senza le regole del port (golden del C, `-script` dei test) il giocatore ha ancora l'unita' nulla e serve il trucco.
-  **Resta aperto** per l'originale se nel DOS si costruisce in un dungeon (§8.10).
+  strade e muri, quindi nel port le tegole del dungeon si vedono senza trucchi (quelle della palude fino al 2026-12-25, quelle
+  di War1gus dal 2026-12-27, §2). Senza le regole del port (golden del C, `-script` dei test) il giocatore ha ancora l'unita' nulla e serve il trucco.
+  Se nel DOS si costruisca in un dungeon non si sa (§8.10, non piu' da provare: decisione dell'utente del 2026-12-27).
 - **Altri valori della mappa dei passaggi** (istogramma di tutti i livelli): foresta e palude hanno 0, 0x10, 0x40, 0x80; il
   dungeon ha 0, **0x0C** (226 caselle) e **0x20** (584), che War1gus chiama "porta (solo dungeon)" e "ingresso del dungeon?"
   (`war1tool.cpp:3284`). Il remake e il port le trattano come terreno libero (`TWarPathGrid`: fisse solo 64 e 128). Se in
@@ -101,7 +124,7 @@ di Lothar e' `TWarRescue` (vittoria e sconfitta), e `Warcraft32 -data bin\War -h
 | Area | War1gus (Stratagus) | Remake in C / nostro port |
 |---|---|---|
 | Livelli | `war1tool` estrae da `DATA.WAR` mappe in `.smp`/`.sms` e le campagne in `campaigns\<razza>\NN_c.sms` (Lua) | legge il livello dal `DATA.WAR` (info, tegole visive, passabilita': `Level.*`) |
-| Tileset | `scripts\tilesets\*_campaign.lua`: tegole con ruoli (muro, strada, rovine, alberi) per forest, swamp, dungeon | solo forest e swamp hanno raccordi; dungeon: palude |
+| Tileset | `scripts\tilesets\*_campaign.lua`: tegole con ruoli (muro, strada, rovine, alberi) per forest, swamp, dungeon | solo forest e swamp hanno raccordi; dungeon: le tegole di War1gus, un pezzo solo (dal 2026-12-27, §2; prima la palude) |
 | Vittoria | trigger Lua per missione: M1 umani 6 fattorie + 1 caserma; M5-M6, M9-M11 nessun nemico (`GetNumOpponents == 0`); M7 nessun contadino del giocatore 4 e nessun nemico; M4 Lothar al punto di partenza; orchi 4 nessun nemico | tre `wcamp_check*Objectives` (`Campaign.Objectives`): oro/legna/edifici/distruzione; il remake gioca solo le due missioni della demo; vittoria controllata prima della sconfitta |
 | Sconfitta | `TotalNumUnits == 0` per tutte le missioni (4: anche Lothar morto) | tutte le unita' o gli edifici del giocatore |
 | Statistiche | `scripts\units.lua`, `balancing.lua`, `upgrade.lua`: una tabella per unita' (anche Wounded, Lothar, Medivh), rimescolata con valori propri di Stratagus | `unitStats[]` 28 voci, `buildingStats`, `upgradeStats` (nostro `Model.StatData`, generata dal C) |
@@ -116,7 +139,7 @@ e' una seconda interpretazione (con regole sue) e va usato come indizio, mai com
 ## 4. Differenze note nostro port / remake / originale
 
 1. Obiettivi: `wcamp_getCampaignData` ha la funzione solo per i tipi della demo del remake; per gli altri `checkObjectivesFunc` e' nullo. **Nel port** (2026-12-15) le missioni 3-12 hanno le regole lette in War1gus (`TWarMissionGoals`, `Games\War\CLAUDE.md`, "Obiettivi delle missioni 3-12").
-2. Livello 123 (umani 4): si carica e si gioca con la regola dei feriti (§1); orchi 4 e' il livello 124 (`campaigns.golden.txt` e `Campaign.Data`: orchi, missione 4, tileset 2); la roccia dei dungeon non e' piu' un bosco (§2.1); muri, strade e rovine (che nessun dungeon ha all'inizio) restano con le tegole della palude.
+2. Livello 123 (umani 4): si carica e si gioca con la regola dei feriti (§1); orchi 4 e' il livello 124 (`campaigns.golden.txt` e `Campaign.Data`: orchi, missione 4, tileset 2); la roccia dei dungeon non e' piu' un bosco (§2.1); muri, strade e rovine (che nessun dungeon ha all'inizio) hanno le tegole del dungeon di War1gus (dal 2026-12-27, §2; prima quelle della palude).
 3. La musica suona sul MIDI di Windows (timbri GM, non il SoundFont del remake, che non ha una licenza dichiarata); musica ed effetti non ascoltati. Dal 2026-12-24 dopo l'ultima missione di una campagna il port suona il finale (`HFINALE`, `OFINALE`: scelta del port, come l'introduzione, non provata contro l'originale) e torna al menu. Dal 2026-12-26 introduzione e finali partono dal primo fotogramma dopo il nero della transizione (0,3 s dopo il logo, 1 s dopo l'ultima missione): prima l'introduzione ne saltava i primi 0,3 s e il finale era chiesto senza nero per non saltarne 1 s. Non collegati `WIN2`/`LOSE2` (sul disco mancano `WIN1`, `LOSE1` e i filmati HMAP/OMAP: quando mostrarli e' una scelta da fare dopo DOSBox).
 4. IA: solo il copione del remake.
 5. Il remake non ha formazioni, ne' comando di pattuglia, ne' colori per fazione (il remake e', in tutto, piu' povero dell'originale).
@@ -228,7 +251,8 @@ Nessuna di queste voci e' stata cambiata nel gioco: la risposta di DOSBox decide
 8. **Porte del dungeon**: in umani 4 e orchi 4 ci sono porte (caselle 0x0C) che si aprono o bloccano?
 9. **Formula del danno**: un fante contro un fante, quanti colpi in media (remake: 1..9 casuale + 1 meno armatura; Stratagus
    usa base meno armatura piu' perforante, poi una frazione casuale).
-10. **Strade, muri e rovine nel dungeon** (§2): nessun livello li ha; nel port, dalla correzione del lettore (§4 punto 12), il
+10. ~~**Strade, muri e rovine nel dungeon**~~ **Non piu' da provare** (decisione dell'utente del 2026-12-27: si usano le tegole
+    di War1gus, §2; resta qui per chi volesse confrontarle). (§2): nessun livello li ha; nel port, dalla correzione del lettore (§4 punto 12), il
     lavoratore del giocatore nelle partite personalizzate 162..167 li puo' costruire (§2.1, censimento della #289); se
     l'originale non permette di costruirli nel dungeon non serve altro. Se li permette (una partita
     a piu' giocatori su una mappa dungeon), uno screenshot di un muro, di una strada e di una rovina decide le tegole. La prova

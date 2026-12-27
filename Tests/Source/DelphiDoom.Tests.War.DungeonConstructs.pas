@@ -12,16 +12,17 @@ unit DelphiDoom.Tests.War.DungeonConstructs;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Level.Types, DelphiDoom.War.LevelLoader.Intf,
-  DelphiDoom.War.Model.Context, DelphiDoom.War.Ui.Game;
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.War.Level.Types, DelphiDoom.War.LevelLoader.Intf,
+  DelphiDoom.War.Model.Context, DelphiDoom.War.Ui.Game, DelphiDoom.War.MapUi.Scene;
 
 type
   /// <summary>
   ///   Whether a game on the dungeon tileset can make a road, a wall or ruins (issue 289). The C stops on an assert
-  ///   when it draws one, the port draws the tiles of the swamp, and the levels have none to compare with. These tests
-  ///   say from the levels of DATA.WAR and from the game of the program what makes one: no level starts with one, the
-  ///   campaign dungeons allow no building and give no gold, the custom dungeons give no building and one worker to the
-  ///   player (the C read it as a zero unit, corrected with the rules of the port) and the computer does not build.
+  ///   when it draws one, the port draws the tiles of War1gus (before issue 289 those of the swamp), and the levels have
+  ///   none to compare with. These tests say from the levels of DATA.WAR and from the game of the program what makes
+  ///   one: no level starts with one, the campaign dungeons allow no building and give no gold, the custom dungeons
+  ///   give no building and one worker to the player (the C read it as a zero unit, corrected with the rules of the
+  ///   port) and the computer does not build; and that the scene draws the pieces with the dungeon tiles.
   ///   Needs DATA.WAR: ignored when it is missing
   /// </summary>
   [TestFixture]
@@ -40,6 +41,9 @@ type
     class function ContextOf(const AGame: TWarUiGame): TWarModelContext; static;
     class function WorkerCount(const AContext: TWarModelContext): Integer; static;
     class function FighterCount(const AContext: TWarModelContext): Integer; static;
+    class function SceneOf(const AGame: TWarUiGame): TWarMapScene; static;
+    /// <summary>The blits of a tile of the tileset in a trace</summary>
+    class function CountTile(const ALines: TStrings; ATile: Integer): Integer; static;
   public
     [TearDown]
     procedure TearDown;
@@ -57,15 +61,19 @@ type
     procedure DovrebbeDareAlGiocatoreLeUnitaDellaSuaPosizioneInOgniMappaPersonalizzata;
     [Test]
     procedure DovrebbeDareAlGiocatoreIlSuoLavoratoreSoloConLeRegoleDelPort;
+    [Test]
+    procedure DovrebbeDisegnareStradeMuriERovineConLeTegoleDelDungeon;
   end;
 
 implementation
 
 uses
-  System.Classes, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf, DelphiDoom.War.Factory,
+  DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf, DelphiDoom.War.Factory,
   DelphiDoom.War.Level.Factory, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Intf, DelphiDoom.War.Map.Factory,
-  DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.MapUi.CommandData.Data, DelphiDoom.War.MapUi.Scene,
-  DelphiDoom.War.Campaign.PortMissions, DelphiDoom.Tests.War.RealData, DelphiDoom.Tests.War.UiRig;
+  System.IOUtils, DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.MapUi.CommandData.Data,
+  DelphiDoom.War.Model.Construction.Types, DelphiDoom.War.Render.Transform, DelphiDoom.War.MapUi.ConstructTiles,
+  DelphiDoom.War.Campaign.PortMissions, DelphiDoom.Tests.War.RealData, DelphiDoom.Tests.War.UiRig,
+  DelphiDoom.Tests.War.TraceCollector, DelphiDoom.Tests.War.PngWriter;
 
 const
   // the campaign missions on the dungeon tileset: human and orc 4 and 8
@@ -333,6 +341,95 @@ begin
   LContext := ContextOf(FGame);
   Assert.AreEqual(2, WorkerCount(LContext), 'lavoratori con le regole del port');
   Assert.AreEqual(0, FighterCount(LContext), 'unita'' nulle con le regole del port');
+end;
+
+class function TTestWarDungeonConstructs.SceneOf(const AGame: TWarUiGame): TWarMapScene;
+begin
+  // as ContextOf: the reference to the scene dies here, before the game is freed
+  Result := AGame.Manager.Scene as TWarMapScene;
+end;
+
+class function TTestWarDungeonConstructs.CountTile(const ALines: TStrings; ATile: Integer): Integer;
+var
+  LPrefix: string;
+  LLine: string;
+begin
+  // the lines of TTraceCollector: "T source-x source-y > destination-x destination-y a<alpha>"
+  LPrefix := Format('T %d %d >', [(ATile mod 32) * 16, (ATile div 32) * 16]);
+  Result := 0;
+  for LLine in ALines do
+    if LLine.StartsWith(LPrefix) then
+      Inc(Result);
+end;
+
+procedure TTestWarDungeonConstructs.DovrebbeDisegnareStradeMuriERovineConLeTegoleDelDungeon;
+const
+  WALL_PIECES = 4;
+  ROAD_PIECES = 4;
+var
+  LScene: TWarMapScene;
+  LContext: TWarModelContext;
+  LTrace: TTraceCollector;
+  LTraceRef: IWarRenderTrace;
+  LTileX: Integer;
+  LTileY: Integer;
+  LIndex: Integer;
+  LWall: Integer;
+  LBefore: array[0..3] of Integer;
+  LFolder: string;
+begin
+  TWarRealData.RequireDataWar;
+  // a custom dungeon of the program, all in sight; the pieces go in front of the camera (issue 289: the dungeon took the
+  // tiles of the swamp)
+  FGame := TWarUiRig.CreateRealMapGame(TWarPortMissions.Create);
+  TWarUiRig.RunScript(FGame, ['custom 162', 'run 60 60'], nil).Free;
+  LScene := SceneOf(FGame);
+  LContext := LScene.Binding.World.Context;
+  LScene.Map.Fog.Enabled := False;
+  LTrace := TTraceCollector.Create;
+  LTraceRef := LTrace;
+  FGame.Canvas.Transform.Trace := LTraceRef;
+  try
+    TWarUiRig.RunScript(FGame, ['run 1 1'], nil).Free;
+    LBefore[0] := CountTile(LTrace.Lines, WAR_DUNGEON_WALL_TILE);
+    LBefore[1] := CountTile(LTrace.Lines, WAR_DUNGEON_DESTROYED_WALL_TILE);
+    LBefore[2] := CountTile(LTrace.Lines, WAR_DUNGEON_ROAD_TILE);
+    LBefore[3] := CountTile(LTrace.Lines, WAR_DUNGEON_RUIN_TILE);
+    LTileX := Trunc(LScene.Camera.X / 16) + 2;
+    LTileY := Trunc(LScene.Camera.Y / 16) + 2;
+    // a wall whole, damaged, destroyed and whole; a road under it; ruins of a 2 x 2 building at its right
+    for LIndex := 0 to WALL_PIECES - 1 do
+    begin
+      LWall := LContext.Walls.Add(LTileX + LIndex, LTileY, 0);
+      LContext.Walls[LWall]^.MaxHp := WAR_WALL_MAX_HP;
+      LContext.Walls[LWall]^.Hp := WAR_WALL_MAX_HP;
+    end;
+    LContext.Walls[LContext.Walls.Count - 3]^.Hp := WAR_WALL_MAX_HP div 3;
+    LContext.Walls[LContext.Walls.Count - 2]^.Hp := 0;
+    LContext.Walls.DetermineTypes;
+    for LIndex := 0 to ROAD_PIECES - 1 do
+      LContext.Roads.AddPiece(LTileX + LIndex, LTileY + 2, 0);
+    LContext.Roads.DetermineTypes;
+    LContext.Ruins.AddSquare(LTileX + WALL_PIECES + 1, LTileY, 2);
+    LContext.Ruins.DetermineTypes;
+    LTrace.Lines.Clear;
+    TWarUiRig.RunScript(FGame, ['run 1 1'], nil).Free;
+    LFolder := GetEnvironmentVariable('DELPHIDOOM_WAR_PNG_OUT');
+    if LFolder <> '' then
+    begin
+      ForceDirectories(LFolder);
+      TWarPngWriter.Save(TPath.Combine(LFolder, 'dungeon_constructs_162.png'), 320, 200,
+        FGame.Canvas.Blitter.Pixels);
+    end;
+    // one blit of a dungeon tile for every piece, no tile of the swamp
+    Assert.AreEqual(LBefore[0] + WALL_PIECES - 1, CountTile(LTrace.Lines, WAR_DUNGEON_WALL_TILE), 'muro');
+    Assert.AreEqual(LBefore[1] + 1, CountTile(LTrace.Lines, WAR_DUNGEON_DESTROYED_WALL_TILE), 'muro distrutto');
+    Assert.AreEqual(LBefore[2] + LContext.Roads.Count, CountTile(LTrace.Lines, WAR_DUNGEON_ROAD_TILE), 'strada');
+    Assert.IsTrue(LContext.Ruins.Count > 0, 'pezzi delle rovine');
+    Assert.AreEqual(LBefore[3] + LContext.Ruins.Count, CountTile(LTrace.Lines, WAR_DUNGEON_RUIN_TILE), 'rovine');
+  finally
+    FGame.Canvas.Transform.Trace := nil;
+  end;
 end;
 
 end.

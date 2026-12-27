@@ -8,75 +8,17 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.MapUiWorld;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.War.Render.Types, DelphiDoom.War.Render.Blitter,
   DelphiDoom.War.Render.Transform, DelphiDoom.War.Map.Game, DelphiDoom.War.Map.Factory, DelphiDoom.War.Model.MapBinding,
   DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Camera, DelphiDoom.War.MapUi.Sprites, DelphiDoom.War.MapUi.Renderer,
-  DelphiDoom.War.Ui.Types, DelphiDoom.War.MapUi.Intf, DelphiDoom.Tests.War.UiFakes;
+  DelphiDoom.War.Ui.Types, DelphiDoom.War.MapUi.Intf, DelphiDoom.Tests.War.UiFakes, DelphiDoom.Tests.War.TraceCollector;
 
 type
-  /// <summary>Collects the drawing calls that reach the canvas, one line each, as the harness of the C writes them</summary>
-  TTraceCollector = class(TInterfacedObject, IWarRenderTrace)
-  public
-    Lines: TStringList;
-    /// <summary>Creates the empty list of lines.</summary>
-    constructor Create;
-    destructor Destroy; override;
-    /// <summary>Adds a "T" line with source, destination and alpha.</summary>
-    procedure TraceBlit(const ABlit: TWarBlit);
-    /// <summary>Adds an "S" line for an outline or an "F" line for a fill, with the color.</summary>
-    procedure TraceRect(const ARect: TWarRectF; const AColor: TWarRgba; AStroke: Boolean);
-    /// <summary>Adds an "L" line with the color.</summary>
-    procedure TraceLine(AX1, AY1, AX2, AY2: Single; const AColor: TWarRgba);
-  end;
-
-  /// <summary>An input for the mouse: the left button held, just pressed or just released, Control, and the position</summary>
-  TSelectInput = class(TInterfacedObject, IWarUiInput)
-  public
-    X: Single;
-    Y: Single;
-    Held: Boolean;
-    Pressed: Boolean;
-    Released: Boolean;
-    CtrlHeld: Boolean;
-    /// <summary>True for the left button while Held is set.</summary>
-    function IsButtonHeld(AButton: TWarMouseButton): Boolean;
-    /// <summary>True for the left button while Pressed is set.</summary>
-    function IsButtonJustPressed(AButton: TWarMouseButton): Boolean;
-    /// <summary>True for the left button while Released is set.</summary>
-    function IsButtonJustReleased(AButton: TWarMouseButton): Boolean;
-    /// <summary>True for Control while CtrlHeld is set.</summary>
-    function IsKeyHeld(AKey: TWarKey): Boolean;
-    /// <summary>No key is pressed.</summary>
-    function IsKeyJustPressed(AKey: TWarKey): Boolean;
-    /// <summary>No key is released.</summary>
-    function IsKeyJustReleased(AKey: TWarKey): Boolean;
-    /// <summary>The X set by the test.</summary>
-    function GetPositionX: Single;
-    /// <summary>The Y set by the test.</summary>
-    function GetPositionY: Single;
-  end;
-
-  /// <summary>Counts what the selection asks of the audio</summary>
-  TCountingAudio = class(TInterfacedObject, IWarMapAudio)
-  public
-    Dudes: Integer;
-    Buildings: Integer;
-    Clicks: Integer;
-    /// <summary>Counts only the click sound of the interface.</summary>
-    procedure PlaySound(AAudioId: Integer);
-    /// <summary>Does nothing.</summary>
-    procedure PlayRandomSound(AFromId, AToId: Integer);
-    /// <summary>Does nothing.</summary>
-    procedure Acknowledge(APlayer: Integer);
-    /// <summary>Counts the selection of a unit.</summary>
-    procedure DudeSelected(ASlot: Integer);
-    /// <summary>Counts the selection of a building.</summary>
-    procedure BuildingSelected(ASlot: Integer);
-  end;
-
   [TestFixture]
   [Category('war')]
   TTestWarMapUiWorld = class(TObject)
@@ -94,6 +36,8 @@ type
     function UnitSlot(AUnitType: Integer; APlayer: Integer): Integer;
     procedure Build(ATilesetType: Word);
     function CountLines(const APrefix: string): Integer;
+    /// <summary>The start of the trace line of a tile of the tileset (32 tiles of 16 pixels in a row)</summary>
+    class function TileLine(ATile: Integer): string; static;
   public
     [Setup]
     procedure Setup;
@@ -103,6 +47,8 @@ type
     procedure DovrebbeDisegnareIMuriSecondoLaVita;
     [Test]
     procedure DovrebbeUsareITileDellaPaludeSeIlTerrenoELaPalude;
+    [Test]
+    procedure DovrebbeUsareLeTegoleDelDungeonPerMuriStradeERovine;
     [Test]
     procedure DovrebbeDisegnareLeRovine;
     [Test]
@@ -126,40 +72,8 @@ uses
   DelphiDoom.War.Model.Context, DelphiDoom.War.Model.Construction.Types, DelphiDoom.War.Sound.SeededRandom,
   DelphiDoom.War.Autotile.Data, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Builder, DelphiDoom.War.MapUi.Types,
   DelphiDoom.War.MapUi.Picker, DelphiDoom.War.MapUi.Selecting, DelphiDoom.War.Sound.Ids,
-  DelphiDoom.Tests.War.MapSupport;
-
-{ TTraceCollector }
-
-constructor TTraceCollector.Create;
-begin
-  inherited Create;
-  Lines := TStringList.Create;
-end;
-
-destructor TTraceCollector.Destroy;
-begin
-  Lines.Free;
-  inherited Destroy;
-end;
-
-procedure TTraceCollector.TraceBlit(const ABlit: TWarBlit);
-begin
-  Lines.Add(Format('T %d %d > %d %d a%d', [Round(ABlit.Source.X), Round(ABlit.Source.Y), Round(ABlit.Destination.X),
-    Round(ABlit.Destination.Y), ABlit.Color.A]));
-end;
-
-procedure TTraceCollector.TraceLine(AX1, AY1, AX2, AY2: Single; const AColor: TWarRgba);
-begin
-  Lines.Add(Format('L %d,%d,%d', [AColor.R, AColor.G, AColor.B]));
-end;
-
-procedure TTraceCollector.TraceRect(const ARect: TWarRectF; const AColor: TWarRgba; AStroke: Boolean);
-begin
-  if AStroke then
-    Lines.Add(Format('S %d,%d,%d', [AColor.R, AColor.G, AColor.B]))
-  else
-    Lines.Add(Format('F %d,%d,%d', [AColor.R, AColor.G, AColor.B]));
-end;
+  DelphiDoom.War.MapUi.ConstructTiles, DelphiDoom.Tests.War.MapSupport, DelphiDoom.Tests.War.SelectInput,
+  DelphiDoom.Tests.War.CountingAudio;
 
 { TTestWarMapUiWorld }
 
@@ -304,6 +218,40 @@ begin
   FTrace.Lines.Clear;
   FRenderer.RenderEntitiesOfType(WAR_ENTITY_WALL);
   Assert.AreEqual(LContext.Walls.Count, FTrace.Lines.Count);
+end;
+
+class function TTestWarMapUiWorld.TileLine(ATile: Integer): string;
+begin
+  Result := Format('T %d %d', [(ATile mod 32) * 16, (ATile div 32) * 16]);
+end;
+
+procedure TTestWarMapUiWorld.DovrebbeUsareLeTegoleDelDungeonPerMuriStradeERovine;
+var
+  LContext: TWarModelContext;
+  LLine: string;
+begin
+  Build(WAR_TILESET_DUNGEON);
+  LContext := FBinding.World.Context;
+  Assert.IsTrue(LContext.Walls.Count >= 3);
+  // whole, damaged (under half), destroyed: War1gus has one wall tile and no damaged one (issue 289)
+  LContext.Walls[1]^.Hp := 20;
+  LContext.Walls[2]^.Hp := 0;
+  FRenderer.RenderEntitiesOfType(WAR_ENTITY_WALL);
+  Assert.IsTrue(FTrace.Lines[0].StartsWith(TileLine(WAR_DUNGEON_WALL_TILE)), FTrace.Lines[0]);
+  Assert.IsTrue(FTrace.Lines[1].StartsWith(TileLine(WAR_DUNGEON_WALL_TILE)), FTrace.Lines[1]);
+  Assert.IsTrue(FTrace.Lines[2].StartsWith(TileLine(WAR_DUNGEON_DESTROYED_WALL_TILE)), FTrace.Lines[2]);
+  FTrace.Lines.Clear;
+  FRenderer.RenderEntitiesOfType(WAR_ENTITY_ROAD);
+  Assert.AreEqual(LContext.Roads.Count, FTrace.Lines.Count, 'un tile per ogni pezzo di strada');
+  for LLine in FTrace.Lines do
+    Assert.IsTrue(LLine.StartsWith(TileLine(WAR_DUNGEON_ROAD_TILE)), LLine);
+  FTrace.Lines.Clear;
+  LContext.Ruins.AddSquare(30, 10, 2);
+  LContext.Ruins.DetermineTypes;
+  FRenderer.RenderEntitiesOfType(WAR_ENTITY_RUIN);
+  Assert.AreEqual(4, FTrace.Lines.Count, 'un tile per ogni pezzo delle rovine');
+  for LLine in FTrace.Lines do
+    Assert.IsTrue(LLine.StartsWith(TileLine(WAR_DUNGEON_RUIN_TILE)), LLine);
 end;
 
 procedure TTestWarMapUiWorld.DovrebbeDisegnareLeRovine;
@@ -562,74 +510,6 @@ begin
     LSelecting.Free;
     LPicker.Free;
   end;
-end;
-
-{ TSelectInput }
-
-function TSelectInput.IsButtonHeld(AButton: TWarMouseButton): Boolean;
-begin
-  Result := (AButton = wmbLeft) and Held;
-end;
-
-function TSelectInput.IsButtonJustPressed(AButton: TWarMouseButton): Boolean;
-begin
-  Result := (AButton = wmbLeft) and Pressed;
-end;
-
-function TSelectInput.IsButtonJustReleased(AButton: TWarMouseButton): Boolean;
-begin
-  Result := (AButton = wmbLeft) and Released;
-end;
-
-function TSelectInput.IsKeyHeld(AKey: TWarKey): Boolean;
-begin
-  Result := (AKey = wkCtrl) and CtrlHeld;
-end;
-
-function TSelectInput.IsKeyJustPressed(AKey: TWarKey): Boolean;
-begin
-  Result := False;
-end;
-
-function TSelectInput.IsKeyJustReleased(AKey: TWarKey): Boolean;
-begin
-  Result := False;
-end;
-
-function TSelectInput.GetPositionX: Single;
-begin
-  Result := X;
-end;
-
-function TSelectInput.GetPositionY: Single;
-begin
-  Result := Y;
-end;
-
-{ TCountingAudio }
-
-procedure TCountingAudio.PlaySound(AAudioId: Integer);
-begin
-  if AAudioId = WAR_SND_UI_CLICK then
-    Inc(Clicks);
-end;
-
-procedure TCountingAudio.PlayRandomSound(AFromId, AToId: Integer);
-begin
-end;
-
-procedure TCountingAudio.Acknowledge(APlayer: Integer);
-begin
-end;
-
-procedure TCountingAudio.DudeSelected(ASlot: Integer);
-begin
-  Inc(Dudes);
-end;
-
-procedure TCountingAudio.BuildingSelected(ASlot: Integer);
-begin
-  Inc(Buildings);
 end;
 
 initialization
