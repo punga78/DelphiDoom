@@ -93,7 +93,8 @@ vale `sinf/cosf`, `rintf`. Per rifare i golden: ricostruire l'harness come sopra
 |---|---|
 | `idMath` | **nuova** `TIdMath` (tutte le funzioni, costanti `Single`) |
 | `idRandom`, `idRandom2` | **nuove** `TIdRandom`, `TIdRandom2` (record con il seme) |
-| `idVec2`, `idVec3`, `idVec4` | **nuovi** `TIdVec2/3/4` (record con operatori; `ToAngles`/`ToPolar` danno i tre numeri perche `idAngles`/`idPolar3` non sono ancora portati) |
+| `idVec2`, `idVec3`, `idVec4` | **nuovi** `TIdVec2/3/4` (record con operatori; `ToAngles`/`ToPolar` danno i tre numeri perche `idAngles`/`idPolar3` non sono ancora portati). Dalla #285 `TIdVec3` e' anche il vettore della geometria e della collisione (`TGeoVec3` non c'e' piu') e ha `Compare(v)` esatto e `PIdVec3` |
+| `idMat3` | `TIdMat3` (`DelphiDoom.IdLib.Math.Mat3`, portata con la #95 in `Framework\Matematica\MathCore` e spostata qui dalla #285; e' anche la matrice della geometria: `TGeoMat3` non c'e' piu'). Le righe sotto sono del primo giro |
 | `idVec5`, `idVec6`, `idVecX`, `idPolar3` | non portati in questo giro (servono a `idPluecker`, `idLCP`, `idMatX`) |
 | `idMat2`, `idMat3`, `idMat4`, `idMat5`, `idMat6`, `idMatX` (`Matrix.h`, 11000 righe) | **non portate** in questo giro. `Framework\Matematica\MathCore` ha `TMat3` come `array[0..2,0..2] of Single` con le sole funzioni del motore di Doom (nessun inverso, nessun prodotto con vettore di idTech 4) |
 | `idQuat`, `idCQuat`, `idAngles`, `idRotation`, `idPlane`, `idPluecker`, `idComplex`, `idPolynomial`, `idLCP`, `idODE`, `idExtrapolate`, `idInterpolate`, `idCurve*` | non portate in questo giro |

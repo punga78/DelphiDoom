@@ -22,7 +22,7 @@ Lettura e scrittura dei file **`.map` di id Tech 4** (Doom 3): modello neutro (m
 | `TIdLexer`, `TIdToken`, `TIdStr`, `TIdStrings` (anche `FloatArrayToString` per i float scritti) | `Framework\Matematica\IdLib\Text` |
 | `TIdDict` (le coppie di entita' e primitive, `MatchPrefix`, `GetVector`) | `Framework\Base\Scanner` |
 | `TIdCNumbers.ScanFloats` (la chiave `origin`) | `Framework\Base\Scanner` |
-| `TGeoVec3`, `TGeoPlane` (`FromPoints`) | `Framework\Matematica\Geometry` |
+| `TIdVec3` (era `TGeoVec3`, unito dalla #285), `TGeoPlane` (`FromPoints`) | `Framework\Matematica\IdLib\Math`, `Framework\Matematica\Geometry` |
 | `TIdVec4` (vettori della texture), `TIdMath` | `Framework\Matematica\IdLib\Math` |
 | `IIdLibFileSystem`, `IIdLibLog`, `EIdLibException` | `Framework\Matematica\IdLib\Core` |
 
