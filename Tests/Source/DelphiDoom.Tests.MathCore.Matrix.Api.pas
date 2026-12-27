@@ -47,7 +47,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.MathCore.Float.Mat2, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.MatX,
+  DelphiDoom.MathCore.Float.Mat2, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.MatX,
   DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Vec5, DelphiDoom.MathCore.Float.Vec6,
   DelphiDoom.MathCore.Float.VecX;
 

@@ -16,7 +16,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Decl.Sound.Types, DelphiDoom.Audio.D3.Types,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Sound.Types, DelphiDoom.Audio.D3.Types,
   DelphiDoom.Audio.D3.Intf, DelphiDoom.Audio.D3.PortalSpatializer, DelphiDoom.Audio.D3.ChannelGain,
   DelphiDoom.Audio.D3.SpeakerMixer;
 

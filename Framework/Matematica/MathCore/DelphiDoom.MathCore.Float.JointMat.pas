@@ -22,7 +22,7 @@ unit DelphiDoom.MathCore.Float.JointMat;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.MathCore.Float.JointQuat;
 
 type

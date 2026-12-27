@@ -1,6 +1,6 @@
 ﻿{******************************************************************************}
 {                                                                              }
-{  DelphiDoom: MathCore (floating point) - TIdMat3, the 3x3 matrix            }
+{  DelphiDoom: idLib math - TIdMat3, the 3x3 matrix of idTech 4               }
 {                                                                              }
 {  Port of idMat3 (idlib\math\Matrix.h and Matrix.cpp) of the Doom 3 GPL       }
 {  Source Code. Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media       }
@@ -15,7 +15,7 @@
 {                                                                              }
 {******************************************************************************}
 // stile-ok: S03 no project include: it would change the compiler directives of the unit
-unit DelphiDoom.MathCore.Float.Mat3;
+unit DelphiDoom.IdLib.Math.Mat3;
 
 {$Q-}
 {$R-}

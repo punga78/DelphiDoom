@@ -20,7 +20,7 @@ interface
 
 uses
   System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Random,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Scanner.IdDict,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Scanner.IdDict,
   DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Weapon.Intf,
   DelphiDoom.D3Game.Weapon.Fire;
 

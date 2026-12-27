@@ -23,7 +23,7 @@ unit DelphiDoom.D3Game.ActorShooter;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Missile.Intf;
 
 type

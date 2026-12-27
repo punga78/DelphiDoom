@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.Weapon.MuzzleRise;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Scanner.IdDict;
 
 type

@@ -14,7 +14,7 @@ unit DelphiDoom.Tests.Models.Dynamic;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Models.Source.Intf,
   DelphiDoom.Models.Source.GameFileSystem, DelphiDoom.Models.Dynamic.Types,
   DelphiDoom.Models.Dynamic.SpriteModel, DelphiDoom.Models.Dynamic.BeamModel;

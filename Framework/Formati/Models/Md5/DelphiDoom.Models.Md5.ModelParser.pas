@@ -51,7 +51,7 @@ uses
   DelphiDoom.IdLib.Text.Token,
   DelphiDoom.IdLib.Text.Lexer,
   DelphiDoom.MathCore.Float.Quat,
-  DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.Models.Md5.Types,
   DelphiDoom.Models.Md5.JointQuat,

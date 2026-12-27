@@ -19,7 +19,7 @@ unit DelphiDoom.Tests.D3Game.SightScenario;
 interface
 
 uses
-  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Sight.Intf,
   DelphiDoom.D3Game.AI.Movement, DelphiDoom.D3Game.AI.Enemy, DelphiDoom.D3Game.EnemyList.Intf;
 

@@ -13,7 +13,7 @@ unit DelphiDoom.D3Game.AI.MeleeOwner;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Missile.Intf,
   DelphiDoom.D3Game.AI.Melee.Intf;
 

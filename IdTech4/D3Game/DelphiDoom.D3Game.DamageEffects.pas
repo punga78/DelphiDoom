@@ -63,7 +63,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types,
+  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types,
   DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.SurfaceTypes;
 
 const

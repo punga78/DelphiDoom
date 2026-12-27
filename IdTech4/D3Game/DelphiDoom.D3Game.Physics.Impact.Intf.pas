@@ -16,7 +16,7 @@ unit DelphiDoom.D3Game.Physics.Impact.Intf;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3;
 
 type
   /// <summary>impactInfo_t: what a body answers to who hits it at a point. All zeros: an immovable body</summary>

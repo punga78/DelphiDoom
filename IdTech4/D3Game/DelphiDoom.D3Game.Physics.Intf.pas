@@ -15,7 +15,7 @@ unit DelphiDoom.D3Game.Physics.Intf;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.ClipModel,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.Push.Intf;
 
 type

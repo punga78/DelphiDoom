@@ -22,7 +22,7 @@ unit DelphiDoom.MathCore.Float.MatX;
 interface
 
 uses
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Vec6,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Vec6,
   DelphiDoom.MathCore.Float.VecX;
 
 type

@@ -64,7 +64,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Collision.Intf,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Collision.Intf,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SaveClassTable,
   DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Trigger.Hurt,

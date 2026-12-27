@@ -25,7 +25,7 @@ unit DelphiDoom.D3Game.ShotWorld;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Scanner.IdDict,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Scanner.IdDict,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Missile.Intf;
 
 type

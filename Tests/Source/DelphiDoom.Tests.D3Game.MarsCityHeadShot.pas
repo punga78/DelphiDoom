@@ -49,7 +49,7 @@ implementation
 
 uses
   System.SysUtils, System.IOUtils, System.Math, DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk,
-  DelphiDoom.Wad.Fs.DiskWriter, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.Wad.Fs.DiskWriter, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.SysCmds.Spawn, DelphiDoom.D3Game.Types, DelphiDoom.Doom3.Types,
   DelphiDoom.Doom3.Engine,

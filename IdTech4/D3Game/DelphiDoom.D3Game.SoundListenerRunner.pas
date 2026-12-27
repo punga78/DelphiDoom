@@ -51,7 +51,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Angles,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Player;
 

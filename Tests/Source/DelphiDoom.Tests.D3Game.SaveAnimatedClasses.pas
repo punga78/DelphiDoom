@@ -66,7 +66,7 @@ type
 implementation
 
 uses
-  System.IOUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Decl.Factory,
+  System.IOUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Factory,
   DelphiDoom.Decl.Source.Memory, DelphiDoom.DoomScript.Types, DelphiDoom.Models.Md5.JointMat,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AnimatedEntity,
   DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.AI, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,

@@ -18,7 +18,7 @@ unit DelphiDoom.Tests.D3Game.FakePlaneWorld;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.PlayerBody.Intf;
 

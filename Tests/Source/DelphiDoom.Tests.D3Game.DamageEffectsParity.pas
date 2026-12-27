@@ -22,7 +22,7 @@ interface
 
 uses
   System.Classes, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.IdLib.Math.Random, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict,
+  DelphiDoom.IdLib.Math.Random, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Scanner.IdDict,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.DamageEffect.Intf;
 
 type

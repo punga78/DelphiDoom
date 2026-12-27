@@ -28,7 +28,7 @@ unit DelphiDoom.D3Game.AI;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.EntityEvents,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.AI.Turn,
   DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Movement, DelphiDoom.D3Game.GravityCVar.Intf,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Monster, DelphiDoom.D3Game.AI.Avoidance,

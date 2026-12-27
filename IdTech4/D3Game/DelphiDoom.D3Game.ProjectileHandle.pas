@@ -16,7 +16,7 @@ unit DelphiDoom.D3Game.ProjectileHandle;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.Missile.Intf;
 
 type

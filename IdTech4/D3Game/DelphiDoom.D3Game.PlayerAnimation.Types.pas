@@ -13,7 +13,7 @@ unit DelphiDoom.D3Game.PlayerAnimation.Types;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Angles;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Angles;
 
 type
   /// <summary>What idPlayer::AdjustBodyAngles reads of the player, its physics and its usercmd</summary>

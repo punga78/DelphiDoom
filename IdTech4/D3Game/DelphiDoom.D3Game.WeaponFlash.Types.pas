@@ -13,7 +13,7 @@ unit DelphiDoom.D3Game.WeaponFlash.Types;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3;
 
 type
   /// <summary>

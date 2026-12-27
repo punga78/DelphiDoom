@@ -55,7 +55,7 @@ implementation
 
 uses
   DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Decl.Types, DelphiDoom.Decl.ArticulatedFigure.Intf,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Types, DelphiDoom.Decl.ArticulatedFigure.Intf,
   DelphiDoom.Decl.ArticulatedFigure, DelphiDoom.Decl.ArticulatedFigure.Contents,
   DelphiDoom.Decl.ArticulatedFigure.Writer, DelphiDoom.Tests.Scanner.IdFakes;
 

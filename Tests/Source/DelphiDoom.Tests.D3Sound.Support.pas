@@ -15,7 +15,7 @@ unit DelphiDoom.Tests.D3Sound.Support;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Audio.WaveFile.Intf,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Audio.WaveFile.Intf,
   DelphiDoom.Audio.SoundSample.Cache, DelphiDoom.D3Sound.ShaderSource.Intf, DelphiDoom.D3Sound.Output.Intf,
   DelphiDoom.D3Sound.System, DelphiDoom.D3Sound.World, DelphiDoom.Tests.D3Sound.MemoryFiles,
   DelphiDoom.Tests.D3Sound.FakeShaders, DelphiDoom.Tests.D3Sound.CaptureOutput;

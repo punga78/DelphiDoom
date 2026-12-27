@@ -25,7 +25,7 @@ unit DelphiDoom.D3Game.AF.Body;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.VecX, DelphiDoom.MathCore.Float.MatX,
   DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.AF.Types, DelphiDoom.D3Game.SaveGame.Intf;
 

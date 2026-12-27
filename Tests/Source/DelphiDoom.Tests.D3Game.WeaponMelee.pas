@@ -14,7 +14,7 @@ unit DelphiDoom.Tests.D3Game.WeaponMelee;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict,
+  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Scanner.IdDict,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Weapon.Melee.Intf, DelphiDoom.D3Game.Weapon.Melee,
   DelphiDoom.Tests.D3Game.FakeWeaponMeleeHost;
 

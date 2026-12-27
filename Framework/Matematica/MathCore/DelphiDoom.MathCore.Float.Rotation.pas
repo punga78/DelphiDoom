@@ -23,7 +23,7 @@ unit DelphiDoom.MathCore.Float.Rotation;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Quat;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Quat;
 
 type
   /// <summary>

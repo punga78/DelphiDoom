@@ -104,7 +104,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Conversions;
+  DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Conversions;
 
 const
   // idMath::PI is a float

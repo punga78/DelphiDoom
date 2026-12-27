@@ -26,7 +26,7 @@ unit DelphiDoom.D3Game.PlayerView;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Mat3,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView.Angles,
   DelphiDoom.D3Game.PlayerView.Bob, DelphiDoom.D3Game.PlayerView.Accels, DelphiDoom.D3Game.PlayerView.Feedback,
   DelphiDoom.D3Game.PlayerView.Fade;

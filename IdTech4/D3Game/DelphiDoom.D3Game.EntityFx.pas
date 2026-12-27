@@ -111,7 +111,7 @@ implementation
 
 uses
   System.SysUtils, System.AnsiStrings, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types,
-  DelphiDoom.DoomScript.EventDef, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Vec3,
   DelphiDoom.Geometry.Mat3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
 
 const

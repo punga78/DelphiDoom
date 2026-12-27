@@ -23,7 +23,7 @@ unit DelphiDoom.MathCore.Float.Mat2;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.MathCore.Float.Mat3;
+  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Mat3;
 
 type
   /// <summary>A 2x2 matrix of Single stored by rows (idMat2), 16 bytes</summary>

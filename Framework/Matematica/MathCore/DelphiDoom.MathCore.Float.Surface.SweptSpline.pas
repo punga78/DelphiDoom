@@ -25,7 +25,7 @@ interface
 
 uses
   DelphiDoom.Geometry.Surface, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4,
-  DelphiDoom.MathCore.Float.Curve.Spline, DelphiDoom.MathCore.Float.Mat3;
+  DelphiDoom.MathCore.Float.Curve.Spline, DelphiDoom.IdLib.Math.Mat3;
 
 type
   /// <summary>

@@ -41,7 +41,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.Math,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Decl.Intf,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Decl.Intf,
   DelphiDoom.Decl.Types, DelphiDoom.Decl.Source.Memory, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Particle.Types,
   DelphiDoom.Decl.Particle.Intf, DelphiDoom.Decl.Particle.Generator, DelphiDoom.D3Game.SmokeParticles.Types,
   DelphiDoom.D3Game.SmokeParticles;

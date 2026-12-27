@@ -18,7 +18,7 @@ unit DelphiDoom.Decl.Fx.Types;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Decl.Types;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Types;
 
 const
   /// <summary>The kinds of action (the anonymous enum of DeclFX.h); an action that was not given a kind has -1</summary>

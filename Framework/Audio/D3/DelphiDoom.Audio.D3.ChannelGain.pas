@@ -21,7 +21,7 @@ unit DelphiDoom.Audio.D3.ChannelGain;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Audio.D3.Types;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Audio.D3.Types;
 
 type
   /// <summary>

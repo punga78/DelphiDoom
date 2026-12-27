@@ -28,7 +28,7 @@ unit DelphiDoom.D3Game.AF;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Models.Md5.JointMat, DelphiDoom.Models.Anim.Animator, DelphiDoom.Models.Anim.Intf,
   DelphiDoom.Models.Anim.Blend.Types, DelphiDoom.Decl.ArticulatedFigure.Types,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.Entity,

@@ -29,7 +29,7 @@ unit DelphiDoom.D3Game.PlayerWeapons;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Host.Input.Types,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Host.Input.Types,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerWeapon.Intf,
   DelphiDoom.D3Game.WeaponOwner.Intf, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.PlayerView.Types,
   DelphiDoom.D3Game.WeaponViewOwner.Intf, DelphiDoom.D3Game.SaveGame.Intf;

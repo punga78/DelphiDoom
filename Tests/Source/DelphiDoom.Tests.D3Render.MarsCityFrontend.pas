@@ -87,7 +87,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Zip, System.Math, Winapi.Windows,
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Settings.Intf, DelphiDoom.D3Render.Materials.Intf,
-  DelphiDoom.D3Render.Material.Intf, DelphiDoom.Tests.D3Render.LightFlowParity, DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.D3Render.Material.Intf, DelphiDoom.Tests.D3Render.LightFlowParity, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Wad.Fs.Types, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Types, DelphiDoom.MapFile.Factory,
   DelphiDoom.MapFile.Map, DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Factory, DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.Geometry.Types,

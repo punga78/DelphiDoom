@@ -24,7 +24,7 @@ uses
   System.Generics.Collections,
   DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Geometry.Bounds,
   DelphiDoom.Models.Md5.JointQuat,
   DelphiDoom.Models.Md5.JointMat,

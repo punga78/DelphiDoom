@@ -57,7 +57,7 @@ uses
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec4,
   DelphiDoom.MathCore.Float.Curve.CatmullRomSpline, DelphiDoom.MathCore.Float.Curve.NURBS,
   DelphiDoom.MathCore.Float.Curve.Spline, DelphiDoom.MathCore.Float.Curve.Types,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Surface.SweptSpline,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Surface.SweptSpline,
   DelphiDoom.Tests.MathCore.Matrix.Lines;
 
 function BitsOrInt(const AToken: string): Single;

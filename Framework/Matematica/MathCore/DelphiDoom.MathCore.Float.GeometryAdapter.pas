@@ -16,7 +16,7 @@ unit DelphiDoom.MathCore.Float.GeometryAdapter;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3;
 
 type

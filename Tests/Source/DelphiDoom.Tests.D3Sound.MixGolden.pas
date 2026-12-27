@@ -46,7 +46,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Audio.D3.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Audio.D3.Types,
   DelphiDoom.Audio.D3.ChannelGain, DelphiDoom.Audio.D3.SpeakerMixer, DelphiDoom.D3Sound.Fade,
   DelphiDoom.Tests.Shared.Files;
 

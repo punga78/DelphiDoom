@@ -77,7 +77,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
+  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Dormancy.Intf,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ShotWorld,
   DelphiDoom.D3Game.Actor.Eyes, DelphiDoom.D3Game.AIAlert, DelphiDoom.D3Game.AIAlert.Intf;

@@ -67,7 +67,7 @@ implementation
 
 uses
   System.IOUtils, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Projectile,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Projectile,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.ActorShooter, DelphiDoom.Tests.Shared.Files,
   DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
 

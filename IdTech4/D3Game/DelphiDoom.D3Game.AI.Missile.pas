@@ -28,7 +28,7 @@ unit DelphiDoom.D3Game.AI.Missile;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type

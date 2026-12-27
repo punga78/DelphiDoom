@@ -21,7 +21,7 @@ unit DelphiDoom.D3Game.Camera.Types;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.CQuat;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.CQuat;
 
 type
   /// <summary>What a camera gives of <c>renderView_t</c>: where the view is, its axis and its fields of view</summary>

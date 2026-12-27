@@ -48,7 +48,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.JointQuat, DelphiDoom.MathCore.Float.JointMat,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.JointQuat, DelphiDoom.MathCore.Float.JointMat,
   DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.MathCore.Float.GeometryAdapter,
   DelphiDoom.Tests.Geometry.Golden;
 

@@ -76,7 +76,7 @@ uses
   DelphiDoom.MathCore.Float.Angles in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Angles.pas',
   DelphiDoom.MathCore.Float.Quat in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Quat.pas',
   DelphiDoom.MathCore.Float.CQuat in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.CQuat.pas',
-  DelphiDoom.MathCore.Float.Mat3 in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat3.pas',
+  DelphiDoom.IdLib.Math.Mat3 in '..\Framework\Matematica\IdLib\Math\DelphiDoom.IdLib.Math.Mat3.pas',
   DelphiDoom.MathCore.Float.Rotation in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Rotation.pas',
   DelphiDoom.MathCore.Float.Complex in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Complex.pas',
   DelphiDoom.MathCore.Float.Polynomial in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Polynomial.pas',

@@ -24,7 +24,7 @@ uses
   DelphiDoom.MathCore.Float.Angles in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Angles.pas',
   DelphiDoom.MathCore.Float.Quat in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Quat.pas',
   DelphiDoom.MathCore.Float.CQuat in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.CQuat.pas',
-  DelphiDoom.MathCore.Float.Mat3 in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat3.pas',
+  DelphiDoom.IdLib.Math.Mat3 in '..\Framework\Matematica\IdLib\Math\DelphiDoom.IdLib.Math.Mat3.pas',
   DelphiDoom.MathCore.Float.JointQuat in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.JointQuat.pas',
   DelphiDoom.MathCore.Float.JointMat in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.JointMat.pas',
   DelphiDoom.Geometry.Types in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.Types.pas',

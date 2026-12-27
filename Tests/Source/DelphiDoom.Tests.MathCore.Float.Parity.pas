@@ -60,7 +60,7 @@ uses
   DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Complex,
   DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.CQuat,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Quat,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Quat,
   DelphiDoom.MathCore.Float.Polynomial, DelphiDoom.MathCore.Float.Rotation,
   DelphiDoom.Tests.IdLib.Golden;
 

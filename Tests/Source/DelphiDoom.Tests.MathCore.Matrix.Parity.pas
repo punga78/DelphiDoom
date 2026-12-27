@@ -69,7 +69,7 @@ uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.MathCore.Float.Lcp.Factory,
   DelphiDoom.MathCore.Float.Lcp.Intf, DelphiDoom.MathCore.Float.Mat2,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Mat4, DelphiDoom.MathCore.Float.Mat5,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Mat4, DelphiDoom.MathCore.Float.Mat5,
   DelphiDoom.MathCore.Float.Mat6, DelphiDoom.MathCore.Float.MatX,
   DelphiDoom.MathCore.Float.MatX.Cholesky, DelphiDoom.MathCore.Float.MatX.Inverse,
   DelphiDoom.MathCore.Float.MatX.Eigen, DelphiDoom.MathCore.Float.MatX.Ldlt,

@@ -28,7 +28,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Extrapolate,
-  DelphiDoom.MathCore.Float.Interpolate.AccelDecelLinear, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Physics.Intf,
+  DelphiDoom.MathCore.Float.Interpolate.AccelDecelLinear, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.PhysicsClip, DelphiDoom.D3Game.Push.Intf,
   DelphiDoom.D3Game.SaveGame.Intf;
 

@@ -134,7 +134,7 @@ type
 implementation
 
 uses
-  System.IOUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Decl.Factory,
+  System.IOUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Factory,
   DelphiDoom.Decl.Source.Memory, DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Md5.JointMat, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Projectile,
   DelphiDoom.D3Game.Missile.Intf,

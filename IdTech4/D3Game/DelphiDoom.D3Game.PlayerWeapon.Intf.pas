@@ -14,7 +14,7 @@ unit DelphiDoom.D3Game.PlayerWeapon.Intf;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Entity,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.WeaponOwner.Intf;
 
 type

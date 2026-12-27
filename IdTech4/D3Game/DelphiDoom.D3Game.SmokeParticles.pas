@@ -27,7 +27,7 @@ unit DelphiDoom.D3Game.SmokeParticles;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Random, DelphiDoom.MathCore.Float.Mat3,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Random, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Decl.Particle.Types, DelphiDoom.Decl.Particle.Intf, DelphiDoom.D3Game.SmokeParticles.Types;
 
 type

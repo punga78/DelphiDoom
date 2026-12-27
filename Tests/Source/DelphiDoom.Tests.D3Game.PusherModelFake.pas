@@ -16,7 +16,7 @@ unit DelphiDoom.Tests.D3Game.PusherModelFake;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.ClipModel,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.Push.Intf;
 
 type

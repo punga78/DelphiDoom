@@ -26,7 +26,7 @@ unit DelphiDoom.D3Sound.World;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Audio.D3.Types, DelphiDoom.Audio.D3.Intf, DelphiDoom.Audio.D3.ChannelGain,
   DelphiDoom.Audio.D3.PortalSpatializer, DelphiDoom.D3Sound.Types, DelphiDoom.D3Sound.Intf,
   DelphiDoom.D3Sound.Fade, DelphiDoom.D3Sound.Shader, DelphiDoom.D3Sound.ShaderSource.Intf,

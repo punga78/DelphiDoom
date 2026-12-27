@@ -69,7 +69,7 @@ type
 implementation
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Scanner.IdCNumbers,
   DelphiDoom.Gui.DeviceContext.Intf, DelphiDoom.Gui.Rectangle, DelphiDoom.Gui.Window.Factory, DelphiDoom.Gui.Window.Keys,
   DUnitX.TestFramework, DelphiDoom.Tests.Gui.Fakes, DelphiDoom.Tests.Gui.WindowFakes, DelphiDoom.Tests.Gui.WindowDump;

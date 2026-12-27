@@ -14,7 +14,7 @@ unit DelphiDoom.D3Game.WeaponViewOwner.Intf;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.PlayerView.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.PlayerView.Types;
 
 type
   /// <summary>What idWeapon::PresentWeapon asks of its owner for the view model</summary>

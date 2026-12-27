@@ -25,7 +25,7 @@ unit DelphiDoom.D3Game.PhysicsClip;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.SaveGame.Intf;
 
 type

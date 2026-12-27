@@ -24,7 +24,7 @@ unit DelphiDoom.D3Game.AnimatedEntity;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventRegistry, DelphiDoom.Models.Anim.Types,
   DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Anim.Blend.Types, DelphiDoom.Models.Anim.Animator,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Intf,

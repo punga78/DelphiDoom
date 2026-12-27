@@ -19,7 +19,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Intf,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Intf,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Push.Intf,
   DelphiDoom.D3Game.PhysicsRigidBody, DelphiDoom.D3Game.Physics.Monster, DelphiDoom.D3Game.Physics.AF,
   DelphiDoom.D3Game.AF.Constraint.BallAndSocket, DelphiDoom.Tests.D3Game.FigureSweepFake;

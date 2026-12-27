@@ -69,7 +69,7 @@ implementation
 
 uses
   System.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Math,
-  DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Game.ClipConvert;
 
 const

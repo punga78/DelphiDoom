@@ -59,7 +59,7 @@ type
 implementation
 
 uses
-  DelphiDoom.DoomScript.Types, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Types;
+  DelphiDoom.DoomScript.Types, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Types;
 
 const
   SSplatClass = 'idFuncSplat';

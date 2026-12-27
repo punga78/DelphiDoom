@@ -21,7 +21,7 @@ unit DelphiDoom.Gui.Window.Painter;
 interface
 
 uses
-  DelphiDoom.Gui.Rectangle, DelphiDoom.Gui.Window, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Gui.Context,
+  DelphiDoom.Gui.Rectangle, DelphiDoom.Gui.Window, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Gui.Context,
   DelphiDoom.Gui.DrawContext;
 
 type

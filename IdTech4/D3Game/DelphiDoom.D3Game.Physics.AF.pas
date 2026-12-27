@@ -38,7 +38,7 @@ unit DelphiDoom.D3Game.Physics.AF;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.MathCore.Float.Rotation, DelphiDoom.MathCore.Float.Vec6, DelphiDoom.MathCore.Float.VecX,
   DelphiDoom.MathCore.Float.MatX, DelphiDoom.MathCore.Float.Lcp.Intf, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf,

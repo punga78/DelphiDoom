@@ -78,7 +78,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Models.Anim.Types, DelphiDoom.DoomScript.Types,
+  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Models.Anim.Types, DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types;
 
 const

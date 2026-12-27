@@ -43,7 +43,7 @@ implementation
 
 uses
   System.SysUtils, System.IOUtils, DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk, DelphiDoom.Wad.Fs.DiskWriter,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.Missile.Intf, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.Engine,
   DelphiDoom.Tests.D3Game.MarsCityIntro;
 

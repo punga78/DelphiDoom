@@ -15,7 +15,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Entity,
-  DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Tests.D3Game.WorldRig;
+  DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Tests.D3Game.WorldRig;
 
 type
   /// <summary>

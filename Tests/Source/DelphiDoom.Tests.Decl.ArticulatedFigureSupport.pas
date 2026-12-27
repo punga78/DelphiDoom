@@ -14,7 +14,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Decl.Intf, DelphiDoom.Decl.Base,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Intf, DelphiDoom.Decl.Base,
   DelphiDoom.Decl.ArticulatedFigure, DelphiDoom.Decl.ArticulatedFigure.Intf, DelphiDoom.Tests.Decl.EffectsSupport;
 
 type

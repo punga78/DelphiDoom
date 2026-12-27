@@ -14,7 +14,7 @@ unit DelphiDoom.Tests.Models.Animator;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.MathCore.Float.Quat, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Vec3,
   DelphiDoom.Models.Md5.Types, DelphiDoom.Models.Md5.JointQuat, DelphiDoom.Models.Md5.JointMat,
   DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Anim.Blend.Types,
