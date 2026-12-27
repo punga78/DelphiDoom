@@ -60,6 +60,15 @@ type
     /// </summary>
     [Test]
     procedure IlCuboDovrebbeUccidereTornareERicaricarsiConLeUccisioni;
+    /// <summary>
+    ///   The attack pressed on the first frame the cube is ready (the frame after the last one of the raise): the
+    ///   script goes to Fire on that frame and the cube flies on the 59th frame counted from it, when the animation
+    ///   reaches the frame command <c>frame 23 object_call Launch</c> of <c>fire</c> (fire.md5anim at 24 fps: index
+    ///   22, 916.7 ms, the 58th frame of 16 ms after playAnim); <c>soulCubeNotReady</c> on every one of the 59 frames,
+    ///   as FireWeapon of the original succeeds while the attack is held and the weapon is ready
+    /// </summary>
+    [Test]
+    procedure IlCuboDovrebbePartireAlComandoDiLancioDellAnimazione;
   end;
 
 implementation
@@ -337,6 +346,52 @@ begin
     'after %d more; the pistol killed the second zombie in %d frames, souls %d', [LLaunchFrame, LKillFrame,
     LBackFrame, LFrame, LSouls]));
   Assert.AreEqual(1, LSouls, 'one soul for the kill of the pistol');
+end;
+
+procedure TTestD3GameMarsCitySoulCube.IlCuboDovrebbePartireAlComandoDiLancioDellAnimazione;
+const
+  // frame 23 of fire.md5anim (24 fps) is the index 22: 22 * 1000 / 24 = 916.7 ms, reached by the 58th frame of 16 ms
+  // after the one of playAnim, which is the frame of the press
+  LAUNCH_FRAME = 59;
+var
+  LVictim: TD3Entity;
+  LCube: TD3SoulCubeMissile;
+  LFrame, LNotReadyBefore: Integer;
+  LFirstState: AnsiString;
+begin
+  if FBase = '' then
+  begin
+    Assert.Pass('Doom 3 data not found (base\pak000.pk4): test skipped');
+    Exit;
+  end;
+  Start;
+  Give('weapon_pistol');
+  RaiseWeapon(PISTOL_SLOT);
+  Give('weapon_soulcube');
+  Give('ammo');
+  LVictim := Spawn(SVictim);
+  // RaiseWeapon stops on the frame the script entered Idle (weaponReady): the attack comes on the next one
+  RaiseWeapon(SOULCUBE_SLOT);
+  LNotReadyBefore := Player.Hud.EventCount('soulCubeNotReady');
+  LCube := nil;
+  LFrame := 0;
+  LFirstState := '';
+  while (LFrame < FIRE_FRAMES) and not Assigned(LCube) do
+  begin
+    Aim((LVictim.GetPhysics.GetAbsBoundsMin + LVictim.GetPhysics.GetAbsBoundsMax) * 0.5);
+    FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, True);
+    FEngine.RunFrame;
+    Inc(LFrame);
+    if LFrame = 1 then
+      LFirstState := TD3Weapon(Player.Weapons.GetWeapon.GetEntity).Script.State;
+    LCube := FindCube;
+  end;
+  FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, False);
+  Assert.AreEqual('Fire', string(LFirstState), 'the state of the script on the frame of the press');
+  Assert.IsNotNull(LCube, 'the cube flies');
+  Assert.AreEqual(LAUNCH_FRAME, LFrame, 'the frame of the launch, counted from the press');
+  Assert.AreEqual(LAUNCH_FRAME, Player.Hud.EventCount('soulCubeNotReady') - LNotReadyBefore,
+    'soulCubeNotReady on every frame until the launch');
 end;
 
 initialization

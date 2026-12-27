@@ -45,7 +45,7 @@ uses
   DelphiDoom.D3Game.CombatModel, DelphiDoom.D3Game.PlayerHud, DelphiDoom.D3Game.PlayerHud.Types,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerFocus, DelphiDoom.D3Game.PlayerInfluence,
   DelphiDoom.D3Game.PlayerPowerUps, DelphiDoom.D3Game.HudGui.Intf, DelphiDoom.D3Game.EntityGuiCommands,
-  DelphiDoom.IdLib.Text.Lexer, DelphiDoom.D3Game.PlayerHealthPool;
+  DelphiDoom.IdLib.Text.Lexer, DelphiDoom.D3Game.PlayerHealthPool, DelphiDoom.D3Game.PlayerHits;
 
 type
   /// <summary>
@@ -93,6 +93,7 @@ type
     FPowerUps: TD3PlayerPowerUps;
     FGuiCommands: TD3EntityGuiCommands;
     FHealthPool: TD3PlayerHealthPool;
+    FHits: TD3PlayerHits;
     procedure UpdateFocus;
     function FocusLinks: TD3PlayerFocusLinks;
     procedure WriteFocusInventory(const AGui: ID3HudGui);
@@ -276,6 +277,20 @@ type
     ///   full the hud says <c>soulCubeReady</c> and <c>snd_soulcube_ready</c> starts
     /// </summary>
     procedure AddAIKill;
+    /// <summary>
+    ///   idPlayer::DamageFeedback: the damage the player does is multiplied by <c>PowerUpModifier( BERSERK )</c>, which
+    ///   is the SPEED type (1.7 with the berserk, as the original) and truncated; a damage on an actor that is not the
+    ///   player is a hit (<c>SetLastHitTime</c>)
+    /// </summary>
+    procedure DamageFeedback(const AVictim, AInflictor: TD3Entity; var ADamage: Integer); override;
+    /// <summary>idPlayer::AddProjectileHits</summary>
+    procedure AddProjectileHits(const ACount: Integer); override;
+    /// <summary>idPlayer::SetLastHitTime</summary>
+    procedure SetLastHitTime(const ATime: Integer); override;
+    /// <summary>idPlayer::PowerUpModifier (TD3PlayerPowerUps.Modifier)</summary>
+    function PowerUpModifier(const AType: Integer): Single; override;
+    /// <summary>The hits of the projectiles (lastHitTime, lastHitToggle, numProjectileHits)</summary>
+    property Hits: TD3PlayerHits read FHits;
     /// <summary>The health pool (healthPool, nextHealthPulse)</summary>
     property HealthPool: TD3PlayerHealthPool read FHealthPool;
     /// <summary>The powerups of the inventory</summary>
@@ -311,7 +326,8 @@ type
     procedure GiveEmail(const AEmailName: AnsiString);
     /// <summary>
     ///   idGameLocal::Draw of the player: idPlayerView::SingleView and idPlayer::DrawHUD (the hud of the view; there
-    ///   is no scene; nothing without a hud), then idPlayerView::ScreenFade (also without a hud)
+    ///   is no scene; nothing without a hud), the BFG vision on the screen of the game (ID3ViewScreenSource; not for a
+    ///   spectator), then idPlayerView::ScreenFade (also without a hud)
     /// </summary>
     procedure DrawHud;
     /// <summary>playerView.Fade( color, time ): a fade of the view, at gameLocal.realClientTime (the time)</summary>
@@ -412,7 +428,7 @@ uses
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Player, DelphiDoom.D3Game.EntityFloor,
   DelphiDoom.D3Game.KillBox, DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.PlayerAnimationStates.Intf,
   DelphiDoom.D3Game.PlayerPhysics.Types, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.IdLib.Math.Math,
-  DelphiDoom.IdLib.Text.Token, System.StrUtils;
+  DelphiDoom.IdLib.Text.Token, System.StrUtils, DelphiDoom.D3Game.ViewScreenSource.Intf;
 
 const
   SProjectileClass: AnsiString = 'idProjectile';
@@ -462,6 +478,7 @@ const
   SHealthPulseSound: AnsiString = 'snd_healthpulse';
   SSoulCubeReadySound: AnsiString = 'snd_soulcube_ready';
   SSoulsAmmo: AnsiString = 'ammo_souls';
+  SHitTimeEvent: AnsiString = 'hitTime';
 
 constructor TD3Player.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
   const AGravity: ID3GravityCVar; const AStamina: ID3StaminaCVar);
@@ -493,6 +510,13 @@ begin
   FFocus := TD3PlayerFocus.Create(Game, FocusLinks);
   FInfluence := TD3PlayerInfluence.Create(Game);
   FHealthPool := TD3PlayerHealthPool.Create;
+  // cursor->HandleNamedEvent( "hitTime" ) of SetLastHitTime
+  FHits := TD3PlayerHits.Create(
+    procedure
+    begin
+      if Assigned(LSelf.FHud) and Assigned(LSelf.FHud.Cursor) then
+        LSelf.FHud.Cursor.HandleNamedEvent(SHitTimeEvent);
+    end);
   FItemNames.CaseSensitive := False;
   FItemNames.Duplicates := dupIgnore;
   FItemNames.Sorted := True;
@@ -508,6 +532,7 @@ begin
   // ~idActor: the threads of the animation states and of the script
   FAnimation := nil;
   FreeAndNil(FHud);
+  FHits.Free;
   FHealthPool.Free;
   FInfluence.Free;
   FFocus.Free;
@@ -545,6 +570,7 @@ begin
   LPlayer.MakeCinematic;
   // the hud and the cursor of the local player, before the weapon (idPlayer::Spawn)
   LPlayer.SpawnHud;
+  LPlayer.FHits.SetLastHitTime(0);
   // the weapon entity (none if the game has no class idWeapon)
   LPlayer.FWeapons.SetupWeaponEntity;
   // the idActor part of idPlayer: the animator, the anim states and the script object
@@ -586,6 +612,8 @@ begin
   LPlayer.FWeapons.SaveTo(ASave);
   // healthPool, nextHealthPulse, healthPulse
   LPlayer.FHealthPool.SaveTo(ASave);
+  // lastHitTime, lastHitToggle, numProjectileHits
+  LPlayer.FHits.SaveTo(ASave);
   ASave.WriteBool(Assigned(LPlayer.FDamage));
   if Assigned(LPlayer.FDamage) then
     LPlayer.FDamage.SaveTo(ASave);
@@ -656,6 +684,7 @@ begin
   LPlayer.FMovement.RestoreFrom(ARestore);
   LPlayer.FWeapons.RestoreFrom(ARestore);
   LPlayer.FHealthPool.RestoreFrom(ARestore);
+  LPlayer.FHits.RestoreFrom(ARestore);
   if ARestore.ReadBool <> Assigned(LPlayer.FDamage) then
     ARestore.Error(SSaveDamage);
   if Assigned(LPlayer.FDamage) then
@@ -1380,7 +1409,7 @@ begin
     UpdateWeapon;
   // the air (UpdateAir) is not ported
   if Assigned(FHud) and Assigned(Game) then
-    FHud.UpdateHud(Game.GetTime, FWeapons.ProjectilesFired, 0);
+    FHud.UpdateHud(Game.GetTime, FWeapons.ProjectilesFired, FHits.ProjectileHits);
   UpdatePowerUps;
 end;
 
@@ -2083,6 +2112,7 @@ procedure TD3Player.DrawHud;
 var
   LView: TD3HudView;
   LLength: Integer;
+  LScreenSource: ID3ViewScreenSource;
 begin
   if not Assigned(Game) then
     Exit;
@@ -2099,6 +2129,10 @@ begin
       StartSound(SHealthPulseSound, D3_SND_CHANNEL_ITEM, 0, LLength);
     end;
   end;
+  // the rest of idPlayerView::SingleView after DrawHUD (pm_thirdPerson and g_skipViewEffects are off; the armor
+  // pulse, the tunnel and the berserk are not ported): the BFG vision; nothing for a spectator
+  if not FSpectating and Supports(Game, ID3ViewScreenSource, LScreenSource) then
+    FView.DrawBfgVision(LScreenSource.GetViewScreen);
   // idPlayerView::RenderPlayerView: the fade after the view (g_skipViewEffects is off); the quad is not drawn
   FView.Fading.ScreenFade(Game.GetTime);
 end;
@@ -2377,6 +2411,33 @@ end;
 function TD3Player.PowerUpActive(const APowerUp: Integer): Boolean;
 begin
   Result := FPowerUps.Active(APowerUp);
+end;
+
+function TD3Player.PowerUpModifier(const AType: Integer): Single;
+begin
+  Result := FPowerUps.Modifier(AType);
+end;
+
+procedure TD3Player.DamageFeedback(const AVictim, AInflictor: TD3Entity; var ADamage: Integer);
+var
+  LScaled: Double;
+begin
+  // damage *= PowerUpModifier( BERSERK ): BERSERK is 0, the SPEED type; int * float truncated, exact in a Double
+  LScaled := PowerUpModifier(D3_POWERUP_BERSERK);
+  LScaled := ADamage * LScaled;
+  ADamage := Trunc(LScaled);
+  if (ADamage <> 0) and (AVictim <> Self) and Assigned(AVictim) and AVictim.IsActor and Assigned(Game) then
+    FHits.SetLastHitTime(Game.GetTime);
+end;
+
+procedure TD3Player.AddProjectileHits(const ACount: Integer);
+begin
+  FHits.AddProjectileHits(ACount);
+end;
+
+procedure TD3Player.SetLastHitTime(const ATime: Integer);
+begin
+  FHits.SetLastHitTime(ATime);
 end;
 
 procedure TD3Player.StartPowerUpSound(const AKey: AnsiString; const AChannel: Integer);

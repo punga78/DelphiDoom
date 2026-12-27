@@ -5,9 +5,10 @@
 {  Port of Doom 3 (id Software): game\Player.cpp (DefaultFov, CalcFov, the     }
 {  zoomFov and centerView of Think, GetViewPos, CalculateFirstPersonView with  }
 {  pm_modelView 0, CalculateViewWeaponPos). It puts together the view angles,  }
-{  the bob, the logged accelerations and the feedback of idPlayerView. The    }
-{  third person view, the camera of the model, the influences, fxFov and the   }
-{  multiplayer limits are not ported.                                          }
+{  the bob, the logged accelerations and the feedback of idPlayerView, and the }
+{  BFG vision of idPlayerView::SingleView. The third person view, the camera   }
+{  of the model, the influences, fxFov and the multiplayer limits are not      }
+{  ported.                                                                     }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -29,7 +30,7 @@ uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView.Angles,
   DelphiDoom.D3Game.PlayerView.Bob, DelphiDoom.D3Game.PlayerView.Accels, DelphiDoom.D3Game.PlayerView.Feedback,
-  DelphiDoom.D3Game.PlayerView.Fade;
+  DelphiDoom.D3Game.PlayerView.Fade, DelphiDoom.D3Game.ViewScreen.Intf;
 
 type
   /// <summary>
@@ -113,9 +114,14 @@ type
     procedure EnableBfgVision(const AValue: Boolean);
     /// <summary>
     ///   bfgVision: the screen effect of the BFG is on (idPlayerView::SingleView draws <c>textures/decals/bfgvision</c>
-    ///   over the whole screen; here the state only: nothing draws the quads of the player view)
+    ///   over the whole screen: DrawBfgVision)
     /// </summary>
     property BfgVision: Boolean read FBfgVision;
+    /// <summary>
+    ///   The BFG vision of idPlayerView::SingleView, after the hud: with bfgVision on, white and the material
+    ///   <c>textures/decals/bfgvision</c> over the 640 x 480 screen; nothing otherwise
+    /// </summary>
+    procedure DrawBfgVision(const AScreen: ID3ViewScreen);
     /// <summary>
     ///   The view part of idPlayer::Save: the angles, the bob, the logged accelerations, the kicks (idPlayerView),
     ///   zoomFov, the first person view, the three counts of the port, the fade of the view and bfgVision
@@ -140,6 +146,10 @@ const
   // the float literals 0.005f and 0.01f of CalculateViewWeaponPos
   GUN_BOB_SMALL: Single = 0.005;
   GUN_BOB_LARGE: Single = 0.01;
+  // declManager->FindMaterial( "textures/decals/bfgvision" ) of idPlayerView, over the 640 x 480 space of the guis
+  SBfgVisionMaterial: AnsiString = 'textures/decals/bfgvision';
+  SCREEN_WIDTH: Single = 640.0;
+  SCREEN_HEIGHT: Single = 480.0;
 
 constructor TD3PlayerView.Create(const ASettings: TD3PlayerViewSettings; const ARandomInt: TFunc<Integer>);
 begin
@@ -183,6 +193,14 @@ end;
 procedure TD3PlayerView.EnableBfgVision(const AValue: Boolean);
 begin
   FBfgVision := AValue;
+end;
+
+procedure TD3PlayerView.DrawBfgVision(const AScreen: ID3ViewScreen);
+begin
+  if not FBfgVision or not Assigned(AScreen) then
+    Exit;
+  AScreen.SetColor4(1.0, 1.0, 1.0, 1.0);
+  AScreen.DrawStretchPic(0.0, 0.0, SCREEN_WIDTH, SCREEN_HEIGHT, 0.0, 0.0, 1.0, 1.0, SBfgVisionMaterial);
 end;
 
 procedure TD3PlayerView.RestoreFrom(const ARestore: ID3RestoreGame);

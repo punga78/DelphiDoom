@@ -45,8 +45,9 @@ type
   ///   which damages it, leaves the damage effect (the wound of an entity that bleeds, or the impact sound and the
   ///   decal of the surface) and explodes.
   ///   <para>Differences: a projectile with no clip model (no <c>size</c>, <c>mins</c>/<c>maxs</c> or collision
-  ///   model) has no body and does not fly; a player's noclip, the projectile hits of the player and its power ups,
-  ///   the doors that a projectile opens in multiplayer are not ported; the volume of the bounce sound is not set
+  ///   model) has no body and does not fly; a player's noclip and the doors that a projectile opens in multiplayer
+  ///   are not ported (a hit of an actor counts for a player owner, with its power ups); the volume of the bounce
+  ///   sound is not set
   ///   (there is no mixer volume per sound here).</para>
   /// </summary>
   TD3Projectile = class(TD3Entity)
@@ -186,7 +187,8 @@ uses
   System.SysUtils, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.SurfaceTypes, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AFAttachment,
-  DelphiDoom.D3Game.JointClipIds, DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.AIAlert;
+  DelphiDoom.D3Game.JointClipIds, DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.AIAlert,
+  DelphiDoom.D3Game.PlayerPowerUps;
 
 const
   SProjectileClass = 'idProjectile';
@@ -638,6 +640,7 @@ function TD3Projectile.Collide(const ACollision: TCollisionTrace; const AVelocit
 var
   LEntity: TD3Entity;
   LIgnore: TD3Entity;
+  LOwner: TD3Entity;
   LDamageDefName: AnsiString;
   LDir: TIdVec3;
   LPush, LDamageScale: Single;
@@ -698,7 +701,13 @@ begin
       LDamageScale := FDamagePower
     else
       LDamageScale := 1.0;
-    // the projectile hits and the power ups of a player owner are not ported
+    // if the projectile owner is a player and the projectile hit an actor
+    LOwner := GetOwner;
+    if Assigned(LOwner) and LOwner.IsPlayer and LEntity.IsActor then
+    begin
+      LOwner.AddProjectileHits(1);
+      LDamageScale := LDamageScale * LOwner.PowerUpModifier(D3_POWERUP_MODIFIER_PROJECTILE_DAMAGE);
+    end;
     if LDamageDefName <> '' then
     begin
       LEntity.Damage(Self, GetOwner, LDir, LDamageDefName, LDamageScale,

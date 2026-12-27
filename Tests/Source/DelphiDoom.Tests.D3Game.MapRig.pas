@@ -98,7 +98,8 @@ uses
   DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Item,
   DelphiDoom.D3Game.Mover.Periodic.Classes, DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity,
   DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.VacuumSeparator, DelphiDoom.D3Game.VacuumEntity,
-  DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Item.Classes,
+  DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Beam,
+  DelphiDoom.D3Game.Item.Classes,
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls,
   DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.DeclSoundShaders,
@@ -173,6 +174,7 @@ const
     'entityDef func_vacuumSeparator { "spawnclass" "idVacuumSeparatorEntity" }'#10 +
     'entityDef info_vacuum { "spawnclass" "idVacuumEntity" }'#10 +    'entityDef func_splinemover { "spawnclass" "idSplinePath" }'#10 +
     'entityDef func_fx { "spawnclass" "idEntityFx" }'#10 +
+    'entityDef func_beam { "spawnclass" "idBeam" }'#10 +
     'entityDef func_cameraview { "spawnclass" "idCameraView" }'#10 +
     'entityDef func_cameraanim { "spawnclass" "idCameraAnim" }'#10 +
     'entityDef func_portal { "spawnclass" "idFuncPortal" }'#10 +
@@ -319,6 +321,7 @@ begin
   TD3VacuumSeparator.Declare(FClasses, FEvents, FGame);
   TD3VacuumEntity.Declare(FClasses, FGame);
   TD3SplinePath.Declare(FClasses, FGame);
+  TD3Beam.Declare(FClasses, FEvents, FGame);
   TD3EntityFx.Declare(FClasses, FEvents, FGame, TD3DeclFxDecls.Create(FManager), AFxRenderModels);
   TD3Sound.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3CameraClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, LFiles);

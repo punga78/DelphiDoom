@@ -534,9 +534,21 @@ type
       const AScale: Single; const ALocation: Integer); overload; virtual;
     /// <summary>
     ///   idEntity::DamageFeedback: the entity hurt a victim with that inflictor and may change the damage; nothing
-    ///   in the base (the player's is not ported)
+    ///   in the base (the player and the AI have their own)
     /// </summary>
     procedure DamageFeedback(const AVictim, AInflictor: TD3Entity; var ADamage: Integer); virtual;
+    /// <summary>
+    ///   idPlayer::AddProjectileHits for the owner of a projectile that is a player (<c>IsPlayer</c>); nothing in the
+    ///   base
+    /// </summary>
+    procedure AddProjectileHits(const ACount: Integer); virtual;
+    /// <summary>idPlayer::SetLastHitTime for the owner of a projectile that is a player; nothing in the base</summary>
+    procedure SetLastHitTime(const ATime: Integer); virtual;
+    /// <summary>
+    ///   idPlayer::PowerUpModifier (a <c>D3_POWERUP_MODIFIER_*</c> type) for the owner of a projectile that is a
+    ///   player; 1 in the base
+    /// </summary>
+    function PowerUpModifier(const AType: Integer): Single; virtual;
     /// <summary>
     ///   idEntity::AddDamageEffect: what a projectile or a melee hit leaves on an entity that bleeds (an impact sound
     ///   and a wound overlay of the surface type of the collision); nothing for an entity with no game
@@ -653,8 +665,11 @@ type
     ///   is the position a bound entity takes from its master (<c>GetMasterPosition</c>).
     /// </summary>
     procedure UpdateModelTransform;
-    /// <summary>idEntity::UpdateFromPhysics (the TH_UPDATEVISUALS flag is not ported)</summary>
-    procedure UpdateFromPhysics(const AMoveBack: Boolean);
+    /// <summary>
+    ///   idEntity::UpdateFromPhysics (the TH_UPDATEVISUALS flag is not ported; an entity that needs it, idBeam, sets
+    ///   it in its override)
+    /// </summary>
+    procedure UpdateFromPhysics(const AMoveBack: Boolean); virtual;
     /// <summary>idEntity::GetMasterPosition: false for an entity that is not bound</summary>
     function GetMasterPosition(out AMasterOrigin: TIdVec3; out AMasterAxis: TIdMat3): Boolean;
     /// <summary>idEntity::GetLocalVector (a world vector in the master's space)</summary>
@@ -2631,6 +2646,19 @@ end;
 
 procedure TD3Entity.DamageFeedback(const AVictim, AInflictor: TD3Entity; var ADamage: Integer);
 begin
+end;
+
+procedure TD3Entity.AddProjectileHits(const ACount: Integer);
+begin
+end;
+
+procedure TD3Entity.SetLastHitTime(const ATime: Integer);
+begin
+end;
+
+function TD3Entity.PowerUpModifier(const AType: Integer): Single;
+begin
+  Result := 1.0;
 end;
 
 procedure TD3Entity.NoteDamage(const ADamage: Integer; const AKilled: Boolean);

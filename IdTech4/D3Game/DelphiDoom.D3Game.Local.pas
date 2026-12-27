@@ -41,7 +41,8 @@ uses
   DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.AIAlert.Intf, DelphiDoom.D3Game.AIAlert,
   DelphiDoom.D3Game.EnemyList.Intf, DelphiDoom.D3Game.GamePush.Intf, DelphiDoom.D3Game.HudGuis.Intf,
   DelphiDoom.D3Game.HudCVars.Intf, DelphiDoom.D3Game.SaveGame.Types, DelphiDoom.D3Game.GibTime.Intf,
-  DelphiDoom.D3Game.EntityGuis.Intf, DelphiDoom.D3Render.GuiTrace.Intf, DelphiDoom.D3Game.EntityGuiTrace.Intf;
+  DelphiDoom.D3Game.EntityGuis.Intf, DelphiDoom.D3Render.GuiTrace.Intf, DelphiDoom.D3Game.EntityGuiTrace.Intf,
+  DelphiDoom.D3Game.ViewScreen.Intf, DelphiDoom.D3Game.ViewScreenSource.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -123,7 +124,7 @@ type
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
     ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame, ID3PlayerAnimationSource,
     ID3PersistentPlayerInfo, ID3PlayerDamageSource, ID3AIAlerts, ID3EnemyLists, ID3GamePush, ID3PlayerHudSource,
-    ID3GibTime, ID3EntityGuiSource, ID3EntityGuiTrace)
+    ID3GibTime, ID3EntityGuiSource, ID3EntityGuiTrace, ID3ViewScreenSource)
   strict private
     // idGameLocal::nextGibTime
     FNextGibTime: Integer;
@@ -180,6 +181,7 @@ type
     FPlayerDamageCVars: ID3PlayerDamageCVars;
     FHudGuis: ID3HudGuis;
     FEntityGuis: ID3HudGuis;
+    FViewScreen: ID3ViewScreen;
     FRenderGuiTrace: ID3RenderGuiTrace;
     FHudCVars: ID3HudCVars;
     FAIAlert: TD3AIAlert;
@@ -385,6 +387,8 @@ type
     function GetHudCVars: ID3HudCVars;
     /// <inheritdoc/>
     function GetEntityGuis: ID3HudGuis;
+    /// <inheritdoc/>
+    function GetViewScreen: ID3ViewScreen;
     /// <inheritdoc/>
     function GuiTrace(const AEntityNumber: Integer; const AStart, AEnd: TIdVec3): TD3GuiPoint;
     /// <summary>idGameLocal::AlertAI (ID3AIAlerts)</summary>
@@ -640,6 +644,11 @@ type
     /// </summary>
     property EntityGuis: ID3HudGuis read FEntityGuis write FEntityGuis;
     /// <summary>
+    ///   The screen the view of the player draws over (the renderSystem of idPlayerView: the BFG vision); nil (the
+    ///   default): nothing is drawn over the view. The engine owns it
+    /// </summary>
+    property ViewScreen: ID3ViewScreen read FViewScreen write FViewScreen;
+    /// <summary>
     ///   idRenderWorld::GuiTrace of the render world, made by the composition root with the presentation; nil (the
     ///   default): the player never focuses a gui. Freed with the game
     /// </summary>
@@ -732,6 +741,7 @@ begin
   FPlayerDamageCVars := nil;
   FHudGuis := nil;
   FEntityGuis := nil;
+  FViewScreen := nil;
   FRenderGuiTrace := nil;
   FHudCVars := nil;
   FDamageStats := nil;
@@ -947,6 +957,11 @@ end;
 function TD3GameLocal.GetEntityGuis: ID3HudGuis;
 begin
   Result := FEntityGuis;
+end;
+
+function TD3GameLocal.GetViewScreen: ID3ViewScreen;
+begin
+  Result := FViewScreen;
 end;
 
 function TD3GameLocal.GuiTrace(const AEntityNumber: Integer; const AStart, AEnd: TIdVec3): TD3GuiPoint;
