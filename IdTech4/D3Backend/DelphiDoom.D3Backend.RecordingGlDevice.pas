@@ -204,6 +204,9 @@ type
     /// <summary>glTexSubImage2D with the hash of the pixels (plain formats and types)</summary>
     procedure TexSubImage2D(const ATarget: Cardinal; const ALevel, AXOffset, AYOffset, AWidth, AHeight: Integer;
       const AFormat, AType: Cardinal; const APixels: Pointer);
+    /// <summary>glReadPixels(x,y,width,height,$format,$type,ptr): there are no pixels, the buffer is not touched</summary>
+    procedure ReadPixels(const AX, AY, AWidth, AHeight: Integer; const AFormat, AType: Cardinal;
+      const APixels: Pointer);
   end;
 
 implementation
@@ -660,6 +663,13 @@ begin
     TGlValue.FromInteger(AXOffset), TGlValue.FromInteger(AYOffset), TGlValue.FromInteger(AWidth),
     TGlValue.FromInteger(AHeight), TGlValue.FromEnum(AFormat), TGlValue.FromEnum(AType),
     TGlValue.FromPointer(APixels)]);
+end;
+
+procedure TD3RecordingGlDevice.ReadPixels(const AX, AY, AWidth, AHeight: Integer; const AFormat, AType: Cardinal;
+  const APixels: Pointer);
+begin
+  Write('glReadPixels', [TGlValue.FromInteger(AX), TGlValue.FromInteger(AY), TGlValue.FromInteger(AWidth),
+    TGlValue.FromInteger(AHeight), TGlValue.FromEnum(AFormat), TGlValue.FromEnum(AType), TGlValue.FromPointer(APixels)]);
 end;
 
 end.

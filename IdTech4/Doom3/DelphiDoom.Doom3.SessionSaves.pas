@@ -3,8 +3,8 @@
 {  DelphiDoom: Doom 3 headless program - the saves of the session              }
 {                                                                              }
 {  Port of Doom 3 (id Software): framework\Session.cpp (GetAutoSaveName,       }
-{  ScrubSaveGameFileName, SaveGame: the checks, the header, the file and the   }
-{  description; LoadGame: the header and the file).                            }
+{  ScrubSaveGameFileName, SaveGame: the checks, the header, the file, the      }
+{  screenshot and the description; LoadGame: the header and the file).         }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -24,7 +24,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Scanner.IdDict, DelphiDoom.Decl.Intf, DelphiDoom.D3Host.Intf,
-  DelphiDoom.D3Host.Session.Intf, DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.Files;
+  DelphiDoom.D3Host.Session.Intf, DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.Files,
+  DelphiDoom.Doom3.SaveScreenshot.Intf;
 
 type
   /// <summary>The game that is loaded, nil when there is none</summary>
@@ -46,9 +47,10 @@ type
   ///   <c>savegames/&lt;name&gt;.txt</c> (the name, the name of the map, the screenshot of an autosave). A game that
   ///   cannot be saved (a dead player, a class that is not saved) writes nothing and says why with DPrintf. The
   ///   persistent info written in the header is what the next map load gives the player (mapSpawnData), also when a
-  ///   save is opened. Not ported: the screenshot of a save that is not an autosave (there are no pixels without a
-  ///   window: the .tga is not written), the pause of the sound world, the free space of the drive, the message boxes;
-  ///   the warnings of the original are DPrintf lines.
+  ///   save is opened. The screenshot of a save that is not an autosave (<c>savegames/&lt;name&gt;.tga</c>, after the save and
+  ///   before the description) comes from <c>Screenshot</c>, which the program gives while it has a renderer: without
+  ///   one (-headless) no .tga is written, as CaptureRenderToFile without OpenGL. Not ported: the pause of the sound
+  ///   world, the free space of the drive, the message boxes; the warnings of the original are DPrintf lines.
   /// </summary>
   TD3SessionSaves = class(TInterfacedObject, ID3SessionSaves)
   strict private
@@ -62,6 +64,8 @@ type
     FLoaded: Integer;
     FOnSaved: TD3SaveObserver;
     FOnRestored: TD3SaveObserver;
+    FScreenshot: ID3SaveScreenshot;
+    FScreenshots: Integer;
     function FileName(const ASaveName, AExtension: AnsiString): AnsiString;
     function MapTitle(const AMapName: AnsiString): AnsiString;
     function TryReadSave(const ASaveName: AnsiString; out ABytes: TBytes): Boolean;
@@ -117,6 +121,13 @@ type
     property OnSaved: TD3SaveObserver read FOnSaved write FOnSaved;
     /// <summary>Called after a save was restored (nil: nothing)</summary>
     property OnRestored: TD3SaveObserver read FOnRestored write FOnRestored;
+    /// <summary>
+    ///   The screenshot of the saves that are not autosaves (nil: none, the default). The program sets it while its
+    ///   renderer lives and takes it back before the renderer goes
+    /// </summary>
+    property Screenshot: ID3SaveScreenshot read FScreenshot write FScreenshot;
+    /// <summary>The screenshots written</summary>
+    property Screenshots: Integer read FScreenshots;
   end;
 
 implementation
@@ -254,6 +265,7 @@ var
   LClient: Integer;
   LScreenshot: AnsiString;
   LDescription: AnsiString;
+  LTga: TBytes;
 begin
   Result := False;
   LGame := FGame();
@@ -297,7 +309,10 @@ begin
   end;
   GivePersistentInfo(LGame, LInfos[0]);
   Inc(FSaved);
-  // (the screenshot of a save that is not an autosave is not written: there are no pixels without a window)
+  // Write screenshot (no pixels without a renderer: CaptureRenderToFile returns without OpenGL)
+  if not AAutosave and Assigned(FScreenshot) and FScreenshot.Capture(LTga) and
+    FFiles.WriteFile(FileName(ASaveName, TD3SaveGameNames.SCREENSHOT_EXTENSION), LTga) then
+    Inc(FScreenshots);
   if AAutosave then
     LScreenshot := AutosaveScreenshot(AMapName)
   else

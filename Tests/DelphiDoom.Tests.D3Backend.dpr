@@ -91,6 +91,8 @@ uses
   DelphiDoom.Tests.D3Backend.GlState in 'Source\DelphiDoom.Tests.D3Backend.GlState.pas',
   DelphiDoom.Tests.D3Backend.RecordingGlDevice in 'Source\DelphiDoom.Tests.D3Backend.RecordingGlDevice.pas',
   DelphiDoom.Tests.D3Backend.GlDevice in 'Source\DelphiDoom.Tests.D3Backend.GlDevice.pas',
+  DelphiDoom.D3Backend.TgaFile in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.TgaFile.pas',
+  DelphiDoom.Tests.D3Backend.TgaFile in 'Source\DelphiDoom.Tests.D3Backend.TgaFile.pas',
   DelphiDoom.Tests.D3Backend.Settings in 'Source\DelphiDoom.Tests.D3Backend.Settings.pas',
   DelphiDoom.Tests.D3Backend.LineLog in 'Source\DelphiDoom.Tests.D3Backend.LineLog.pas',
   DelphiDoom.Tests.D3Backend.FakeMaterial in 'Source\DelphiDoom.Tests.D3Backend.FakeMaterial.pas',

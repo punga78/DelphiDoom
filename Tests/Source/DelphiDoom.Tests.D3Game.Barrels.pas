@@ -13,7 +13,7 @@ unit DelphiDoom.Tests.D3Game.Barrels;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.D3Game.Barrel,
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Barrel,
   DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.Tests.D3Game.SavePlayerRig;
 
 type
@@ -30,6 +30,8 @@ type
     procedure SaveAndRestore(const ATarget: TD3SavePlayerRig);
     class procedure SaveRig(const ARig: TD3SavePlayerRig; const AStream: TStream); static;
     class function Digest(const ARig: TD3SavePlayerRig): string; static;
+    class function SpawnBorn(const ARig: TD3SavePlayerRig; const AClass, AName, AOrigin: AnsiString;
+      const AKeys: array of AnsiString): TD3Entity; static;
   public
     [Setup]
     procedure Setup;
@@ -95,13 +97,25 @@ type
     /// </summary>
     [Test]
     procedure LaLuceDellEsplosioneDovrebbeEntrareEUscireDalMondoDiRender;
+    /// <summary>
+    ///   Barrels spawned during the game (as the <c>spawn</c> command): a barrel on its side that rolls, an exploding
+    ///   barrel that burns, one that exploded with its debris in the air. Before, the save refused them (<c>born after
+    ///   the map and the player</c>); now the restore spawns them again, the game goes on as the run that was not
+    ///   saved frame by frame (the burn ends in the explosion, the debris at the end of their fuse) and a save just
+    ///   after the restore has the same bytes
+    /// </summary>
+    [Test]
+    [TestCase('Rotola', '0')]
+    [TestCase('Brucia', '1')]
+    [TestCase('Esploso', '2')]
+    procedure IBariliNatiDopoLaMappaDovrebberoPassareDalSalvataggio(const AState: Integer);
   end;
 
 implementation
 
 uses
   System.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.DoomScript.Types,
-  DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity,
+  DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.SaveClassTable,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.GameSaveGame,
   DelphiDoom.D3Render.Types, DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.AseCube;
@@ -500,6 +514,90 @@ begin
       if LRestored.Rig.Game.Entities[LNumber] is TD3Debris then
         Inc(LDebris);
     Assert.AreEqual(0, LDebris, 'the debris of the restore explode at the end of their fuse');
+  finally
+    LSecond.Free;
+    LFirst.Free;
+    LRestored.Free;
+  end;
+end;
+
+class function TTestD3GameBarrels.SpawnBorn(const ARig: TD3SavePlayerRig; const AClass, AName,
+  AOrigin: AnsiString; const AKeys: array of AnsiString): TD3Entity;
+var
+  LArgs: TIdDict;
+  LIndex: Integer;
+begin
+  LArgs := TIdDict.Create;
+  try
+    LArgs.SetValue('classname', AClass);
+    LArgs.SetValue('name', AName);
+    LArgs.SetValue('model', SModel);
+    LArgs.SetValue('origin', AOrigin);
+    LIndex := 0;
+    while LIndex < Length(AKeys) - 1 do
+    begin
+      LArgs.SetValue(AKeys[LIndex], AKeys[LIndex + 1]);
+      Inc(LIndex, 2);
+    end;
+    Assert.IsTrue(ARig.Rig.Game.SpawnEntityDef(LArgs, Result), 'spawn ' + string(AName));
+  finally
+    LArgs.Free;
+  end;
+end;
+
+procedure TTestD3GameBarrels.IBariliNatiDopoLaMappaDovrebberoPassareDalSalvataggio(const AState: Integer);
+var
+  LRestored: TD3SavePlayerRig;
+  LFirst, LSecond: TMemoryStream;
+  LFrame: Integer;
+  LBarrel: TD3Entity;
+begin
+  case AState of
+    0:
+      begin
+        LBarrel := SpawnBorn(FRig, 'moveable_barrel', 'born1', '0 -300 20', ['rotation', '1 0 0 0 0 1 0 -1 0']);
+        Assert.IsTrue(LBarrel is TD3Barrel, 'a barrel');
+        FRig.Rig.Frames(FRAMES_TO_SETTLE);
+        TD3Barrel(LBarrel).Body.SetLinearVelocity(TIdVec3.Create(200, 0, 0));
+        FRig.Rig.Frames(5);
+        Assert.IsTrue(TD3Barrel(LBarrel).AdditionalRotation > 1.0, 'it rolls');
+      end;
+    1:
+      begin
+        SpawnBorn(FRig, 'moveable_explodingbarrel', 'born1', '0 -300 20', ['health', '5', 'burn', '1',
+          'model_burn', 'fire.prt', 'def_splash_damage', 'damage_barrel_splash']);
+        FRig.Rig.Frames(FRAMES_TO_SETTLE);
+        Kill('born1');
+        FRig.Rig.Frames(2);
+        Assert.AreEqual(Ord(desBurning), Ord(Exploding(FRig, 'born1').State), 'it burns');
+      end;
+  else
+    SpawnBorn(FRig, 'moveable_explodingbarrel', 'born1', '0 -300 20', ['health', '5', 'def_splash_damage',
+      'damage_barrel_splash', 'model_detonate', 'boom.prt', 'mtr_lightexplode', 'lights/flash', 'light_radius', '300',
+      'mtr_burnmark', 'textures/decals/burn', 'def_debris', 'debris_test', 'def_debris1', 'debris_test']);
+    FRig.Rig.Frames(FRAMES_TO_SETTLE);
+    Kill('born1');
+    FRig.Rig.Frames(5);
+    Assert.AreEqual(2, CountDebris, 'two debris in the air');
+  end;
+  LRestored := CreateRig;
+  LFirst := TMemoryStream.Create;
+  LSecond := TMemoryStream.Create;
+  try
+    SaveRig(FRig, LFirst);
+    SaveAndRestore(LRestored);
+    Assert.AreEqual(Digest(FRig), Digest(LRestored), 'after the restore');
+    SaveRig(LRestored, LSecond);
+    Assert.AreEqual<Int64>(LFirst.Size, LSecond.Size, 'the size of a second save');
+    Assert.IsTrue(CompareMem(LFirst.Memory, LSecond.Memory, LFirst.Size), 'the bytes of a second save');
+    for LFrame := 1 to FRAMES_SECOND_AND_A_HALF do
+    begin
+      FRig.Rig.Frames(1);
+      LRestored.Rig.Frames(1);
+      Assert.AreEqual(Digest(FRig), Digest(LRestored), Format('frame %d after the restore', [LFrame]));
+    end;
+    if AState = 1 then
+      Assert.AreEqual(Ord(desExploding), Ord(Exploding(LRestored, 'born1').State), 'the burn ends in the explosion');
   finally
     LSecond.Free;
     LFirst.Free;

@@ -63,6 +63,7 @@ uses
   DelphiDoom.Tests.Wad.MemoryWriteDisk in 'Source\DelphiDoom.Tests.Wad.MemoryWriteDisk.pas',
   DelphiDoom.Tests.Doom3.SyntheticGame in 'Source\DelphiDoom.Tests.Doom3.SyntheticGame.pas',
   DelphiDoom.Tests.Doom3.MapBackend in 'Source\DelphiDoom.Tests.Doom3.MapBackend.pas',
+  DelphiDoom.Tests.Doom3.MapScreenshot in 'Source\DelphiDoom.Tests.Doom3.MapScreenshot.pas',
   DelphiDoom.Tests.Doom3.RecordApplication in 'Source\DelphiDoom.Tests.Doom3.RecordApplication.pas',
   DelphiDoom.Tests.Doom3.FakeGlContext in 'Source\DelphiDoom.Tests.Doom3.FakeGlContext.pas',
   DelphiDoom.Tests.Doom3.GlWindowApplication in 'Source\DelphiDoom.Tests.Doom3.GlWindowApplication.pas';

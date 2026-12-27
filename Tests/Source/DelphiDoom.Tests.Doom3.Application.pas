@@ -476,6 +476,8 @@ begin
   LStream := FDisk.OpenRead(SSaveFile);
   Assert.IsNotNull(LStream, 'the save');
   LStream.Free;
+  // -headless has no renderer: no .tga, as CaptureRenderToFile without OpenGL
+  Assert.IsNull(FDisk.OpenRead('c:\save\base\savegames\slot_one.tga'), 'no screenshot without a renderer');
   // only the save of the menu in the list of the second run
   Assert.IsTrue(FDisk.RemoveFile(SAutosave), 'the autosave of the start of the map');
   FOutput.Clear;

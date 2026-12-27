@@ -76,6 +76,9 @@ type
     FAdapter: TD3BackendSceneAdapter;
     FBackend: TD3Backend;
     FMegaTextureSettings: ID3MegaTextureSettings;
+    FDevice: ID3GlDevice;
+    function ExecuteFrame(const AScenes: TArray<TD3SceneResult>; const AFrame: Integer;
+      const ASwap: Boolean): TD3BackendFrameStats;
     procedure Assemble(const ADevice: ID3GlDevice; const AConfig: TD3BackendRendererConfig; const ALog: ILog;
       const AImageFiles: ID3ImageFileLoader; const APrograms: ID3ProgramSource;
       const ACinematics: TD3CinematicOpener; const AMaterials: IDeclFinder; const ADefs: ID3RenderDefs;
@@ -108,6 +111,15 @@ type
     ///   that fails leaves the rest of the frame); any other exception goes up
     /// </summary>
     function RenderFrame(const AScenes: TArray<TD3SceneResult>; const AFrame: Integer): TD3BackendFrameStats;
+    /// <summary>
+    ///   The frame of a capture (CaptureRenderToFile after the draw of the game in a crop): RC_SET_BUFFER and the
+    ///   commands of the scenes, executed without RC_SWAP_BUFFERS, then glReadBuffer(GL_BACK) and glReadPixels of
+    ///   AWidth x AHeight from the corner (0, 0) as RGB; the pixels as RGBA with the alpha at 255, as
+    ///   TD3TgaFile.RgbaFromRead makes them. AStats gets what RenderFrame gives. A device that gives no pixels (the
+    ///   recorder) leaves them at 0
+    /// </summary>
+    function CaptureFrame(const AScenes: TArray<TD3SceneResult>; const AFrame, AWidth, AHeight: Integer;
+      out AStats: TD3BackendFrameStats): TBytes;
     /// <summary>
     ///   globalImages->PurgeAllImages of vid_restart: every texture of the table given back to the device, with the
     ///   floating point exceptions masked; for a renderer freed while its device stays (a new one on the same context)
@@ -159,7 +171,8 @@ uses
   DelphiDoom.D3Backend.MegaTextureGl,
   DelphiDoom.D3Backend.MegaTextureImages,
   DelphiDoom.D3Backend.MegaTextureLoader,
-  DelphiDoom.D3Backend.LightInteractionPass;
+  DelphiDoom.D3Backend.LightInteractionPass,
+  DelphiDoom.D3Backend.TgaFile;
 
 resourcestring
   SRendererDeviceNil = 'The renderer needs a device';
@@ -207,6 +220,7 @@ begin
     raise EArgumentNilException.Create(SRendererDefsNil);
   if not Assigned(AWindow) then
     raise EArgumentNilException.Create(SRendererWindowNil);
+  FDevice := ADevice;
   LMask := TD3FloatMask.Create;
   try
     Assemble(ADevice, AConfig, ALog, AImageFiles, APrograms, ACinematics, AMaterials, ADefs, AWindow,
@@ -338,6 +352,34 @@ end;
 
 function TD3BackendRenderer.RenderFrame(const AScenes: TArray<TD3SceneResult>;
   const AFrame: Integer): TD3BackendFrameStats;
+begin
+  Result := ExecuteFrame(AScenes, AFrame, True);
+end;
+
+function TD3BackendRenderer.CaptureFrame(const AScenes: TArray<TD3SceneResult>; const AFrame, AWidth,
+  AHeight: Integer; out AStats: TD3BackendFrameStats): TBytes;
+var
+  LRead: TBytes;
+  LMask: TD3FloatMask;
+begin
+  AStats := ExecuteFrame(AScenes, AFrame, False);
+  // include extra space for OpenGL padding to word boundaries
+  SetLength(LRead, TD3TgaFile.ReadBufferSize(AWidth, AHeight));
+  if Length(LRead) > 0 then
+    FillChar(LRead[0], Length(LRead), 0);
+  LMask := TD3FloatMask.Create;
+  try
+    FDevice.ReadBuffer(GL_BACK);
+    if Length(LRead) > 0 then
+      FDevice.ReadPixels(0, 0, AWidth, AHeight, GL_RGB, GL_UNSIGNED_BYTE, @LRead[0]);
+  finally
+    LMask.Free;
+  end;
+  Result := TD3TgaFile.RgbaFromRead(LRead, AWidth, AHeight);
+end;
+
+function TD3BackendRenderer.ExecuteFrame(const AScenes: TArray<TD3SceneResult>; const AFrame: Integer;
+  const ASwap: Boolean): TD3BackendFrameStats;
 var
   LCommands: TList<TD3BackendCommand>;
   LCommand: TD3BackendCommand;
@@ -369,7 +411,8 @@ begin
           on E: ED3BackendException do
             Fail(E);
         end;
-      LCommands.Add(TD3BackendCommand.Make(TD3BackendCommandKind.SwapBuffers));
+      if ASwap then
+        LCommands.Add(TD3BackendCommand.Make(TD3BackendCommandKind.SwapBuffers));
       for LCommand in LCommands do
         if LCommand.Kind = TD3BackendCommandKind.DrawView then
           Inc(Result.Views);

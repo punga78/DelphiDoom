@@ -182,6 +182,9 @@ type
     /// <summary>glTexSubImage2D</summary>
     procedure TexSubImage2D(const ATarget: Cardinal; const ALevel, AXOffset, AYOffset, AWidth, AHeight: Integer;
       const AFormat, AType: Cardinal; const APixels: Pointer);
+    /// <summary>glReadPixels</summary>
+    procedure ReadPixels(const AX, AY, AWidth, AHeight: Integer; const AFormat, AType: Cardinal;
+      const APixels: Pointer);
   end;
 
 implementation
@@ -571,6 +574,12 @@ procedure TD3GlDevice.TexSubImage2D(const ATarget: Cardinal; const ALevel, AXOff
   AHeight: Integer; const AFormat, AType: Cardinal; const APixels: Pointer);
 begin
   glTexSubImage2D(ATarget, ALevel, AXOffset, AYOffset, AWidth, AHeight, AFormat, AType, APixels);
+end;
+
+procedure TD3GlDevice.ReadPixels(const AX, AY, AWidth, AHeight: Integer; const AFormat, AType: Cardinal;
+  const APixels: Pointer);
+begin
+  glReadPixels(AX, AY, AWidth, AHeight, AFormat, AType, APixels);
 end;
 
 end.

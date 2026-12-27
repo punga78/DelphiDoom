@@ -125,7 +125,7 @@ Il programma `Doom3` (fase 3): composition root che costruisca `TD3LifecycleServ
 | `SaveGame`, `GetAutoSaveName`, `ScrubSaveGameFileName`, il file di `LoadGame` | `ID3SessionSaves` (`Session.Intf`), implementata in `IdTech4\Doom3` da `TD3SessionSaves` (GPL v3) |
 
 - **Sessione ancora scritta da zero** (GPL v2): segue l'ordine del C++ senza il suo codice; `TD3Session` non conosce i salvataggi (`AttachSaves`). Senza menu `died` ferma la sessione come prima; con il menu la mappa e' scaricata, la sessione e' `ssIdle` e la gui attiva e' `restart.gui`: `Doom3 -headless` stampa ancora `session command: died` e la riga di fine ed esce con 0.
-- **Diverso dal C++ (dichiarato)**: ~~il file dell'autosave non ha la testata~~ (dal 2026-12-27 la testata, la descrizione e il `LoadGame` dei salvataggi del menu ci sono: sezione "Salvataggi del menu"); niente schermata di un salvataggio a mano, pausa del suono, spazio libero. `-loadgame` del programma passa da `+map`, quindi scrive l'autosave dopo il restore (il C++ non salva in `LoadGame`).
+- **Diverso dal C++ (dichiarato)**: ~~il file dell'autosave non ha la testata~~ (dal 2026-12-27 la testata, la descrizione e il `LoadGame` dei salvataggi del menu ci sono: sezione "Salvataggi del menu"); ~~niente schermata di un salvataggio a mano~~ (dal 2026-12-27 con `-record` e `-glwindow`, #297: `IdTech4\Doom3\CLAUDE.md`), niente pausa del suono, spazio libero. `-loadgame` del programma passa da `+map`, quindi scrive l'autosave dopo il restore (il C++ non salva in `LoadGame`).
 - **Test**: `D3Host.Session` (6, nuovi: `died` con e senza menu, autosave e `devmap`, riavvio con e senza autosave, riavvio senza mappa), `D3Host.SessionMenu` (+3: comandi del menu di riavvio, `quit`, gui mancante), `D3Game.SessionCommands` (il caso `morto` ha l'azione 3), `D3Game.MapChange` (+1 `ReloadMap`), `Doom3.SessionSaves` (7), e la partita sui dati veri `D3Game.RealPlay` (`IdTech4\D3Game\CLAUDE.md`, sezione "Una partita vera").
 - **`TD3Session.MapLoads`** (2026-12-27): le mappe caricate (`ExecuteMapChange` riuscito: `+map`, livello dopo, riavvio
   della stessa mappa); `died` non conta. Lo usa `TD3MapBackend` di `IdTech4\Doom3` per rifare il renderer sul mondo
@@ -155,3 +155,6 @@ Il programma `Doom3` (fase 3): composition root che costruisca `TD3LifecycleServ
   `StripFileExtension` (l'ultimo punto ovunque). Test `Doom3.SessionSaves` (`^aColor one`, `a.b/c`), falliva prima.
 - **Test**: `D3Host.SessionMenuSaves` (12, finto `TFakeSessionSaveFiles`), `D3Host.Session` +4 (11: la mappa della
   testata, la versione diversa, il salvataggio che non si apre, il salvataggio solo in partita). Nessun golden del C++.
+- **Comandi `saveGame`/`loadGame` (2026-12-27, #297)**: `ID3SessionGames` (`Session.Intf`: `SaveGame`/`LoadGame` per
+  nome), implementata da `TD3Session`; i comandi (`TD3SaveGameCommands`) stanno in `IdTech4\Doom3` (sezione
+  "Comandi `saveGame` e `loadGame`" del suo `CLAUDE.md`).
