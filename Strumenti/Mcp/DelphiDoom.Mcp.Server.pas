@@ -17,6 +17,7 @@ uses
   DelphiDoom.Mcp.Types,
   DelphiDoom.Mcp.Transport.Intf,
   DelphiDoom.Mcp.Tool.Intf,
+  DelphiDoom.Mcp.ContentTool.Intf,
   DelphiDoom.Mcp.ToolRegistry.Intf,
   DelphiDoom.Mcp.Server.Intf;
 
@@ -37,6 +38,7 @@ type
     function CallTool(AParams: TJSONObject): TJSONObject;
     class function ParamsObject(AParams: TJSONValue): TJSONObject; static;
     class function ToolResult(const AText: string; AIsError: Boolean): TJSONObject; static;
+    class function ContentResult(const AContent: TMcpToolContent): TJSONObject; static;
     class function SuccessResponse(AId: TJSONValue; AResult: TJSONObject): string; static;
     class function ErrorResponse(AId: TJSONValue; ACode: Integer; const AMessage: string): string; static;
   public
@@ -50,8 +52,12 @@ type
 
 implementation
 
+uses
+  DelphiDoom.Mcp.LumpData;
+
 const
   JSONRPC_VERSION = '2.0';
+  LUMP_DATA_BASE64 = 'base64';
   // the protocol revisions the server answers with as they are; any other gets the latest
   SUPPORTED_PROTOCOL_VERSIONS: array[0..2] of string = ('2025-06-18', '2025-03-26', '2024-11-05');
 
@@ -103,6 +109,24 @@ begin
   LItem.AddPair('type', 'text');
   LItem.AddPair('text', AText);
   Result.AddPair('isError', TJSONBool.Create(AIsError));
+end;
+
+class function TMcpServer.ContentResult(const AContent: TMcpToolContent): TJSONObject;
+var
+  LContent: TJSONArray;
+  LItem: TJSONObject;
+  LImage: TMcpImageContent;
+begin
+  Result := ToolResult(AContent.Text, False);
+  LContent := Result.GetValue<TJSONArray>('content');
+  for LImage in AContent.Images do
+  begin
+    LItem := TJSONObject.Create;
+    LContent.AddElement(LItem);
+    LItem.AddPair('type', 'image');
+    LItem.AddPair('data', TMcpLumpData.Encode(LImage.Data, LUMP_DATA_BASE64));
+    LItem.AddPair('mimeType', LImage.MimeType);
+  end;
 end;
 
 class function TMcpServer.SuccessResponse(AId: TJSONValue; AResult: TJSONObject): string;
@@ -206,6 +230,7 @@ function TMcpServer.CallTool(AParams: TJSONObject): TJSONObject;
 var
   LName: string;
   LTool: IMcpTool;
+  LContentTool: IMcpContentTool;
   LArgumentsValue: TJSONValue;
   LArguments: TJSONObject;
 begin
@@ -223,7 +248,11 @@ begin
     LArguments := TJSONObject(LArgumentsValue);
   end;
   try
-    Result := ToolResult(LTool.Execute(LArguments), False);
+    // a tool with pictures answers with them; the others with their text only
+    if Supports(LTool, IMcpContentTool, LContentTool) then
+      Result := ContentResult(LContentTool.ExecuteContent(LArguments))
+    else
+      Result := ToolResult(LTool.Execute(LArguments), False);
   except
     // every failure of a tool goes back to the model, which can correct the call
     on E: Exception do

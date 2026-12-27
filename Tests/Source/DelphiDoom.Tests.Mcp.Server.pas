@@ -23,7 +23,8 @@ uses
   DelphiDoom.Mcp.Server.Intf,
   DelphiDoom.Mcp.Server,
   DelphiDoom.Tests.Mcp.FakeTransport,
-  DelphiDoom.Tests.Mcp.FakeTool;
+  DelphiDoom.Tests.Mcp.FakeTool,
+  DelphiDoom.Tests.Mcp.FakeContentTool;
 
 type
   [TestFixture]
@@ -57,6 +58,8 @@ type
     procedure DovrebbeElencareGliStrumentiConLoSchema;
     [Test]
     procedure DovrebbeChiamareLoStrumentoConGliArgomenti;
+    [Test]
+    procedure DovrebbeMandareLImmagineDiUnoStrumentoConContenuti;
     [Test]
     procedure DovrebbeDareIsErrorSeLoStrumentoFallisce;
     [Test]
@@ -92,6 +95,7 @@ begin
   FTools := TMcpToolRegistry.Create;
   FTools.Add(FEcho);
   FTools.Add(TFakeMcpTool.Create('broken', 'qualcosa e'' andato storto', True));
+  FTools.Add(TFakeMcpContentTool.Create('picture', '{"frame":1}'));
 end;
 
 procedure TTestMcpServer.TearDown;
@@ -212,7 +216,7 @@ begin
   LAnswer := Answer('{"jsonrpc":"2.0","id":2,"method":"tools/list"}');
   try
     LTools := LAnswer.GetValue<TJSONArray>('result.tools');
-    Assert.AreEqual(2, LTools.Count);
+    Assert.AreEqual(3, LTools.Count);
     Assert.AreEqual('echo', LTools.Items[0].GetValue<string>('name'));
     Assert.AreEqual('object', LTools.Items[0].GetValue<string>('inputSchema.type'));
     Assert.AreEqual('broken', LTools.Items[1].GetValue<string>('name'));
@@ -235,6 +239,27 @@ begin
     Assert.AreEqual('{"ok":true}', LContent.Items[0].GetValue<string>('text'));
     Assert.AreEqual(1, FEcho.Calls);
     Assert.AreEqual('{"a":5}', FEcho.LastArguments);
+  finally
+    LAnswer.Free;
+  end;
+end;
+
+procedure TTestMcpServer.DovrebbeMandareLImmagineDiUnoStrumentoConContenuti;
+var
+  LAnswer: TJSONObject;
+  LContent: TJSONArray;
+begin
+  LAnswer := Answer('{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"picture"}}');
+  try
+    Assert.IsFalse(LAnswer.GetValue<Boolean>('result.isError'));
+    LContent := LAnswer.GetValue<TJSONArray>('result.content');
+    Assert.AreEqual(2, LContent.Count);
+    Assert.AreEqual('text', LContent.Items[0].GetValue<string>('type'));
+    Assert.AreEqual('{"frame":1}', LContent.Items[0].GetValue<string>('text'));
+    Assert.AreEqual('image', LContent.Items[1].GetValue<string>('type'));
+    Assert.AreEqual('image/png', LContent.Items[1].GetValue<string>('mimeType'));
+    // the bytes 1, 2, 3 in base64, without line breaks
+    Assert.AreEqual('AQID', LContent.Items[1].GetValue<string>('data'));
   finally
     LAnswer.Free;
   end;
