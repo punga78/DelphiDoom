@@ -587,6 +587,13 @@ uses
   DelphiDoom.Engine.Input.Sink,
   DelphiDoom.Engine.Input.Gate,
   DelphiDoom.Engine.Input.ScreenSize,
+  DelphiDoom.Engine.Input.WindowlessPoller,
+  DelphiDoom.Engine.RunMode.Intf,
+  DelphiDoom.Engine.RunMode,
+  DelphiDoom.Engine.System.StandardError,
+  DelphiDoom.Engine.Log.StandardErrorSink,
+  i_io,
+  i_startup,
   g_game,
 {$IFDEF OPENGL}
   gl_main,
@@ -596,6 +603,8 @@ uses
   DelphiDoom.Engine.Video.FramePresenter.Intf,
   DelphiDoom.Engine.Video.GdiPresenter,
   DelphiDoom.Engine.Video.DisplaySettings,
+  DelphiDoom.Engine.Video.WindowlessPresenter,
+  DelphiDoom.Engine.Video.WindowlessResolution,
 {$ENDIF}
   m_menu,
   d_event,
@@ -700,10 +709,14 @@ begin
   TEngineActorExpressionFunctions.Register(LEvaluator);
 end;
 
-procedure ComposeDisplayModes(const ASurface: IEngineRendererSurface);
+procedure ComposeDisplayModes(const ASurface: IEngineRendererSurface; const ARunMode: IEngineRunMode);
 var
   LCatalog: IDisplayModeCatalog;
   LApplier: IDisplayModeApplier;
+{$IFNDEF OPENGL}
+  LPresenter: IEngineFramePresenter;
+  LResolution: IEngineDisplayResolution;
+{$ENDIF}
 begin
   // the video fills the catalog when the graphics start; the menus list it
   LCatalog := TVideoFactory.CreateDisplayModeCatalog(TVideoFactory.CreateWindowsDisplayModeSource);
@@ -712,14 +725,23 @@ begin
   LApplier := TEngineGlDisplayModeApplier.Create;
 {$ELSE}
   TVideoOutputRoutines.I_ConfigureDisplayModes(LCatalog);
-  // the strategy of the video output: the frame in the window with GDI, the resolution with the display settings
-  TVideoOutputRoutines.I_ConfigureVideoOutput(
-    TEngineGdiFramePresenter.Create(
+  // the strategy of the video output: the frame in the window with GDI, the resolution with the display settings;
+  // without a window (-nowindow) the frame stays in memory and the desktop is never changed
+  if ARunMode.IsWindowless then
+  begin
+    LPresenter := TEngineWindowlessFramePresenter.Create;
+    LResolution := TEngineWindowlessResolution.Create;
+  end
+  else
+  begin
+    LPresenter := TEngineGdiFramePresenter.Create(
       function: THandle
       begin
         Result := TGameWindowRoutines.hMainWnd;
-      end),
-    TEngineDisplaySettingsResolution.Create);
+      end);
+    LResolution := TEngineDisplaySettingsResolution.Create;
+  end;
+  TVideoOutputRoutines.I_ConfigureVideoOutput(LPresenter, LResolution);
   LApplier := TEngineDisplayModeApplier.Create;
 {$ENDIF}
   TMenuRoutines.M_ConfigureDisplayModes(LCatalog);
@@ -838,7 +860,7 @@ const
   // the seed of the unpredictable random numbers when the parity tools are on
   PARITY_ENTROPY_SEED = $5EED1234;
 
-function ComposeInput(const ALog: ILog; const AParity: IParitySwitch): IInputPoller;
+function ComposeInput(const ALog: ILog; const AParity: IParitySwitch; const ARunMode: IEngineRunMode): IInputPoller;
 var
   LWindow: TFunc<THandle>;
   LPoller: IInputPoller;
@@ -850,12 +872,16 @@ begin
       Result := TGameWindowRoutines.hMainWnd;
     end;
   // One poller for the whole program, idle until I_Init starts it. The keyboard is the one of
-  // Windows: the choice of DirectInput (usedirectinput) was never set by anything
-  LPoller := TInputFactory.CreatePoller(TInputFactory.CreateWindowsKeyboard,
-    TInputFactory.CreateWindowsMouse, TInputFactory.CreateWindowsJoystick(LWindow),
-    TEngineParityInputGate.Create(TEngineInputGate.Create, AParity), TEngineScreenSize.Create,
-    TEngineKeyMap.Create,
-    TEngineInputSink.Create, ALog, NUMJOYBUTTONS);
+  // Windows: the choice of DirectInput (usedirectinput) was never set by anything. Without a window
+  // (-nowindow) no device is opened: the cursor and the joystick of whoever uses the computer are not touched
+  if ARunMode.IsWindowless then
+    LPoller := TEngineWindowlessInputPoller.Create
+  else
+    LPoller := TInputFactory.CreatePoller(TInputFactory.CreateWindowsKeyboard,
+      TInputFactory.CreateWindowsMouse, TInputFactory.CreateWindowsJoystick(LWindow),
+      TEngineParityInputGate.Create(TEngineInputGate.Create, AParity), TEngineScreenSize.Create,
+      TEngineKeyMap.Create,
+      TEngineInputSink.Create, ALog, NUMJOYBUTTONS);
   Result := LPoller;
   TSystemRoutines.I_ConfigureInput(LPoller);
   TGameRoutines.G_ConfigureInput(LPoller);
@@ -867,7 +893,7 @@ begin
 {$ENDIF}
 end;
 
-procedure ComposeSound(const ALog: ILog);
+procedure ComposeSound(const ALog: ILog; const ARunMode: IEngineRunMode);
 const
   // frames per second of the sound output: the samples of the game (11025 Hz and the like) are resampled to it
   SOUND_OUTPUT_RATE = 44100;
@@ -878,7 +904,8 @@ begin
       LDevice: ISoundDevice;
     begin
       LDevice := nil;
-      if AWithDevice then
+      // without a window (-nowindow) as with -nosound: the sounds are played on no device
+      if AWithDevice and not ARunMode.IsWindowless then
       begin
         // the strategy of the sound effects: a software mixer on the PCM output (waveOut) of the game host
         LDevice := TEngineWaveOutSoundDevice.Create(TGameHostWinPcmOutput.Create,
@@ -901,10 +928,11 @@ begin
 end;
 
 procedure ComposeMusic(const ATempFiles: ITempFiles; const ACommandLine: ICommandLine;
-  const AZone: IZoneAllocator; const ALog: ILog; const AShutdown: IEngineShutdown);
+  const AZone: IZoneAllocator; const ALog: ILog; const AShutdown: IEngineShutdown; const ARunMode: IEngineRunMode);
 var
   LMidiStream: IEngineMidiStream;
   LMus: IMusicBackend;
+  LBackends: TArray<IMusicBackend>;
 begin
   // the MIDI files that the player of the midi stream plays (snd_uselegacymidiplayer = 0, 2)
   // are turned into the events of the stream by a sequencer for each song
@@ -922,14 +950,20 @@ begin
   // the midi stream of the MUS songs is closed by the backends of the MIDI files
   LMidiStream := TMusMusicBackend.Create(TM2mEngine.Create, ACommandLine, ALog, AShutdown);
   LMus := LMidiStream as IMusicBackend;
-  // the order is the one in which a song is looked at: the first backend that knows it plays it
-  TSoundRoutines.S_ConfigureMusic(TAudioFactory.CreateMusicPlayer(TArray<IMusicBackend>.Create(
-    TModuleMusicBackend.Create,
-    TMp3MusicBackend.Create(TMp3Provider.Mp3),
-    TId3MusicBackend.Create,
-    TXmiMusicBackend.Create(ATempFiles, LMidiStream, ALog),
-    LMus,
-    TMidiFileMusicBackend.Create(ATempFiles, LMidiStream, ALog))));
+  // the order is the one in which a song is looked at: the first backend that knows it plays it.
+  // Without a window (-nowindow) the player has no backend: no song is known and no MIDI, MCI or tracker
+  // device (nor the hidden window of the MIDI notifications) is ever opened; -nomusic stops only the MUS songs
+  if ARunMode.IsWindowless then
+    LBackends := nil
+  else
+    LBackends := TArray<IMusicBackend>.Create(
+      TModuleMusicBackend.Create,
+      TMp3MusicBackend.Create(TMp3Provider.Mp3),
+      TId3MusicBackend.Create,
+      TXmiMusicBackend.Create(ATempFiles, LMidiStream, ALog),
+      LMus,
+      TMidiFileMusicBackend.Create(ATempFiles, LMidiStream, ALog));
+  TSoundRoutines.S_ConfigureMusic(TAudioFactory.CreateMusicPlayer(LBackends));
   TSoundRoutines.S_ConfigureExternalMusic(TAudioFactory.CreateExternalMusicCache(
     TEngineExternalMusicSource.Create(AZone)));
 end;
@@ -2085,8 +2119,35 @@ begin
     TEngineInfoStateText.Create));
 end;
 
+const
+  SWindowlessNotSupported = '-nowindow: the OpenGL programs need their window, use the software program';
+  // the exit code of a run that cannot start, as the one of I_Error
+  EXIT_CODE_WINDOWLESS_NOT_SUPPORTED = 1;
+
+// How the program runs (issue #47): with -nowindow among the arguments of the process nothing is shown and no
+// device is opened. It is read from the arguments of the process, before the command line of the engine,
+// because the start up console and the window come first. The OpenGL programs draw only in their window: they
+// stop at once, with the reason on the standard error and the exit code of I_Error
+function ComposeRunMode: IEngineRunMode;
+begin
+  Result := TEngineRunMode.Create(TEngineProgramEnvironment.Create);
+{$IFDEF OPENGL}
+  if Result.IsWindowless then
+  begin
+    TEngineStandardError.Write(SWindowlessNotSupported + sLineBreak);
+    Halt(EXIT_CODE_WINDOWLESS_NOT_SUPPORTED);
+  end;
+{$ELSE}
+  TEntryPointRoutines.I_ConfigureRunMode(Result);
+{$ENDIF}
+  TStartupConsoleRoutines.SUC_ConfigureRunMode(Result);
+  TIoRoutines.I_IOConfigureRunMode(Result);
+end;
+
 procedure ComposeEngine;
 var
+  LRunMode: IEngineRunMode;
+  LLogSinks: TArray<ILogSink>;
   LWadServices: IEngineWadServices;
   LZoneCore: IZoneAllocator;
   LZone: IZoneAllocator;
@@ -2128,6 +2189,8 @@ var
   LColormapSteps: IEngineRendererColormapSteps;
   LSurface: IEngineRendererSurface;
 begin
+  // with a window or without one (-nowindow): the video, the input, the sound and the dialogs depend on it
+  LRunMode := ComposeRunMode;
   // how a class of the engine stops the game: I_Error and I_Quit of i_system
   LShutdown := TEngineShutdown.Create;
   // the 2D drawing surface of the renderer of this program: the overlay of the scripts (ComposeScriptHost),
@@ -2195,7 +2258,15 @@ begin
     TSystemEntropySource.Create(True), LParitySwitch, PARITY_ENTROPY_SEED));
   LParity.AttachRandom(LRandom);
   LContext := TEngineGameContext.Create;
-  LLog := TLogFactory.CreateLog(TArray<ILogSink>.Create(TEngineParityLogSink.Create(TEngineLogSink.Create, LParitySwitch)),
+  // without a window (-nowindow) the errors go also to the standard error of the process
+  LLogSinks := TArray<ILogSink>.Create(TEngineParityLogSink.Create(TEngineLogSink.Create, LParitySwitch));
+  if LRunMode.IsWindowless then
+    LLogSinks := LLogSinks + [TEngineStandardErrorSink.Create(
+      procedure(AText: string)
+      begin
+        TEngineStandardError.Write(AText);
+      end)];
+  LLog := TLogFactory.CreateLog(LLogSinks,
     function: Boolean
     begin
       Result := LContext.IsDeveloperMode;
@@ -2239,10 +2310,10 @@ begin
   LParity.AttachClock(LParityClock);
   TSystemRoutines.I_ConfigureClock(LClock);
   TSystemRoutines.I_ConfigureVideo(TVideoFactory.CreateServices);
-  ComposeDisplayModes(LSurface);
-  LInput := ComposeInput(LLog, LParitySwitch);
-  ComposeSound(LLog);
-  ComposeMusic(LTempFiles, LCommandLine, LZone, LLog, LShutdown);
+  ComposeDisplayModes(LSurface, LRunMode);
+  LInput := ComposeInput(LLog, LParitySwitch, LRunMode);
+  ComposeSound(LLog, LRunMode);
+  ComposeMusic(LTempFiles, LCommandLine, LZone, LLog, LShutdown, LRunMode);
   TPk3SoundRoutines.S_ConfigurePK3Sounds(LTempFiles);
   LThingFields := TEngineDehackedThingFields.Create;
   ComposeDehacked(LLog, LEvaluator, LThingFields);

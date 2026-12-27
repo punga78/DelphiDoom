@@ -32,6 +32,7 @@ interface
 
 uses
   d_delphi,
+  DelphiDoom.Engine.RunMode.Intf,
   DelphiDoom.EngineSystem.StdoutBuffer;
 
 type
@@ -53,6 +54,12 @@ type
 
     /// <summary>Closes the log files and the start up console</summary>
     class procedure I_ShutDownIO; static;
+
+    /// <summary>
+    ///   Gives the run mode (composition root): without a window (-nowindow) no message box is shown (their
+    ///   text is already in the log files). Until it is given the message boxes are shown, as always
+    /// </summary>
+    class procedure I_IOConfigureRunMode(const ARunMode: IEngineRunMode); static;
 
     /// <summary>Message box over the window of the game</summary>
     class procedure I_IOMessageBox(const AText: string); static;
@@ -87,6 +94,9 @@ type
   public
     class var
       msghandle: NativeUInt; // an HWND: pointer sized
+      // given by the composition root (I_IOConfigureRunMode); nil before it, when an error of the composition
+      // itself still shows its message box
+      runmode: IEngineRunMode;
   end;
 
 const
@@ -105,12 +115,24 @@ const
 
 //==============================================================================
 //
+// I_IOConfigureRunMode
+//
+//==============================================================================
+class procedure TIoRoutines.I_IOConfigureRunMode(const ARunMode: IEngineRunMode);
+begin
+  TIoData.runmode := ARunMode;
+end;
+
+//==============================================================================
+//
 // I_IOMessageBox
 //
 //==============================================================================
 class procedure TIoRoutines.I_IOMessageBox(const AText: string);
 begin
-  MessageBox(TIoData.msghandle, PChar(AText), AppTitle, MB_OK);
+  // without a window nobody is there to click: the text was already printed (the standard output file)
+  if not (Assigned(TIoData.runmode) and TIoData.runmode.IsWindowless) then
+    MessageBox(TIoData.msghandle, PChar(AText), AppTitle, MB_OK);
 end;
 
 //==============================================================================
@@ -120,7 +142,10 @@ end;
 //==============================================================================
 class procedure TIoRoutines.I_IOErrorMessageBox(const AText: string);
 begin
-  MessageBox(TIoData.msghandle, PChar(AText), AppTitle, MB_OK or MB_ICONERROR or MB_APPLMODAL);
+  // without a window the error (a broken map, a missing lump) is read next to the exit code: the log sends the
+  // same text to the file of the errors and to the standard error of the process
+  if not (Assigned(TIoData.runmode) and TIoData.runmode.IsWindowless) then
+    MessageBox(TIoData.msghandle, PChar(AText), AppTitle, MB_OK or MB_ICONERROR or MB_APPLMODAL);
 end;
 
 //==============================================================================

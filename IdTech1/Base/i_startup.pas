@@ -35,7 +35,8 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, ExtCtrls, ComCtrls;
+  Dialogs, StdCtrls, ExtCtrls, ComCtrls,
+  DelphiDoom.Engine.RunMode.Intf;
 
 type
   TStartUpConsoleForm = class(TForm)
@@ -64,7 +65,13 @@ type
   /// </summary>
   TStartupConsoleRoutines = class sealed // stile-ok: S05 classe delle routine accanto alla form
   public
-    /// <summary>Creates and shows the start up console</summary>
+    /// <summary>
+    ///   Gives the run mode (composition root): without a window (-nowindow) the console is never made and the
+    ///   text goes only to the buffer of the standard output
+    /// </summary>
+    class procedure SUC_ConfigureRunMode(const ARunMode: IEngineRunMode); static;
+
+    /// <summary>Creates and shows the start up console; nothing without a window</summary>
     class procedure SUC_Open; static;
 
     /// <summary>Releases the start up console</summary>
@@ -127,7 +134,22 @@ type
       suc_wasdisabled: boolean;
       gamemodeset: boolean;
       suc_progress2parm: integer;
+      // given by the composition root (SUC_ConfigureRunMode)
+      runmode: IEngineRunMode;
   end;
+
+const
+  SMissingRunMode = 'SUC_ConfigureRunMode() was not called: the run mode is missing';
+
+//==============================================================================
+//
+// SUC_ConfigureRunMode
+//
+//==============================================================================
+class procedure TStartupConsoleRoutines.SUC_ConfigureRunMode(const ARunMode: IEngineRunMode);
+begin
+  TStartupData.runmode := ARunMode;
+end;
 
 //==============================================================================
 //
@@ -136,6 +158,11 @@ type
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_Open;
 begin
+  if not Assigned(TStartupData.runmode) then
+    I_Error(SMissingRunMode);
+  // without a window the console is not made: every other routine looks at startupformactive
+  if TStartupData.runmode.IsWindowless then
+    Exit;
   Screen.Cursor := crHourGlass;
   TStartupData.StartUpConsoleForm := TStartUpConsoleForm.Create(nil);
   TStartupData.StartUpConsoleForm.Show;
@@ -170,13 +197,17 @@ begin
   SetLength(LClean, Length(AText));
   LCount := 0;
   for LIndex := 1 to Length(AText) do
-    if not (AText[LIndex] in [#8, #10]) then
+    if not CharInSet(AText[LIndex], [#8, #10]) then
     begin
       inc(LCount);
       LClean[LCount] := AText[LIndex];
     end;
   SetLength(LClean, LCount);
   TIoRoutines.I_IOprintf(LClean);
+
+  // no console without a window: the buffer of the standard output has the text
+  if not TStartupData.startupformactive then
+    Exit;
 
   if TStartupData.suc_enabled then
   begin
@@ -223,6 +254,8 @@ end;
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_Progress(const APosition: integer);
 begin
+  if not TStartupData.startupformactive then
+    Exit;
   TStartupData.StartUpConsoleForm.StartUpProgressBar.Position := APosition;
   TStartupData.StartUpConsoleForm.StartUpProgressBar.Repaint;
 end;
@@ -234,6 +267,8 @@ end;
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_SetGameMode(const AGameName: string);
 begin
+  if not TStartupData.startupformactive then
+    Exit;
   if not TStartupData.gamemodeset then
   begin
     TStartupData.gamemodeset := true;
@@ -312,7 +347,7 @@ end;
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_SecondaryProgressInit(const APosition: integer);
 begin
-  if APosition = 0 then
+  if (APosition = 0) or not TStartupData.startupformactive then
     Exit;
 
   TStartupData.suc_progress2parm := APosition;
@@ -328,6 +363,8 @@ end;
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_SecondaryProgressDone;
 begin
+  if not TStartupData.startupformactive then
+    Exit;
   TStartupData.StartUpConsoleForm.StartUpProgressBar2.Visible := false;
   TStartupData.StartUpConsoleForm.Repaint;
   TStartupData.suc_progress2parm := 0;
@@ -342,7 +379,7 @@ class procedure TStartupConsoleRoutines.SUC_SecondaryProgress(const APosition: i
 var
   LNewPosition: integer;
 begin
-  if TStartupData.suc_progress2parm = 0 then
+  if (TStartupData.suc_progress2parm = 0) or not TStartupData.startupformactive then
     Exit;
 
   LNewPosition := round(APosition * TStartupData.StartUpConsoleForm.StartUpProgressBar2.Max / TStartupData.suc_progress2parm);
@@ -363,6 +400,8 @@ end;
 class procedure TStartupConsoleRoutines.SUC_StartingNetwork(const AMessage: string);
 begin
   TConsolePrinter.Printf(AMessage + #13#10);
+  if not TStartupData.startupformactive then
+    Exit;
   TStartupData.StartUpConsoleForm.NetMsgLabel.Caption := AMessage;
   TStartupData.StartUpConsoleForm.NetPanel.Visible := True;
 end;
@@ -374,6 +413,8 @@ end;
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_FinishedNetwork;
 begin
+  if not TStartupData.startupformactive then
+    Exit;
   TStartupData.StartUpConsoleForm.NetPanel.Visible := False;
 end;
 

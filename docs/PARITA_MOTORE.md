@@ -12,6 +12,7 @@ Issue #185, fase 0 del piano `docs\PIANO_TUTTO_A_CLASSI.md`. Prima di riscrivere
 | Fotogramma in un file | `-framedump tic file` | il primo fotogramma dal tic dato come BMP a 32 bit |
 | Pilota automatico | `-autodemo seme tic` | genera i ticcmd (corsa, curve, passi laterali, sparo, uso, cambio arma, uscita dagli angoli) con un generatore proprio, senza toccare quello del gioco; con `-record` scrive la demo |
 | Copione di comandi | `-autoscript file` | il primo giocatore fa cio' che dice un file di testo (tasti tenuti per N tic, "vai al punto x y", "guarda il punto", "sali alla quota"): stesso punto d'ingresso del pilota automatico, per percorrere un livello di cui si conosce la strada (vedi 2 bis) |
+| Senza finestra | `-nowindow` | nessuna finestra (ne' quella del gioco ne' la console di avvio ne' le finestre di messaggio), nessun dispositivo di input, suono o musica; gli errori anche sullo standard error del processo; vedi 2 ter |
 | Corpus | `Tools\Verifica\185\Corpus.psd1` | le demo interne dei WAD e quelle del pilota, per i quattro giochi |
 | Golden | `Registra-Golden.ps1`, `Confronta-Golden.ps1` | le impronte del codice di partenza, compresse, in `Tests\Data\Parity\<Gioco>\` e il confronto |
 | Rumore zero | `Rumore-Zero.ps1` | due esecuzioni dello stesso eseguibile devono dare impronte uguali |
@@ -73,6 +74,22 @@ Radix32.exe -warp 1 1 -skill 2 -record prova -autoscript C:\ddpar169\e1m1.script
 ```
 
 Un copione intero: `Tests\Data\Parity\Radix\e1m1.script` porta la navetta dall'hangar alla fine di E1M1 di Radix 2.0 shareware (circa 10000 tic), passa il debriefing e entra in E1M2. Per trovare la strada di un livello di Radix: `Tools\Verifica\169\RadixMapDump` (cose con quota e numero, linee, settori, `RMAP`, azioni, trigger, celle della griglia con il loro posto nella mappa) e `px`/`py` di `-statehash`.
+
+## 2 ter. Senza finestra (`-nowindow`, issue #47)
+
+Per provare un livello senza nessuno al computer (decisione D3 di `docs\MCP_SERVER.md`): avviare un PWAD, giocare N tic, salvare un fotogramma e uscire.
+
+```
+Doom32.exe -nowindow -iwad DOOM1.WAD -file prova.wad -warp 1 1 -skill 3 -autodemo 7 300 -framedump 200 f.bmp -statehash s.txt -dontsavedefaults
+```
+
+- **Cosa cambia** (solo nei giochi software: `Doom32`, `Heretic32`, `Hexen32`, `Strife32`, `Radix32`, `SpeedHaste32`): la console di avvio non si crea; la finestra del gioco e' *message-only* (`HWND_MESSAGE`: ha un handle e riceve il `WM_DESTROY` di `I_Quit`, ma Windows non la mostra mai); il fotogramma resta in memoria (`TEngineWindowlessFramePresenter`) e la risoluzione del desktop non cambia (`TEngineWindowlessResolution`); nessun dispositivo di input (`TEngineWindowlessInputPoller`: il poller vero sposta il cursore e cattura il joystick all'avvio anche con il cancello chiuso); suono come con `-nosound`, musica senza backend (nessun dispositivo MIDI, MCI o tracker); nessuna finestra di messaggio (`i_io`), e cio' che va nel file degli errori va anche sullo standard error del processo (`TEngineStandardErrorSink`). Il gioco, il renderer e gli strumenti di parita' sono quelli di sempre; il resto del programma non cambia senza l'opzione. Composizione: `ComposeRunMode` in `DelphiDoom.Engine.Composition` (`TEngineRunMode`, `IEngineRunMode`), configurazioni `I_ConfigureRunMode` (`i_main`), `SUC_ConfigureRunMode` (`i_startup`), `I_IOConfigureRunMode` (`i_io`).
+- **Si legge dagli argomenti del processo** (`ParamStr`), non dalla riga di comando del motore: la console di avvio e la finestra nascono prima di `M_InitArgv`. Quindi `-nowindow` in un file di risposta (`@file`) o nel file degli argomenti di default non conta.
+- **Codice di uscita**: 0 quando il programma finisce da solo (`-autodemo`/`-autoscript` senza `-record`, `-autoquit`, `-timedemo`), 1 con `I_Error` (mappa rotta, file mancante, fine di una demo registrata con `-record`, che il motore chiude con `I_Error`), 1 anche con un'eccezione (`EXIT_CODE_EXCEPTION`, piu' `crash.txt` accanto all'eseguibile). Il messaggio e' in `DATA\LOGS\<Gioco>_stderr.txt` e sullo standard error, se chi avvia lo ridirige (`Start-Process -RedirectStandardError`), per esempio `I_Error: P_LoadBlockMap(): Blockmap: the level has no vertexes`. **Senza un'opzione che finisce** (`-autodemo`, `-autoscript`, `-autoquit`, `-timedemo`) il gioco gira all'infinito con le demo di presentazione: chi lo avvia deve dargli un tempo massimo.
+- **`-framedump T` con `-autodemo seme N`**: `T` minore di `N` (il programma esce dopo il tic `N`, prima di disegnarne il fotogramma).
+- **OpenGL**: gli eseguibili `GL*` disegnano solo nella loro finestra; con `-nowindow` escono subito con codice 1 e il motivo sullo standard error.
+- **Limiti**: con `soft_fullscreen` esclusivo nella configurazione la risoluzione non cambia, ma il motore registra comunque il tasto caldo Alt+Tab (`DisableAltTab`) per la durata della corsa; `showmessageboxonmodified=1` non apre la finestra (il testo resta nello standard output). Consigliato `-dontsavedefaults`, come negli script, per non riscrivere il `.ini` (provato: con `-nowindow` il `.ini` resta uguale al byte, posizione della finestra compresa).
+- **Parita'**: le impronte con `-nowindow` coincidono con i golden (`Confronta-Golden.ps1 -GoldenArgs '-nowindow'`, vedi il resoconto della #47).
 
 ## 3. Confrontare e localizzare una differenza
 

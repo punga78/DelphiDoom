@@ -38,6 +38,7 @@ interface
 
 uses
   Windows,
+  DelphiDoom.Engine.RunMode.Intf,
   DelphiDoom.Video.WindowMessages.Intf;
 
 type
@@ -53,6 +54,11 @@ type
       NATIVEHEIGHT: integer;
     /// <summary>Gives what the window does with its messages (composition root)</summary>
     class procedure I_ConfigureWindowMessages(const AMessages: IVideoWindowMessages); static;
+    /// <summary>
+    ///   Gives the run mode (composition root): without a window (-nowindow) the window of the game is a
+    ///   message-only window, that Windows never shows
+    /// </summary>
+    class procedure I_ConfigureRunMode(const ARunMode: IEngineRunMode); static;
 
     /// <summary>Creates the main window and runs the game</summary>
     class procedure DoomMain; static;
@@ -73,6 +79,7 @@ uses
 
 const
   SMissingWindowMessages = 'I_ConfigureWindowMessages() was not called: the window messages are missing';
+  SMissingRunMode = 'I_ConfigureRunMode() was not called: the run mode is missing';
 
 type
   /// <summary>
@@ -84,6 +91,8 @@ type
     const
       // given by the composition root (I_ConfigureWindowMessages)
       window_messages: IVideoWindowMessages = nil;
+      // given by the composition root (I_ConfigureRunMode)
+      run_mode: IEngineRunMode = nil;
   end;
 
 //==============================================================================
@@ -94,6 +103,16 @@ type
 class procedure TEntryPointRoutines.I_ConfigureWindowMessages(const AMessages: IVideoWindowMessages);
 begin
   TEntryPointData.window_messages := AMessages;
+end;
+
+//==============================================================================
+//
+// I_ConfigureRunMode
+//
+//==============================================================================
+class procedure TEntryPointRoutines.I_ConfigureRunMode(const ARunMode: IEngineRunMode);
+begin
+  TEntryPointData.run_mode := ARunMode;
 end;
 
 //==============================================================================
@@ -122,9 +141,12 @@ var
   LWindowClass: TWndClass;
   LExStyle: integer;
   LCaption: string;
+  LParent: HWND;
 begin
   if not Assigned(TEntryPointData.window_messages) then
     I_Error(SMissingWindowMessages);
+  if not Assigned(TEntryPointData.run_mode) then
+    I_Error(SMissingRunMode);
 
   TSystemRoutines.I_SetDPIAwareness;
 
@@ -151,20 +173,30 @@ begin
 
   LCaption := TMainRoutines.D_Version + ' - ' + TMainRoutines.D_VersionBuilt;
 
+  // Without a window (-nowindow) the window of the game is message-only: it has a handle, it receives the
+  // messages that the engine posts to itself (I_Quit is a WM_DESTROY) and the frame is converted as always
+  // (I_BlitBuffer wants a handle), but ShowWindow and SetWindowPos never make it visible
+  if TEntryPointData.run_mode.IsWindowless then
+    LParent := HWND_MESSAGE
+  else
+    LParent := 0;
+
   TGameWindowRoutines.hMainWnd := CreateWindowEx(
     LExStyle,
     LWindowClass.lpszClassName,
     PChar(LCaption),
     WINDOW_STYLE_FS,
     TGameWindowRoutines.windowxpos, TGameWindowRoutines.windowypos, 0, 0,
-    0,
+    LParent,
     0,
     HInstance,
     nil);
 
   SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, 0);
 
-  SetCursor(0);
+  // the cursor of whoever uses the computer is not touched without a window
+  if not TEntryPointData.run_mode.IsWindowless then
+    SetCursor(0);
   TMainRoutines.D_DoomMain;
 end;
 
