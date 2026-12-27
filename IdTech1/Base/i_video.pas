@@ -40,6 +40,7 @@ uses
   d_delphi,
   DelphiDoom.Video.Intf,
   DelphiDoom.Video.ModeChanger.Intf,
+  DelphiDoom.Engine.RunMode.Intf,
   DelphiDoom.Engine.Video.FramePresenter.Intf;
 
 type
@@ -60,9 +61,12 @@ type
     class procedure I_FinishUpdate8_64; static;
     class function I_FinishUpdate8_64a(AP: pointer): integer; stdcall; static;
   public
-    /// <summary>Receives the frame presenter and the resolution changer from the composition root</summary>
+    /// <summary>
+    ///   Receives the frame presenter, the resolution changer and the run mode (with a window or without one:
+    ///   -nowindow) from the composition root
+    /// </summary>
     class procedure I_ConfigureVideoOutput(const APresenter: IEngineFramePresenter;
-      const AResolution: IEngineDisplayResolution); static;
+      const AResolution: IEngineDisplayResolution; const ARunMode: IEngineRunMode); static;
     /// <summary>Receives the catalog of the screen modes from the composition root</summary>
     class procedure I_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog); static;
     /// <summary>Sets up the window, the video mode and the frame buffer</summary>
@@ -111,6 +115,7 @@ type
       // given by the composition root (I_ConfigureVideoOutput)
       video_presenter: IEngineFramePresenter = nil;
       video_resolution: IEngineDisplayResolution = nil;
+      video_runmode: IEngineRunMode = nil;
       // the sequences of the full screen modes (DelphiDoom.Video.ModeChanger): made at the first use, they need the
       // display modes and the resolution given by the composition root
       video_modechanger: IVideoModeChanger = nil;
@@ -134,10 +139,11 @@ type
 //
 //==============================================================================
 class procedure TVideoOutputRoutines.I_ConfigureVideoOutput(const APresenter: IEngineFramePresenter;
-  const AResolution: IEngineDisplayResolution);
+  const AResolution: IEngineDisplayResolution; const ARunMode: IEngineRunMode);
 begin
   TVideoOutputData.video_presenter := APresenter;
   TVideoOutputData.video_resolution := AResolution;
+  TVideoOutputData.video_runmode := ARunMode;
 end;
 
 //==============================================================================
@@ -171,14 +177,14 @@ class function TVideoOutputRoutines.I_ModeChanger: IVideoModeChanger;
 begin
   if not Assigned(TVideoOutputData.video_modechanger) then
   begin
-    if not Assigned(TVideoOutputData.video_resolution) then
+    if not Assigned(TVideoOutputData.video_resolution) or not Assigned(TVideoOutputData.video_runmode) then
       I_Error('I_ConfigureVideoOutput() was not called: the video output is missing');
     TVideoOutputData.video_modechanger := TVideoFactory.CreateModeChanger(
       TEngineVideoModeHost.Create(I_DisplayModes, TVideoOutputData.video_resolution,
         function: Boolean
         begin
           Result := TVideoOutputRoutines.fixstallhack;
-        end));
+        end, TVideoOutputData.video_runmode));
   end;
   Result := TVideoOutputData.video_modechanger;
 end;
