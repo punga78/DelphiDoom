@@ -69,14 +69,12 @@ type
 implementation
 
 uses
-  DelphiDoom.Wad.Level.Types,
   DelphiDoom.Mcp.Types,
   DelphiDoom.Mcp.LevelChecker,
+  DelphiDoom.Mcp.LevelLumpNames,
   DelphiDoom.Mcp.LevelReportJson;
 
 const
-  MAP_LUMP_NAMES: array[0..13] of string = ('THINGS', 'LINEDEFS', 'SIDEDEFS', 'VERTEXES', 'SEGS',
-    'SSECTORS', 'NODES', 'SECTORS', 'REJECT', 'BLOCKMAP', 'BEHAVIOR', 'SCRIPTS', 'ZNODES', 'DIALOGUE');
   GL_PREFIX = 'GL_';
   // the GL marker of glBSP for a map whose name is longer than 5 characters
   GL_LONG_MARKER = 'GL_LEVEL';
@@ -107,13 +105,8 @@ begin
 end;
 
 class function TMcpLevelToolBase.IsLevelLump(const AName: string): Boolean;
-var
-  LName: string;
 begin
-  for LName in MAP_LUMP_NAMES do
-    if SameText(LName, AName) then
-      Exit(True);
-  Result := False;
+  Result := TMcpLevelLumpNames.IsLevelLump(AName);
 end;
 
 class function TMcpLevelToolBase.CheckMapName(const AName: string): string;
@@ -131,14 +124,8 @@ begin
 end;
 
 class function TMcpLevelToolBase.FindMap(const ABuilder: IWadBuilder; const AMapName: string): Integer;
-var
-  LIndex: Integer;
 begin
-  for LIndex := ABuilder.Count - 2 downto 0 do
-    if SameText(ABuilder.LumpNames[LIndex], AMapName) and
-      SameText(ABuilder.LumpNames[LIndex + 1], LEVEL_LUMP_THINGS) then
-      Exit(LIndex);
-  Result := -1;
+  Result := TMcpLevelLumpNames.FindMap(ABuilder, AMapName);
 end;
 
 class function TMcpLevelToolBase.MapLumpCount(const ABuilder: IWadBuilder; AMarker: Integer): Integer;

@@ -18,7 +18,7 @@ const
   /// <summary>Name the server gives of itself in the answer to initialize</summary>
   MCP_SERVER_NAME = 'delphidoom-mcp';
   /// <summary>Version of the server (not of the protocol)</summary>
-  MCP_SERVER_VERSION = '0.2.0';
+  MCP_SERVER_VERSION = '0.3.0';
   /// <summary>Protocol revision answered when the client asks for one the server does not know</summary>
   MCP_LATEST_PROTOCOL_VERSION = '2025-06-18';
 

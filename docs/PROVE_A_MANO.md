@@ -631,6 +631,18 @@ Vedi `D:\Progetti\DelphiDoom\bin\Misure\LEGGIMI.md`. Con i dati altrove: `-DataR
 
 - [ ] Pacchetto eseguito a macchina scarica, riepilogo copiato nella #284.
 
+## T. Risorse fatte dal server MCP (issue #47, fetta 3) — **mai viste ne' ascoltate nel gioco**
+
+**Build**: `Tools\build.bat Strumenti\Mcp\DDMcp` (e `IdTech1\Doom\ddc_doom` per DDScript). Gli strumenti si chiamano su una pipe o da un client MCP (`Strumenti\Mcp\README.md`).
+
+### T1. Sprite, flat, suono e musica in Doom
+- [ ] **Comando**: con `image_import` (uno sprite `TROOA1` e un flat `FLOOR4_8` da PNG), `sound_import` (`DSPISTOL` da un WAV) e `music_import` (`D_E1M1` da un MIDI) in `prova.wad`, poi `bin\Win32\Release\Doom\Doom32.exe -iwad DOOM1.WAD -file <area>\prova.wad -warp 1 1`.
+- **Osservare**: l'imp ha l'immagine nuova con i piedi a terra (scostamenti al centro in basso), il pavimento usa il flat nuovo senza colori sbagliati, la pistola ha il suono nuovo alla stessa altezza e durata del WAV, la musica e' quella del MIDI. **Fallimento**: colori scambiati (rosso/blu), sprite che galleggia o sprofonda, flat a righe, suono accelerato o rallentato, musica muta. **Log**: `bin\Doom\DATA\LOGS\*_stderr.txt`.
+
+### T2. Script compilati
+- [ ] **Comando**: `level_create` di una mappa Hexen e `script_compile` ACS con `map` (uno script `OPEN` con `print`), poi `Hexen32.exe -iwad HEXEN.WAD -file <area>\prova.wad -warp 1`; per DDScript `script_compile` con `lump` e il nome che il motore cerca.
+- **Osservare**: il messaggio dello script all'avvio della mappa. **Fallimento**: `I_Error` sul BEHAVIOR, script che non parte.
+
 ## Conteggio
 
-Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3, M1, N1-N2, O1, P, Q, R, S) piu' le sotto-caselle di D6, G9, H1, F7, O1. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.
+Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3, M1, N1-N2, O1, P, Q, R, S, T1-T2) piu' le sotto-caselle di D6, G9, H1, F7, O1. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.
