@@ -373,6 +373,8 @@ uses
   DelphiDoom.Doom3.Files in '..\IdTech4\Doom3\DelphiDoom.Doom3.Files.pas',
   DelphiDoom.Doom3.HeadlessStubs in '..\IdTech4\Doom3\DelphiDoom.Doom3.HeadlessStubs.pas',
   DelphiDoom.Doom3.HostControls in '..\IdTech4\Doom3\DelphiDoom.Doom3.HostControls.pas',
+  DelphiDoom.Doom3.EngineConsole in '..\IdTech4\Doom3\DelphiDoom.Doom3.EngineConsole.pas',
+  DelphiDoom.Doom3.ConsoleServices in '..\IdTech4\Doom3\DelphiDoom.Doom3.ConsoleServices.pas',
   DelphiDoom.Doom3.ProcessSystem in '..\IdTech4\Doom3\DelphiDoom.Doom3.ProcessSystem.pas',
   DelphiDoom.Doom3.Types in '..\IdTech4\Doom3\DelphiDoom.Doom3.Types.pas',
   DelphiDoom.Doom3.View.Types in '..\IdTech4\Doom3\DelphiDoom.Doom3.View.Types.pas',

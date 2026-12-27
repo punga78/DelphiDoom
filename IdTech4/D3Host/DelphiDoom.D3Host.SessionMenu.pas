@@ -873,9 +873,10 @@ var
   LEvent: TD3SysEvent;
   LCommand: AnsiString;
 begin
-  // stop generating move and button commands when a menu is active (the console is not of the session here)
+  // stop generating move and button commands when a local console or menu is active
   if Assigned(FServices.Usercmd) then
-    FServices.Usercmd.InhibitUsercmd(INHIBIT_SESSION, Assigned(FActive));
+    FServices.Usercmd.InhibitUsercmd(INHIBIT_SESSION,
+      (Assigned(FServices.ConsoleActive) and FServices.ConsoleActive()) or Assigned(FActive));
   if not Assigned(FActive) then
     Exit;
   LEvent := TD3SysEvent.Make(SE_NONE, 0, 0);

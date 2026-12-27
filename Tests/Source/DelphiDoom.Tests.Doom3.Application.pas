@@ -95,6 +95,15 @@ type
     /// </summary>
     [Test]
     procedure ConEventsDovrebbeSalvareECaricareDalMenuPrincipale;
+    /// <summary>
+    ///   With -events and com_allowConsole the console key opens the console in game, the characters typed make a
+    ///   line and ENTER runs it (the echo and the line printed); the key closes it again
+    /// </summary>
+    [Test]
+    procedure ConEventsLaConsoleDovrebbeEseguireUnaRigaScritta;
+    /// <summary>Without com_allowConsole (ID_CONSOLE_LOCK) the console key does not open the console</summary>
+    [Test]
+    procedure SenzaAllowConsoleLaConsoleNonDovrebbeAprirsi;
   end;
 
 implementation
@@ -491,6 +500,57 @@ begin
   // the frames of the game after the load are those after the save in the first run (50 - 19)
   Assert.IsTrue(LLoaded.Contains('frames: 31' + sLineBreak), LLoaded);
   Assert.AreEqual(LineOf(LSaved, 'game digest: '), LineOf(LLoaded, 'game digest: '), 'the state at the end');
+end;
+
+// the console key, the characters of "echo consoleworks", ENTER and the console key again, from frame 10
+function ConsoleEvents: string;
+const
+  SLine: AnsiString = 'echo consoleworks';
+var
+  LIndex: Integer;
+  LFrame: Integer;
+begin
+  Result := '10 key 0x60 down'#10'11 key 0x60 up'#10;
+  LFrame := 12;
+  for LIndex := 1 to Length(SLine) do
+  begin
+    Result := Result + Format('%d char %d'#10, [LFrame, Ord(SLine[LIndex])]);
+    Inc(LFrame);
+  end;
+  Result := Result + Format('%d key ENTER down'#10'%d key ENTER up'#10, [LFrame, LFrame + 1]);
+  Result := Result + Format('%d key 0x60 down'#10'%d key 0x60 up'#10, [LFrame + 4, LFrame + 5]);
+end;
+
+function CountOf(const AText, APart: string): Integer;
+var
+  LPosition: Integer;
+begin
+  Result := 0;
+  LPosition := Pos(APart, AText);
+  while LPosition > 0 do
+  begin
+    Inc(Result);
+    LPosition := Pos(APart, AText, LPosition + Length(APart));
+  end;
+end;
+
+procedure TTestDoom3Application.ConEventsLaConsoleDovrebbeEseguireUnaRigaScritta;
+begin
+  TTestDoom3SyntheticGame.AddGame(FDisk);
+  FDisk.AddText(TTestDoom3SyntheticGame.EVENTS_FILE, ConsoleEvents);
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-events', TTestDoom3SyntheticGame.EVENTS_FILE, '-frames', '60',
+    '+set', 'com_allowConsole', '1', '+map', 'a']), Output);
+  Assert.IsTrue(Output.Contains(']echo consoleworks'), 'the line printed by the console: ' + Output);
+  Assert.AreEqual(2, CountOf(Output, 'consoleworks'), 'the line and its echo: ' + Output);
+end;
+
+procedure TTestDoom3Application.SenzaAllowConsoleLaConsoleNonDovrebbeAprirsi;
+begin
+  TTestDoom3SyntheticGame.AddGame(FDisk);
+  FDisk.AddText(TTestDoom3SyntheticGame.EVENTS_FILE, ConsoleEvents);
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-events', TTestDoom3SyntheticGame.EVENTS_FILE, '-frames', '60',
+    '+map', 'a']), Output);
+  Assert.AreEqual(0, CountOf(Output, 'consoleworks'), Output);
 end;
 
 class function TTestDoom3Application.DigestAfter(const AOutput, APrefix: string): string;

@@ -112,6 +112,8 @@ type
     procedure Disconnect;
     /// <summary>The part of session->ProcessEvent of the menus; false if the event is not taken</summary>
     function ProcessEvent(const AEvent: TD3SysEvent): Boolean;
+    /// <summary>guiActive: a menu of the session is up (false without menus)</summary>
+    function MenuActive: Boolean;
     /// <summary>No map, loading, in game</summary>
     property Status: TD3SessionState read FStatus;
     /// <summary>The map that is running</summary>
@@ -362,6 +364,11 @@ end;
 function TD3Session.ProcessEvent(const AEvent: TD3SysEvent): Boolean;
 begin
   Result := Assigned(FMenu) and FMenu.ProcessEvent(AEvent);
+end;
+
+function TD3Session.MenuActive: Boolean;
+begin
+  Result := Assigned(FMenu) and FMenu.IsActive;
 end;
 
 end.

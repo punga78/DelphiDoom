@@ -58,6 +58,9 @@ begin
   FSystem := ASystem;
   FSystem.Register(TCVarDefinition.Create('ui_autoSwitch', '1', USER_INFO_FLAGS, 'auto switch weapon'));
   FSystem.Register(TCVarDefinition.Create('ui_autoReload', '1', USER_INFO_FLAGS, 'auto reload weapon'));
+  // set by the console when it opens and closes
+  FSystem.Register(TCVarDefinition.Create('ui_chat', '0',
+    CVAR_GAME or CVAR_USERINFO or CVAR_BOOL or CVAR_ROM or CVAR_CHEAT, 'player is chatting'));
 end;
 
 function TD3UserInfoCVars.GetUserInfoBool(const AClientNum: Integer; const AKey: AnsiString): Boolean;

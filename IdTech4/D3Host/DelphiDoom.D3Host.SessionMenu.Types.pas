@@ -13,7 +13,7 @@ unit DelphiDoom.D3Host.SessionMenu.Types;
 interface
 
 uses
-  DelphiDoom.Console.CmdSystem.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Input.Intf,
+  System.SysUtils, DelphiDoom.Console.CmdSystem.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Input.Intf,
   DelphiDoom.D3Host.SessionMenu.Intf;
 
 type
@@ -41,6 +41,8 @@ type
     Bindings: ID3KeyBindingExecutor;
     /// <summary>The files of the saves (the list, the descriptions, the deletes); nil: the list is always empty</summary>
     SaveFiles: ID3SessionSaveFiles;
+    /// <summary>console->Active (the usercmd is inhibited while it is open); nil: no console</summary>
+    ConsoleActive: TFunc<Boolean>;
   end;
 
 implementation

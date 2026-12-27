@@ -138,6 +138,11 @@ begin
   for LDefault in D3_USERCMD_CVARS do
     // the flags of the host library are the bits of the cvar system (CVarSystem.h)
     Declare(LDefault.Name, LDefault.Value, LDefault.Flags);
+  // the console (Console.cpp, a build without DEBUG; com_allowConsole of Common.cpp)
+  Declare('con_speed', '3', CVAR_SYSTEM);
+  Declare('con_notifyTime', '3', CVAR_SYSTEM);
+  Declare('con_noPrint', '1', CVAR_BOOL or CVAR_SYSTEM or CVAR_NOCHEAT);
+  Declare('com_allowConsole', '0', CVAR_BOOL or CVAR_SYSTEM or CVAR_NOCHEAT);
 end;
 
 function TD3EngineCVars.TryFind(const AName: AnsiString; out AVariable: TCVar): Boolean;
