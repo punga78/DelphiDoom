@@ -61,6 +61,25 @@ type
       AProtocol: Integer);
     [Test]
     procedure UnaDemoNuovaDovrebbeAvereIlProtocolloDelProfilo;
+    [TestCase('OpenArena 71', '71,0,True,71,0')]
+    [TestCase('ioquake3', '71,68,True,71,68')]
+    [TestCase('ioquake3 a 68', '68,68,True,68,0')]
+    [TestCase('legacy sconosciuto', '71,67,False,68,0')]
+    [TestCase('70 con legacy', '70,68,False,68,0')]
+    [TestCase('sconosciuto', '69,0,False,68,0')]
+    procedure DovrebbeScegliereIlProfiloDaiDueProtocolli(AVersion, ALegacy: Integer; AExpected: Boolean;
+      AProfileVersion, AProfileLegacy: Integer);
+    [TestCase('ioquake3 71', '1,71,True,False')]
+    [TestCase('ioquake3 legacy', '1,68,True,True')]
+    [TestCase('ioquake3 70', '1,70,False,True')]
+    [TestCase('ioquake3 zero', '1,0,False,True')]
+    [TestCase('OpenArena 71', '0,71,True,True')]
+    [TestCase('OpenArena 68', '0,68,False,True')]
+    procedure IlConnectDovrebbeScegliereIlCanale(AIoquake3, AVersion: Integer; AExpected, ACompat: Boolean);
+    [Test]
+    procedure IlGiroDiIoquake3DovrebbeProvarePrimaIlLegacy;
+    [Test]
+    procedure UnaDemoDiIoquake3InCompatDovrebbeAvereIl68;
   end;
 
 implementation
@@ -137,6 +156,55 @@ var
 begin
   Assert.IsTrue(TQ3ProtocolProfile.TryForVersion(AVersion, LProfile));
   Assert.AreEqual(AMaster, LProfile.MasterServer);
+end;
+
+procedure TTestQ3ProtocolProfile.DovrebbeScegliereIlProfiloDaiDueProtocolli(AVersion, ALegacy: Integer;
+  AExpected: Boolean; AProfileVersion, AProfileLegacy: Integer);
+var
+  LProfile: TQ3ProtocolProfile;
+begin
+  Assert.AreEqual(AExpected, TQ3ProtocolProfile.TryForVersions(AVersion, ALegacy, LProfile));
+  Assert.AreEqual(AProfileVersion, LProfile.Version);
+  Assert.AreEqual(AProfileLegacy, LProfile.LegacyVersion);
+  Assert.AreEqual(AProfileLegacy > 0, LProfile.IsIoquake3);
+end;
+
+procedure TTestQ3ProtocolProfile.IlConnectDovrebbeScegliereIlCanale(AIoquake3, AVersion: Integer;
+  AExpected, ACompat: Boolean);
+var
+  LProfile: TQ3ProtocolProfile;
+  LCompat: Boolean;
+begin
+  if AIoquake3 = 1 then
+    LProfile := TQ3ProtocolProfile.Ioquake3
+  else
+    Assert.IsTrue(TQ3ProtocolProfile.TryForVersion(71, LProfile));
+  Assert.AreEqual(AExpected, LProfile.AcceptsConnect(AVersion, LCompat));
+  Assert.AreEqual(ACompat, LCompat);
+end;
+
+procedure TTestQ3ProtocolProfile.IlGiroDiIoquake3DovrebbeProvarePrimaIlLegacy;
+var
+  LText: string;
+  LProtocol: Integer;
+begin
+  LText := '';
+  for LProtocol in TQ3ProtocolProfile.Ioquake3.DemoWalkOrder do
+    LText := LText + ' ' + IntToStr(LProtocol);
+  // CL_WalkDemoExt: com_legacyprotocol, com_protocol, demo_protocols (67, 66); 70 of OpenArena last
+  Assert.AreEqual('68 71 67 66 70', Trim(LText));
+  Assert.AreEqual('master.quake3arena.com', TQ3ProtocolProfile.Ioquake3.MasterServer);
+end;
+
+procedure TTestQ3ProtocolProfile.UnaDemoDiIoquake3InCompatDovrebbeAvereIl68;
+var
+  LProfile: TQ3ProtocolProfile;
+begin
+  LProfile := TQ3ProtocolProfile.Ioquake3;
+  Assert.AreEqual('demos/a.dm_68', LProfile.RecordFileName('a', True));
+  Assert.AreEqual('demos/a.dm_71', LProfile.RecordFileName('a', False));
+  // a profile without legacy names its demos with com_protocol whatever the channel
+  Assert.AreEqual('demos/a.dm_68', TQ3ProtocolProfile.Default.RecordFileName('a', True));
 end;
 
 end.

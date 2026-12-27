@@ -68,6 +68,10 @@ const
   Q3_SVC_DOWNLOAD = 6;
   Q3_SVC_SNAPSHOT = 7;
   Q3_SVC_EOF = 8;
+  /// <summary>svc_voipSpeex of ioquake3: a VoIP packet of the old codec (always skipped)</summary>
+  Q3_SVC_VOIP_SPEEX = 9;
+  /// <summary>svc_voipOpus of ioquake3: a VoIP packet (skipped: there is no VoIP here)</summary>
+  Q3_SVC_VOIP_OPUS = 10;
 
   /// <summary>clc_ops_e: the commands of a client message</summary>
   Q3_CLC_BAD = 0;

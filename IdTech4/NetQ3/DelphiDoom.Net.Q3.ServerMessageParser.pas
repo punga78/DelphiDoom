@@ -5,7 +5,9 @@
 {  Based on the Quake III Arena GPL Source Code (id Software): cl_parse.c      }
 {  (CL_ParseServerMessage, CL_ParseGamestate, CL_ParseSnapshot,                }
 {  CL_ParsePacketEntities, CL_DeltaEntity, CL_ParseCommandString,              }
-{  CL_ParseDownload). Copyright (C) 1999-2005 id Software, Inc.                }
+{  CL_ParseDownload). Copyright (C) 1999-2005 id Software, Inc. The skip of    }
+{  svc_voipSpeex/svc_voipOpus is based on CL_ParseVoip of ioquake3 (GPL v2 or  }
+{  later).                                                                     }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -57,6 +59,7 @@ type
     FRealTime: Integer;
     FOutPackets: array[0..Q3_PACKET_BACKUP - 1] of TQ3OutPacket;
     FSnapshotCount: Integer;
+    FSkipsVoip: Boolean;
     procedure Report(const AText: string);
     procedure RaiseServerError(const AText: string);
     procedure CheckNotPastEnd(AMessage: TQ3Message);
@@ -70,6 +73,7 @@ type
     procedure ParseGamestate(AMessage: TQ3Message);
     procedure ParseCommandString(AMessage: TQ3Message);
     procedure ParseDownload(AMessage: TQ3Message);
+    procedure SkipVoip(AMessage: TQ3Message);
     function CopyEntities(const ASnapshot: TQ3Snapshot): TArray<TQ3EntityState>;
   public
     /// <summary>The codecs and the sink are required (EArgumentNilException); ALog gets the messages that Com_Printf prints (nil = silence)</summary>
@@ -111,6 +115,11 @@ type
     property SnapshotCount: Integer read FSnapshotCount;
     /// <summary>cl.snap: the last valid snapshot (its Entities are not filled)</summary>
     property CurrentSnapshot: TQ3Snapshot read FCurrentSnapshot;
+    /// <summary>
+    ///   The client of ioquake3: svc_voipSpeex and svc_voipOpus are read as CL_ParseVoip reads them and skipped
+    ///   (False, the default: Quake III 1.32, for which they are an illegible message)
+    /// </summary>
+    property SkipsVoip: Boolean read FSkipsVoip write FSkipsVoip;
   end;
 
 implementation
@@ -460,6 +469,31 @@ begin
   FSink.Download(LBlock, LTotal, LData);
 end;
 
+// CL_ParseVoip of ioquake3 without a codec: the header is read, a short or invalid packet stops there, the data are
+// read and thrown away (the C reads a packet over 4000 bytes in pieces: the same bytes)
+procedure TQ3ServerMessageParser.SkipVoip(AMessage: TQ3Message);
+const
+  // VOIP_FLAGCNT of q_shared.h
+  VOIP_FLAG_COUNT = 2;
+var
+  LSender, LGeneration, LSequence, LFrames, LPacketSize: Integer;
+  LData: TBytes;
+begin
+  LSender := AMessage.ReadShort;
+  LGeneration := AMessage.ReadByte;
+  LSequence := AMessage.ReadLong;
+  LFrames := AMessage.ReadByte;
+  LPacketSize := AMessage.ReadShort;
+  AMessage.ReadBits(VOIP_FLAG_COUNT);
+  if (LSender < 0) or (LGeneration < 0) or (LSequence < 0) or (LFrames < 0) or (LPacketSize < 0) then
+    Exit;
+  if LPacketSize > 0 then
+  begin
+    SetLength(LData, LPacketSize);
+    AMessage.ReadData(LData, LPacketSize);
+  end;
+end;
+
 procedure TQ3ServerMessageParser.ParseMessage(const AData: TBytes; ALength, AServerMessageSequence: Integer);
 var
   LMessage: TQ3Message;
@@ -493,6 +527,11 @@ begin
           ParseSnapshot(LMessage);
         Q3_SVC_DOWNLOAD:
           ParseDownload(LMessage);
+        Q3_SVC_VOIP_SPEEX, Q3_SVC_VOIP_OPUS:
+          if FSkipsVoip then
+            SkipVoip(LMessage)
+          else
+            RaiseServerError(SQ3ServerIllegibleMessage);
       else
         RaiseServerError(SQ3ServerIllegibleMessage);
       end;

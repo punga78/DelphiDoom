@@ -59,6 +59,10 @@ type
     [Test]
     procedure ComProtocol71DovrebbeValerePerServerEClient;
     [Test]
+    procedure ComLegacyProtocol68DovrebbeDareIlProfiloDiIoquake3;
+    [Test]
+    procedure UnComLegacyProtocolSconosciutoDovrebbeDirloEUsareIl68;
+    [Test]
     procedure UnComProtocolSconosciutoDovrebbeDirloEUsareIl68;
     [Test]
     procedure UnaDemoSenzaEstensioneDovrebbeCercarePrimaIlProtocolloDelProfilo;
@@ -294,6 +298,38 @@ begin
     Assert.AreEqual(71, LServer.Parts.Dummy.Protocol);
     Assert.AreEqual('71', string(LServer.Parts.Console.CVars.VariableString('protocol')));
     Assert.IsFalse(Text.Contains('not supported'), Text);
+  finally
+    LServer.Free;
+  end;
+end;
+
+procedure TTestQ3Application.ComLegacyProtocol68DovrebbeDareIlProfiloDiIoquake3;
+var
+  LServer: TQ3DedicatedServer;
+begin
+  LServer := CreateServer(['-fs_basepath', FFolder, '+set', 'com_protocol', '71', '+set', 'com_legacyprotocol', '68',
+    '-frames', '1'], FOutput);
+  try
+    Assert.AreEqual(71, LServer.Parts.Server.Protocol);
+    Assert.AreEqual(68, LServer.Parts.Dummy.LegacyProtocol);
+    Assert.AreEqual('71', string(LServer.Parts.Console.CVars.VariableString('protocol')));
+    Assert.IsFalse(Text.Contains('not supported'), Text);
+  finally
+    LServer.Free;
+  end;
+end;
+
+procedure TTestQ3Application.UnComLegacyProtocolSconosciutoDovrebbeDirloEUsareIl68;
+var
+  LServer: TQ3DedicatedServer;
+begin
+  LServer := CreateServer(['-fs_basepath', FFolder, '+set', 'com_protocol', '71', '+set', 'com_legacyprotocol', '67',
+    '-frames', '1'], FOutput);
+  try
+    Assert.IsTrue(Text.Contains('com_protocol 71 is not supported'), Text);
+    Assert.AreEqual(68, LServer.Parts.Server.Protocol);
+    Assert.AreEqual(0, LServer.Parts.Dummy.LegacyProtocol);
+    Assert.AreEqual(0, LServer.Parts.Console.CVars.VariableIntegerValue('com_legacyprotocol'));
   finally
     LServer.Free;
   end;

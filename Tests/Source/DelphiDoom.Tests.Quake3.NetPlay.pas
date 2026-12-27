@@ -67,6 +67,12 @@ type
     [Test]
     procedure UnClient68DovrebbeEssereRifiutatoDaUnServer71;
     [Test]
+    procedure DueProgrammiIoquake3DovrebberoGiocareColCanaleConLaSomma;
+    [Test]
+    procedure UnClient132DovrebbeEntrareInCompatInUnServerIoquake3;
+    [Test]
+    procedure UnClientIoquake3DovrebbeEssereRifiutatoDaUnServerOpenArena71;
+    [Test]
     procedure LocalserversDovrebbeElencareSoloIServerDelloStessoProtocollo;
     [Test]
     procedure GlobalserversDovrebbeChiedereAlMasterERiempireLaListaGlobale;
@@ -401,6 +407,51 @@ begin
   FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'com_protocol', '71', '+set',
     'g_gametype', '0', '+map', 'oa_dm1'], FServerOutput, 1);
   FClient := CreateProgram(['-fs_basepath', LFolder, '+connect', '10.0.0.1'], FClientOutput, 2);
+  Step(40);
+  Assert.Contains(FClientOutput.ToString, 'Server uses protocol version 71');
+  Assert.AreNotEqual<Integer>(Ord(TQ3DummyClientPhase.Playing), Ord(FClient.Parts.Dummy.Phase));
+end;
+
+procedure TTestQ3NetPlay.DueProgrammiIoquake3DovrebberoGiocareColCanaleConLaSomma;
+var
+  LFolder: string;
+begin
+  // com_protocol 71 with com_legacyprotocol 68 is ioquake3 on both sides: checksum of the netchan, no xor
+  LFolder := OpenArenaFolder;
+  FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'com_protocol', '71', '+set',
+    'com_legacyprotocol', '68', '+set', 'g_gametype', '0', '+map', 'oa_dm1'], FServerOutput, 1);
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+set', 'com_protocol', '71', '+set', 'com_legacyprotocol',
+    '68', '+connect', '10.0.0.1'], FClientOutput, 2);
+  StepUntilPlaying;
+  Assert.IsFalse(FClient.Parts.Dummy.Compat, 'compat del client');
+  Assert.IsFalse(FServer.Parts.Server.ClientCompat(0), 'compat del server');
+  Assert.Contains(string(FClient.Parts.Dummy.State.ConfigString(0)), '\protocol\71');
+end;
+
+procedure TTestQ3NetPlay.UnClient132DovrebbeEntrareInCompatInUnServerIoquake3;
+var
+  LFolder: string;
+begin
+  // SV_DirectConnect of ioquake3: protocol 68 = com_legacyprotocol, the channel of 1.32
+  LFolder := OpenArenaFolder;
+  FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'com_protocol', '71', '+set',
+    'com_legacyprotocol', '68', '+set', 'g_gametype', '0', '+map', 'oa_dm1'], FServerOutput, 1);
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+connect', '10.0.0.1'], FClientOutput, 2);
+  StepUntilPlaying;
+  Assert.IsTrue(FClient.Parts.Dummy.Compat);
+  Assert.IsTrue(FServer.Parts.Server.ClientCompat(0));
+end;
+
+procedure TTestQ3NetPlay.UnClientIoquake3DovrebbeEssereRifiutatoDaUnServerOpenArena71;
+var
+  LFolder: string;
+begin
+  // the server of OpenArena answers "challengeResponse n": the client of ioquake3 falls back to 68, refused
+  LFolder := OpenArenaFolder;
+  FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'com_protocol', '71', '+set',
+    'g_gametype', '0', '+map', 'oa_dm1'], FServerOutput, 1);
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+set', 'com_protocol', '71', '+set', 'com_legacyprotocol',
+    '68', '+connect', '10.0.0.1'], FClientOutput, 2);
   Step(40);
   Assert.Contains(FClientOutput.ToString, 'Server uses protocol version 71');
   Assert.AreNotEqual<Integer>(Ord(TQ3DummyClientPhase.Playing), Ord(FClient.Parts.Dummy.Phase));

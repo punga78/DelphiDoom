@@ -162,7 +162,7 @@ var
 begin
   for LNumber := 0 to LAST_DEMO_NUMBER do
   begin
-    Result := FSettings.Protocol.RecordFileName(Format('demo%.4d', [LNumber]));
+    Result := FSettings.Protocol.RecordFileName(Format('demo%.4d', [LNumber]), FSettings.Client.Compat);
     if FSettings.Files.FileLength(Result) <= 0 then
       Exit;
   end;
@@ -202,8 +202,9 @@ begin
   if not SynchronousClients then
     Print(SSynchronousWarning);
   if FSettings.Arguments.Count = 2 then
+    // CL_Record_f of ioquake3: a connection on the channel of 1.32 names the demo with com_legacyprotocol
     LName := FSettings.Protocol.RecordFileName(Copy(string(FSettings.Arguments.Argv(1)), 1,
-      MAXIMUM_NAME_LENGTH))
+      MAXIMUM_NAME_LENGTH), FSettings.Client.Compat)
   else
     LName := FreeName;
   Print(Format(SRecordingTo, [LName]));

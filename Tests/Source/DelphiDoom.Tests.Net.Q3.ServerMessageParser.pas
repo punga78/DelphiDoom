@@ -64,6 +64,13 @@ type
     procedure DovrebbeLimitareLAcknowledgeAllaSequenzaDelleCommandeInVolo(ASequence, AExpected: Integer);
     [Test]
     procedure DovrebbeRifiutareUnComandoSconosciuto;
+    [TestCase('speex', '9')]
+    [TestCase('opus', '10')]
+    procedure IlVoipDiIoquake3DovrebbeEssereSaltato(ACommand: Integer);
+    [Test]
+    procedure IlVoipDovrebbeEssereIllegibilePerIl132;
+    [Test]
+    procedure UnVoipConMittenteNegativoDovrebbeFermarsiDopoLIntestazione;
     [Test]
     procedure DovrebbeIgnorareUnComandoGiaVisto;
     [Test]
@@ -249,6 +256,65 @@ begin
       Parse(LWriter);
     end,
     EQ3ServerMessageException);
+end;
+
+procedure TTestQ3ServerMessageParser.IlVoipDiIoquake3DovrebbeEssereSaltato(ACommand: Integer);
+var
+  LWriter: TQ3Message;
+  LIndex: Integer;
+begin
+  // CL_ParseVoip: sender, generation, sequence, frames, packet size, 2 bits of flags, the data
+  FParser.SkipsVoip := True;
+  LWriter := NewWriter;
+  LWriter.WriteByte(ACommand);
+  LWriter.WriteShort(3);
+  LWriter.WriteByte(1);
+  LWriter.WriteLong(77);
+  LWriter.WriteByte(2);
+  LWriter.WriteShort(5);
+  LWriter.WriteBits(1, 2);
+  for LIndex := 1 to 5 do
+    LWriter.WriteByte(LIndex * 40);
+  LWriter.WriteByte(Q3_SVC_SERVERCOMMAND);
+  LWriter.WriteLong(1);
+  LWriter.WriteString('after voip');
+  Parse(LWriter);
+  Assert.AreEqual(AnsiString('after voip'), FSinkObject.CommandAt(1));
+end;
+
+procedure TTestQ3ServerMessageParser.IlVoipDovrebbeEssereIllegibilePerIl132;
+var
+  LWriter: TQ3Message;
+begin
+  LWriter := NewWriter;
+  LWriter.WriteByte(Q3_SVC_VOIP_OPUS);
+  Assert.WillRaise(
+    procedure
+    begin
+      Parse(LWriter);
+    end,
+    EQ3ServerMessageException);
+end;
+
+procedure TTestQ3ServerMessageParser.UnVoipConMittenteNegativoDovrebbeFermarsiDopoLIntestazione;
+var
+  LWriter: TQ3Message;
+begin
+  // a short or invalid packet: the C returns after the header, without reading the data
+  FParser.SkipsVoip := True;
+  LWriter := NewWriter;
+  LWriter.WriteByte(Q3_SVC_VOIP_OPUS);
+  LWriter.WriteShort(-1);
+  LWriter.WriteByte(0);
+  LWriter.WriteLong(0);
+  LWriter.WriteByte(0);
+  LWriter.WriteShort(900);
+  LWriter.WriteBits(0, 2);
+  LWriter.WriteByte(Q3_SVC_SERVERCOMMAND);
+  LWriter.WriteLong(1);
+  LWriter.WriteString('next');
+  Parse(LWriter);
+  Assert.AreEqual(AnsiString('next'), FSinkObject.CommandAt(1));
 end;
 
 procedure TTestQ3ServerMessageParser.DovrebbeIgnorareUnComandoGiaVisto;

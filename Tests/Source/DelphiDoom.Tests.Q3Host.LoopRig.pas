@@ -8,6 +8,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Host.LoopRig;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -37,6 +38,7 @@ type
   ///   The client of the loops: what the engine would put together on its side of a connection, with the fakes of the
   ///   tests for the renderer, the sound and the input. cgame runs on the qvm of the game folder
   /// </summary>
+  // stile-ok: S05 banco di prova dei cicli: client, server, uscita e trasporto finti vanno insieme
   TQ3LoopClient = class
   strict private
     FFiles: IGameFileSystem;
@@ -95,7 +97,7 @@ type
   public
     constructor Create(const AFiles: IGameFileSystem; const AConsole: TQ3Console; const ALimits: TQvmLimits;
       const ASources: TQ3SourceHandles; const AOutput: IQ3ServerOutput;
-      const AMasterResolver: IQ3MasterResolver = nil);
+      const AMasterResolver: IQ3MasterResolver = nil; AProtocol: Integer = 68; ALegacyProtocol: Integer = 0);
     destructor Destroy; override;
     /// <summary>The system calls that qagame made (of the last machine; a new level starts again)</summary>
     function GameCalls: Integer;
@@ -170,11 +172,21 @@ type
     function GetOutOfBand: TStringList;
     procedure AddWalkCommand;
   public
+    /// <summary>
+    ///   AServerProtocol and AServerLegacy are Protocol and LegacyProtocol of the server (68 and 0: Quake III 1.32;
+    ///   71 and 68: ioquake3)
+    /// </summary>
     constructor Create(const AFiles: IGameFileSystem; ANetwork: Boolean;
-      ADedicated: Integer = 0; const AMasterResolver: IQ3MasterResolver = nil);
+      ADedicated: Integer = 0; const AMasterResolver: IQ3MasterResolver = nil; AServerProtocol: Integer = 68;
+      AServerLegacy: Integer = 0);
     destructor Destroy; override;
     /// <summary>The server loads the map, the client connects and gets the gamestate, cgame starts</summary>
-    procedure Connect(const AMap: AnsiString);
+    procedure Connect(const AMap: AnsiString); overload;
+    /// <summary>
+    ///   Connect with the protocol and the legacy protocol of the client (on the network only; 68 and 0 are the
+    ///   client of 1.32, 71 and 68 the one of ioquake3, which gives the client challenge 4321)
+    /// </summary>
+    procedure Connect(const AMap: AnsiString; AClientProtocol, AClientLegacy: Integer); overload;
     /// <summary>
     ///   Only the connection on the network, with the protocol the client says it speaks: what the server answers
     ///   out of band ("print" lines) comes back
@@ -361,7 +373,7 @@ end;
 { TQ3LoopSession }
 
 constructor TQ3LoopSession.Create(const AFiles: IGameFileSystem; ANetwork: Boolean; ADedicated: Integer;
-  const AMasterResolver: IQ3MasterResolver);
+  const AMasterResolver: IQ3MasterResolver; AServerProtocol, AServerLegacy: Integer);
 var
   LLimits: TQvmLimits;
 begin
@@ -379,7 +391,8 @@ begin
   FClient := TQ3LoopClient.Create(AFiles, FConsole, LLimits);
   FOutput := TQ3MemoryOutput.Create;
   FOutputIntf := FOutput;
-  FServerSide := TQ3LoopServer.Create(AFiles, FConsole, LLimits, FClient.Sources, FOutputIntf, AMasterResolver);
+  FServerSide := TQ3LoopServer.Create(AFiles, FConsole, LLimits, FClient.Sources, FOutputIntf, AMasterResolver,
+    AServerProtocol, AServerLegacy);
   FSlot := -1;
   FOutgoing := 1;
   if FNetwork then
@@ -480,6 +493,11 @@ begin
 end;
 
 procedure TQ3LoopSession.Connect(const AMap: AnsiString);
+begin
+  Connect(AMap, 68, 0);
+end;
+
+procedure TQ3LoopSession.Connect(const AMap: AnsiString; AClientProtocol, AClientLegacy: Integer);
 const
   USERINFO = '\name\Tester\model\sarge\skill\3\rate\25000\cl_voip\0\cl_guid\0123456789ABCDEF0123456789ABCDEF\protocol\68\qport\1234\challenge\1';
 var
@@ -491,7 +509,9 @@ begin
   LAddress := TQ3NodeAddresses.FromNode(1, True);
   if FNetwork then
   begin
-    FClientNet.Connect(USERINFO, 68, 1234);
+    FClientNet.LegacyProtocol := AClientLegacy;
+    FClientNet.ClientChallenge := 4321;
+    FClientNet.Connect(USERINFO, AClientProtocol, 1234);
     for LTry := 1 to 20 do
     begin
       FServerNet.Poll;
@@ -623,7 +643,7 @@ end;
 
 constructor TQ3LoopServer.Create(const AFiles: IGameFileSystem; const AConsole: TQ3Console;
   const ALimits: TQvmLimits; const ASources: TQ3SourceHandles; const AOutput: IQ3ServerOutput;
-  const AMasterResolver: IQ3MasterResolver);
+  const AMasterResolver: IQ3MasterResolver; AProtocol, ALegacyProtocol: Integer);
 var
   LSettings: TQ3ServerSettings;
 begin
@@ -638,7 +658,8 @@ begin
   LSettings.Output := AOutput;
   LSettings.Limits := ALimits;
   LSettings.Sources := ASources;
-  LSettings.Protocol := 68;
+  LSettings.Protocol := AProtocol;
+  LSettings.LegacyProtocol := ALegacyProtocol;
   LSettings.ClientRunning := True;
   LSettings.MasterResolver := AMasterResolver;
   LSettings.WrapGameHost :=

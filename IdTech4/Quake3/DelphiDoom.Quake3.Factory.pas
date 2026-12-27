@@ -212,18 +212,23 @@ resourcestring
 { TQuake3Factory }
 
 // com_protocol of ioquake3 (CVAR_INIT: only the command line gives it), read after the set lines; the variable
-// "protocol" of the server and of the client says the same number
+// "protocol" of the server and of the client says the same number. com_legacyprotocol (CVAR_INIT too) is 0 by
+// default, unlike ioquake3 (68): "+set com_protocol 71 +set com_legacyprotocol 68" is ioquake3, com_protocol 71
+// alone OpenArena, which has no such variable
 class function TQuake3Factory.ProtocolOf(const ACVars: IQ3CVarSystem;
   const APrint: IQ3HostConsole): TQ3ProtocolProfile;
 var
-  LVersion: Integer;
+  LVersion, LLegacy: Integer;
 begin
   ACVars.Get('com_protocol', AnsiString(IntToStr(TQ3ProtocolProfile.QUAKE3_VERSION)), Q3_CVAR_INIT);
+  ACVars.Get('com_legacyprotocol', '0', Q3_CVAR_INIT);
   LVersion := ACVars.VariableIntegerValue('com_protocol');
-  if not TQ3ProtocolProfile.TryForVersion(LVersion, Result) then
+  LLegacy := ACVars.VariableIntegerValue('com_legacyprotocol');
+  if not TQ3ProtocolProfile.TryForVersions(LVersion, LLegacy, Result) then
   begin
     APrint.Print(AnsiString(Format(SProtocolNotSupported, [LVersion]) + #10));
     ACVars.Set2('com_protocol', AnsiString(IntToStr(Result.Version)), True);
+    ACVars.Set2('com_legacyprotocol', '0', True);
   end;
 end;
 
@@ -513,7 +518,7 @@ begin
       else
         DisconnectGame(AServer, ASettings, ACoder, APrint);
     end;
-  TQ3ProtocolProfile.TryForVersion(ASettings.Protocol, LSettings.Protocol);
+  TQ3ProtocolProfile.TryForVersions(ASettings.Protocol, ASettings.LegacyProtocol, LSettings.Protocol);
   AServer.Parts.Demo := TQ3DemoSession.Create(LSettings);
   AServer.Parts.Demo.Register(LConsole.Commands);
 end;
@@ -1590,6 +1595,7 @@ begin
     LSettings.Sources := LServer.Parts.Sources;
     LProfile := ProtocolOf(LServer.Parts.Console.CVars, LOutput);
     LSettings.Protocol := LProfile.Version;
+    LSettings.LegacyProtocol := LProfile.LegacyVersion;
     // sv_master1 of the server is the one of the browser; the heartbeat goes out only on a program that listens on the
     // network (and, as in the C, only with "dedicated 2")
     LSettings.MasterServer := AnsiString(LProfile.MasterServer);
@@ -1704,6 +1710,9 @@ begin
       LServer.Parts.Dummy := TQ3DummyClient.Create(LServer.Parts.Server, LServer.Parts.Wire.Right,
         LClientArguments, LCoder, LCommandSource, LMaxPackets, LTimeNudge);
       LServer.Parts.Dummy.Protocol := LSettings.Protocol;
+      LServer.Parts.Dummy.LegacyProtocol := LSettings.LegacyProtocol;
+      // CL_Connect_f of ioquake3: ((rand() << 16) ^ rand()) ^ Com_Milliseconds()
+      LServer.Parts.Dummy.ClientChallenge := ((Random(32768) shl 16) xor Random(32768)) xor AClock.Milliseconds;
       // CL_SendPureChecksums after every gamestate
       LServer.Parts.Dummy.Paks := LServer.Parts.Paks;
       LServer.Parts.Dummy.PureClient := LServer.Parts.PureClient;

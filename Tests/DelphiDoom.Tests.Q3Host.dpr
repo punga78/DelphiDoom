@@ -239,6 +239,7 @@ uses
   DelphiDoom.Tests.Q3Host.ServerHeartbeatSettings in 'Source\DelphiDoom.Tests.Q3Host.ServerHeartbeatSettings.pas',
   DelphiDoom.Tests.Q3Host.ServerHeartbeat in 'Source\DelphiDoom.Tests.Q3Host.ServerHeartbeat.pas',
   DelphiDoom.Tests.Q3Host.NetworkLoop in 'Source\DelphiDoom.Tests.Q3Host.NetworkLoop.pas',
+  DelphiDoom.Tests.Q3Host.ProtocolRoundTrip in 'Source\DelphiDoom.Tests.Q3Host.ProtocolRoundTrip.pas',
   DelphiDoom.Tests.Q3Host.NetCrypt in 'Source\DelphiDoom.Tests.Q3Host.NetCrypt.pas',
   DelphiDoom.Tests.Q3Host.ClientMessageSink in 'Source\DelphiDoom.Tests.Q3Host.ClientMessageSink.pas',
   DelphiDoom.Tests.Q3Host.ClientGame in 'Source\DelphiDoom.Tests.Q3Host.ClientGame.pas',

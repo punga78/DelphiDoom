@@ -13,7 +13,10 @@
 {  SV_ShutdownGameProgs) and sv_bot.c (SV_BotFrame). Copyright (C) 1999-2005   }
 {  Id Software, Inc. This unit is derived from the Quake III Arena source      }
 {  code and is therefore available under the GNU General Public License,       }
-{  version 2 or (at your option) any later version.                            }
+{  version 2 or (at your option) any later version. The legacy protocol of     }
+{  SV_GetChallenge and SV_DirectConnect (client challenge, game name, compat,  }
+{  "challengeResponse %d %d %d", "connectResponse %d") is based on ioquake3    }
+{  (GPL v2 or later).                                                          }
 {                                                                              }
 {******************************************************************************}
 {$Q-}
@@ -28,7 +31,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.Qvm.Types, DelphiDoom.Qvm.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf,
   DelphiDoom.Console.Q3.Factory,
-  DelphiDoom.Console.Q3.Types, DelphiDoom.Net.Q3.Types, DelphiDoom.Net.Q3.Intf, DelphiDoom.Net.Q3.Message, DelphiDoom.Scanner.Q3.SourceHandles,
+  DelphiDoom.Console.Q3.Types, DelphiDoom.Net.Q3.Types, DelphiDoom.Net.Q3.Intf, DelphiDoom.Net.Q3.Message,
+  DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Scanner.Q3.SourceHandles,
   DelphiDoom.Q3Host.Types, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Services.Intf, DelphiDoom.Q3Host.ClipMap,
   DelphiDoom.Q3Host.ServerState, DelphiDoom.Q3Host.GameWorld, DelphiDoom.Q3Host.EntityTokens, DelphiDoom.Q3Host.ServerSnapshots,
   DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.Bot.Server, DelphiDoom.Q3Host.PingHistory,
@@ -63,6 +67,14 @@ type
     WrapGameHost: TFunc<IQvmHost, IQvmHost>;
     /// <summary>PROTOCOL_VERSION: 68 (Quake III 1.32), 71 (OpenArena 0.8.8 clients)</summary>
     Protocol: Integer;
+    /// <summary>
+    ///   com_legacyprotocol of ioquake3: 68 with Protocol 71 makes the server of ioquake3 (the 71 with the checksum of
+    ///   the netchan and the client challenge, and the 68 of 1.32 for the clients that ask for it). 0 (the default):
+    ///   Quake III 1.32 and OpenArena, one protocol on the channel of 1.32
+    /// </summary>
+    LegacyProtocol: Integer;
+    /// <summary>com_gamename of ioquake3, checked in getchallenge; empty: Quake3Arena (GAMENAME_FOR_MASTER)</summary>
+    GameName: AnsiString;
     /// <summary>com_cl_running: a client in the same process (the flood protection of the commands is off)</summary>
     ClientRunning: Boolean;
     /// <summary>
@@ -147,6 +159,8 @@ type
         Address: TQ3NetAddress;
         QPort: Integer;
         Challenge: Integer;
+        /// <summary>cl->compat of ioquake3: the client is on the channel of 1.32</summary>
+        Compat: Boolean;
         Name: AnsiString;
         LastUsercmd: TQ3UserCmd;
         LastClientCommandString: AnsiString;
@@ -172,6 +186,8 @@ type
       TChallenge = record
         Address: TQ3NetAddress;
         Challenge: Integer;
+        /// <summary>challenge->clientChallenge of ioquake3</summary>
+        ClientChallenge: Integer;
         Time: Integer;
         Used: Boolean;
       end;
@@ -236,6 +252,7 @@ type
     procedure CreateLevel(const AMapName: AnsiString);
     procedure CreateGame;
     function GameDeniedText(AResult: Integer): AnsiString;
+    function ProtocolProfile: TQ3ProtocolProfile;
     procedure SyncBots;
     procedure UserinfoChanged(AClient: Integer);
     procedure PinPeer(AClient: Integer);
@@ -293,9 +310,12 @@ type
     procedure MapRestart(ADelay: Integer);
     /// <summary>
     ///   SVC_GetChallenge: the challenge a client has to repeat in its connect (the answer "challengeResponse n" goes
-    ///   to the output)
+    ///   to the output). AClientChallenge and AGameName are the two arguments of the getchallenge of ioquake3: its
+    ///   server answers "challengeResponse challenge clientchallenge protocol", and refuses a game name that is not
+    ///   its own (an empty one is allowed for the legacy protocol); the others ignore them
     /// </summary>
-    procedure GetChallenge(const AFrom: TQ3NetAddress);
+    procedure GetChallenge(const AFrom: TQ3NetAddress; const AClientChallenge: AnsiString = '';
+      const AGameName: AnsiString = '');
     /// <summary>
     ///   SV_DirectConnect: the slot of the client, or -1 when the connect was rejected (the reason went to the
     ///   output as a "print" packet). AUserinfo is the string of the connect command
@@ -330,6 +350,11 @@ type
     function Protocol: Integer;
     /// <summary>client->challenge: the key of the xor of the messages</summary>
     function ClientChallenge(AClient: Integer): Integer;
+    /// <summary>
+    ///   cl->compat: the client is on the channel of 1.32 (no checksum, the xor of the messages); always True but
+    ///   for a client of protocol 71 on the server of ioquake3
+    /// </summary>
+    function ClientCompat(AClient: Integer): Boolean;
     /// <summary>client->lastClientCommandString</summary>
     function ClientLastCommand(AClient: Integer): AnsiString;
     /// <summary>The value of a variable of the console of the server ("" when there is none)</summary>
@@ -394,6 +419,9 @@ resourcestring
 
 const
   SWasKicked: AnsiString = 'was kicked';
+  // the answers of SV_GetChallenge and SV_DirectConnect of ioquake3
+  SGameMismatch = 'print'#10'Game mismatch: This is a %s server'#10;
+  SProtocolMismatch = 'print'#10'Server uses protocol version %d (yours is %d).'#10;
   // sizeof( client->name )
   MAX_NAME_LENGTH = 32;
 
@@ -830,6 +858,17 @@ begin
   Result := FClients[AClient].Challenge;
 end;
 
+function TQ3Server.ClientCompat(AClient: Integer): Boolean;
+begin
+  Result := FClients[AClient].Compat;
+end;
+
+function TQ3Server.ProtocolProfile: TQ3ProtocolProfile;
+begin
+  // only the pair of ioquake3 matters here: any other is one protocol on the channel of 1.32
+  TQ3ProtocolProfile.TryForVersions(FSettings.Protocol, FSettings.LegacyProtocol, Result);
+end;
+
 function TQ3Server.ClientLastCommand(AClient: Integer): AnsiString;
 begin
   Result := FClients[AClient].LastClientCommandString;
@@ -1188,10 +1227,26 @@ begin
 end;
 
 // SVC_GetChallenge without the authorize server: the challenge is accepted at once
-procedure TQ3Server.GetChallenge(const AFrom: TQ3NetAddress);
+procedure TQ3Server.GetChallenge(const AFrom: TQ3NetAddress; const AClientChallenge, AGameName: AnsiString);
 var
   LIndex, LOldest, LOldestTime: Integer;
+  LProfile: TQ3ProtocolProfile;
+  LGameName: AnsiString;
 begin
+  LProfile := ProtocolProfile;
+  if LProfile.IsIoquake3 then
+  begin
+    LGameName := FSettings.GameName;
+    if LGameName = '' then
+      LGameName := TQ3ProtocolProfile.IOQUAKE3_GAME_NAME;
+    // reject client if the gamename string sent by the client doesn't match ours (optional for the legacy protocol)
+    if (AGameName <> '') and (AGameName <> LGameName) then
+    begin
+      if Assigned(FSettings.Output) then
+        FSettings.Output.SendOutOfBand(AFrom, AnsiString(Format(SGameMismatch, [string(LGameName)])));
+      Exit;
+    end;
+  end;
   LOldest := 0;
   LOldestTime := MaxInt;
   // see if we already have a challenge for this ip
@@ -1214,9 +1269,15 @@ begin
     FChallenges[LIndex].Challenge := (FNextChallenge * 1103515245 + 12345) and $7FFFFFFF;
     FChallenges[LIndex].Address := AFrom;
     FChallenges[LIndex].Used := True;
+    FChallenges[LIndex].ClientChallenge := CAtoi(AClientChallenge);
   end;
   FChallenges[LIndex].Time := FTime;
-  if Assigned(FSettings.Output) then
+  if not Assigned(FSettings.Output) then
+    Exit;
+  if LProfile.IsIoquake3 then
+    FSettings.Output.SendOutOfBand(AFrom, AnsiString(Format('challengeResponse %d %d %d',
+      [FChallenges[LIndex].Challenge, FChallenges[LIndex].ClientChallenge, LProfile.Version])))
+  else
     FSettings.Output.SendOutOfBand(AFrom, AnsiString('challengeResponse ' + IntToStr(FChallenges[LIndex].Challenge)));
 end;
 
@@ -1292,7 +1353,9 @@ var
   LLocal, LFound: Boolean;
   LDenied: Integer;
   LText: AnsiString;
-  LCount, LConnected: Integer;
+  LCount, LConnected, LVersion: Integer;
+  LCompat: Boolean;
+  LProfile: TQ3ProtocolProfile;
 
   procedure Reply(const AText: AnsiString);
   begin
@@ -1302,10 +1365,24 @@ var
 
 begin
   LUserinfo := Copy(AUserinfo, 1, 1023);
-  if CAtoi(TQ3InfoString.ValueForKey(LUserinfo, 'protocol')) <> FSettings.Protocol then
+  LProfile := ProtocolProfile;
+  LVersion := CAtoi(TQ3InfoString.ValueForKey(LUserinfo, 'protocol'));
+  if LProfile.IsIoquake3 then
   begin
-    Reply(AnsiString(Format('print'#10'Server uses protocol version %d.'#10, [FSettings.Protocol])));
-    Exit(-1);
+    if not LProfile.AcceptsConnect(LVersion, LCompat) then
+    begin
+      Reply(AnsiString(Format(SProtocolMismatch, [FSettings.Protocol, LVersion])));
+      Exit(-1);
+    end;
+  end
+  else
+  begin
+    LCompat := True;
+    if LVersion <> FSettings.Protocol then
+    begin
+      Reply(AnsiString(Format('print'#10'Server uses protocol version %d.'#10, [FSettings.Protocol])));
+      Exit(-1);
+    end;
   end;
   LChallenge := CAtoi(TQ3InfoString.ValueForKey(LUserinfo, 'challenge'));
   LQPort := CAtoi(TQ3InfoString.ValueForKey(LUserinfo, 'qport'));
@@ -1385,6 +1462,7 @@ begin
   FClients[LSlot].Address := AFrom;
   FClients[LSlot].QPort := LQPort;
   FClients[LSlot].Challenge := LChallenge;
+  FClients[LSlot].Compat := LCompat;
   FClients[LSlot].GamestateMessageNum := -1;
   FClients[LSlot].Rate := 3000;
   FClients[LSlot].SnapshotMsec := 50;
@@ -1403,8 +1481,11 @@ begin
   PinPeer(LSlot);
   FState.SetClientActive(LSlot, True);
   UserinfoChanged(LSlot);
-  // send the connect packet to the client
-  Reply('connectResponse');
+  // send the connect packet to the client (ioquake3 adds the challenge, for the compat clients too)
+  if LProfile.IsIoquake3 then
+    Reply(AnsiString(Format('connectResponse %d', [LChallenge])))
+  else
+    Reply('connectResponse');
   FClients[LSlot].NextSnapshotTime := FTime;
   FClients[LSlot].LastPacketTime := FTime;
   FClients[LSlot].LastConnectTime := FTime;
