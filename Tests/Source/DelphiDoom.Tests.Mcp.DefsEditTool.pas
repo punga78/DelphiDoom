@@ -227,7 +227,7 @@ end;
 
 procedure TTestMcpDefsEditTool.DovrebbeEssereElencatoTraGliStrumenti;
 begin
-  Assert.AreEqual(20, FTools.Count);
+  Assert.AreEqual(23, FTools.Count);
   Assert.IsNotNull(FTools.Find('defs_edit'));
 end;
 

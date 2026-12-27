@@ -29,8 +29,8 @@ type
     /// </summary>
     class function WarpOf(const AMap: string): TArray<string>; static;
     /// <summary>
-    ///   -nowindow -data -config -iwad [-file...] -warp -skill -autodemo -framedump -statehash
-    ///   -dontsavedefaults [-devparm]
+    ///   -nowindow -data -config -iwad [-file...] then -playdemo, or -warp -skill [-record] and
+    ///   -autoscript or -autodemo; then [-framedump] -statehash -dontsavedefaults [-devparm]
     /// </summary>
     class function Build(const ASettings: TMcpGameRunSettings): TArray<string>; static;
   end;
@@ -68,8 +68,11 @@ end;
 class function TMcpGameRunArguments.Build(const ASettings: TMcpGameRunSettings): TArray<string>;
 var
   LFile: string;
+  LPilot: Boolean;
 begin
-  if (ASettings.FrameTic < 0) or (ASettings.FrameTic >= ASettings.Tics) then
+  // the pilot knows how long it plays; a script and a demo do not, and may ask for no frame (-1)
+  LPilot := (ASettings.ScriptFile = '') and (ASettings.PlayFile = '');
+  if LPilot and ((ASettings.FrameTic < 0) or (ASettings.FrameTic >= ASettings.Tics)) then
     raise EMcpToolException.CreateFmt(SBadFrameTic, [ASettings.FrameTic, ASettings.Tics]);
   Result := ['-nowindow', '-data', ExcludeTrailingPathDelimiter(ASettings.DataFolder),
     '-config', ASettings.ConfigFile, '-iwad', ASettings.Iwad];
@@ -79,10 +82,22 @@ begin
     for LFile in ASettings.Files do
       Result := Result + [LFile];
   end;
-  Result := Result + ['-warp'] + WarpOf(ASettings.Map) + ['-skill', IntToStr(ASettings.Skill),
-    '-autodemo', IntToStr(ASettings.Seed), IntToStr(ASettings.Tics),
-    '-framedump', IntToStr(ASettings.FrameTic), ASettings.FrameFile,
-    '-statehash', ASettings.StateFile, '-dontsavedefaults'];
+  // a demo says by itself its map, its skill and what the player does
+  if ASettings.PlayFile <> '' then
+    Result := Result + ['-playdemo', ASettings.PlayFile]
+  else
+  begin
+    Result := Result + ['-warp'] + WarpOf(ASettings.Map) + ['-skill', IntToStr(ASettings.Skill)];
+    if ASettings.RecordFile <> '' then
+      Result := Result + ['-record', ASettings.RecordFile];
+    if ASettings.ScriptFile <> '' then
+      Result := Result + ['-autoscript', ASettings.ScriptFile]
+    else
+      Result := Result + ['-autodemo', IntToStr(ASettings.Seed), IntToStr(ASettings.Tics)];
+  end;
+  if ASettings.FrameTic >= 0 then
+    Result := Result + ['-framedump', IntToStr(ASettings.FrameTic), ASettings.FrameFile];
+  Result := Result + ['-statehash', ASettings.StateFile, '-dontsavedefaults'];
   if ASettings.DeveloperMode then
     Result := Result + ['-devparm'];
 end;

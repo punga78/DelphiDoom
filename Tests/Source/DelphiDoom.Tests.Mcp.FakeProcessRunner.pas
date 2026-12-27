@@ -32,6 +32,9 @@ type
     FStateText: string;
     FWriteFrame: Boolean;
     FCrashText: string;
+    FPilotReport: string;
+    FWriteShot: Boolean;
+    FWriteDemo: Boolean;
     class function ValueAfter(const AArguments: TArray<string>; const AOption: string;
       AOffset: Integer): string; static;
   public
@@ -47,6 +50,12 @@ type
     property StateText: string read FStateText write FStateText;
     property WriteFrame: Boolean read FWriteFrame write FWriteFrame;
     property CrashText: string read FCrashText write FCrashText;
+    /// <summary>Il rapporto scritto accanto al copione di -autoscript</summary>
+    property PilotReport: string read FPilotReport write FPilotReport;
+    /// <summary>Scrive la foto 1 del copione</summary>
+    property WriteShot: Boolean read FWriteShot write FWriteShot;
+    /// <summary>Scrive la demo di -record</summary>
+    property WriteDemo: Boolean read FWriteDemo write FWriteDemo;
   end;
 
 implementation
@@ -92,12 +101,22 @@ function TFakeMcpProcessRunner.Run(const ARequest: TMcpProcessRequest): TMcpProc
 var
   LLogs: string;
   LExecutableName: string;
+  LScript: string;
 begin
   Inc(FCalls);
   FLastRequest := ARequest;
   LExecutableName := ChangeFileExt(ExtractFileName(ARequest.Executable), '');
-  if FWriteFrame then
+  if FWriteFrame and (ValueAfter(ARequest.Arguments, '-framedump', 2) <> '') then
     TFile.WriteAllBytes(ValueAfter(ARequest.Arguments, '-framedump', 2), FrameBitmap);
+  LScript := ValueAfter(ARequest.Arguments, '-autoscript', 1);
+  if LScript <> '' then
+  begin
+    TFile.WriteAllText(LScript + '.log', FPilotReport, TEncoding.ASCII);
+    if FWriteShot then
+      TFile.WriteAllBytes(LScript + '.1.bmp', FrameBitmap);
+  end;
+  if FWriteDemo and (ValueAfter(ARequest.Arguments, '-record', 1) <> '') then
+    TFile.WriteAllBytes(ValueAfter(ARequest.Arguments, '-record', 1), TBytes.Create(1, 2, 3));
   if FStateText <> '' then
     TFile.WriteAllText(ValueAfter(ARequest.Arguments, '-statehash', 1), FStateText, TEncoding.ASCII);
   LLogs := TPath.Combine(ValueAfter(ARequest.Arguments, '-data', 1), 'DATA\LOGS');

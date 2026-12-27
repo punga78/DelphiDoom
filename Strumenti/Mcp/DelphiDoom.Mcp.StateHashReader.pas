@@ -23,9 +23,17 @@ type
   TMcpStateHashReader = class
   strict private
     class function FieldOf(const AParts: TArray<string>; const AName: string; ADefault: Integer): Integer; static;
+    class function TicLines(const AText: string): TArray<string>; static;
   public
     /// <summary>The last tic of the text; Found false when there is none</summary>
     class function LastState(const AText: string): TMcpGameState; static;
+    /// <summary>The number of lines of tics</summary>
+    class function TicCount(const AText: string): Integer; static;
+    /// <summary>
+    ///   The index (from 0) of the first tic whose line differs between the two texts, -1 when every
+    ///   tic is the same; texts of different length differ at the first tic one of them has not
+    /// </summary>
+    class function FirstDifference(const AExpected, AActual: string): Integer; static;
   end;
 
 implementation
@@ -72,6 +80,50 @@ begin
   Result.Y := FieldOf(LLast, 'py', 0);
   Result.Health := FieldOf(LLast, 'hp', 0);
   Result.LevelTime := FieldOf(LLast, 'lt', 0);
+  if Length(LLast) > 2 then
+    Result.Hash := LLast[2];
+end;
+
+class function TMcpStateHashReader.TicLines(const AText: string): TArray<string>;
+var
+  LLine: string;
+  LCount: Integer;
+begin
+  Result := AText.Replace(#13, '').Split([#10]);
+  LCount := 0;
+  for LLine in Result do
+    if LLine.StartsWith(TIC_PREFIX + ' ') then
+    begin
+      Result[LCount] := LLine;
+      Inc(LCount);
+    end;
+  SetLength(Result, LCount);
+end;
+
+class function TMcpStateHashReader.TicCount(const AText: string): Integer;
+begin
+  Result := Length(TicLines(AText));
+end;
+
+class function TMcpStateHashReader.FirstDifference(const AExpected, AActual: string): Integer;
+var
+  LExpected: TArray<string>;
+  LActual: TArray<string>;
+  LIndex: Integer;
+begin
+  LExpected := TicLines(AExpected);
+  LActual := TicLines(AActual);
+  LIndex := 0;
+  while (LIndex < Length(LExpected)) and (LIndex < Length(LActual)) do
+  begin
+    if LExpected[LIndex] <> LActual[LIndex] then
+      Exit(LIndex);
+    Inc(LIndex);
+  end;
+  if Length(LExpected) = Length(LActual) then
+    Result := -1
+  else
+    Result := LIndex;
 end;
 
 end.
