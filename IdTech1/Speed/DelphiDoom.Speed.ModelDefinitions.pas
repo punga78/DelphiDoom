@@ -25,6 +25,14 @@ const
   SPEED_CAR_MODEL_SCALE = 0.015;
   /// <summary>The scale of the models of the scenery in MODELDEF (1 / 81.92)</summary>
   SPEED_SCENERY_MODEL_SCALE = 0.01220703125;
+  /// <summary>
+  ///   The model of the states of the player: not a file of the game, the engine draws there the model of the car
+  ///   chosen in the menu (gld_DrawPlayerModel of the fork)
+  /// </summary>
+  SPEED_PLAYER_CAR_MODEL = 'SPEEDPLAYERCAR.I3D';
+  /// <summary>The states of the player of Doom that a driver shows (standing, running, attacking, pain)</summary>
+  SPEED_PLAYER_STATES: array[0..8] of string = ('S_PLAY', 'S_PLAY_RUN1', 'S_PLAY_RUN2', 'S_PLAY_RUN3',
+    'S_PLAY_RUN4', 'S_PLAY_ATK1', 'S_PLAY_ATK2', 'S_PLAY_PAIN', 'S_PLAY_PAIN2');
 
 type
   /// <summary>Writes the MODELDEF lump that the converter of SPEEDH.JCL adds to the WAD (OpenGL draws the models)</summary>
@@ -39,7 +47,8 @@ type
     /// <summary>
     ///   The text of the lump: a modeldef for each model of AModels that a car or the scenery uses, a state for
     ///   each car (state number n of SpeedCar is the car n of the table: its model is Model3d of RACING_CAR_DATA)
-    ///   and for each model of the scenery XPRnnn.I3D (the state of SpeedScenerynn). Empty when no model is used.
+    ///   and for each model of the scenery XPRnnn.I3D (the state of SpeedScenerynn); when a car has a model, also
+    ///   SPEED_PLAYER_CAR_MODEL on the states of the player (SPEED_PLAYER_STATES). Empty when no model is used.
     /// </summary>
     /// <param name="AModels">
     ///   The models that can be drawn (file names such as CAR0N0A.I3D, without folder, any case): only these get
@@ -131,6 +140,13 @@ begin
       end;
       AppendState(LBuilder, TSpeedActorDefinitions.StateName(SPEED_CAR_ACTOR, LCar), LModel);
       LAny := True;
+    end;
+    if LAny then
+    begin
+      // the player seen from outside: the car chosen in the menu, with the placement of the cars
+      AppendModel(LBuilder, SPEED_PLAYER_CAR_MODEL, -SPEED_CAR_MODEL_SCALE, SPEED_CAR_MODEL_SCALE);
+      for LModel in SPEED_PLAYER_STATES do
+        AppendState(LBuilder, LModel, SPEED_PLAYER_CAR_MODEL);
     end;
     for LModel in AModels do
       if TryScenery(LModel, LType) and not Contains(LDefined, LModel) then

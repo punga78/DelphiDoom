@@ -26,7 +26,8 @@ type
     /// <summary>
     ///   The tires (distances run and steering angle in degrees: TireAngle / ANG1, as the fork) and the
     ///   two textures of the livery of the car of the table (OriginalTexture1 and 2 replaced by Texture1 and
-    ///   2). A car number outside the table gives the tires and no texture.
+    ///   2), the number of the car and the drift in degrees. A car number outside the table gives the tires,
+    ///   the drift, Car -1 and no texture.
     /// </summary>
     class function FromCar(const ACar: TRacingCarState): TSpeedModelAppearance; static;
   end;
@@ -35,6 +36,10 @@ implementation
 
 uses
   DelphiDoom.MathCore.Types, DelphiDoom.Racing.CarData;
+
+const
+  // ANGLE_MAX / 360.0 of the fork: the binary angle units of one degree
+  ANGLE_UNITS_PER_DEGREE = 4294967295.0 / 360.0;
 
 { TSpeedCarModelAppearance }
 
@@ -46,8 +51,12 @@ begin
   for LTire := 0 to 3 do
     Result.TireDistances[LTire] := ACar.TireDistance[LTire];
   Result.TireAngle := ACar.TireAngle / ANG1;
+  // the fork turned the model by (angle + driftangle) / (ANGLE_MAX / 360.0) degrees
+  Result.DriftDegrees := ACar.DriftAngle / ANGLE_UNITS_PER_DEGREE;
+  Result.Car := -1;
   if (ACar.CarInfo < 0) or (ACar.CarInfo >= RACING_CAR_COUNT) then
     Exit;
+  Result.Car := ACar.CarInfo;
   Result.OriginalTextures[0] := RACING_CAR_DATA[ACar.CarInfo].OriginalTexture1;
   Result.Textures[0] := RACING_CAR_DATA[ACar.CarInfo].Texture1;
   Result.OriginalTextures[1] := RACING_CAR_DATA[ACar.CarInfo].OriginalTexture2;

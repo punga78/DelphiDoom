@@ -49,14 +49,33 @@ type
     procedure DovrebbeApplicareLeCorrezioniAccantoAlModello;
     [Test]
     procedure DovrebbeDareEccezioneSenzaFile;
+    [Test]
+    procedure DovrebbeCreareLAutoDelGiocatoreSenzaLeggereUnFile;
+    [Test]
+    procedure DovrebbeNonDisegnareLAutoDelGiocatoreSenzaGliAspettiDelleAuto;
   end;
 
 implementation
 
 uses
   DelphiDoom.Logging.Intf,
-  DelphiDoom.Engine.Speed.Model, DelphiDoom.Engine.Speed.ModelFormats,
-  DelphiDoom.Tests.Models.I3dFileBuilder;
+  DelphiDoom.Speed.Types, DelphiDoom.Speed.ModelAppearances.Intf, DelphiDoom.Speed.ModelDefinitions,
+  DelphiDoom.Engine.Speed.Model, DelphiDoom.Engine.Speed.ModelFormats, DelphiDoom.Engine.Speed.PlayerCarModel,
+  DelphiDoom.Models.I3d.Factory, DelphiDoom.Tests.Models.I3dFileBuilder;
+
+type
+  /// <summary>The thing 1 drives the car 0 of the table (CAR0N0A.I3D), the others drive nothing</summary>
+  TFakeFirstCarAppearances = class(TInterfacedObject, ISpeedModelAppearances)
+  public
+    function TryGet(const AThing: Pointer; out AAppearance: TSpeedModelAppearance): Boolean;
+  end;
+
+function TFakeFirstCarAppearances.TryGet(const AThing: Pointer; out AAppearance: TSpeedModelAppearance): Boolean;
+begin
+  AAppearance := Default(TSpeedModelAppearance);
+  Result := AThing = Pointer(1);
+  AAppearance.Car := 0;
+end;
 
 type
   /// <summary>The files of the game as a dictionary of the test</summary>
@@ -235,6 +254,60 @@ begin
         begin
         end);
     end, EArgumentNilException);
+end;
+
+procedure TTestSpeedEngineModelFormats.DovrebbeCreareLAutoDelGiocatoreSenzaLeggereUnFile;
+var
+  LLogReference: ILog;
+  LFormats: IEngineModelFormats;
+  LModel: TBaseModel;
+  LFaces: Integer;
+  LLine: string;
+begin
+  LLogReference := FLog;
+  LFormats := TEngineSpeedModelFormats.Create(TFakeFileSource.Create(FFiles), TFakeFirstCarAppearances.Create,
+    LLogReference, 128.0,
+    function: GLint
+    begin
+      Result := GL_RGBA8;
+    end,
+    procedure
+    begin
+    end);
+  FFiles.Add('CAR0N0A.I3D', TI3dFileBuilder.CarModel);
+  Assert.IsTrue(LFormats.TryCreate(SPEED_PLAYER_CAR_MODEL, 0, 0, 0, -0.015, 0.015, 0.015, LModel));
+  try
+    Assert.IsTrue(LModel is TEngineSpeedPlayerCarModel);
+    Assert.AreEqual(0, FLog.Warnings.Count, FLog.Warnings.Text);
+    // without the thing the car is not known: nothing
+    Assert.AreEqual(0, DrawnFaces(LModel));
+    // the thing 1 drives the car 0: its model, every face
+    FGl.Clear;
+    LModel.DrawThing(Pointer(1), 0);
+    LFaces := 0;
+    for LLine in FGl.Lines do
+      if LLine.StartsWith('glBegin(') then
+        Inc(LFaces);
+    Assert.AreEqual(TI3dFactory.CreateParser.Parse(TI3dFileBuilder.CarModel).FaceCount, LFaces);
+    Assert.AreEqual(0, FLog.Warnings.Count, FLog.Warnings.Text);
+  finally
+    LModel.Free;
+  end;
+end;
+
+procedure TTestSpeedEngineModelFormats.DovrebbeNonDisegnareLAutoDelGiocatoreSenzaGliAspettiDelleAuto;
+var
+  LModel: TBaseModel;
+begin
+  // the formats of Setup know no car: the name is read as a file, which is not there
+  Assert.IsTrue(FFormats.TryCreate(SPEED_PLAYER_CAR_MODEL, 0, 0, 0, 1, 1, 1, LModel));
+  try
+    Assert.IsTrue(LModel is TEngineSpeedModel);
+    Assert.AreEqual(1, FLog.Warnings.Count);
+    Assert.AreEqual(0, DrawnFaces(LModel));
+  finally
+    LModel.Free;
+  end;
 end;
 
 end.

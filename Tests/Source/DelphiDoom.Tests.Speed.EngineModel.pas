@@ -48,6 +48,12 @@ type
     [Test]
     procedure DovrebbeDareLeChiamateDelVecchioPerUnaMacchinaInGara;
     [Test]
+    procedure DovrebbeGirareLAutoDellAngoloDiDeriva;
+    [Test]
+    procedure DovrebbeDisegnareLAutoSceltaDalGiocatore;
+    [Test]
+    procedure DovrebbeNonDisegnareLAutoDelGiocatoreFuoriTabellaOSenzaModello;
+    [Test]
     procedure DovrebbeSostituireLaTexturaDellaLivreaERimetterlaDopo;
     [Test]
     procedure DovrebbeCaricareLaLivreaComeRossoVerdeBluAlfa;
@@ -70,7 +76,9 @@ type
 implementation
 
 uses
+  mdl_base,
   DelphiDoom.Models.I3d.Types, DelphiDoom.Models.I3d.Factory, DelphiDoom.Models.I3d.Palette,
+  DelphiDoom.Racing.Types, DelphiDoom.Racing.CarData, DelphiDoom.Engine.Speed.PlayerCarModel,
   DelphiDoom.Tests.Models.I3dFileBuilder;
 
 const
@@ -480,6 +488,143 @@ begin
     LExpected.Free;
     LActual.Free;
   end;
+end;
+
+procedure TTestSpeedEngineModel.DovrebbeGirareLAutoDellAngoloDiDeriva;
+var
+  LModel: II3dModel;
+  LNew: TEngineSpeedModel;
+  LExpected, LActual: TStringList;
+  LNames: TArray<GLuint>;
+  LPlacement: TModelPlacement;
+  LCar: TSpeedModelAppearance;
+begin
+  // the fork turned the model by (angle + driftangle): the painter turns by the angle, the model by the drift
+  LCar := Appearance;
+  LCar.DriftDegrees := -7.25;
+  LModel := CarModel;
+  LPlacement := Placement;
+  // the textures are made before (the old at the loading, the new at the first drawing): not compared here
+  LNames := OldCreateTextures(LModel);
+  FGl.Clear;
+  glPushMatrix;
+  glRotatef(-7.25, 0.0, 1.0, 0.0);
+  OldRenderGLEx(LModel, LNames, LPlacement.ScaleX, LPlacement.ScaleY, LPlacement.ScaleZ, LPlacement.OffsetX,
+    LPlacement.OffsetY, LPlacement.OffsetZ, LCar, [0, 0]);
+  glPopMatrix;
+  LExpected := LinesCopy;
+  TSpeedFakeGl.NextTexture := 1;
+  LNew := NewModel(LModel, TFakeAppearances.Create(LCar), nil);
+  LActual := nil;
+  try
+    LNew.DrawSimple(0);
+    FGl.Clear;
+    LNew.DrawThing(Pointer(1), 0);
+    LActual := LinesCopy;
+    Assert.AreEqual('glPushMatrix', LActual[0].Substring(0, Length('glPushMatrix')));
+    Assert.AreEqual(LExpected.Text, LActual.Text);
+  finally
+    LNew.Free;
+    LExpected.Free;
+    LActual.Free;
+  end;
+end;
+
+procedure TTestSpeedEngineModel.DovrebbeDisegnareLAutoSceltaDalGiocatore;
+var
+  LModel: II3dModel;
+  LPlayer: TEngineSpeedPlayerCarModel;
+  LExpected, LActual: TStringList;
+  LNames: TArray<GLuint>;
+  LPlacement: TModelPlacement;
+  LCar: TSpeedModelAppearance;
+  LAsked: TStringList;
+begin
+  // gld_DrawPlayerModel of the fork: the car of the player is the one of its carinfo, drawn as RenderGLEx with
+  // the drift; here the model of that car is made once, by its name
+  LCar := Appearance;
+  LCar.Car := 5;
+  LCar.DriftDegrees := 3.5;
+  LModel := CarModel;
+  LPlacement := Placement;
+  LNames := OldCreateTextures(LModel);
+  FGl.Clear;
+  glPushMatrix;
+  glRotatef(3.5, 0.0, 1.0, 0.0);
+  OldRenderGLEx(LModel, LNames, LPlacement.ScaleX, LPlacement.ScaleY, LPlacement.ScaleZ, LPlacement.OffsetX,
+    LPlacement.OffsetY, LPlacement.OffsetZ, LCar, [0, 0]);
+  glPopMatrix;
+  LExpected := LinesCopy;
+  TSpeedFakeGl.NextTexture := 1;
+  LAsked := TStringList.Create;
+  LActual := nil;
+  LPlayer := TEngineSpeedPlayerCarModel.CreateModel(TFakeAppearances.Create(LCar),
+    function(AFileName: string): TBaseModel
+    begin
+      LAsked.Add(AFileName);
+      Result := NewModel(LModel, TFakeAppearances.Create(LCar), nil);
+    end);
+  try
+    LPlayer.DrawSimple(0);
+    LPlayer.DrawThing(Pointer(2), 0);
+    Assert.AreEqual(0, FGl.Lines.Count, 'nessuna auto senza la cosa del giocatore');
+    // the first drawing makes the model and its textures; the second is compared
+    LPlayer.DrawThing(Pointer(1), 0);
+    FGl.Clear;
+    LPlayer.DrawThing(Pointer(1), 0);
+    LActual := LinesCopy;
+    Assert.AreEqual(LExpected.Text, LActual.Text);
+    Assert.AreEqual(1, LAsked.Count, 'il modello si fa una volta');
+    Assert.AreEqual(UpperCase(RACING_CAR_DATA[5].Model3d), LAsked[0]);
+  finally
+    LPlayer.Free;
+    LExpected.Free;
+    LActual.Free;
+    LAsked.Free;
+  end;
+end;
+
+procedure TTestSpeedEngineModel.DovrebbeNonDisegnareLAutoDelGiocatoreFuoriTabellaOSenzaModello;
+var
+  LCar: TSpeedModelAppearance;
+  LPlayer: TEngineSpeedPlayerCarModel;
+  LAsked: Integer;
+begin
+  LCar := Appearance;
+  LCar.Car := -1;
+  LAsked := 0;
+  LPlayer := TEngineSpeedPlayerCarModel.CreateModel(TFakeAppearances.Create(LCar),
+    function(AFileName: string): TBaseModel
+    begin
+      Inc(LAsked);
+      Result := nil;
+    end);
+  try
+    LPlayer.DrawThing(Pointer(1), 0);
+    Assert.AreEqual(0, LAsked, 'auto fuori tabella');
+  finally
+    LPlayer.Free;
+  end;
+  LCar.Car := 0;
+  LPlayer := TEngineSpeedPlayerCarModel.CreateModel(TFakeAppearances.Create(LCar),
+    function(AFileName: string): TBaseModel
+    begin
+      Inc(LAsked);
+      Result := nil;
+    end);
+  try
+    LPlayer.DrawThing(Pointer(1), 0);
+    LPlayer.DrawThing(Pointer(1), 0);
+    Assert.AreEqual(1, LAsked, 'un modello che manca si chiede una volta');
+    Assert.AreEqual(0, FGl.Lines.Count);
+  finally
+    LPlayer.Free;
+  end;
+  Assert.WillRaise(
+    procedure
+    begin
+      TEngineSpeedPlayerCarModel.CreateModel(nil, nil).Free;
+    end, EArgumentNilException);
 end;
 
 procedure TTestSpeedEngineModel.DovrebbeSostituireLaTexturaDellaLivreaERimetterlaDopo;

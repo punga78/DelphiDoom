@@ -61,7 +61,8 @@ implementation
 uses
   System.Classes, System.IOUtils, DelphiDoom.Logging.Intf, DelphiDoom.Models.Factory,
   DelphiDoom.Models.Definition.Types, DelphiDoom.Models.Definition.Intf, DelphiDoom.Models.ModelDefinitionSink.Intf,
-  DelphiDoom.Speed.FileSource.Intf, DelphiDoom.Speed.GamePalettes.Intf, DelphiDoom.Tests.Speed.JclBuilder,
+  DelphiDoom.Speed.FileSource.Intf, DelphiDoom.Speed.GamePalettes.Intf, DelphiDoom.Speed.ModelDefinitions,
+  DelphiDoom.Tests.Speed.JclBuilder,
   DelphiDoom.Tests.Models.I3dFileBuilder;
 
 { TTestSpeedEngineDataConverter }
@@ -239,6 +240,8 @@ begin
   Assert.IsTrue(LText.Contains('modeldef "XPR040.I3D"'));
   Assert.IsTrue(LText.Contains('state "S_SPEEDSCENERY400"'));
   Assert.IsFalse(LText.Contains('XPR041'));
+  Assert.IsTrue(LText.Contains('modeldef "' + SPEED_PLAYER_CAR_MODEL + '"'));
+  Assert.IsTrue(LText.Contains('state "S_PLAY"'));
 end;
 
 procedure TTestSpeedEngineDataConverter.DovrebbeNonAggiungereIlModeldefSenzaModelliLeggibili;
@@ -331,6 +334,9 @@ begin
   finally
     LLines.Free;
   end;
+  // the states of the player are in the table of Doom, not in the ACTORDEF
+  for LLine in SPEED_PLAYER_STATES do
+    FNames.Add(LLine);
 end;
 
 destructor TActorStateLookup.Destroy;
@@ -403,10 +409,10 @@ begin
     LLogReference).Parse(LumpText(LWad, 'MODELDEF'), LSinkReference);
   // every state of MODELDEF is a state of an actor: none is unknown
   Assert.AreEqual(0, LLog.Warnings.Count, LLog.Warnings.Text);
-  // the 12 models of the cars of the shareware for the 40 cars, and one state for each model of the scenery
-  // the 12 models of the cars of the shareware and the 26 of the scenery, as the MODELDEF of the fork
-  Assert.AreEqual(38, LSink.Names.Count);
-  Assert.AreEqual(40 + 26, LSink.States);
+  // the 12 models of the cars of the shareware and the 26 of the scenery, as the MODELDEF of the fork, and the
+  // car of the player on the states of the player
+  Assert.AreEqual(38 + 1, LSink.Names.Count);
+  Assert.AreEqual(40 + 26 + Length(SPEED_PLAYER_STATES), LSink.States);
 end;
 
 end.
