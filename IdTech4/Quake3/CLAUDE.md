@@ -92,7 +92,7 @@ Il client vero (la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel,
 
 - **Demo vere**: OpenArena 0.8.8 ne ha 11 nei `.pk3` (`missionpack\mp-pak0.pk3`: `boomtest.dm_68`; `baseoa\pak6-misc.pk3`: nove `.dm_70`; `baseoa\pak6-patch088.pk3`: `demo088-test1.dm_71`). Parser contro il C su tutte (`Tests.Net.Q3.RealDemos`); il programma senza finestra le riproduce fino al rapporto del timedemo con il loro `com_protocol` (`Tests.Quake3.Reach`, casi 68 con `fs_game missionpack`, 70 `flyby_oa_dm3` e `stress_schism` (mappa assente: senza `-cgame` non serve), 71). Nessun dato di OpenArena nel repository.
 - **Protocollo 71 contro `oa_ded.exe` vero** (solo loopback: `net_ip 127.0.0.1`, `net_enabled 1`, `dedicated 1`, nessun heartbeat): il client `-cgame` senza finestra entra in partita con `sv_pure 0` e `1`; il 68 e' rifiutato con il testo del server. Comandi e risultati: `docs\PROVE_A_MANO.md` M1. Non e' un test DUnitX (serve l'eseguibile di terzi): si rifa' a mano.
-- **MDR**: non si fa. Il formato e' di ioquake3 (`R_LoadMDR` e `RB_MDRSurfaceAnim` non sono nel `tr_model.c`/`tr_animation.c` di `Reference\quake3`, che ha solo MD3 e MD4) e OpenArena non ha file `.mdr`; serve una decisione su quale sorgente usare.
+- **MDR** (decisione del 2026-12-25 superata il 2026-12-27): portato da ioquake3 (`Reference\ioquake3`, GPL v2 o successive) in `Framework\Formati\Models` (`Models.Mdr.*`) e collegato a `IdTech4\Q3Render`, con parita' sul C vero di ioquake3 su modelli sintetici (`Tools\Verifica\288\build-mdr.sh`); OpenArena non ha file `.mdr`. Dettaglio nei `CLAUDE.md` delle due librerie.
 
 ## Heartbeat ai master (2026-12-19, seconda parte)
 
