@@ -169,6 +169,17 @@ type
     procedure GiveVideo(const AItemArgs: TIdDict);
     /// <summary>The hud part of idPlayer::GiveEmail: emailPickup</summary>
     procedure GiveEmail;
+    /// <summary>
+    ///   The hud part of idPlayer::GivePDA after the first frames: <c>pda</c> 1, <c>pda_text</c> (the name with no
+    ///   colors), <c>pda_security</c> 1 or 0, then pdaPickup
+    /// </summary>
+    procedure PdaPickup(const APdaName: AnsiString; const AHasSecurity: Boolean);
+    /// <summary>The hud part of idPlayer::GiveSecurity: <c>pda_security</c> 1 and securityPickup</summary>
+    procedure GiveSecurity;
+    /// <summary>The hud part of idPlayer::TogglePDA when the PDA opens: pdaPickupHide and videoPickupHide</summary>
+    procedure HidePdaPickups;
+    /// <summary>The <c>location</c> state of the hud (empty without a hud)</summary>
+    function Location: AnsiString;
     /// <summary>inventory.pickupItemNames.Num()</summary>
     function PickupCount: Integer;
     /// <summary>
@@ -198,7 +209,8 @@ type
 implementation
 
 uses
-  System.SysUtils, System.AnsiStrings, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.GuiSave;
+  System.SysUtils, System.AnsiStrings, DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Text.Strings,
+  DelphiDoom.D3Game.GuiSave;
 
 const
   // MAX_WEAPONS of Player.h
@@ -707,6 +719,40 @@ end;
 procedure TD3PlayerHud.GiveEmail;
 begin
   NamedEvent('emailPickup');
+end;
+
+procedure TD3PlayerHud.PdaPickup(const APdaName: AnsiString; const AHasSecurity: Boolean);
+begin
+  if not Assigned(FHud) then
+    Exit;
+  FHud.SetStateString('pda', '1');
+  FHud.SetStateString('pda_text', TIdStrings.RemoveColors(APdaName));
+  if AHasSecurity then
+    FHud.SetStateString('pda_security', '1')
+  else
+    FHud.SetStateString('pda_security', '0');
+  NamedEvent('pdaPickup');
+end;
+
+procedure TD3PlayerHud.GiveSecurity;
+begin
+  if not Assigned(FHud) then
+    Exit;
+  FHud.SetStateString('pda_security', '1');
+  NamedEvent('securityPickup');
+end;
+
+procedure TD3PlayerHud.HidePdaPickups;
+begin
+  NamedEvent('pdaPickupHide');
+  NamedEvent('videoPickupHide');
+end;
+
+function TD3PlayerHud.Location: AnsiString;
+begin
+  Result := '';
+  if Assigned(FHud) then
+    Result := FHud.GetStateString('location');
 end;
 
 function TD3PlayerHud.PickupCount: Integer;

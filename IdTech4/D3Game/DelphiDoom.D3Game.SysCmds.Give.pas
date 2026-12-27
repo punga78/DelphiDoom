@@ -170,10 +170,21 @@ begin
       Exit;
   end;
 
-  if (TIdStrings.Icmp(LName, 'berserk') = 0) or (TIdStrings.Icmp(LName, 'invis') = 0) or
-    (TIdStrings.Icmp(LName, 'pda') = 0) or (TIdStrings.Icmp(LName, 'video') = 0) then
+  if (TIdStrings.Icmp(LName, 'berserk') = 0) or (TIdStrings.Icmp(LName, 'invis') = 0) then
   begin
     AGame.Printf(AnsiString(Format(SNotPorted, [string(LName)])));
+    Exit;
+  end;
+
+  if TIdStrings.Icmp(LName, 'pda') = 0 then
+  begin
+    LPlayer.GivePda(AArgs.Argv(2), nil);
+    Exit;
+  end;
+
+  if TIdStrings.Icmp(LName, 'video') = 0 then
+  begin
+    LPlayer.GiveVideo(AArgs.Argv(2), nil);
     Exit;
   end;
 

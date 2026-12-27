@@ -78,6 +78,8 @@ type
     ///   its commands handled with the entity of the gui (the player without one)
     /// </summary>
     ClickActiveGui: TProc<Boolean>;
+    /// <summary>objectiveSystemOpen of Weapon_GUI (the weapon stays as it is while the PDA is open); nil: never</summary>
+    IsObjectiveSystemOpen: TFunc<Boolean>;
     /// <summary>
     ///   <c>influenceActive || privateCameraView</c> of Weapon_Combat (the weapon is not used); nil: never
     /// </summary>
@@ -203,6 +205,8 @@ type
     function SoulCubeProjectile: TD3Entity;
     /// <summary>weapon_soulcube: the slot of the soul cube, -1 without one</summary>
     property SoulCubeSlot: Integer read FWeaponSoulcube;
+    /// <summary>weapon_pda: the slot of the PDA, -1 without one</summary>
+    property PdaSlot: Integer read FWeaponPda;
     /// <summary>
     ///   idPlayer::WeaponFireFeedback: the recoil of the view from the def of the current weapon (blink_time and
     ///   AI_WEAPON_FIRED belong to the player script, which is not ported)
@@ -911,12 +915,15 @@ end;
 
 procedure TD3PlayerWeapons.WeaponGui(const AUsercmd: TD3Usercmd; const AOldButtons: Integer);
 begin
-  // idPlayer::Weapon_GUI: the weapon goes down (the objective system is not ported: it is never open), a change of
-  // the attack button is a click on the gui
-  if FIdealWeapon <> FCurrentWeapon then
-    WeaponCombat(AUsercmd, AOldButtons);
-  StopFiring;
-  GetWeapon.LowerWeapon;
+  // idPlayer::Weapon_GUI: the weapon goes down unless the objective system is open, a change of the attack button is
+  // a click on the gui
+  if not (Assigned(FLinks.IsObjectiveSystemOpen) and FLinks.IsObjectiveSystemOpen()) then
+  begin
+    if FIdealWeapon <> FCurrentWeapon then
+      WeaponCombat(AUsercmd, AOldButtons);
+    StopFiring;
+    GetWeapon.LowerWeapon;
+  end;
   if (((AOldButtons xor AUsercmd.Buttons) and BUTTON_ATTACK) <> 0) and Assigned(FLinks.ClickActiveGui) then
     FLinks.ClickActiveGui((AUsercmd.Buttons and BUTTON_ATTACK) <> 0);
 end;
