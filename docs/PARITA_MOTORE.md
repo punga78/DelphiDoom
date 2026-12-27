@@ -89,7 +89,7 @@ Doom32.exe -nowindow -iwad DOOM1.WAD -file prova.wad -warp 1 1 -skill 3 -autodem
 - **`-framedump T` con `-autodemo seme N`**: `T` minore di `N` (il programma esce dopo il tic `N`, prima di disegnarne il fotogramma).
 - **OpenGL**: gli eseguibili `GL*` disegnano solo nella loro finestra; con `-nowindow` escono subito con codice 1 e il motivo sullo standard error.
 - **Limiti**: con `soft_fullscreen` esclusivo nella configurazione la risoluzione non cambia, ma il motore registra comunque il tasto caldo Alt+Tab (`DisableAltTab`) per la durata della corsa; `showmessageboxonmodified=1` non apre la finestra (il testo resta nello standard output). Consigliato `-dontsavedefaults`, come negli script, per non riscrivere il `.ini` (provato: con `-nowindow` il `.ini` resta uguale al byte, posizione della finestra compresa).
-- **Parita'**: le impronte con `-nowindow` coincidono con i golden (`Confronta-Golden.ps1 -GoldenArgs '-nowindow'`, vedi il resoconto della #47).
+- **Parita'** (2026-12-27, Win32 Release): `Confronta-Golden.ps1` sui quattro giochi senza l'opzione 44 voci su 44 UGUALI in modo 8 e in modo 32; con `-GoldenArgs '-nowindow'` ancora 44 su 44 in entrambi i modi. `d1_demo1` con `-nowindow` e senza `-nosound -nomusic`: stato uguale al golden (`ParityTool compare`: `EQUAL`). Win64: con `-nowindow` lo stato di 300 tic di `-autodemo` su E1M1 e' uguale a quello del programma a 32 bit.
 
 ## 3. Confrontare e localizzare una differenza
 
