@@ -18,7 +18,7 @@ const
   /// <summary>Name the server gives of itself in the answer to initialize</summary>
   MCP_SERVER_NAME = 'delphidoom-mcp';
   /// <summary>Version of the server (not of the protocol)</summary>
-  MCP_SERVER_VERSION = '0.3.0';
+  MCP_SERVER_VERSION = '0.4.0';
   /// <summary>Protocol revision answered when the client asks for one the server does not know</summary>
   MCP_LATEST_PROTOCOL_VERSION = '2025-06-18';
 
@@ -43,6 +43,16 @@ const
   MCP_DEFAULT_LIST_LUMPS = 500;
   /// <summary>Most problems level_check reports one by one (the total is always given)</summary>
   MCP_MAX_LEVEL_ISSUES = 200;
+  /// <summary>Seconds game_run waits for the game when the call does not say</summary>
+  MCP_DEFAULT_RUN_SECONDS = 60;
+  /// <summary>Most seconds game_run waits for the game before it ends the process</summary>
+  MCP_MAX_RUN_SECONDS = 600;
+  /// <summary>Tics game_run plays when the call does not say (10 seconds of game)</summary>
+  MCP_DEFAULT_RUN_TICS = 350;
+  /// <summary>Most tics game_run plays (10 minutes of game)</summary>
+  MCP_MAX_RUN_TICS = 21000;
+  /// <summary>Most errors and warnings of the game game_run reports one by one (the totals are always given)</summary>
+  MCP_MAX_RUN_MESSAGES = 100;
 
 type
   /// <summary>Base of the exceptions of the MCP server</summary>
@@ -71,12 +81,38 @@ type
     property Code: Integer read FCode;
   end;
 
+  /// <summary>A picture of the result of a tool: the bytes of the file and their MIME type</summary>
+  TMcpImageContent = record
+    /// <summary>image/png</summary>
+    MimeType: string;
+    /// <summary>The bytes of the file (the server sends them in base64)</summary>
+    Data: TBytes;
+  end;
+
+  /// <summary>The result of a tool with pictures (IMcpContentTool): the text first, then the pictures</summary>
+  TMcpToolContent = record
+    /// <summary>The text of the result (JSON for the tools of the server)</summary>
+    Text: string;
+    /// <summary>The pictures after the text; none is allowed</summary>
+    Images: TArray<TMcpImageContent>;
+  end;
+
+  /// <summary>An executable of a game that game_run may start, given by the command line of the server</summary>
+  TMcpGameExecutable = record
+    /// <summary>doom, heretic, hexen or strife</summary>
+    Game: string;
+    /// <summary>Full path of the executable (Doom32.exe, ...)</summary>
+    Path: string;
+  end;
+
   /// <summary>What the command line of the program asks for</summary>
   TMcpOptions = record
     /// <summary>The only folder the server writes to (and reads from)</summary>
     WorkspaceRoot: string;
     /// <summary>More folders the server may read but never write (the IWADs)</summary>
     ReadOnlyRoots: TArray<string>;
+    /// <summary>The executables game_run may start, at most one for each game</summary>
+    Games: TArray<TMcpGameExecutable>;
     /// <summary>True when the program has to print its usage and stop</summary>
     ShowHelp: Boolean;
   end;

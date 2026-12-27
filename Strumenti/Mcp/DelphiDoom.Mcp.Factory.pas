@@ -22,6 +22,8 @@ uses
   DelphiDoom.Mcp.SoundConverter.Intf,
   DelphiDoom.Mcp.MusicConverter.Intf,
   DelphiDoom.Mcp.ScriptCompiler.Intf,
+  DelphiDoom.Mcp.ProcessRunner.Intf,
+  DelphiDoom.Mcp.FrameConverter.Intf,
   DelphiDoom.Mcp.Server.Intf;
 
 const
@@ -49,9 +51,16 @@ type
     class function CreateMusicConverter: IMcpMusicConverter; static;
     /// <summary>The script compilers: ACS in the same process, DDScript with the ddc_*.dll of the games</summary>
     class function CreateScriptCompilers: TArray<IMcpScriptCompiler>; static;
-    /// <summary>The tools over a workspace and a WAD library</summary>
-    class function CreateTools(const AWorkspace: IMcpWorkspace;
-      const ALibrary: IMcpWadLibrary): IMcpToolRegistry; static;
+    /// <summary>The runner of the programs started by game_run (CreateProcess)</summary>
+    class function CreateProcessRunner: IMcpProcessRunner; static;
+    /// <summary>The converter of the frames of the game to PNG</summary>
+    class function CreateFrameConverter: IMcpFrameConverter; static;
+    /// <summary>
+    ///   The tools over a workspace and a WAD library; AGames are the executables game_run may
+    ///   start, ARunner starts them (nil: the real runner)
+    /// </summary>
+    class function CreateTools(const AWorkspace: IMcpWorkspace; const ALibrary: IMcpWadLibrary;
+      const AGames: TArray<TMcpGameExecutable> = nil; const ARunner: IMcpProcessRunner = nil): IMcpToolRegistry; static;
     /// <summary>The server with every tool, over ATransport</summary>
     class function CreateServer(const ATransport: IMcpTransport; const AOptions: TMcpOptions): IMcpServer; static;
   end;
@@ -87,6 +96,9 @@ uses
   DelphiDoom.Mcp.Tools.SoundExport,
   DelphiDoom.Mcp.Tools.MusicImport,
   DelphiDoom.Mcp.Tools.ScriptCompile,
+  DelphiDoom.Mcp.WindowsProcessRunner,
+  DelphiDoom.Mcp.FrameConverter,
+  DelphiDoom.Mcp.Tools.GameRun,
   DelphiDoom.Blockmap.Intf,
   DelphiDoom.Blockmap.Factory,
   DelphiDoom.Zlib.Provider,
@@ -149,9 +161,20 @@ begin
     TMcpDdcScriptCompiler.Create(TDdcLibraryScriptCompiler.Create)];
 end;
 
-class function TMcpFactory.CreateTools(const AWorkspace: IMcpWorkspace;
-  const ALibrary: IMcpWadLibrary): IMcpToolRegistry;
+class function TMcpFactory.CreateProcessRunner: IMcpProcessRunner;
+begin
+  Result := TMcpWindowsProcessRunner.Create;
+end;
+
+class function TMcpFactory.CreateFrameConverter: IMcpFrameConverter;
+begin
+  Result := TMcpFrameConverter.Create(TPngEngine.Create(TZlibProvider.Zlib));
+end;
+
+class function TMcpFactory.CreateTools(const AWorkspace: IMcpWorkspace; const ALibrary: IMcpWadLibrary;
+  const AGames: TArray<TMcpGameExecutable>; const ARunner: IMcpProcessRunner): IMcpToolRegistry;
 var
+  LRunner: IMcpProcessRunner;
   LNodeBuilder: IMcpNodeBuilder;
   LBlockmapBuilder: IBlockmapBuilder;
   LBlockmapReader: IBlockmapLumpReader;
@@ -186,12 +209,17 @@ begin
   Result.Add(TMcpSoundExportTool.Create(AWorkspace, ALibrary, LSounds));
   Result.Add(TMcpMusicImportTool.Create(AWorkspace, ALibrary, CreateMusicConverter));
   Result.Add(TMcpScriptCompileTool.Create(AWorkspace, ALibrary, CreateScriptCompilers));
+  LRunner := ARunner;
+  if not Assigned(LRunner) then
+    LRunner := CreateProcessRunner;
+  Result.Add(TMcpGameRunTool.Create(AWorkspace, ALibrary, LRunner, CreateFrameConverter, AGames));
 end;
 
 class function TMcpFactory.CreateServer(const ATransport: IMcpTransport;
   const AOptions: TMcpOptions): IMcpServer;
 begin
-  Result := TMcpServer.Create(ATransport, CreateTools(CreateWorkspace(AOptions), CreateWadLibrary));
+  Result := TMcpServer.Create(ATransport, CreateTools(CreateWorkspace(AOptions), CreateWadLibrary,
+    AOptions.Games));
 end;
 
 end.

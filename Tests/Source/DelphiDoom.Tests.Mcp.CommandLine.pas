@@ -38,6 +38,10 @@ type
     procedure DovrebbeRifiutareUnOpzioneSconosciuta;
     [Test]
     procedure DovrebbeRifiutareDueCartelleDiLavoro;
+    [Test]
+    procedure DovrebbeLeggereGliEseguibiliDeiGiochi;
+    [Test]
+    procedure DovrebbeRifiutareUnGiocoScrittoMale;
   end;
 
 implementation
@@ -101,6 +105,27 @@ end;
 procedure TTestMcpCommandLine.DovrebbeRifiutareDueCartelleDiLavoro;
 begin
   AssertRefused(['--workspace', 'C:\a', '--workspace', 'C:\b']);
+end;
+
+procedure TTestMcpCommandLine.DovrebbeLeggereGliEseguibiliDeiGiochi;
+var
+  LOptions: TMcpOptions;
+begin
+  LOptions := TMcpCommandLine.Parse(['--workspace', 'C:\lavoro', '--game', 'Doom=C:\i giochi\Doom32.exe',
+    '--game', 'hexen=D:\Hexen32.exe']);
+  Assert.AreEqual(2, Integer(Length(LOptions.Games)));
+  Assert.AreEqual('doom', LOptions.Games[0].Game);
+  Assert.AreEqual('C:\i giochi\Doom32.exe', LOptions.Games[0].Path);
+  Assert.AreEqual('hexen', LOptions.Games[1].Game);
+  Assert.Contains(TMcpCommandLine.Usage, '--game');
+end;
+
+procedure TTestMcpCommandLine.DovrebbeRifiutareUnGiocoScrittoMale;
+begin
+  AssertRefused(['--workspace', 'C:\lavoro', '--game', 'C:\Doom32.exe']);
+  AssertRefused(['--workspace', 'C:\lavoro', '--game', 'quake=C:\quake.exe']);
+  AssertRefused(['--workspace', 'C:\lavoro', '--game', 'doom=']);
+  AssertRefused(['--workspace', 'C:\lavoro', '--game', 'doom=a.exe', '--game', 'DOOM=b.exe']);
 end;
 
 end.

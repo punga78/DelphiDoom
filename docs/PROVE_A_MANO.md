@@ -643,6 +643,10 @@ Vedi `D:\Progetti\DelphiDoom\bin\Misure\LEGGIMI.md`. Con i dati altrove: `-DataR
 - [ ] **Comando**: `level_create` di una mappa Hexen e `script_compile` ACS con `map` (uno script `OPEN` con `print`), poi `Hexen32.exe -iwad HEXEN.WAD -file <area>\prova.wad -warp 1`; per DDScript `script_compile` con `lump` e il nome che il motore cerca.
 - **Osservare**: il messaggio dello script all'avvio della mappa. **Fallimento**: `I_Error` sul BEHAVIOR, script che non parte.
 
+### T3. `game_run` da un client MCP vero (fetta 4)
+- [ ] **Comando**: `claude mcp add ddmcp -- <bin>\Tools\DDMcp.exe --workspace <area> --read-only C:\Progetti\DelphiDoom\bin\Doom --game doom=<bin>\Doom\Doom32.exe`, poi chiedere a Claude Code un `level_create` e un `game_run` sulla mappa (anche con Heretic32, Hexen32 e Strife32 e i loro IWAD).
+- **Osservare**: il client mostra il fotogramma come immagine; `outcome` `ok` per una mappa buona, `error` con la riga `I_Error` per una rotta, `timeout` con un tempo piccolo; nessuna finestra e nessun `*32.exe` rimasto dopo la chiamata. **Fallimento**: immagine non mostrata (contenuto `image` non accettato dal client), `I_Error: ... FOGMAP not found!` (WAD di sistema non trovato: `.swd` non accanto all'IWAD ne' all'eseguibile), processo che resta. Provato solo su una pipe (`Strumenti\Mcp\CLAUDE.md`, fetta 4).
+
 ## Conteggio
 
-Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3, M1, N1-N2, O1, P, Q, R, S, T1-T2) piu' le sotto-caselle di D6, G9, H1, F7, O1. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.
+Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3, M1, N1-N2, O1, P, Q, R, S, T1-T3) piu' le sotto-caselle di D6, G9, H1, F7, O1. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.
