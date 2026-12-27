@@ -1,0 +1,79 @@
+# Server MCP per creare un gioco con un'intelligenza artificiale (issue #47)
+
+Obiettivo della issue: un agente, con il solo server MCP, parte da una richiesta ("tre stanze, una chiave rossa, un'uscita"), produce un PWAD, lo avvia con il motore, legge immagini e log, corregge e consegna un WAD che il gioco scelto carica e che si puo' finire.
+
+Questo documento e' il progetto: architettura, elenco degli strumenti, fette in ordine, decisioni che spettano all'utente. La **fetta 1 e' fatta** (`Strumenti\Mcp`, vedi sotto).
+
+## 1. Architettura
+
+```
+client MCP (Claude Code, Claude Desktop, ...)
+   | stdio: JSON-RPC 2.0, un messaggio per riga, UTF-8
+DDMcp.exe  (Strumenti\Mcp, modulo Strumenti)
+   TMcpStreamTransport  ->  TMcpServer  ->  IMcpToolRegistry  ->  IMcpTool (uno per unit)
+                                                                    |
+                                     IMcpWorkspace (percorsi)   IMcpWadLibrary (WAD)   altre librerie (fette 2-4)
+                                                                    |
+                                                    Framework\Formati\Wad (in-process; DDWad.dll in futuro)
+```
+
+- **Un eseguibile Delphi** che e' insieme lo strumento e il server: nessun runtime da installare, stessa build di tutto il repository (Win32 e Win64), stesse librerie dei giochi. Il protocollo sta in tre unit (`Transport`, `Server`, `Tool.Intf`): se cambia, si cambia li'.
+- **Trasporto iniettato** (`IMcpTransport`): il programma usa gli handle di stdin/stdout come stream; i test un trasporto finto o stream in memoria. Un trasporto HTTP (Streamable HTTP di MCP) sarebbe una seconda classe, non serve ora.
+- **Ogni strumento e' una classe** (`IMcpTool`: nome, descrizione, schema JSON degli argomenti, `Execute`) con le dipendenze dal costruttore; `TMcpFactory` e' l'unico composition root.
+- **Area di lavoro**: ogni percorso passa da `IMcpWorkspace`; si scrive solo nella cartella data con `--workspace`, si legge anche da cartelle `--read-only` (gli IWAD dell'utente). Gli IWAD non si toccano mai.
+- **Errori**: un errore di uno strumento torna al modello come risultato con `isError` e un messaggio che dice cosa correggere; gli errori JSON-RPC sono solo per messaggi malformati, metodi o strumenti sconosciuti.
+
+## 2. Strumenti
+
+Stato: **F** = fatto (fetta 1), numero = fetta che lo porta.
+
+| Strumento | Cosa fa | Librerie | Stato |
+|---|---|---|---|
+| `wad_info` | contenitore, numero e byte dei lump, mappe | Wad | F |
+| `wad_list_lumps` | indice, nome, dimensione, a pagine | Wad | F |
+| `wad_read_lump` | byte di un lump (testo, hex, base64), a pezzi di 1 MiB | Wad | F |
+| `wad_create` | nuovo WAD da un elenco di lump | Wad | F |
+| `wad_put_lump` | sostituisce, aggiunge o inserisce un lump | Wad | F |
+| `level_check` | controllo statico di una mappa | Wad (`Level.Types`) | F (parte statica) |
+| `wad_remove_lump`, `wad_rename_lump`, `wad_move_lump` | il resto di `IWadBuilder` | Wad | 2 |
+| `level_create`, `level_edit` | mappa da una descrizione strutturata (vertici, linee, lati, settori, cose), con validazione | Wad, Udmf | 2 |
+| `nodes_build` | nodi BSP con glBSP | Glbsp (`DDGlbsp`) | 2 |
+| `level_check` (raggiungibilita') | uscita e chiavi raggiungibili, settori aperti | Blockmap, Nodes | 2 |
+| `image_import`, `image_export` | PNG <-> patch/flat con la palette del gioco | Png, Imaging, Palette | 3 |
+| `sound_import`, `music_import` | WAV -> lump di suono, MIDI -> MUS | Sound, M2m, Xmi | 3 |
+| `script_compile` | DDScript con errori a riga e colonna | Script, Ddc | 3 |
+| `defs_edit` | ACTORDEF/DECORATE, DEHACKED, MAPINFO | ActorDef, Dehacked, MapInfo | 3 |
+| `game_run` | avvia il gioco con il PWAD, mappa, abilita', tempo massimo, chiusura del processo | (processo) | 4 |
+| `game_screenshot` | fotogramma di un tic in PNG | `-framedump`, Png | 4 |
+| `game_read_logs` | `DATA\LOGS`, `crash.txt` risolto col `.map` | (file) | 4 |
+| `demo_record`, `demo_play` | esito riproducibile, impronte di stato | Demo, Parity (`-statehash`, `-autodemo`) | 4 |
+| `docs_search` | documentazione dei formati inclusa nel server | (testo) | 5 |
+
+## 3. Fette, in ordine di valore e rischio
+
+Ogni fetta: build Win32 e Win64 verdi, suite `DelphiDoom.Tests.Mcp` verde, `build.bat stile` e `strati` senza violazioni nuove; rollback = revert del commit (il server non e' usato dal motore).
+
+1. **Fatta (2026-12-27)** — `DDMcp` console, JSON-RPC su stdio, i sei strumenti sopra `Framework\Formati\Wad`, controllo dei percorsi, `level_check` statico. Test: 127 (vedi `Strumenti\Mcp\CLAUDE.md`). **Non provato**: con un client MCP vero (Claude Code o Desktop): provato solo il programma su stream in memoria nei test e con una pipe in una prova a mano (`initialize`, `tools/list`, `tools/call`, fine dell'input).
+2. **Livelli** — `level_create`/`level_edit` (formato dei sorgenti: decisione D2), `nodes_build` con `DDGlbsp`, resto di `IWadBuilder`, raggiungibilita' in `level_check`. Protezione: golden dei WAD prodotti (byte uguali per la stessa descrizione), mappe di prova costruite in memoria. Rischio medio (geometria).
+3. **Risorse** — immagini, suoni, musica, script, definizioni. Protezione: andata e ritorno PNG -> patch -> PNG, WAV -> lump -> WAV; errori di `script_compile` con riga e colonna su script di prova. Rischio basso (librerie gia' a classi e provate).
+4. **Prova col motore** — `game_run` (processo con tempo massimo, chiusura sicura, cartella `-data` nell'area di lavoro), fotogrammi con `-framedump`, log, demo con `-autodemo` e `-statehash`. Serve un modo senza finestra (decisione D3). Rischio alto: processi, tempi, finestre; ogni prova a runtime che non si puo' fare in automatico va in `docs\PROVE_A_MANO.md`.
+5. **Esempio guidato** — mini-episodio costruito da un agente da una descrizione, registrato come test di accettazione (demo che finisce il livello, impronte di stato), `docs_search`.
+
+## 4. Decisioni che spettano all'utente
+
+| # | Decisione | Raccomandazione | Perche' |
+|---|---|---|---|
+| D1 | **Linguaggio del server**: la issue raccomandava TypeScript (SDK ufficiale) che lancia uno strumento `ddtool`; la fetta 1 e' Delphi per consegna | **Tenere il server in Delphi** (un solo eseguibile) | Il protocollo usato e' piccolo (4 metodi) e sta in tre unit; niente Node da installare accanto ai giochi; nessun JSON da serializzare due volte; test DUnitX sullo stesso codice. Se un giorno servono risorse, prompt o HTTP, si valuta di nuovo: costo di passare a TypeScript = scrivere il server e tenere `DDMcp` come `ddtool` (gli strumenti restano). |
+| D2 | **Formato dei sorgenti di un livello** per `level_create`/`level_edit` | **JSON strutturato** (stanze e linee con coordinate, cose con tipo e posizione), tradotto dal server in formato binario Doom o Hexen; UDMF come uscita dopo | Il modello produce bene JSON validato da uno schema; il server controlla tutto prima di scrivere; UDMF e' testo libero difficile da validare per riga. |
+| D3 | **Prova senza finestra** | **Opzioni del motore gia' esistenti** (`-framedump`, `-statehash`, `-autodemo`) piu' una nuova `-nowindow` che non apre la finestra | Le opzioni di parita' danno gia' fotogrammi e stato deterministici; catturare una finestra vera dipende dal desktop e non e' riproducibile. |
+| D4 | **WAD in-process o `DDWad.dll`** | **In-process** (`TWadFactory`) | Stessa bitness, nessuna DLL da distribuire accanto; `IMcpWadLibrary` permette di passare a `TWadDllClient` senza toccare gli strumenti. |
+| D5 | **Dove vive il server** | `Strumenti\Mcp` (fatto), uscita in `bin\...\Tools` | `Tools\` contiene script ed e' escluso dal controllo degli strati. |
+| D6 | **Contenuti** | Solo IWAD dell'utente o FreeDoom, letti da `--read-only`; mai dati di gioco nel repository; i test costruiscono i WAD in memoria | Licenze (`docs\LICENZE.md`). |
+| D7 | **Limiti** | 16 MiB per messaggio, 1 MiB per lettura, 64 MiB di dati per scrittura, 5000 lump per pagina, 200 problemi per controllo (costanti in `DelphiDoom.Mcp.Types`); tempo massimo per `game_run` da decidere nella fetta 4 | Proteggono il contesto del modello e la macchina; si alzano senza cambiare il protocollo. |
+| D8 | **Registrazione nel client** | Documentare la riga per Claude Code (`claude mcp add ddmcp -- <percorso>\DDMcp.exe --workspace <cartella> --read-only <cartella IWAD>`) quando la fetta 1 e' stata provata con un client vero | Non provata in questa fetta. |
+
+## 5. Sicurezza
+
+- Scritture solo nella cartella di lavoro (controllo in `TMcpWorkspace`, regole e test in `Strumenti\Mcp\CLAUDE.md`); le cartelle di sola lettura restano tali anche se stanno dentro l'area.
+- Niente rete, niente processi nella fetta 1; `game_run` (fetta 4) avra' tempo massimo, chiusura del processo e la cartella dei dati dentro l'area di lavoro.
+- **Limiti noti**: junction o link creati da un altro processo tra il controllo e l'apertura del file (corsa) non sono coperti; il rifiuto di una junction esistente non e' provato da un test.

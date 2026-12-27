@@ -174,6 +174,7 @@
     'Strumenti\FontEditor' = 'Strumenti'
     'Strumenti\VoxelEditor' = 'Strumenti'
     'Strumenti\Launcher' = 'Strumenti'
+    'Strumenti\Mcp' = 'Strumenti'
     # Cartelle dei prodotti
     'IdTech1\Base' = 'IdTech1'
     'IdTech1\Common' = 'IdTech1'
