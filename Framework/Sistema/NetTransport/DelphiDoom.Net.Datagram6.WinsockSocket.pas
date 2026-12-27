@@ -11,7 +11,7 @@ interface
 
 uses
   System.SysUtils, Winapi.Winsock2, DelphiDoom.Net.Datagram6.Types, DelphiDoom.Net.Datagram6.Intf,
-  DelphiDoom.Net.Datagram6.WinsockTypes;
+  DelphiDoom.Net.Datagram6.WinsockTypes, DelphiDoom.Net.Datagram6.Multicast.Intf;
 
 type
   /// <summary>
@@ -19,7 +19,7 @@ type
   ///   Windows and a datagram longer than the buffer are lost datagrams, not errors. Tested on the loopback ::1
   ///   only (Tests\Source\DelphiDoom.Tests.Net.Winsock6), never on a real network
   /// </summary>
-  TWinsockDatagramSocket6 = class(TInterfacedObject, INetDatagramSocket6)
+  TWinsockDatagramSocket6 = class(TInterfacedObject, INetDatagramSocket6, INetMulticast6)
   strict private
     const
       MAX_DATAGRAM = 16384 + 64;
@@ -27,10 +27,22 @@ type
       MAX_SKIPPED = 32;
       // FIONBIO of Winapi.Winsock2 ($8004667E) overflows its own Longint and gives W1012: the same value, signed
       FIONBIO_VALUE = -2147195266;
+      // ws2ipdef.h
+      IPV6_MULTICAST_IF = 9;
+      IPV6_JOIN_GROUP = 12;
+      IPV6_LEAVE_GROUP = 13;
+    type
+      // struct ipv6_mreq: in6_addr and the interface (ULONG)
+      TIpv6Request = packed record
+        Group: TNetIp6Bytes;
+        InterfaceIndex: Cardinal;
+      end;
     var
       FSocket: TSocket;
       FStarted: Boolean;
     class function ToSocketAddress(const AAddress: TNetDatagramAddress6): TWinsockSockAddrIn6; static;
+    function GroupOption(AOption: Integer; const AGroup: TNetIp6Bytes; AInterface: Cardinal;
+      out AError: string): Boolean;
   public
     /// <summary>Takes its parts from the caller</summary>
     constructor Create(const ALocal: TNetDatagramAddress6);
@@ -41,6 +53,12 @@ type
     function Receive(out AAddress: TNetDatagramAddress6; out AData: TBytes): Boolean;
     /// <inheritdoc/>
     function LocalPort: Word;
+    /// <inheritdoc/>
+    function SetMulticastInterface(AInterface: Cardinal; out AError: string): Boolean;
+    /// <inheritdoc/>
+    function JoinGroup(const AGroup: TNetIp6Bytes; AInterface: Cardinal; out AError: string): Boolean;
+    /// <inheritdoc/>
+    procedure LeaveGroup(const AGroup: TNetIp6Bytes; AInterface: Cardinal);
   end;
 
 implementation
@@ -54,6 +72,7 @@ resourcestring
   SBindFailed = 'Can''t bind the IPv6 UDP port %d (error %d)';
   SSendFailed = 'Can''t send to %s (error %d)';
   SReceiveFailed = 'Can''t receive from the IPv6 UDP port (error %d)';
+  SOptionFailed = 'setsockopt failed (error %d)';
 
 class function TWinsockDatagramSocket6.ToSocketAddress(const AAddress: TNetDatagramAddress6): TWinsockSockAddrIn6;
 begin
@@ -158,6 +177,47 @@ begin
   if getsockname(FSocket, PSockAddr(@LAddress)^, LLength) = SOCKET_ERROR then
     Exit(0);
   Result := ntohs(LAddress.Port);
+end;
+
+function TWinsockDatagramSocket6.GroupOption(AOption: Integer; const AGroup: TNetIp6Bytes; AInterface: Cardinal;
+  out AError: string): Boolean;
+var
+  LRequest: TIpv6Request;
+begin
+  LRequest.Group := AGroup;
+  LRequest.InterfaceIndex := AInterface;
+  Result := setsockopt(FSocket, IPPROTO_IPV6, AOption, PAnsiChar(@LRequest), SizeOf(LRequest)) <> SOCKET_ERROR;
+  if Result then
+    AError := ''
+  else
+    AError := Format(SOptionFailed, [WSAGetLastError]);
+end;
+
+function TWinsockDatagramSocket6.SetMulticastInterface(AInterface: Cardinal; out AError: string): Boolean;
+var
+  LInterface: Cardinal;
+begin
+  LInterface := AInterface;
+  Result := setsockopt(FSocket, IPPROTO_IPV6, IPV6_MULTICAST_IF, PAnsiChar(@LInterface), SizeOf(LInterface)) <>
+    SOCKET_ERROR;
+  if Result then
+    AError := ''
+  else
+    AError := Format(SOptionFailed, [WSAGetLastError]);
+end;
+
+function TWinsockDatagramSocket6.JoinGroup(const AGroup: TNetIp6Bytes; AInterface: Cardinal;
+  out AError: string): Boolean;
+begin
+  Result := GroupOption(IPV6_JOIN_GROUP, AGroup, AInterface, AError);
+end;
+
+procedure TWinsockDatagramSocket6.LeaveGroup(const AGroup: TNetIp6Bytes; AInterface: Cardinal);
+var
+  LError: string;
+begin
+  // the answer is not read, as NET_LeaveMulticast6 of ioquake3 does not read it
+  GroupOption(IPV6_LEAVE_GROUP, AGroup, AInterface, LError);
 end;
 
 end.

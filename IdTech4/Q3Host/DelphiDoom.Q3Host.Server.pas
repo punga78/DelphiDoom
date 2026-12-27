@@ -39,7 +39,7 @@ uses
   DelphiDoom.Q3Host.Pak.Intf, DelphiDoom.Q3Host.Download.Intf, DelphiDoom.Q3Host.ServerDownloads,
   DelphiDoom.Q3Host.MasterHeartbeat.Intf, DelphiDoom.Q3Host.MasterHeartbeat, DelphiDoom.Q3Host.ServerHeartbeatSettings,
   DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Host.PeerPins.Intf, DelphiDoom.Q3Host.MasterAddress.Types,
-  DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Q3Host.ServerBans.Intf;
+  DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Q3Host.ServerBans.Intf, DelphiDoom.Q3Host.Multicast6.Intf;
 
 type
   /// <summary>
@@ -134,6 +134,11 @@ type
     ///   server."). nil (the default): nobody is banned, as in 1.32
     /// </summary>
     Bans: IQ3BanCheck;
+    /// <summary>
+    ///   The IPv6 multicast group of ioquake3 (NET_JoinMulticast6 when the server starts to run,
+    ///   NET_LeaveMulticast6 at SV_Shutdown). nil (the default): no group
+    /// </summary>
+    Multicast: IQ3ServerMulticast;
   end;
 
   /// <summary>
@@ -1129,6 +1134,10 @@ begin
   ShutdownGameProgs;
   Print('------ Server Initialization ------'#10);
   Print(AnsiString('Server: ' + string(AMapName) + #10));
+  // SV_Startup of ioquake3, when the server starts to run: join the IPv6 multicast group, so that clients can scan
+  // for it on the local network
+  if not FRunning and Assigned(FSettings.Multicast) then
+    FSettings.Multicast.Join;
   FRunning := True;
   FInGame := False;
   FRestarting := False;
@@ -1250,6 +1259,8 @@ begin
   if not FRunning then
     Exit;
   Print('----- Server Shutdown -----'#10);
+  if Assigned(FSettings.Multicast) then
+    FSettings.Multicast.Leave;
   MasterShutdown;
   ShutdownGameProgs;
   FRunning := False;

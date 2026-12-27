@@ -27,7 +27,7 @@ uses
   DelphiDoom.Quake3.VideoRestart, DelphiDoom.Q3Host.Pak.Intf,
   DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Net.Http.Intf, DelphiDoom.Quake3.Restart.Intf,
   DelphiDoom.Quake3.Video.Intf, DelphiDoom.Quake3.Joystick.Intf, DelphiDoom.Q3Host.ServerBans.Intf,
-  DelphiDoom.Q3Host.ServerBans;
+  DelphiDoom.Q3Host.ServerBans, DelphiDoom.Q3Host.Multicast6.Intf, DelphiDoom.Q3Host.Multicast6;
 
 type
   /// <summary>
@@ -75,6 +75,12 @@ type
     /// </summary>
     Bans: TQ3ServerBans;
     BansIntf: IQ3BanCheck;
+    /// <summary>
+    ///   With ListenSocket6: the IPv6 multicast group of ioquake3 (net_mcast6addr), joined by every server that runs;
+    ///   kept by MulticastIntf
+    /// </summary>
+    Multicast: TQ3Multicast6;
+    MulticastIntf: IQ3ServerMulticast;
     /// <summary>With a client and a network: "connect" to a server elsewhere</summary>
     Remote: TQ3RemoteSession;
     /// <summary>The "rcon" command of the client; nil without a network or a client</summary>
@@ -317,6 +323,9 @@ begin
   Parts.BansIntf := nil;
   // the channel of the server and its address text were released with the network and the server
   Parts.DualSocket.Free;
+  // the group socket is read by the dual socket: it goes after it
+  Parts.Multicast := nil;
+  Parts.MulticastIntf := nil;
   Parts.Peers.Free;
   Parts.Sources.Free;
   Parts.Globals.Free;

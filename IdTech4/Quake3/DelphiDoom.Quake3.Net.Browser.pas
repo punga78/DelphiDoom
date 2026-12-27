@@ -3,8 +3,8 @@
 {  DelphiDoom: Quake III program - the search of the servers (LAN, master)    }
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software): CL_LocalServers }
-{  _f, CL_Ping_f, CL_ServerInfoPacket, CL_GlobalServers_f of cl_main.c.        }
-{  Copyright (C) 1999-2005                                                     }
+{  _f, CL_Ping_f, CL_ServerInfoPacket, CL_GlobalServers_f of cl_main.c, and   }
+{  the multicast of CL_LocalServers_f of ioquake3. Copyright (C) 1999-2005     }
 {  Id Software, Inc. This unit is derived from the Quake III Arena source      }
 {  code and is therefore available under the GNU General Public License,       }
 {  version 2 or (at your option) any later version.                            }
@@ -49,6 +49,10 @@ type
       FSocket6: INetDatagramSocket6;
       FExt: TQ3MasterExtServers;
       FDual: TQ3MasterDualServers;
+      FGroup: TNetIp6Bytes;
+      FHasGroup: Boolean;
+      FMulticastEnabled: TFunc<Boolean>;
+    function GroupAddress(APort: Integer): TNetDatagramAddress6;
     function OpenSocket: Boolean;
     function OpenSocket6: Boolean;
     function SendToMaster6(const AAddress: TQ3NetAddressEx; const AText: AnsiString): Boolean;
@@ -73,9 +77,15 @@ type
     ///   An IPv6 network for "globalservers": a master that AResolve says is IPv6 gets "getserversExt" on a socket
     ///   of AUdp6 (opened by the first request) and its answers are read by <c>TQ3MasterDualServers</c>; any other
     ///   master the way of 1.32. The IPv6 servers of the lists and of "ping" are asked on the same socket.
-    ///   EArgumentNilException when something is missing. "localservers" stays IPv4
+    ///   EArgumentNilException when something is missing. "localservers" is IPv4 unless UseMulticast
     /// </summary>
     procedure UseIpv6(const AUdp6: INetUdp6; const AResolve: TQ3MasterAddressResolve);
+    /// <summary>
+    ///   CL_LocalServers_f of ioquake3: "getinfo" goes also to the IPv6 multicast group AGroup (net_mcast6addr) on
+    ///   the same ports, on the IPv6 socket (UseIpv6), while AEnabled says so (no NET_DISABLEMCAST in net_enabled).
+    ///   EArgumentNilException without AEnabled
+    /// </summary>
+    procedure UseMulticast(const AGroup: TNetIp6Bytes; const AEnabled: TFunc<Boolean>);
     /// <summary>The IPv6 servers a master listed (getserversExtResponse); empty without UseIpv6</summary>
     function Ipv6Servers: TArray<TQ3ExtServerAddress>;
     /// <summary>Adds "localservers", "ping" and "globalservers"</summary>
@@ -232,10 +242,31 @@ begin
   FScanning := True;
   if not OpenSocket then
     Exit;
-  // each message twice in case one is dropped, on every port a server may have taken
+  // each message twice in case one is dropped, on every port a server may have taken; ioquake3 sends it to the IPv6
+  // multicast group too (NA_MULTICAST6), unless net_enabled has NET_DISABLEMCAST
   for LTime := 1 to 2 do
     for LPort := 0 to NUM_SERVER_PORTS - 1 do
+    begin
       Send(TNetDatagramAddress.Broadcast(PORT_SERVER + LPort), 'getinfo xxx');
+      if FHasGroup and Assigned(FMulticastEnabled) and FMulticastEnabled() and OpenSocket6 then
+        SendOn6(GroupAddress(PORT_SERVER + LPort), 'getinfo xxx');
+    end;
+end;
+
+function TQ3ServerBrowser.GroupAddress(APort: Integer): TNetDatagramAddress6;
+begin
+  Result := Default(TNetDatagramAddress6);
+  Result.Ip := FGroup;
+  Result.Port := Word(APort);
+end;
+
+procedure TQ3ServerBrowser.UseMulticast(const AGroup: TNetIp6Bytes; const AEnabled: TFunc<Boolean>);
+begin
+  if not Assigned(AEnabled) then
+    raise EArgumentNilException.Create('AEnabled');
+  FGroup := AGroup;
+  FHasGroup := True;
+  FMulticastEnabled := AEnabled;
 end;
 
 procedure TQ3ServerBrowser.GlobalServers;

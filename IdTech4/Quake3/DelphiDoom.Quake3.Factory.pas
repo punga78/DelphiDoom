@@ -27,7 +27,8 @@ uses
   DelphiDoom.Net.Http.Intf, DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Quake3.GameFolder.Intf,
   DelphiDoom.Wad.Fs.GameFolder.Intf, DelphiDoom.Q3Host.MasterAddress.Types, DelphiDoom.Q3Host.DualDatagramSocket,
   DelphiDoom.Q3Host.ServerCache.Intf, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.MasterHeartbeat.Intf,
-  DelphiDoom.Quake3.Video.Intf, DelphiDoom.Quake3.Joystick.Intf, DelphiDoom.Q3Host.ServerBans.Intf;
+  DelphiDoom.Quake3.Video.Intf, DelphiDoom.Quake3.Joystick.Intf, DelphiDoom.Q3Host.ServerBans.Intf,
+  DelphiDoom.Q3Host.Multicast6;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -108,6 +109,8 @@ type
     class procedure AddBans(const AServer: TQ3DedicatedServer; const AOutput: IQ3HostConsole;
       var ASettings: TQ3ServerSettings; const AHomePath, ABasePath, ABaseGame: string); static;
     class function PeerAddressOf(const AServer: TQ3DedicatedServer): TQ3PeerAddressOf; static;
+    class function GroupSocketOf(const AMulticast: TQ3Multicast6): TFunc<INetDatagramSocket6>; static;
+    class function MulticastEnabledOf(const ACVars: IQ3CVarSystem): TFunc<Boolean>; static;
     class procedure AddRemoteConsole(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
     class procedure AddKillServer(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
       const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
@@ -194,7 +197,7 @@ uses
   DelphiDoom.Q3Host.AuthorizeBan,
   DelphiDoom.Q3Render.Backend.Gl.Api, DelphiDoom.Q3Host.ServerCache.DiskStore, DelphiDoom.Net.Q3.InfoString,
   DelphiDoom.Quake3.Video.Output, DelphiDoom.Quake3.Video.Mode, DelphiDoom.Q3Host.ServerBans,
-  DelphiDoom.Q3Host.ServerBans.DiskFile, DelphiDoom.Q3Host.ServerAdmin;
+  DelphiDoom.Q3Host.ServerBans.DiskFile, DelphiDoom.Q3Host.ServerAdmin, DelphiDoom.Net.Datagram6.Types;
 
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
@@ -595,6 +598,9 @@ class procedure TQuake3Factory.AddServerBrowser(const AServer: TQ3DedicatedServe
 var
   LConsole: TQ3Console;
   LProfile: TQ3ProtocolProfile;
+  LGroup: TNetIp6Bytes;
+  LInterface: Cardinal;
+  LHasGroup: Boolean;
 begin
   LConsole := AServer.Parts.Console;
   if Assigned(AServer.Parts.ClientConsole) then
@@ -606,7 +612,21 @@ begin
     AServer.Parts.LanServers, AServer.Parts.Server.Protocol);
   AServer.Parts.Browser.Register(LConsole.Commands);
   if Assigned(AServer.Parts.Udp6) then
+  begin
     AServer.Parts.Browser.UseIpv6(AServer.Parts.Udp6, TQ3Ip6MasterResolver.Make(AServer.Parts.Udp6));
+    // NET_Config of ioquake3 (the variables of the network are of the process): the group of "localservers", read
+    // once (the group of a listening server, or the variables)
+    TQ3NetListener.RegisterCVars(AServer.Parts.Console.CVars);
+    if Assigned(AServer.Parts.Multicast) then
+    begin
+      LHasGroup := AServer.Parts.Multicast.HasGroup;
+      LGroup := AServer.Parts.Multicast.Group;
+    end
+    else
+      LHasGroup := TQ3Multicast6.ReadGroup(AServer.Parts.Console.CVars, APrint, LGroup, LInterface);
+    if LHasGroup then
+      AServer.Parts.Browser.UseMulticast(LGroup, MulticastEnabledOf(AServer.Parts.Console.CVars));
+  end;
   // the master of "globalservers" follows the protocol (a fixed name in 1.32); a variable here, as sv_master1 of
   // ioquake3
   TQ3ProtocolProfile.TryForVersion(AServer.Parts.Server.Protocol, LProfile);
@@ -703,20 +723,56 @@ end;
 // for the server. A machine without IPv6 leaves everything as it was
 class procedure TQuake3Factory.AddIpv6Listener(const AServer: TQ3DedicatedServer; const AOutput: IQ3HostConsole;
   var ASettings: TQ3ServerSettings);
+var
+  LBound: TNetDatagramAddress6;
+  LMulticast: TQ3Multicast6Settings;
 begin
   if not Assigned(AServer.Parts.Udp6) then
     Exit;
-  AServer.Parts.ListenSocket6 := TQ3NetListener.Open6(AServer.Parts.Udp6, AServer.Parts.Console.CVars, AOutput);
+  AServer.Parts.ListenSocket6 := TQ3NetListener.Open6(AServer.Parts.Udp6, AServer.Parts.Console.CVars, AOutput,
+    LBound);
   if not Assigned(AServer.Parts.ListenSocket6) then
     Exit;
   AServer.Parts.Peers := TQ3PeerAddressTable.Create;
   AServer.Parts.DualSocket := TQ3DualDatagramSocket.Create(AServer.Parts.ListenSocket, AServer.Parts.ListenSocket6);
+  // NET_SetMulticast6 of NET_Config; every server that runs joins the group (NET_JoinMulticast6)
+  LMulticast := Default(TQ3Multicast6Settings);
+  LMulticast.CVars := AServer.Parts.Console.CVars;
+  LMulticast.Socket := AServer.Parts.ListenSocket6;
+  LMulticast.Bound := LBound;
+  LMulticast.Udp6 := AServer.Parts.Udp6;
+  LMulticast.Print := AOutput;
+  AServer.Parts.Multicast := TQ3Multicast6.Create(LMulticast);
+  AServer.Parts.MulticastIntf := AServer.Parts.Multicast;
+  ASettings.Multicast := AServer.Parts.MulticastIntf;
+  AServer.Parts.DualSocket.GroupSocket := GroupSocketOf(AServer.Parts.Multicast);
   ASettings.AddressText := PeerTextOf(AServer.Parts.Peers);
   // a connected client is never pushed out of the table by a flood of made up addresses
   ASettings.PeerPins := TQ3PeerTablePins.Create(AServer.Parts.Peers);
   // the heartbeat reaches the IPv6 address of the masters from the same socket
   ASettings.MasterResolver6 := TQ3Ip6MasterResolver.Make(AServer.Parts.Udp6);
   ASettings.MasterSend6 := MasterSendOf(AServer.Parts.DualSocket);
+end;
+
+// multicast6_socket when it is not ip6_socket; a function of its own: the closure keeps only the group (not counted:
+// the parts keep it longer than the dual socket)
+class function TQuake3Factory.GroupSocketOf(const AMulticast: TQ3Multicast6): TFunc<INetDatagramSocket6>;
+begin
+  Result :=
+    function: INetDatagramSocket6
+    begin
+      Result := AMulticast.Socket6;
+    end;
+end;
+
+// "localservers" sends to the group while net_enabled has no NET_DISABLEMCAST (Sys_SendPacket)
+class function TQuake3Factory.MulticastEnabledOf(const ACVars: IQ3CVarSystem): TFunc<Boolean>;
+begin
+  Result :=
+    function: Boolean
+    begin
+      Result := ACVars.VariableIntegerValue('net_enabled') and TQ3Multicast6.NET_DISABLEMCAST = 0;
+    end;
 end;
 
 // NET_OutOfBandPrint; a function of its own: the closure keeps only the socket

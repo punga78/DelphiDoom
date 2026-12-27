@@ -17,8 +17,8 @@ unit DelphiDoom.Quake3.Net.Listener;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Net.Datagram6.Intf, DelphiDoom.Console.Q3.Intf,
-  DelphiDoom.Q3Host.Intf;
+  System.SysUtils, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Net.Datagram6.Types, DelphiDoom.Net.Datagram6.Intf,
+  DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf;
 
 type
   /// <summary>
@@ -53,14 +53,16 @@ type
     ///   net_ip6 left at "::" and a net_ip on 127.x.x.x the address is "::1" (the server stays on the loopback)
     /// </summary>
     class function Open6(const AUdp: INetUdp6; const ACVars: IQ3CVarSystem;
-      const APrint: IQ3HostConsole): INetDatagramSocket6; static;
+      const APrint: IQ3HostConsole): INetDatagramSocket6; overload; static;
+    /// <summary>Open6, with the address the socket is bound to (boundto of net_ip.c, the port that was found)</summary>
+    class function Open6(const AUdp: INetUdp6; const ACVars: IQ3CVarSystem; const APrint: IQ3HostConsole;
+      out ABound: TNetDatagramAddress6): INetDatagramSocket6; overload; static;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Console.Q3.Types, DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Datagram6.Types,
-  DelphiDoom.Net.Transport.Types, DelphiDoom.Quake3.Types;
+  DelphiDoom.Console.Q3.Types, DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Transport.Types, DelphiDoom.Quake3.Types;
 
 resourcestring
   SNoIpv6 = 'Quake3Server: no IPv6 socket on UDP port %d: %s';
@@ -121,11 +123,20 @@ end;
 class function TQ3NetListener.Open6(const AUdp: INetUdp6; const ACVars: IQ3CVarSystem;
   const APrint: IQ3HostConsole): INetDatagramSocket6;
 var
+  LBound: TNetDatagramAddress6;
+begin
+  Result := Open6(AUdp, ACVars, APrint, LBound);
+end;
+
+class function TQ3NetListener.Open6(const AUdp: INetUdp6; const ACVars: IQ3CVarSystem; const APrint: IQ3HostConsole;
+  out ABound: TNetDatagramAddress6): INetDatagramSocket6;
+var
   LPort, LIndex: Integer;
   LHost, LError: string;
   LAddress: TNetDatagramAddress6;
 begin
   Result := nil;
+  ABound := Default(TNetDatagramAddress6);
   RegisterCVars(ACVars);
   if ACVars.VariableIntegerValue('net_enabled') and NET_ENABLEV6 = 0 then
     Exit;
@@ -153,6 +164,8 @@ begin
     end;
     if Assigned(Result) then
     begin
+      ABound := LAddress;
+      ABound.Port := Result.LocalPort;
       ACVars.Set2('net_port6', AnsiString(IntToStr(Result.LocalPort)), True);
       APrint.Print(AnsiString(Format(SListening6, [Result.LocalPort]) + #10));
       Exit;
