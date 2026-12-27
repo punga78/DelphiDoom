@@ -73,7 +73,7 @@ function TD3MoveablePdaItem.GiveToPlayer(const APlayer: TD3Player): Boolean;
 begin
   // idPlayer::GivePDA( name, &spawnArgs ): the clearance is the key inv_name
   if Assigned(APlayer) then
-    APlayer.Journal.GivePda(SpawnArgs.GetString('pda_name'), SpawnArgs.GetString('inv_name'));
+    APlayer.GivePda(SpawnArgs.GetString('pda_name'), SpawnArgs);
   Result := True;
 end;
 

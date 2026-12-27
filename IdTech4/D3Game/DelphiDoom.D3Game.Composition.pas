@@ -201,7 +201,7 @@ uses
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.PlayerStart, DelphiDoom.D3Game.Player.TeleportEvents,
   DelphiDoom.D3Game.MapChange, DelphiDoom.D3Game.HudCVars, DelphiDoom.D3Game.PlayerHudRunner,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.SaveClassTable,
-  DelphiDoom.D3Game.WorldSaveClasses;
+  DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.Player.PdaEvents, DelphiDoom.D3Game.PlayerPdaServices;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -430,6 +430,8 @@ begin
   FGame.PlayerDamageCVars := TD3PlayerDamageCVars.Create(ACVars);
   // g_showHud and g_showProjectilePct; the guis of the hud are the engine's (TD3GameLocal.HudGuis)
   FGame.HudCVars := TD3HudCVars.Create(ACVars);
+  // the PDA of the player: its declarations and ui_name
+  FGame.PdaServices := TD3PlayerPdaServices.Create(AManager, ACVars);
   CreateSmoke(APrinter, AManager);
   // the handlers that act on the game first: the neutral ones go to what is left
   TD3SysGameEvents.Declare(FMachine, FGame);
@@ -516,6 +518,8 @@ begin
   TD3PlayerAnimationEvents.Declare(FClasses.GetClass(SPlayerClass), FMachine.Events, FGame);
   // exitTeleporter of idPlayer
   TD3PlayerTeleportEvents.Declare(FClasses.GetClass(SPlayerClass), FMachine.Events);
+  // openPDA and inPDA of idPlayer
+  TD3PlayerPdaEvents.Declare(FClasses.GetClass(SPlayerClass), FMachine.Events, FGame);
   // idPlayerStart: where the player starts, and where it is teleported when it is activated (declared here, after
   // the classes of WorldClasses, so that the numbers of the types of the golden files stay)
   LGame := FGame;

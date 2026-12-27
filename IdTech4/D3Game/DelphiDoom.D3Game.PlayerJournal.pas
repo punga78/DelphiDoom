@@ -22,7 +22,8 @@ unit DelphiDoom.D3Game.PlayerJournal;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerJournal.Types;
+  System.Generics.Collections, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.SaveGame.Intf,
+  DelphiDoom.D3Game.PlayerJournal.Types;
 
 type
   /// <summary>
@@ -45,6 +46,9 @@ type
     class procedure AddUnique(const AList: TList<AnsiString>; const AName: AnsiString); static;
     class procedure SaveList(const ASave: ID3SaveGame; const AList: TList<AnsiString>); static;
     class procedure RestoreList(const ARestore: ID3RestoreGame; const AList: TList<AnsiString>); static;
+    class procedure PersistList(const ADict: TIdDict; const AList: TList<AnsiString>; const AKey: AnsiString); static;
+    class procedure RestorePersistList(const ADict: TIdDict; const AList: TList<AnsiString>;
+      const AKey: AnsiString); static;
   public
     /// <summary>An empty journal</summary>
     constructor Create;
@@ -53,8 +57,11 @@ type
     function ShowTip(const ATitle, AText: AnsiString): Boolean;
     /// <summary>idPlayer::HideTip</summary>
     procedure HideTip;
-    /// <summary>idPlayer::GivePDA: the security of the item, then the PDA (<c>personal</c> with no name)</summary>
-    procedure GivePda(const APdaName, ASecurityName: AnsiString);
+    /// <summary>
+    ///   idPlayer::GivePDA: the security of the item (none without an item), then the PDA (<c>personal</c> with no
+    ///   name)
+    /// </summary>
+    procedure GivePda(const APdaName, ASecurityName: AnsiString; const AFromItem: Boolean = True);
     /// <summary>idPlayer::GiveEmail: nothing for an empty name</summary>
     procedure GiveEmail(const AEmailName: AnsiString);
     /// <summary>idPlayer::GiveVideo: nothing for an empty name</summary>
@@ -92,6 +99,13 @@ type
     procedure SaveTo(const ASave: ID3SaveGame);
     /// <summary>The restore of <c>SaveTo</c></summary>
     procedure RestoreFrom(const ARestore: ID3RestoreGame);
+    /// <summary>
+    ///   The lists of idInventory::GetPersistantData: <c>pda_N</c> and <c>pdas</c>, <c>video_N</c> and
+    ///   <c>videos</c>, <c>email_N</c> and <c>emails</c> (the objectives and the clearances are not kept)
+    /// </summary>
+    procedure GetPersistantData(const ADict: TIdDict);
+    /// <summary>The lists of idInventory::RestoreInventory (a name that is missing is <c>default</c>)</summary>
+    procedure RestorePersistantData(const ADict: TIdDict);
   end;
 
 implementation
@@ -101,6 +115,8 @@ uses
 
 const
   SPersonalPda = 'personal';
+  // the default of RestoreInventory for a name that is missing
+  SMissingName = 'default';
   SSaveCount = 'idPlayer::Restore: invalid number of entries in the journal (%d)';
   // a list longer than this is a damaged save
   MAX_SAVED_NAMES = 65536;
@@ -146,9 +162,10 @@ begin
   FTipVisible := False;
 end;
 
-procedure TD3PlayerJournal.GivePda(const APdaName, ASecurityName: AnsiString);
+procedure TD3PlayerJournal.GivePda(const APdaName, ASecurityName: AnsiString; const AFromItem: Boolean);
 begin
-  AddUnique(FPdaSecurity, ASecurityName);
+  if AFromItem then
+    AddUnique(FPdaSecurity, ASecurityName);
   if Length(APdaName) = 0 then
     AddUnique(FPdas, SPersonalPda)
   else
@@ -266,6 +283,40 @@ begin
   RestoreList(ARestore, FEmails);
   RestoreList(ARestore, FVideos);
   RestoreList(ARestore, FPdaSecurity);
+end;
+
+class procedure TD3PlayerJournal.PersistList(const ADict: TIdDict; const AList: TList<AnsiString>;
+  const AKey: AnsiString);
+var
+  LIndex: Integer;
+begin
+  for LIndex := 0 to AList.Count - 1 do
+    ADict.SetValue(AnsiString(Format('%s_%d', [string(AKey), LIndex])), AList[LIndex]);
+  ADict.SetInt(AKey + 's', AList.Count);
+end;
+
+class procedure TD3PlayerJournal.RestorePersistList(const ADict: TIdDict; const AList: TList<AnsiString>;
+  const AKey: AnsiString);
+var
+  LIndex: Integer;
+begin
+  AList.Clear;
+  for LIndex := 0 to ADict.GetInt(AKey + 's') - 1 do
+    AList.Add(ADict.GetString(AnsiString(Format('%s_%d', [string(AKey), LIndex])), SMissingName));
+end;
+
+procedure TD3PlayerJournal.GetPersistantData(const ADict: TIdDict);
+begin
+  PersistList(ADict, FPdas, 'pda');
+  PersistList(ADict, FVideos, 'video');
+  PersistList(ADict, FEmails, 'email');
+end;
+
+procedure TD3PlayerJournal.RestorePersistantData(const ADict: TIdDict);
+begin
+  RestorePersistList(ADict, FPdas, 'pda');
+  RestorePersistList(ADict, FVideos, 'video');
+  RestorePersistList(ADict, FEmails, 'email');
 end;
 
 end.

@@ -13,7 +13,7 @@ unit DelphiDoom.Doom3.HudSummary;
 interface
 
 uses
-  DelphiDoom.D3Game.Local;
+  DelphiDoom.D3Game.Local, DelphiDoom.D3Game.Player;
 
 type
   /// <summary>
@@ -23,15 +23,20 @@ type
   ///   the named events sent to it. Integers and strings only, so that Win32 and Win64 give the same lines
   /// </summary>
   TD3HudSummary = class sealed
+  strict private
+    class function PdaLines(const APlayer: TD3Player): TArray<string>; static;
   public
-    /// <summary>The lines; a single line <c>hud: none</c> without a local player with a hud</summary>
+    /// <summary>
+    ///   The lines; a single line <c>hud: none</c> without a local player with a hud. A player with a PDA has one
+    ///   more line <c>pda:</c> (open or closed, the lists of the journal, what the objective system shows)
+    /// </summary>
     class function Lines(const AGame: TD3GameLocal): TArray<string>; static;
   end;
 
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Player,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.PlayerPda,
   DelphiDoom.D3Game.PlayerHud, DelphiDoom.D3Game.PlayerHud.Types, DelphiDoom.D3Game.HudGui.Intf,
   DelphiDoom.Doom3.HudGuiAdapter, DelphiDoom.Doom3.HudGuis;
 
@@ -46,6 +51,11 @@ const
     'weapon icon ''%s'', weapons %s, location ''%s''; window %s says ''%s''';
   SHudEventsLine = 'hud events: %s';
   SWeaponState = 'weapon%d';
+  SPdaOpen = 'open';
+  SPdaClosed = 'closed';
+  SPdaNoGuiLine = 'pda: %s, %d pdas, no objective system';
+  SPdaLine = 'pda: %s, %d pdas, %d videos, %d emails, %d objectives; the objective system drawn %d frames, shows ' +
+    '''%s'' (personal ''%s''), clearance ''%s''';
   D3_HUD_SUMMARY_WEAPONS = 12;
 
 class function TD3HudSummary.Lines(const AGame: TD3GameLocal): TArray<string>;
@@ -105,6 +115,32 @@ begin
     string(LGui.GetStateString('weapicon')), LWeapons, string(LGui.GetStateString('location')), SHealthWindow,
     LWindowText])];
   Result := Result + [Format(SHudEventsLine, [LEvents])];
+  Result := Result + PdaLines(TD3Player(LEntity));
+end;
+
+class function TD3HudSummary.PdaLines(const APlayer: TD3Player): TArray<string>;
+var
+  LPda: TD3PlayerPda;
+  LState: string;
+begin
+  // a line only for a player with a PDA: the runs without one print what they printed before
+  Result := [];
+  LPda := APlayer.Pda;
+  if APlayer.Journal.Pdas.Count = 0 then
+    Exit;
+  if LPda.IsOpen then
+    LState := SPdaOpen
+  else
+    LState := SPdaClosed;
+  if not Assigned(LPda.Gui) then
+  begin
+    Result := [Format(SPdaNoGuiLine, [LState, APlayer.Journal.Pdas.Count])];
+    Exit;
+  end;
+  Result := [Format(SPdaLine, [LState, APlayer.Journal.Pdas.Count, APlayer.Journal.Videos.Count,
+    APlayer.Journal.Emails.Count, APlayer.Journal.Objectives.Count, LPda.RedrawCount,
+    string(LPda.Gui.GetStateString('listPDA_item_0')),
+    string(LPda.Gui.GetStateString('pda_personal')), string(LPda.Gui.GetStateString('PDASecurityClearance'))])];
 end;
 
 end.

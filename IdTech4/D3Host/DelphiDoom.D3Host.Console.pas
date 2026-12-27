@@ -18,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Host.Console;
 
+{$I DelphiDoom.D3Host.inc}
+
 interface
 
 uses
@@ -74,6 +76,7 @@ type
     FNextHistoryLine: Integer;
     FHistoryLine: Integer;
     FConsoleField: TD3EditField;
+    FLocked: Boolean;
     procedure ClearCommand(const AArgs: TIdCmdArgs);
     procedure DumpCommand(const AArgs: TIdCmdArgs);
     procedure KeyDownEvent(const AKey: Integer);
@@ -175,6 +178,11 @@ type
     function HistoryText(const AIndex: Integer): AnsiString;
     /// <summary>The edit field of the line being typed.</summary>
     property Field: TD3EditField read FConsoleField;
+    /// <summary>
+    ///   ID_CONSOLE_LOCK (on in the release builds of Windows): a closed console opens with its key only when
+    ///   <c>com_allowConsole</c> is set or Ctrl and Alt are held. Off by default (the builds of the harness).
+    /// </summary>
+    property Locked: Boolean read FLocked write FLocked;
   end;
 
 implementation
@@ -189,6 +197,7 @@ const
   CMD_FL_SYSTEM_FLAG = 2;
   SDumpUsage = 'usage: conDump <filename>' + #10;
   SUiChat = 'ui_chat';
+  SAllowConsole = 'com_allowConsole';
 
 function SignedChar(const AValue: Integer): Integer;
 begin
@@ -558,6 +567,10 @@ var
 begin
   LConsoleKey := (AEvent.EvType = SE_KEY) and ((AEvent.EvValue = FPlatform.GetConsoleKey(False)) or
     (AEvent.EvValue = FPlatform.GetConsoleKey(True)));
+  // if the console's not already down, and we have it turned off, check for ctrl+alt
+  if FLocked and (not FKeyCatching) and (not FCVarValues.GetBool(SAllowConsole)) and
+    not (FKeys.IsDown(K_CTRL) and FKeys.IsDown(K_ALT)) then
+    LConsoleKey := False;
   // we always catch the console key event
   if (not AForceAccept) and LConsoleKey then
   begin

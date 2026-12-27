@@ -158,3 +158,10 @@ Il programma `Doom3` (fase 3): composition root che costruisca `TD3LifecycleServ
 - **Comandi `saveGame`/`loadGame` (2026-12-27, #297)**: `ID3SessionGames` (`Session.Intf`: `SaveGame`/`LoadGame` per
   nome), implementata da `TD3Session`; i comandi (`TD3SaveGameCommands`) stanno in `IdTech4\Doom3` (sezione
   "Comandi `saveGame` e `loadGame`" del suo `CLAUDE.md`).
+
+## La console nel programma (2026-12-27, #298)
+
+- `TD3Console.Locked` (`ID_CONSOLE_LOCK`): con la console chiusa e `com_allowConsole` spenta il tasto la apre solo con Ctrl e Alt tenuti, come una build Release di Windows; spento per default (le build del harness: `D3Host.HostParity` non cambia). `TD3Console` include ora `DelphiDoom.D3Host.inc` (regola S03).
+- `TD3Session.MenuActive` (`guiActive`): `TD3EngineLinks` di `IdTech4\Doom3` lo usa per l'ESC di `idSessionLocal::ProcessEvent` (la console si chiude prima del menu).
+- `TD3SessionMenuServices.ConsoleActive` (`console->Active()`): `GuiFrameEvents` inibisce lo usercmd anche a console aperta; nil = nessuna console (come prima).
+- Il collegamento al motore (`TD3EngineConsole`, `TD3ConsoleServices`, l'ordine degli eventi) e' in `IdTech4\Doom3\CLAUDE.md`, sezione "Console del motore".

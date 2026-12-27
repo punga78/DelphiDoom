@@ -37,21 +37,23 @@ uses
   System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4,
   DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerJournal, DelphiDoom.D3Game.EntityEvents,
-  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Camera.Types, DelphiDoom.D3Game.PlayerWeapons,
+  DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerJournal, DelphiDoom.D3Game.PlayerItems,
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Camera.Types,
+  DelphiDoom.D3Game.PlayerWeapons,
   DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView,
   DelphiDoom.D3Game.PlayerAnimation.Intf, DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.GravityCVar.Intf,
   DelphiDoom.D3Game.StaminaCVar.Intf, DelphiDoom.D3Game.PlayerMovement, DelphiDoom.D3Game.PlayerDamage,
   DelphiDoom.D3Game.CombatModel, DelphiDoom.D3Game.PlayerHud, DelphiDoom.D3Game.PlayerHud.Types,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerFocus, DelphiDoom.D3Game.PlayerInfluence,
   DelphiDoom.D3Game.PlayerPowerUps, DelphiDoom.D3Game.HudGui.Intf, DelphiDoom.D3Game.EntityGuiCommands,
-  DelphiDoom.IdLib.Text.Lexer, DelphiDoom.D3Game.PlayerHealthPool, DelphiDoom.D3Game.PlayerHits;
+  DelphiDoom.IdLib.Text.Lexer, DelphiDoom.D3Game.PlayerHealthPool, DelphiDoom.D3Game.PlayerHits,
+  DelphiDoom.D3Game.PlayerPda;
 
 type
   /// <summary>
   ///   idPlayer, reduced to its state: it takes damage (<c>fl.takedamage</c>), can be a spectator (it then touches no
-  ///   trigger), has the angles of its view and an inventory of items by name. Its think runs the physics and touches
-  ///   the triggers it is in.
+  ///   trigger), has the angles of its view and an inventory of items (copies of their keys). Its think runs the
+  ///   physics and touches the triggers it is in.
   /// </summary>
   TD3Player = class(TD3Entity)
   strict private
@@ -60,7 +62,7 @@ type
     FViewAxis: TIdMat3;
     FSpawnAngles: TIdAngles;
     FSpawnAnglesSet: Boolean;
-    FItemNames: TStringList;
+    FItems: TD3PlayerItems;
     FInventory: TD3Inventory;
     FJournal: TD3PlayerJournal;
     FMaxHealth: Integer;
@@ -94,6 +96,13 @@ type
     FGuiCommands: TD3EntityGuiCommands;
     FHealthPool: TD3PlayerHealthPool;
     FHits: TD3PlayerHits;
+    FPda: TD3PlayerPda;
+    FOldMouseX: Integer;
+    FOldMouseY: Integer;
+    function PdaLinks: TD3PlayerPdaLinks;
+    procedure RouteGuiMouse(const AGui: ID3HudGui);
+    procedure PerformPdaImpulse;
+    function HandlePdaCommand(const ACommand: string): Boolean;
     procedure UpdateFocus;
     function FocusLinks: TD3PlayerFocusLinks;
     procedure WriteFocusInventory(const AGui: ID3HudGui);
@@ -132,6 +141,8 @@ type
     procedure SetupDamage;
     function LastDamageTime: Integer;
     procedure SpawnHud;
+    procedure SpawnPda;
+    procedure AddInventoryEmailsToPda;
     function HudStats: TD3HudPlayerStats;
     function HudWeapon: TD3HudWeaponInfo;
     function HudSlots: TD3HudWeaponSlots;
@@ -230,15 +241,16 @@ type
     procedure TeleportDeath(const AKiller: Integer);
     /// <summary>
     ///   idPlayer::SavePersistantInfo with idInventory::GetPersistantData, into <c>ADict</c> (emptied first): what
-    ///   the next map gives back at the spawn (armor, ammo, the names of the items, <c>weapon_bits</c>, health,
-    ///   <c>current_weapon</c>). The PDAs, videos, emails and level triggers are not kept.
+    ///   the next map gives back at the spawn (armor, ammo, the <c>inv_</c> keys of the items, <c>weapon_bits</c>,
+    ///   health, <c>current_weapon</c>), the PDAs, videos, emails and the state of the PDA. The level triggers are
+    ///   not kept.
     /// </summary>
     procedure SavePersistantInfo(const ADict: TIdDict);
-    /// <summary>Puts an item of that name in the inventory</summary>
+    /// <summary>An item with only that <c>inv_name</c> in the inventory (the tests and the parity harness)</summary>
     procedure GiveInventoryItem(const AName: AnsiString); overload;
     /// <summary>
-    ///   idPlayer::GiveInventoryItem: an item carried with all its keys. Only its <c>inv_name</c> is kept (the
-    ///   inventory is a list of names with no duplicates).
+    ///   idPlayer::GiveInventoryItem: a copy of the item with all its keys at the end of the inventory (an item can
+    ///   be there twice), then its pickup on the hud
     /// </summary>
     function GiveInventoryItem(const AItemArgs: TIdDict): Boolean; overload;
     /// <summary>
@@ -307,6 +319,18 @@ type
     property Inventory: TD3Inventory read FInventory;
     /// <summary>The tips, PDAs, emails, videos and objectives</summary>
     property Journal: TD3PlayerJournal read FJournal;
+    /// <summary>The PDA and the objective system (objectiveSystem)</summary>
+    property Pda: TD3PlayerPda read FPda;
+    /// <summary>
+    ///   idPlayer::GivePDA: the clearance of the item (none without one), the PDA (<c>personal</c> with no name) and
+    ///   its videos; after the first 10 frames the pickup on the hud and, for the first PDA, the PDA opens with
+    ///   showPDATip
+    /// </summary>
+    procedure GivePda(const APdaName: AnsiString; const AItemArgs: TIdDict);
+    /// <summary>idPlayer::GiveSecurity: the clearance of the PDA and its pickup on the hud</summary>
+    procedure GiveSecurity(const ASecurity: AnsiString);
+    /// <summary>idPlayer::HandleESC without the cinematic: an open PDA closes and the escape is taken</summary>
+    function HandlePdaEscape: Boolean;
     /// <summary>idPlayer::ShowTip: nothing while a tip is up; with <c>AAutoHide</c> it goes away after 5 seconds</summary>
     procedure ShowTip(const ATitle, AText: AnsiString; const AAutoHide: Boolean);
     /// <summary>idPlayer::HideTip</summary>
@@ -372,7 +396,7 @@ type
     /// <summary>The character the player looks at and talks to, or the gui it looks at and clicks on (UpdateFocus)</summary>
     property Focus: TD3PlayerFocus read FFocus;
     /// <summary>
-    ///   idPlayer::ActiveGui: focusUI (the objective system, the PDA, is not ported); nil when the player looks at no
+    ///   idPlayer::ActiveGui: the objective system while it is open, else focusUI; nil when the player looks at no
     ///   gui
     /// </summary>
     function ActiveGui: ID3HudGui;
@@ -384,10 +408,10 @@ type
     procedure ClickActiveGui(const ADown: Boolean);
     /// <summary>
     ///   idPlayer::HandleSingleGuiCommand: <c>addhealth</c> (a dose of 10 of the <c>gui_parm1</c> of the entity of the
-    ///   gui, up to 100 health) and <c>ready</c> (the impulse of the multiplayer: nothing); the commands of the PDA
-    ///   (<c>updatepda</c>, <c>updatepda2</c>, <c>stoppdavideo</c>, <c>playpdaaudio</c>, <c>stoppdaaudio</c>) are taken
-    ///   and do nothing (the objective system is not ported); <c>close</c>, <c>playpdavideo</c> and any other token
-    ///   are put back. A <c>;</c> is read and not handled
+    ///   gui, up to 100 health) and <c>ready</c> (the impulse of the multiplayer: nothing); the commands of the PDA:
+    ///   <c>updatepda</c>, <c>updatepda2</c>, <c>stoppdavideo</c>, <c>playpdaaudio</c>, <c>stoppdaaudio</c> taken,
+    ///   <c>close</c> (closes the open PDA) and <c>playpdavideo</c> (the wave of the video) put back as in the
+    ///   original, like any other token. A <c>;</c> is read and not handled
     /// </summary>
     function HandleSingleGuiCommand(const AEntityGui: TD3Entity; const ALexer: TIdLexer): Boolean; override;
     /// <summary>buttonMask: the buttons held that do nothing until they are released</summary>
@@ -428,7 +452,8 @@ uses
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Player, DelphiDoom.D3Game.EntityFloor,
   DelphiDoom.D3Game.KillBox, DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.PlayerAnimationStates.Intf,
   DelphiDoom.D3Game.PlayerPhysics.Types, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.IdLib.Math.Math,
-  DelphiDoom.IdLib.Text.Token, System.StrUtils, DelphiDoom.D3Game.ViewScreenSource.Intf;
+  DelphiDoom.IdLib.Text.Token, System.StrUtils, DelphiDoom.D3Game.ViewScreenSource.Intf, DelphiDoom.Decl.Intf,
+  DelphiDoom.Decl.Pda, DelphiDoom.D3Game.PlayerPda.Intf;
 
 const
   SProjectileClass: AnsiString = 'idProjectile';
@@ -445,8 +470,6 @@ const
   SDefaultPush: AnsiString = '300';
   // the keys of the persistent info (idPlayer::SavePersistantInfo, idInventory::GetPersistantData)
   SArmorKey: AnsiString = 'armor';
-  SItemsKey: AnsiString = 'items';
-  SItemKey = 'item_%d inv_name';
   SHealthKey: AnsiString = 'health';
   SCurrentWeaponKey: AnsiString = 'current_weapon';
   // idLocationEntity::GetLocation
@@ -460,13 +483,10 @@ const
   D3_RANDOM_RANGE = 32768;
 
   SUnknownStat = 'Unknown stat ''%s'' added to player''s inventory' + #10;
-  SSaveItems = 'idPlayer::Restore: invalid number of items (%d)';
   SSaveDamage: AnsiString = 'idPlayer::Restore: the damage of the player is not the one of the save';
   SSaveHud: AnsiString = 'idPlayer::Restore: the hud of the player is not the one of the save';
   SSaveAnimation: AnsiString = 'idPlayer::Restore: the animations of the player (g_playerScript) are not the ones of ' +
     'the save';
-  // more items than this is a damaged save
-  D3_MAX_SAVED_ITEMS = 65536;
   SAutoSwitch = 'ui_autoSwitch';
   SDied = 'died';
   // SEC2MS
@@ -479,6 +499,13 @@ const
   SSoulCubeReadySound: AnsiString = 'snd_soulcube_ready';
   SSoulsAmmo: AnsiString = 'ammo_souls';
   SHitTimeEvent: AnsiString = 'hitTime';
+  // the PDA: IMPULSE_19, the name of a PDA with no name, the clearance of the personal PDA, the frames of a map load
+  // (GivePDA shows no pickup during them), SND_CHANNEL_PDA
+  D3_IMPULSE_19 = 19;
+  SPersonalPdaName: AnsiString = 'personal';
+  SDefaultClearanceId: AnsiString = '#str_00066';
+  D3_PDA_LOAD_FRAMES = 10;
+  D3_SND_CHANNEL_PDA = 9;
 
 constructor TD3Player.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
   const AGravity: ID3GravityCVar; const AStamina: ID3StaminaCVar);
@@ -502,7 +529,7 @@ begin
   // keeps its angles
   FSpawnAnglesSet := True;
   FTeleportKiller := -1;
-  FItemNames := TStringList.Create;
+  FItems := TD3PlayerItems.Create;
   FInventory := TD3Inventory.Create(AWorld, SpawnArgs);
   FPowerUps := TD3PlayerPowerUps.Create;
   FJournal := TD3PlayerJournal.Create;
@@ -517,9 +544,7 @@ begin
       if Assigned(LSelf.FHud) and Assigned(LSelf.FHud.Cursor) then
         LSelf.FHud.Cursor.HandleNamedEvent(SHitTimeEvent);
     end);
-  FItemNames.CaseSensitive := False;
-  FItemNames.Duplicates := dupIgnore;
-  FItemNames.Sorted := True;
+  FPda := TD3PlayerPda.Create(FJournal, FItems, PdaLinks);
 end;
 
 destructor TD3Player.Destroy;
@@ -533,6 +558,7 @@ begin
   FAnimation := nil;
   FreeAndNil(FHud);
   FHits.Free;
+  FPda.Free;
   FHealthPool.Free;
   FInfluence.Free;
   FFocus.Free;
@@ -540,7 +566,7 @@ begin
   FJournal.Free;
   FPowerUps.Free;
   FInventory.Free;
-  FItemNames.Free;
+  FItems.Free;
   FView.Free;
   FMovement.Free;
   inherited Destroy;
@@ -571,6 +597,7 @@ begin
   // the hud and the cursor of the local player, before the weapon (idPlayer::Spawn)
   LPlayer.SpawnHud;
   LPlayer.FHits.SetLastHitTime(0);
+  LPlayer.SpawnPda;
   // the weapon entity (none if the game has no class idWeapon)
   LPlayer.FWeapons.SetupWeaponEntity;
   // the idActor part of idPlayer: the animator, the anim states and the script object
@@ -582,7 +609,6 @@ end;
 class procedure TD3Player.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
 var
   LPlayer: TD3Player;
-  LIndex: Integer;
 begin
   LPlayer := TD3Player(AInstance);
   ASave.WriteBool(LPlayer.FSpectating);
@@ -597,9 +623,7 @@ begin
   ASave.WriteAngles(LPlayer.FSpawnAngles);
   ASave.WriteBool(LPlayer.FSpawnAnglesSet);
   ASave.WriteMat3(LPlayer.FViewAxis);
-  ASave.WriteInt(LPlayer.FItemNames.Count);
-  for LIndex := 0 to LPlayer.FItemNames.Count - 1 do
-    ASave.WriteString(AnsiString(LPlayer.FItemNames[LIndex]));
+  LPlayer.FItems.SaveTo(ASave);
   ASave.WriteInt(LPlayer.FTeleportEntity.Value);
   ASave.WriteInt(LPlayer.FTeleportKiller);
   ASave.WriteInt(LPlayer.FLastSavingThrowTime);
@@ -607,6 +631,10 @@ begin
   // powerups and powerupEndTime of idInventory::Save
   LPlayer.FPowerUps.SaveTo(ASave);
   LPlayer.FJournal.SaveTo(ASave);
+  // the objective system, its state of the inventory, oldMouseX and oldMouseY
+  LPlayer.FPda.SaveTo(ASave);
+  ASave.WriteInt(LPlayer.FOldMouseX);
+  ASave.WriteInt(LPlayer.FOldMouseY);
   LPlayer.FView.SaveTo(ASave);
   LPlayer.FMovement.SaveTo(ASave);
   LPlayer.FWeapons.SaveTo(ASave);
@@ -635,8 +663,6 @@ end;
 class procedure TD3Player.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
 var
   LPlayer: TD3Player;
-  LIndex: Integer;
-  LCount: Integer;
   LValue: Integer;
   LNumber: Integer;
   LTarget: TD3Entity;
@@ -661,12 +687,7 @@ begin
   LPlayer.FSpawnAngles := ARestore.ReadAngles;
   LPlayer.FSpawnAnglesSet := ARestore.ReadBool;
   LPlayer.FViewAxis := ARestore.ReadMat3;
-  LCount := ARestore.ReadInt;
-  if (LCount < 0) or (LCount > D3_MAX_SAVED_ITEMS) then
-    ARestore.Error(AnsiString(Format(SSaveItems, [LCount])));
-  LPlayer.FItemNames.Clear;
-  for LIndex := 1 to LCount do
-    LPlayer.FItemNames.Add(string(ARestore.ReadString));
+  LPlayer.FItems.RestoreFrom(ARestore);
   // spawnId shl GENTITYNUM_BITS or number: an entity that is gone (another spawn id) is no entity
   LValue := ARestore.ReadInt;
   LNumber := LValue and (D3_MAX_GENTITIES - 1);
@@ -680,6 +701,11 @@ begin
   LPlayer.FInventory.RestoreFrom(ARestore);
   LPlayer.FPowerUps.RestoreFrom(ARestore);
   LPlayer.FJournal.RestoreFrom(ARestore);
+  // the emails of the inventory go back to the PDA (its declaration is not in the save)
+  LPlayer.AddInventoryEmailsToPda;
+  LPlayer.FPda.RestoreFrom(ARestore);
+  LPlayer.FOldMouseX := ARestore.ReadInt;
+  LPlayer.FOldMouseY := ARestore.ReadInt;
   LPlayer.FView.RestoreFrom(ARestore);
   LPlayer.FMovement.RestoreFrom(ARestore);
   LPlayer.FWeapons.RestoreFrom(ARestore);
@@ -881,6 +907,11 @@ begin
     begin
       LSelf.ClickActiveGui(ADown);
     end;
+  Result.IsObjectiveSystemOpen :=
+    function: Boolean
+    begin
+      Result := Assigned(LSelf.FPda) and LSelf.FPda.IsOpen;
+    end;
   Result.IsWeaponBlocked :=
     function: Boolean
     begin
@@ -960,21 +991,10 @@ end;
 
 procedure TD3Player.WriteFocusInventory(const AGui: ID3HudGui);
 var
-  LIndex: Integer;
-  LName: AnsiString;
   LMaxStamina: Single;
 begin
-  // going to see if we have anything in inventory a gui might be interested in: the port keeps the names of the items
-  // only (sorted), so their icon and text are empty and there is no inv_id; the PDAs (pdaSecurity) are not ported
-  AGui.SetStateInt('inv_count', FItemNames.Count);
-  for LIndex := 0 to FItemNames.Count - 1 do
-  begin
-    LName := AnsiString(FItemNames[LIndex]);
-    AGui.SetStateString(AnsiString(Format('inv_name_%d', [LIndex])), LName);
-    AGui.SetStateString(AnsiString(Format('inv_icon_%d', [LIndex])), '');
-    AGui.SetStateString(AnsiString(Format('inv_text_%d', [LIndex])), '');
-    AGui.SetStateInt(LName, 1);
-  end;
+  // going to see if we have anything in inventory a gui might be interested in
+  FItems.WriteToGui(AGui, FJournal.PdaSecurity);
   if Assigned(FStaminaCVar) then
     LMaxStamina := FStaminaCVar.GetStamina
   else
@@ -996,6 +1016,8 @@ end;
 
 function TD3Player.ActiveGui: ID3HudGui;
 begin
+  if Assigned(FPda) and FPda.IsOpen then
+    Exit(FPda.Gui);
   Result := nil;
   if Assigned(FFocus) then
     Result := FFocus.Gui;
@@ -1029,8 +1051,7 @@ const
   HEALTH_PER_DOSE = 10;
   HEALTH_FULL = 100;
   SDoseKey: AnsiString = 'gui_parm1';
-  STakenCommands: array[0..5] of string = ('ready', 'updatepda', 'updatepda2', 'stoppdavideo', 'playpdaaudio',
-    'stoppdaaudio');
+  SReadyCommand = 'ready';
 var
   LToken: TIdToken;
   LCommand: string;
@@ -1068,9 +1089,11 @@ begin
     end;
     Exit(True);
   end;
-  // ready is IMPULSE_17 (the ready of the multiplayer: nothing in single player); the commands of the PDA do nothing
-  // without the objective system; close and playpdavideo fall through to the token put back, as in the original
-  if MatchText(LCommand, STakenCommands) then
+  // ready is IMPULSE_17 (the ready of the multiplayer: nothing in single player)
+  if SameText(LCommand, SReadyCommand) then
+    Exit(True);
+  // the commands of the PDA; close and playpdavideo fall through to the token put back, as in the original
+  if HandlePdaCommand(LCommand) then
     Exit(True);
   ALexer.UnreadToken(LToken);
 end;
@@ -1272,8 +1295,8 @@ end;
 
 procedure TD3Player.UpdateViewAngles;
 begin
-  // idPlayer::UpdateViewAngles (noclip and the objective system are not ported)
-  if FView.Angles.Update(ViewUsercmd(FUsercmd), IsViewFrozen, Health, Game.GetTime, FrameNum,
+  // idPlayer::UpdateViewAngles (noclip is not ported): the objective system freezes the view, not the body
+  if FView.Angles.Update(ViewUsercmd(FUsercmd), IsViewFrozen or FPda.IsOpen, Health, Game.GetTime, FrameNum,
     FInfluence.Level = D3_INFLUENCE_LEVEL3) then
     // orient the model towards the direction we're looking (idEntity::SetAngles of an actor: the view axis only)
     FViewAxis := TIdRotationConversions.AnglesToMat(TIdAngles.Create(0, FView.Angles.ViewAngles.Yaw, 0));
@@ -1302,9 +1325,14 @@ begin
     FUsercmdFlagsSet := True;
     FOldFlags := FUsercmd.Flags;
   end;
-  // idPlayer::EvaluateControls: the impulses (only the ones of the weapons are ported)
+  // idPlayer::EvaluateControls: the impulses (the ones of the weapons and the PDA are ported)
   if (FUsercmd.Flags and UCF_IMPULSE_SEQUENCE) <> (FOldFlags and UCF_IMPULSE_SEQUENCE) then
-    FWeapons.PerformImpulse(FUsercmd.Impulse);
+  begin
+    if FUsercmd.Impulse = D3_IMPULSE_19 then
+      PerformPdaImpulse
+    else
+      FWeapons.PerformImpulse(FUsercmd.Impulse);
+  end;
   FOldFlags := FUsercmd.Flags;
 end;
 
@@ -1321,6 +1349,7 @@ var
   LOffsets: TD3WeaponViewOffsets;
   LHasWeapon: Boolean;
   LBobMotion: TD3PlayerMotion;
+  LGui: ID3HudGui;
 begin
   // latch button actions
   FOldButtons := FUsercmd.Buttons;
@@ -1340,9 +1369,11 @@ begin
       FSpawnAnglesSet := True;
       FView.Angles.SetViewAngles(FSpawnAngles, ViewUsercmd(FUsercmd));
     end;
-    // the objective system is not ported
-    if Game.IsInCinematic or (FInfluence.Level <> D3_INFLUENCE_NONE) then
+    if FPda.IsOpen or Game.IsInCinematic or (FInfluence.Level <> D3_INFLUENCE_NONE) then
     begin
+      // the pain of the player closes the PDA
+      if FPda.IsOpen and Assigned(FAnimation) and FAnimation.GetFlag(SPlayerPain) then
+        FPda.Toggle;
       FUsercmd.ForwardMove := 0;
       FUsercmd.RightMove := 0;
       FUsercmd.UpMove := 0;
@@ -1350,6 +1381,10 @@ begin
     // the log of the moves, centerView and zoomFov
     LHasWeapon := WeaponViewOffsets(LOffsets);
     FView.BeginThink(ViewUsercmd(LOldCmd), ViewUsercmd(FUsercmd), LHasWeapon, LOffsets.ZoomFov, Game.GetTime);
+    // if we have an active gui, we will unrotate the view angles as we turn the mouse movements into gui events
+    LGui := ActiveGui;
+    if Assigned(LGui) and (LGui <> FFocus.Gui) then
+      RouteGuiMouse(LGui);
   end;
   // idPlayer::EvaluateControls: the respawn, the impulses, AdjustSpeed, then the view angles
   if Assigned(FDamage) and Assigned(Game) and FDamage.EvaluateRespawn((FUsercmd.Buttons and BUTTON_ATTACK) <> 0) then
@@ -1804,25 +1839,17 @@ end;
 
 function TD3Player.FindInventoryItem(const AName: AnsiString): Boolean;
 begin
-  Result := FItemNames.IndexOf(string(AName)) >= 0;
+  Result := Assigned(FItems.Find(AName));
 end;
 
 procedure TD3Player.RemoveInventoryItem(const AName: AnsiString);
-var
-  LIndex: Integer;
 begin
-  LIndex := FItemNames.IndexOf(string(AName));
-  if LIndex >= 0 then
-    FItemNames.Delete(LIndex);
+  FItems.Remove(AName);
 end;
 
 function TD3Player.ItemsText: string;
-var
-  LIndex: Integer;
 begin
-  Result := '';
-  for LIndex := 0 to FItemNames.Count - 1 do
-    Result := Result + ' ' + FItemNames[LIndex];
+  Result := FItems.NamesText;
 end;
 
 procedure TD3Player.SpawnToPoint(const AOrigin: TIdVec3; const AAngles: TIdAngles);
@@ -1943,33 +1970,25 @@ begin
 end;
 
 procedure TD3Player.SavePersistantInfo(const ADict: TIdDict);
-var
-  LIndex: Integer;
 begin
   ADict.Clear;
   // armor (don't bother with powerups, maxhealth, maxarmor, or the clip)
   ADict.SetInt(SArmorKey, FArmor);
   FInventory.GetPersistantAmmoAndWeapons(ADict);
-  // items: only the inv_name of each one is kept here
-  for LIndex := 0 to FItemNames.Count - 1 do
-    ADict.SetValue(AnsiString(Format(SItemKey, [LIndex])), AnsiString(FItemNames[LIndex]));
-  ADict.SetInt(SItemsKey, FItemNames.Count);
+  // items, the pdas viewed and the selections, the pdas, videos and emails
+  FItems.GetPersistantData(ADict);
+  FPda.GetPersistantData(ADict);
+  FJournal.GetPersistantData(ADict);
   ADict.SetInt(SHealthKey, Health);
   ADict.SetInt(SCurrentWeaponKey, FWeapons.CurrentWeapon);
 end;
 
 procedure TD3Player.RestorePersistantItems;
-var
-  LIndex: Integer;
-  LName: AnsiString;
 begin
-  // the items of idInventory::RestoreInventory (the keys of a previous map)
-  for LIndex := 0 to SpawnArgs.GetInt(SItemsKey) - 1 do
-  begin
-    LName := SpawnArgs.GetString(AnsiString(Format(SItemKey, [LIndex])));
-    if LName <> '' then
-      GiveInventoryItem(LName);
-  end;
+  // the items, the PDAs and their state of idInventory::RestoreInventory (the keys of a previous map)
+  FItems.RestorePersistantData(SpawnArgs);
+  FPda.RestorePersistantData(SpawnArgs);
+  FJournal.RestorePersistantData(SpawnArgs);
 end;
 
 class procedure TD3Player.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
@@ -2029,10 +2048,16 @@ begin
 end;
 
 procedure TD3Player.GiveEmail(const AEmailName: AnsiString);
+var
+  LPda: IDeclPda;
 begin
   if AEmailName = '' then
     Exit;
   FJournal.GiveEmail(AEmailName);
+  // GetPDA()->AddEmail (the original has always a PDA here)
+  LPda := FPda.GetPda;
+  if Assigned(LPda) then
+    LPda.AddEmail(AEmailName);
   if Assigned(FHud) then
     FHud.GiveEmail;
 end;
@@ -2050,6 +2075,247 @@ begin
     Exit;
   FHud := TD3PlayerHud.Create(LGuis, LSource.GetHudCVars);
   FHud.Load(SpawnArgs, Game.GetTime);
+end;
+
+function TD3Player.PdaLinks: TD3PlayerPdaLinks;
+var
+  LSelf: TD3Player;
+begin
+  // a local: a closure that captures the implicit Self is fragile at 64 bit
+  LSelf := Self;
+  Result := Default(TD3PlayerPdaLinks);
+  Result.Time :=
+    function: Integer
+    begin
+      Result := LSelf.GameTime;
+    end;
+  Result.Location :=
+    function: AnsiString
+    begin
+      Result := '';
+      if Assigned(LSelf.FHud) then
+        Result := LSelf.FHud.Location;
+    end;
+  Result.PlayerName :=
+    function: AnsiString
+    var
+      LSource: ID3PlayerPdaSource;
+      LServices: ID3PlayerPdaServices;
+    begin
+      Result := '';
+      if Supports(LSelf.Game, ID3PlayerPdaSource, LSource) then
+      begin
+        LServices := LSource.GetPdaServices;
+        if Assigned(LServices) then
+          Result := LServices.GetPlayerName;
+      end;
+    end;
+  Result.LanguageString :=
+    function(AText: AnsiString): AnsiString
+    var
+      LSource: ID3PlayerHudSource;
+      LGuis: ID3HudGuis;
+    begin
+      Result := AText;
+      if Supports(LSelf.Game, ID3PlayerHudSource, LSource) then
+      begin
+        LGuis := LSource.GetHudGuis;
+        if Assigned(LGuis) then
+          Result := LGuis.GetLanguageString(AText);
+      end;
+    end;
+  Result.WeaponState :=
+    function(ASlot: Integer): Integer
+    begin
+      Result := 0;
+      if LSelf.FInventory.HasWeapon(ASlot) and
+        (LSelf.SpawnArgs.GetString(AnsiString(Format('def_weapon%d', [ASlot]))) <> '') then
+        Result := 1;
+    end;
+  Result.ShowNoPdaTip :=
+    procedure
+    begin
+      LSelf.ShowTip(LSelf.SpawnArgs.GetString('text_infoTitle'), LSelf.SpawnArgs.GetString('text_noPDA'), True);
+    end;
+  Result.HidePdaPickups :=
+    procedure
+    begin
+      if Assigned(LSelf.FHud) then
+        LSelf.FHud.HidePdaPickups;
+    end;
+end;
+
+procedure TD3Player.SpawnPda;
+var
+  LHudSource: ID3PlayerHudSource;
+  LPdaSource: ID3PlayerPdaSource;
+  LGuis: ID3HudGuis;
+  LServices: ID3PlayerPdaServices;
+  LDecls: IDeclFinder;
+  LPda: IDeclPda;
+begin
+  // the objective system of the local player (single player: the client 0)
+  if (EntityNumber <> 0) or not Assigned(Game) then
+    Exit;
+  LGuis := nil;
+  if Supports(Game, ID3PlayerHudSource, LHudSource) then
+    LGuis := LHudSource.GetHudGuis;
+  LDecls := nil;
+  if Supports(Game, ID3PlayerPdaSource, LPdaSource) then
+  begin
+    LServices := LPdaSource.GetPdaServices;
+    if Assigned(LServices) then
+      LDecls := LServices.GetDecls;
+  end;
+  FPda.Load(LGuis, LDecls);
+  // add any emails from the inventory, and the clearance of the personal PDA
+  LPda := FPda.GetPda;
+  if Assigned(LPda) then
+  begin
+    AddInventoryEmailsToPda;
+    LPda.SetSecurity(FPda.LanguageText(SDefaultClearanceId));
+  end;
+end;
+
+procedure TD3Player.AddInventoryEmailsToPda;
+var
+  LPda: IDeclPda;
+  LEmail: AnsiString;
+begin
+  LPda := FPda.GetPda;
+  if not Assigned(LPda) then
+    Exit;
+  for LEmail in FJournal.Emails do
+    LPda.AddEmail(LEmail);
+end;
+
+procedure TD3Player.GivePda(const APdaName: AnsiString; const AItemArgs: TIdDict);
+var
+  LName: AnsiString;
+  LPda: IDeclPda;
+  LIndex: Integer;
+  LVideo: IDecl;
+begin
+  if Assigned(AItemArgs) then
+    FJournal.GivePda(APdaName, AItemArgs.GetString('inv_name'))
+  else
+    FJournal.GivePda(APdaName, '', False);
+  LName := APdaName;
+  if LName = '' then
+    LName := SPersonalPdaName;
+  LPda := FPda.FindPdaDecl(LName);
+  // copy any videos over
+  if Assigned(LPda) then
+    for LIndex := 0 to LPda.GetNumVideos - 1 do
+    begin
+      LVideo := LPda.GetVideoByIndex(LIndex);
+      if Assigned(LVideo) then
+        FJournal.GiveVideo(LVideo.GetName);
+    end;
+  // we don't want to display the 'you got a new pda' message during a map load
+  if FrameNum <= D3_PDA_LOAD_FRAMES then
+    Exit;
+  if Assigned(LPda) and Assigned(FHud) then
+    FHud.PdaPickup(LPda.GetPdaName, LPda.GetSecurity <> '');
+  if FJournal.Pdas.Count = 1 then
+  begin
+    LPda := FPda.GetPda;
+    if Assigned(LPda) then
+      LPda.RemoveAddedEmailsAndVideos;
+    if not FPda.IsOpen then
+      FPda.Toggle;
+    if Assigned(FPda.Gui) then
+      FPda.Gui.HandleNamedEvent('showPDATip');
+  end;
+  LPda := FPda.FindPdaDecl(LName);
+  if (FJournal.Pdas.Count > 1) and Assigned(LPda) and (LPda.GetNumVideos > 0) and Assigned(FHud) then
+    FHud.GiveVideo(nil);
+end;
+
+procedure TD3Player.GiveSecurity(const ASecurity: AnsiString);
+var
+  LPda: IDeclPda;
+begin
+  LPda := FPda.GetPda;
+  if Assigned(LPda) then
+    LPda.SetSecurity(ASecurity);
+  if Assigned(FHud) then
+    FHud.GiveSecurity;
+end;
+
+function TD3Player.HandlePdaEscape: Boolean;
+begin
+  Result := FPda.IsOpen;
+  if Result then
+    FPda.Toggle;
+end;
+
+procedure TD3Player.RouteGuiMouse(const AGui: ID3HudGui);
+const
+  // sys->GenerateMouseMoveEvent: SE_MOUSE with the two deltas
+  MOUSE_EVENT = 3;
+var
+  LUpdateVisuals: Boolean;
+begin
+  if (FUsercmd.Mx <> FOldMouseX) or (FUsercmd.My <> FOldMouseY) then
+  begin
+    AGui.HandleEvent(MOUSE_EVENT, FUsercmd.Mx - FOldMouseX, FUsercmd.My - FOldMouseY, GameTime, LUpdateVisuals);
+    FOldMouseX := FUsercmd.Mx;
+    FOldMouseY := FUsercmd.My;
+  end;
+end;
+
+procedure TD3Player.PerformPdaImpulse;
+begin
+  // IMPULSE_19 opens the pda in single player: the weapon of the PDA raises and its script opens it
+  if FPda.IsOpen then
+    FPda.Toggle
+  else if FWeapons.PdaSlot >= 0 then
+    FWeapons.SelectWeapon(FWeapons.PdaSlot, True);
+end;
+
+function TD3Player.HandlePdaCommand(const ACommand: string): Boolean;
+var
+  LLength: Integer;
+begin
+  Result := True;
+  if SameText(ACommand, 'updatepda') then
+    FPda.UpdatePdaInfo(True)
+  else if SameText(ACommand, 'updatepda2') then
+    FPda.UpdatePdaInfo(False)
+  else if SameText(ACommand, 'stoppdavideo') then
+  begin
+    if Assigned(FPda.Gui) and FPda.IsOpen and (FPda.PdaVideoWave <> '') then
+      StopSound(D3_SND_CHANNEL_PDA);
+  end
+  else if SameText(ACommand, 'playpdaaudio') then
+  begin
+    // the shader of the audio log on the channel of the PDA; StartAudioLog and EV_Player_StopAudioLog (the hud of
+    // the radio) are not ported
+    if Assigned(FPda.Gui) and FPda.IsOpen and (FPda.PdaAudio <> '') then
+      StartSoundShader(FPda.PdaAudio, D3_SND_CHANNEL_PDA, 0, LLength);
+  end
+  else if SameText(ACommand, 'stoppdaaudio') then
+  begin
+    if Assigned(FPda.Gui) and FPda.IsOpen and (FPda.PdaAudio <> '') then
+      StopSound(D3_SND_CHANNEL_PDA);
+  end
+  else
+  begin
+    Result := False;
+    // close and playpdavideo act and then fall through to the token put back, as in the original
+    if SameText(ACommand, 'close') then
+    begin
+      if Assigned(FPda.Gui) and FPda.IsOpen then
+        FPda.Toggle;
+    end
+    else if SameText(ACommand, 'playpdavideo') then
+    begin
+      // the reset of the cinematic of the material is not ported (no renderer of the cinematics here)
+      if Assigned(FPda.Gui) and FPda.IsOpen and (FPda.PdaVideo <> '') and (FPda.PdaVideoWave <> '') then
+        StartSoundShader(FPda.PdaVideoWave, D3_SND_CHANNEL_PDA, 0, LLength);
+    end;
+  end;
 end;
 
 function TD3Player.HudStats: TD3HudPlayerStats;
@@ -2116,7 +2382,10 @@ var
 begin
   if not Assigned(Game) then
     Exit;
-  if Assigned(FHud) then
+  // idPlayerView::SingleView: if the objective system is up, don't do normal drawing (no scene, no hud)
+  if FPda.IsOpen and Assigned(FPda.Gui) then
+    FPda.Redraw(Game.GetTime)
+  else if Assigned(FHud) then
   begin
     LView.Camera := Assigned(Game.GetCamera) or HasPrivateCameraView;
     LView.Influence := FInfluence.Level <> D3_INFLUENCE_NONE;
@@ -2169,17 +2438,15 @@ end;
 
 procedure TD3Player.GiveInventoryItem(const AName: AnsiString);
 begin
-  FItemNames.Add(string(AName));
+  FItems.GiveNamed(AName);
 end;
 
 function TD3Player.GiveInventoryItem(const AItemArgs: TIdDict): Boolean;
 var
   LName: AnsiString;
 begin
+  FItems.Give(AItemArgs);
   LName := AItemArgs.GetString('inv_name');
-  // FindInventoryItem never matches an item with no name
-  if LName <> '' then
-    GiveInventoryItem(LName);
   if Assigned(FHud) then
     FHud.GiveInventoryItem(LName, AItemArgs.GetString('inv_icon'));
   Result := True;

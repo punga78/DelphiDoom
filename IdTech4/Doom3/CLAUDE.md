@@ -269,8 +269,8 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   problema: `_tracemodel` deve essere dichiarato in un `.mtr` anche nel C++ (errore fatale), ogni altro materiale non
   dichiarato prende lo stesso testo implicito di `idMaterial`; un `$nome` senza entita' compila come def nullo;
   `reloadLanguage` e `s_restart` stampano `Unknown command` e si continua.
-- Console su schermo, il comando `quit`, `devmap`, dizionario della lingua, `Draw*` della console: non portati (il
-  `quit` del menu si'). I salvataggi della libreria del
+- Il disegno della console (`Draw*`), il comando `quit`, `devmap`, dizionario della lingua: non portati (il `quit` del
+  menu si'; la console che prende i tasti e stampa c'e' dal 2026-12-27, sezione "Console del motore"). I salvataggi della libreria del
   gioco (`TD3GameSaveGame`, #255 T16/T23, solo alcune classi: `IdTech4\D3Game\CLAUDE.md`) sono usati dalle opzioni
   `-savegame F file`, `-loadgame file` e `-gamedigest` (T23): `TD3SaveGameFile` (`SaveGameFile`, sul disco
   dell'ambiente: `Disk`/`DiskWriter`), `TD3GameDigest` (`GameDigest`, FNV-1a dello stato), il restore nasce da
@@ -293,3 +293,17 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   opzioni, `sound record`/`sound device`. Su `mars_city1` (600 fotogrammi) le righe di prima non cambiano (anche
   `warnings: 1`: il campione mancante `guisounds.wav` c'era gia'); i numeri, uguali a Win32 e a Win64, sono in
   `IdTech4\D3Sound\CLAUDE.md`. Con `-sound` la corsa va al passo della scheda (non provato: `docs\PROVE_A_MANO.md`, N1).
+
+## Console del motore (2026-12-27, #298)
+
+| Unit | Ruolo |
+|---|---|
+| `EngineConsole` (`TD3EngineConsole`) | la console che `idCommon` e il ciclo di vita ricevono prima che la console esista (la stampante di `idCommon` nasce prima e la console la vuole): inoltra `Print`, `Init`, `Shutdown`, `ClearNotifyLines` alla console attaccata (`Attach`/`Detach`) |
+| `ConsoleServices` (`TD3ConsoleServices`) | cio' che la console chiede al sistema: il tasto `` ` ``/`~` (`Sys_GetConsoleKey` della tastiera US, codice di scansione 41), l'orologio del ciclo degli eventi, gli avvisi di `idCommon`, nessun appunto, nessuna cattura del mouse |
+
+- **Composition root**: `TD3Engine.BuildConsole` crea `TD3Console` di `IdTech4\D3Host` (al posto dei finti di `TD3HeadlessStubs`) dopo `idCommon`, i tasti e la sessione, con `Locked` (`ID_CONSOLE_LOCK` di una build Release di Windows: senza `com_allowConsole` il tasto apre la console solo con Ctrl+Alt) e la da' a `TD3EngineLinks.SetConsole` e al menu della sessione (`ConsoleActive`: lo usercmd e' fermo a console aperta, come `GuiFrameEvents`). La console muore prima di `idCommon` (tiene la stampante, i tasti e la sessione).
+- **Eventi**: `TD3EngineLinks.ProcessEvent` e' ora l'ordine di `idSessionLocal::ProcessEvent`: ESC senza menu attivo (`TD3Session.MenuActive`) chiude la console e va al menu; poi la console (`ProcessEvent( ev, false )`), il menu attivo, fuori dal gioco la console forzata (`ProcessEvent( ev, true )`), in gioco le associazioni dei tasti che scendono.
+- **Cvar registrate**: `con_speed`, `con_notifyTime`, `con_noPrint` (1, build senza `DEBUG`), `com_allowConsole`; `ui_chat` e' del gioco (`TD3UserInfoCVars`).
+- **Uscita invariata** senza il tasto della console: `mars_city1` 600 -> 700 `03d60a198862c4f1` salvata = rimessa, finale `16da19101be1920f` (Win32), come la base. Con `-events` e `+set com_allowConsole 1` una riga scritta e' eseguita: sui dati veri `give weapon_pistol` (riga `]give weapon_pistol`, 2057 entita', la pistola nella riga `hud shows`) e `give pda` (sezione del PDA di `IdTech4\D3Game\CLAUDE.md`).
+- **Non portati**: il disegno della console e delle righe di notifica (`Draw*`), i comandi `savegame`/`loadgame` (#297), la cattura del mouse (`Sys_GrabMouseCursor` della console non fa nulla).
+- **Test**: `Doom3.Application` +3 (`ConEventsLaConsoleDovrebbeEseguireUnaRigaScritta`: la riga e la sua eco; `SenzaAllowConsoleLaConsoleNonDovrebbeAprirsi`; `ConLaConsoleApertaIlGiocatoreNonDovrebbeMuoversi`: `w` tenuto a console aperta da' l'impronta della corsa senza `w`, a console chiusa un'altra), progetto `Tests.D3Host`; il harness della console (`D3Host.HostParity`, 16) resta identico (`Locked` spento).

@@ -39,7 +39,7 @@ uses
 function TD3PdaItem.GiveToPlayer(const APlayer: TD3Player): Boolean;
 begin
   if Assigned(APlayer) then
-    APlayer.Journal.GivePda(SpawnArgs.GetString('pda_name'), SpawnArgs.GetString('inv_name'));
+    APlayer.GivePda(SpawnArgs.GetString('pda_name'), SpawnArgs);
   Result := True;
 end;
 

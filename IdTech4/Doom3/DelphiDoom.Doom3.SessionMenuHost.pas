@@ -68,7 +68,7 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Game.Entity;
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Player;
 
 const
   SMapFolder = 'maps/';
@@ -122,8 +122,15 @@ begin
   if not Assigned(LGame) then
     Exit;
   LPlayer := LGame.GetLocalPlayer;
-  // idPlayer::HandleESC: in a cinematic the escape skips it (the objectives of the PDA are not ported)
-  if Assigned(LPlayer) and LGame.IsInCinematic and LGame.SkipCinematic then
+  if not Assigned(LPlayer) then
+    Exit;
+  // idPlayer::HandleESC: in a cinematic the escape skips it, else an open PDA closes
+  if LGame.IsInCinematic then
+  begin
+    if LGame.SkipCinematic then
+      Result := erIgnore;
+  end
+  else if (LPlayer is TD3Player) and TD3Player(LPlayer).HandlePdaEscape then
     Result := erIgnore;
 end;
 

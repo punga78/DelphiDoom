@@ -186,7 +186,7 @@ prima volta che un'entita' li suona.
 5930 key space down
 6000 button 1 down                    # pulsante 1..8 del mouse (MOUSE1...)
 6010 wheel -1                         # scatti della rotella
-6020 char 97                          # un carattere (solo per la console, che qui non c'e')
+6020 char 97                          # un carattere (per la console e le caselle di testo delle gui)
 ```
 
 Ogni tasto arriva al ciclo degli eventi (in gioco esegue la sua associazione: `bind F5 "..."`) e al generatore degli
@@ -241,7 +241,7 @@ coda; con il fuoco il cursore e' preso, quindi Alt+F4 o la X dopo un alt-tab) o 
 uscita 0); tastiera e mouse si fermano prima che la finestra si chiuda. Con i dispositivi girano anche i fotogrammi
 fuori dal gioco (come con `-events`). **Differenze dall'originale**: niente DirectInput (il mouse in pixel del cursore,
 non in mickey; niente `in_mouse`, `in_nograb`); la tastiera e' quella US dei tasti virtuali (`sys_lang` non cambia la
-tabella); niente console su schermo (non portata: il tasto della console non fa nulla); il cursore resta nascosto
+tabella); la console non si disegna (dal 2026-12-27 c'e' e prende i tasti: sezione "Console" sotto); il cursore resta nascosto
 sopra l'area client anche quando la finestra non ha il fuoco; il mouse non si rilascia durante il caricamento di una
 mappa (`Sys_GrabMouseCursor( false )` di `ExecuteMapChange`). Classi: `TD3GlWindowInput` (`GlWindowInput`),
 `TD3WindowEvents`, `TD3InputFeedChain`, `TD3LateInputFeed`, `ID3GlWindowInput` (dato da `TD3RenderGlWindow`).
@@ -312,6 +312,27 @@ le `.dds` precompresse non si leggono (come con `image_usePrecompressedTextures 
 riavvio, eventi, dispositivi, Quit del menu) e' provata con una finestra finta, il dispositivo che registra e
 dispositivi finti (`Doom3.GlWindowApplication`, `Doom3.GlWindowInput`: le fabbriche del dispositivo e dell'input sono
 date dal programma); il contesto vero e tastiera e mouse veri **no** (mai eseguiti).
+
+## Console e PDA (2026-12-27, #298)
+
+**Console**: `idConsoleLocal` (`TD3Console` di `IdTech4\D3Host`, senza disegno) e' la console del motore: `idCommon`
+ci stampa e prende gli eventi come `idSessionLocal::ProcessEvent` (ESC senza menu la chiude e apre il menu; poi la
+console, il menu, fuori dal gioco la console forzata, in gioco le associazioni). Il tasto e' `` ` `` (e `~`), come
+`Sys_GetConsoleKey` con la tastiera US; come una build Release di Windows (`ID_CONSOLE_LOCK`) si apre solo con
+`+set com_allowConsole 1` o tenendo Ctrl e Alt. A console aperta lo usercmd e' fermo (`InhibitUsercmd`). Con
+`-events`: `150 key 0x60 down`, i caratteri della riga (`char`), `key ENTER down`, poi `key 0x60` per chiuderla; la
+riga stampata (`]give weapon_pistol`) e il comando eseguito si vedono nell'uscita. Non portati: il disegno, il
+completamento con le cvar del gioco oltre a quelle registrate, `ui_name` (vuoto).
+
+**PDA**: con un PDA (dato da un oggetto o da `give pda`) in coda al riepilogo c'e' la riga `pda: open|closed, <n> pdas,
+<n> videos, <n> emails, <n> objectives; the objective system drawn <n> frames, shows '<listPDA_item_0>' (personal
+'<pda_personal>'), clearance '<PDASecurityClearance>'`; senza PDA la riga non c'e' (l'uscita e' quella di prima). A
+PDA aperto si disegna il sistema degli obiettivi al posto dell'HUD (quei fotogrammi non sono nella riga `hud:`). Su
+`mars_city1` (ESC a 120 salta l'intro, `give pda` dalla console a 150, ESC a 230, `+set com_allowConsole 1`): a 229
+fotogrammi `pda: open, 1 pdas, 1 videos, 0 emails, 0 objectives; the objective system drawn 70 frames, shows
+'^5Personal^0' (personal '1'), clearance 'Marine HQ'` e `hud: guis/hud.gui, drawn 134 frames`; dopo l'ESC il PDA e'
+chiuso con tutti i fotogrammi di gioco (l'ESC ha chiuso il PDA, non aperto il menu); TAB a 240 (`_impulse19`) alza
+l'arma del PDA, che lo riapre (a 330 `pda: open`, `drawn 96 frames`).
 
 ## Visualizzatore della mappa (`-viewmap`)
 

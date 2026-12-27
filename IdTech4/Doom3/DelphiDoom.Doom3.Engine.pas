@@ -30,7 +30,8 @@ uses
   DelphiDoom.Doom3.EngineSound, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf,
   DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.InputFeed.Intf, DelphiDoom.D3Host.SystemInput,
   DelphiDoom.D3Host.SessionMenu, DelphiDoom.Doom3.SessionGuis, DelphiDoom.Doom3.SessionSounds,
-  DelphiDoom.D3Backend.FloatMask, DelphiDoom.Doom3.SessionSaves, DelphiDoom.Doom3.SaveGameCommands;
+  DelphiDoom.D3Backend.FloatMask, DelphiDoom.Doom3.SessionSaves, DelphiDoom.Doom3.SaveGameCommands,
+  DelphiDoom.D3Host.Console, DelphiDoom.Doom3.EngineConsole;
 
 type
   /// <summary>
@@ -77,6 +78,12 @@ type
     FInput: TD3SystemInput;
     FInputDevices: ID3InputDevices;
     FEventSource: ID3EventSource;
+    // the console that idCommon prints to (made before the console) and the console (idConsoleLocal)
+    FEngineConsole: TD3EngineConsole;
+    FEngineConsoleRef: IInterface;
+    FGameConsole: TD3Console;
+    FGameConsoleRef: IInterface;
+    procedure BuildConsole(const ACVars: TD3EngineCVars; const AFiles: TD3EngineFiles);
     procedure BuildSessionMenu(const ACVars: TD3EngineCVars; const AFiles: TD3EngineFiles);
     procedure BuildCommon(const AEnvironment: TD3EngineEnvironment; const AFiles: TD3EngineFiles;
       const ACVars: TD3EngineCVars; const ASystem: TD3ProcessSystem; const AStubs: TD3HeadlessStubs);
@@ -124,6 +131,8 @@ type
     property Input: TD3SystemInput read FInput;
     /// <summary>The keys and their bindings</summary>
     property Keys: TD3KeyInput read FKeys;
+    /// <summary>The pull-down console (idConsoleLocal, not drawn)</summary>
+    property Console: TD3Console read FGameConsole;
     /// <summary>The menus of the session (main menu, intro, loading guis)</summary>
     property SessionMenu: TD3SessionMenu read FSessionMenu;
     /// <summary>The guis of the session and what they drew on the screen</summary>
@@ -141,7 +150,8 @@ uses
   DelphiDoom.D3Host.Factory, DelphiDoom.D3Host.UsercmdGen,
   DelphiDoom.D3Host.Lifecycle.Intf, DelphiDoom.Doom3.ConsoleSubsystem, DelphiDoom.Doom3.HostControls,
   DelphiDoom.Doom3.SessionUsercmds, DelphiDoom.D3Game.Local, DelphiDoom.D3Host.SessionMenu.Types,
-  DelphiDoom.Doom3.SessionMenuHost, DelphiDoom.Doom3.SessionSaveFiles;
+  DelphiDoom.Doom3.SessionMenuHost, DelphiDoom.Doom3.SessionSaveFiles, DelphiDoom.Doom3.ConsoleServices,
+  DelphiDoom.D3Host.EditField;
 
 const
   SGameName = 'DOOM 3';
@@ -191,6 +201,8 @@ begin
   LSystemRef := LSystem;
   FLinks := TD3EngineLinks.Create;
   FLinksRef := FLinks;
+  FEngineConsole := TD3EngineConsole.Create;
+  FEngineConsoleRef := FEngineConsole;
 
   BuildCommon(AEnvironment, LFiles, LCVars, LSystem, LStubs);
   BuildInput(LCVars, LStubs);
@@ -208,6 +220,7 @@ begin
   FSession := TD3Session.Create(FCommon.State, FLinks, FLinks, FLinks);
   FSessionRef := FSession as IInterface;
   FSteps.Attach(FSession, FCommon.Printer);
+  BuildConsole(LCVars, LFiles);
 
   BuildLifecycle(LFiles, LCVars, LSystem, LStubs, LDeclarations);
   FLinks.Attach(FLifecycle, FKeys, FSession);
@@ -218,6 +231,28 @@ begin
     FSteps.UseUsercmds(TD3SessionUsercmds.Create(FUsercmdRef, LCVars));
   end;
   BuildSessionMenu(LCVars, LFiles);
+end;
+
+procedure TD3Engine.BuildConsole(const ACVars: TD3EngineCVars; const AFiles: TD3EngineFiles);
+var
+  LServices: TD3ConsoleServices;
+  LServicesRef: IInterface;
+  LField: TD3EditFieldEnvironment;
+begin
+  LServices := TD3ConsoleServices.Create(FCommon);
+  LServicesRef := LServices;
+  LField.Keys := FKeys;
+  LField.Clipboard := LServices;
+  LField.Printer := FCommon.Printer;
+  LField.Commands := FConsole.Commands;
+  LField.CVars := ACVars;
+  FGameConsole := TD3Console.Create(FCommon.State, FConsole.Commands, FConsole.Buffer, FCommon.Printer, LServices,
+    FKeys, FKeys, ACVars, ACVars, LServices, LServices, FSession, AFiles, LField);
+  FGameConsoleRef := FGameConsole as IInterface;
+  // ID_CONSOLE_LOCK of a release build of Windows: com_allowConsole or Ctrl+Alt
+  FGameConsole.Locked := True;
+  FEngineConsole.Attach(FGameConsole, FGameConsole);
+  FLinks.SetConsole(FGameConsole);
 end;
 
 procedure TD3Engine.BuildSessionMenu(const ACVars: TD3EngineCVars; const AFiles: TD3EngineFiles);
@@ -251,6 +286,11 @@ begin
   LServices.Usercmd := FUsercmdRef;
   LServices.Bindings := FKeys;
   LServices.SaveFiles := TD3SessionSaveFiles.Create(AFiles, ACVars);
+  LServices.ConsoleActive :=
+    function: Boolean
+    begin
+      Result := Assigned(FGameConsoleRef) and FGameConsole.Active;
+    end;
   FSessionMenu := TD3SessionMenu.Create(FCommon.State, LServices);
   FSession.AttachMenu(FSessionMenu);
   // the autosave of the start of the maps, the restart of the restart menu and the saves of the menus
@@ -287,7 +327,7 @@ begin
   LServices.CVars := ACVars;
   LServices.Settings := ACVars;
   LServices.System := ASystem;
-  LServices.Console := AStubs;
+  LServices.Console := FEngineConsole;
   LServices.Session := FLinks;
   LServices.Render := AStubs;
   LServices.Files := AFiles;
@@ -327,7 +367,7 @@ begin
   LServices.UI := AStubs;
   LServices.Render := AStubs;
   LServices.Keys := FKeys;
-  LServices.Console := AStubs;
+  LServices.Console := FEngineConsole;
   LServices.Usercmd := FUsercmdRef;
   LServices.Session := FSession;
   LServices.Screen := FSession;
@@ -369,6 +409,12 @@ begin
   FreeAndNil(FSaveGameCommands);
   // the life cycle holds the services; the game goes with the steps
   FLifecycleRef := nil;
+  // the console holds the keys, the session and the printer of idCommon
+  if Assigned(FLinks) then
+    FLinks.SetConsole(nil);
+  if Assigned(FEngineConsole) then
+    FEngineConsole.Detach;
+  FGameConsoleRef := nil;
   FStepsRef := nil;
   FSessionRef := nil;
   FUsercmdRef := nil;
@@ -380,6 +426,7 @@ begin
     FLog.Detach;
   FCommon.Free;
   FLinksRef := nil;
+  FEngineConsoleRef := nil;
   FConsole.Free;
   FLogRef := nil;
   FFloatMask.Free;
