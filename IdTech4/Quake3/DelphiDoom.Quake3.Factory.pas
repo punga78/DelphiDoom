@@ -5,7 +5,9 @@
 {  The one place that knows the concrete classes of the dedicated server:      }
 {  the console, the file system on the paks, the host of qagame with the       }
 {  botlib, the server in memory, the network on a wire in memory, the client   }
-{  without a screen and the main loop.                                         }
+{  without a screen and the main loop. The order of sv_banFile and            }
+{  "rehashbans" (SV_Init), of NET_SetMulticast6 and of "game_restart"          }
+{  follows ioquake3 (GPL v2 or later, issue #295).                             }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -27,7 +29,8 @@ uses
   DelphiDoom.Net.Http.Intf, DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Quake3.GameFolder.Intf,
   DelphiDoom.Wad.Fs.GameFolder.Intf, DelphiDoom.Q3Host.MasterAddress.Types, DelphiDoom.Q3Host.DualDatagramSocket,
   DelphiDoom.Q3Host.ServerCache.Intf, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.MasterHeartbeat.Intf,
-  DelphiDoom.Quake3.Video.Intf, DelphiDoom.Quake3.Joystick.Intf;
+  DelphiDoom.Quake3.Video.Intf, DelphiDoom.Quake3.Joystick.Intf, DelphiDoom.Q3Host.ServerBans.Intf,
+  DelphiDoom.Q3Host.Multicast6;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -105,6 +108,14 @@ type
     class procedure AddServerCommands(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const ASettings: TQ3ServerSettings); static;
     class function BanSendOf(const AServer: TQ3DedicatedServer): TQ3HeartbeatSend; static;
+    class procedure AddBans(const AServer: TQ3DedicatedServer; const AOutput: IQ3HostConsole;
+      var ASettings: TQ3ServerSettings; const AHomePath, ABasePath, ABaseGame: string); static;
+    class function PeerAddressOf(const AServer: TQ3DedicatedServer): TQ3PeerAddressOf; static;
+    class function GroupSocketOf(const AMulticast: TQ3Multicast6): TFunc<INetDatagramSocket6>; static;
+    class procedure AddGameRestart(const AServer: TQ3DedicatedServer); static;
+    class function ClientRunningOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>; static;
+    class function ProgramRestartOf(const AServer: TQ3DedicatedServer): TProc<string>; static;
+    class function MulticastEnabledOf(const ACVars: IQ3CVarSystem): TFunc<Boolean>; static;
     class procedure AddRemoteConsole(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
     class procedure AddKillServer(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
       const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
@@ -190,7 +201,9 @@ uses
   DelphiDoom.Quake3.GameFolderRestart, DelphiDoom.Quake3.Net.MasterResolver, DelphiDoom.Quake3.Cgame.Input,
   DelphiDoom.Q3Host.AuthorizeBan,
   DelphiDoom.Q3Render.Backend.Gl.Api, DelphiDoom.Q3Host.ServerCache.DiskStore, DelphiDoom.Net.Q3.InfoString,
-  DelphiDoom.Quake3.Video.Output, DelphiDoom.Quake3.Video.Mode;
+  DelphiDoom.Quake3.Video.Output, DelphiDoom.Quake3.Video.Mode, DelphiDoom.Q3Host.ServerBans,
+  DelphiDoom.Q3Host.ServerBans.DiskFile, DelphiDoom.Q3Host.ServerAdmin, DelphiDoom.Net.Datagram6.Types,
+  DelphiDoom.Quake3.GameRestart, DelphiDoom.Quake3.GameRestart.Steps;
 
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
@@ -591,6 +604,9 @@ class procedure TQuake3Factory.AddServerBrowser(const AServer: TQ3DedicatedServe
 var
   LConsole: TQ3Console;
   LProfile: TQ3ProtocolProfile;
+  LGroup: TNetIp6Bytes;
+  LInterface: Cardinal;
+  LHasGroup: Boolean;
 begin
   LConsole := AServer.Parts.Console;
   if Assigned(AServer.Parts.ClientConsole) then
@@ -602,7 +618,21 @@ begin
     AServer.Parts.LanServers, AServer.Parts.Server.Protocol);
   AServer.Parts.Browser.Register(LConsole.Commands);
   if Assigned(AServer.Parts.Udp6) then
+  begin
     AServer.Parts.Browser.UseIpv6(AServer.Parts.Udp6, TQ3Ip6MasterResolver.Make(AServer.Parts.Udp6));
+    // NET_Config of ioquake3 (the variables of the network are of the process): the group of "localservers", read
+    // once (the group of a listening server, or the variables)
+    TQ3NetListener.RegisterCVars(AServer.Parts.Console.CVars);
+    if Assigned(AServer.Parts.Multicast) then
+    begin
+      LHasGroup := AServer.Parts.Multicast.HasGroup;
+      LGroup := AServer.Parts.Multicast.Group;
+    end
+    else
+      LHasGroup := TQ3Multicast6.ReadGroup(AServer.Parts.Console.CVars, APrint, LGroup, LInterface);
+    if LHasGroup then
+      AServer.Parts.Browser.UseMulticast(LGroup, MulticastEnabledOf(AServer.Parts.Console.CVars));
+  end;
   // the master of "globalservers" follows the protocol (a fixed name in 1.32); a variable here, as sv_master1 of
   // ioquake3
   TQ3ProtocolProfile.TryForVersion(AServer.Parts.Server.Protocol, LProfile);
@@ -699,20 +729,56 @@ end;
 // for the server. A machine without IPv6 leaves everything as it was
 class procedure TQuake3Factory.AddIpv6Listener(const AServer: TQ3DedicatedServer; const AOutput: IQ3HostConsole;
   var ASettings: TQ3ServerSettings);
+var
+  LBound: TNetDatagramAddress6;
+  LMulticast: TQ3Multicast6Settings;
 begin
   if not Assigned(AServer.Parts.Udp6) then
     Exit;
-  AServer.Parts.ListenSocket6 := TQ3NetListener.Open6(AServer.Parts.Udp6, AServer.Parts.Console.CVars, AOutput);
+  AServer.Parts.ListenSocket6 := TQ3NetListener.Open6(AServer.Parts.Udp6, AServer.Parts.Console.CVars, AOutput,
+    LBound);
   if not Assigned(AServer.Parts.ListenSocket6) then
     Exit;
   AServer.Parts.Peers := TQ3PeerAddressTable.Create;
   AServer.Parts.DualSocket := TQ3DualDatagramSocket.Create(AServer.Parts.ListenSocket, AServer.Parts.ListenSocket6);
+  // NET_SetMulticast6 of NET_Config; every server that runs joins the group (NET_JoinMulticast6)
+  LMulticast := Default(TQ3Multicast6Settings);
+  LMulticast.CVars := AServer.Parts.Console.CVars;
+  LMulticast.Socket := AServer.Parts.ListenSocket6;
+  LMulticast.Bound := LBound;
+  LMulticast.Udp6 := AServer.Parts.Udp6;
+  LMulticast.Print := AOutput;
+  AServer.Parts.Multicast := TQ3Multicast6.Create(LMulticast);
+  AServer.Parts.MulticastIntf := AServer.Parts.Multicast;
+  ASettings.Multicast := AServer.Parts.MulticastIntf;
+  AServer.Parts.DualSocket.GroupSocket := GroupSocketOf(AServer.Parts.Multicast);
   ASettings.AddressText := PeerTextOf(AServer.Parts.Peers);
   // a connected client is never pushed out of the table by a flood of made up addresses
   ASettings.PeerPins := TQ3PeerTablePins.Create(AServer.Parts.Peers);
   // the heartbeat reaches the IPv6 address of the masters from the same socket
   ASettings.MasterResolver6 := TQ3Ip6MasterResolver.Make(AServer.Parts.Udp6);
   ASettings.MasterSend6 := MasterSendOf(AServer.Parts.DualSocket);
+end;
+
+// multicast6_socket when it is not ip6_socket; a function of its own: the closure keeps only the group (not counted:
+// the parts keep it longer than the dual socket)
+class function TQuake3Factory.GroupSocketOf(const AMulticast: TQ3Multicast6): TFunc<INetDatagramSocket6>;
+begin
+  Result :=
+    function: INetDatagramSocket6
+    begin
+      Result := AMulticast.Socket6;
+    end;
+end;
+
+// "localservers" sends to the group while net_enabled has no NET_DISABLEMCAST (Sys_SendPacket)
+class function TQuake3Factory.MulticastEnabledOf(const ACVars: IQ3CVarSystem): TFunc<Boolean>;
+begin
+  Result :=
+    function: Boolean
+    begin
+      Result := ACVars.VariableIntegerValue('net_enabled') and TQ3Multicast6.NET_DISABLEMCAST = 0;
+    end;
 end;
 
 // NET_OutOfBandPrint; a function of its own: the closure keeps only the socket
@@ -781,7 +847,116 @@ begin
   AServer.Parts.Commands := TQ3ServerCommands.Create(AServer.Parts.Console.Commands,
     AServer.Parts.Console.Arguments, AServer.Parts.Console.CVars, AServer.Parts.Server, APrint, QuitOf(AServer),
     ASettings.EchoBroadcast, TQ3AuthorizeBan.Create(ASettings.MasterResolver, BanSendOf(AServer), APrint));
+  // the list of the bans is the same for every server of the program
+  if Assigned(AServer.Parts.Bans) then
+    AServer.Parts.Bans.SetServer(TQ3ServerAdmin.Create(AServer.Parts.Server, AServer.Parts.Console.CVars));
   AddRemoteConsole(AServer, APrint);
+end;
+
+// SV_Init of ioquake3: sv_banFile and the commands of the bans; the server asks them first in SV_DirectConnect
+class procedure TQuake3Factory.AddBans(const AServer: TQ3DedicatedServer; const AOutput: IQ3HostConsole;
+  var ASettings: TQ3ServerSettings; const AHomePath, ABasePath, ABaseGame: string);
+var
+  LSettings: TQ3ServerBansSettings;
+  LCVars: IQ3CVarSystem;
+  LBaseGame: AnsiString;
+  LCommands: IQ3CommandRegistry;
+begin
+  LCVars := AServer.Parts.Console.CVars;
+  LCVars.Get('sv_banFile', 'serverbans.dat', Q3_CVAR_ARCHIVE);
+  LBaseGame := AnsiString(ABaseGame);
+  LSettings := Default(TQ3ServerBansSettings);
+  LSettings.Arguments := AServer.Parts.Console.Arguments;
+  LSettings.Print := AOutput;
+  if AHomePath <> '' then
+    LSettings.Files := TQ3BanDiskFile.Create(AHomePath, ABasePath, AOutput);
+  LSettings.BanFileName :=
+    function: AnsiString
+    begin
+      Result := LCVars.VariableString('sv_banFile');
+    end;
+  // FS_GetCurrentGameDir: fs_game, or the base game
+  LSettings.GameFolder :=
+    function: AnsiString
+    begin
+      Result := LCVars.VariableString('fs_game');
+      if Result = '' then
+        Result := LBaseGame;
+    end;
+  // net_enabled exists in the C from the start; here only with -listen, and the default of the client is 3
+  LSettings.NetEnabled :=
+    function: Integer
+    begin
+      if Assigned(LCVars.Find('net_enabled')) then
+        Result := LCVars.VariableIntegerValue('net_enabled')
+      else
+        Result := TQ3NetListener.NET_ENABLEV4 or TQ3NetListener.NET_ENABLEV6;
+    end;
+  LSettings.PeerAddress := PeerAddressOf(AServer);
+  AServer.Parts.Bans := TQ3ServerBans.Create(LSettings);
+  AServer.Parts.BansIntf := AServer.Parts.Bans;
+  ASettings.Bans := AServer.Parts.BansIntf;
+  LCommands := AServer.Parts.Console.Commands;
+  LCommands.AddCommand('rehashbans', AServer.Parts.Bans.RehashBans);
+  LCommands.AddCommand('listbans', AServer.Parts.Bans.ListBans);
+  LCommands.AddCommand('banaddr', AServer.Parts.Bans.BanAddress);
+  LCommands.AddCommand('exceptaddr', AServer.Parts.Bans.ExceptAddress);
+  LCommands.AddCommand('bandel', AServer.Parts.Bans.BanDelete);
+  LCommands.AddCommand('exceptdel', AServer.Parts.Bans.ExceptDelete);
+  LCommands.AddCommand('flushbans', AServer.Parts.Bans.FlushBans);
+end;
+
+// "game_restart" on the console where the commands are typed (the client's, or the server's without one)
+class procedure TQuake3Factory.AddGameRestart(const AServer: TQ3DedicatedServer);
+var
+  LSettings: TQ3ProgramGameRestartSettings;
+  LConsole: TQ3Console;
+begin
+  LConsole := AServer.Parts.Console;
+  if Assigned(AServer.Parts.ClientConsole) then
+    LConsole := AServer.Parts.ClientConsole;
+  LSettings := Default(TQ3ProgramGameRestartSettings);
+  LSettings.ServerRunning := ServerRunningOf(AServer);
+  LSettings.ClientRunning := ClientRunningOf(AServer);
+  LSettings.CVars := LConsole.CVars;
+  LSettings.Restart := ProgramRestartOf(AServer);
+  AServer.Parts.GameRestart := TQ3GameRestart.Create(TQ3ProgramGameRestartSteps.Create(LSettings),
+    LConsole.Arguments);
+  AServer.Parts.GameRestart.Register(LConsole.Commands);
+  AServer.Parts.GameRestart.FullyInitialized := True;
+end;
+
+// com_cl_running: the program has a client of its own
+class function TQuake3Factory.ClientRunningOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>;
+begin
+  Result :=
+    function: Boolean
+    begin
+      Result := Assigned(AServer.Parts.Dummy);
+    end;
+end;
+
+// the program ends its loop and TQ3Application.Run starts it again on the game folder
+class function TQuake3Factory.ProgramRestartOf(const AServer: TQ3DedicatedServer): TProc<string>;
+begin
+  Result :=
+    procedure(ANewGame: string)
+    begin
+      AServer.Parts.RestartGame := ANewGame;
+      AServer.Parts.RestartRequested := True;
+      if Assigned(AServer.Parts.Loop) then
+        AServer.Parts.Loop.Quit;
+    end;
+end;
+
+// netchan.remoteAddress of an IPv6 peer: the table of the channel, read at every call (there is one only with IPv6)
+class function TQuake3Factory.PeerAddressOf(const AServer: TQ3DedicatedServer): TQ3PeerAddressOf;
+begin
+  Result :=
+    function(const AAddress: DelphiDoom.Net.Q3.Types.TQ3NetAddress; out AFull: TQ3NetAddressEx): Boolean
+    begin
+      Result := Assigned(AServer.Parts.Peers) and AServer.Parts.Peers.TryResolve(AAddress, AFull);
+    end;
 end;
 
 // SVC_RemoteCommand: "rcon" from the network runs on the console of the server
@@ -1618,6 +1793,7 @@ begin
       LServer.Parts.ListenSocket := TQ3NetListener.Open(AUdp, LServer.Parts.Console.CVars, LOutput);
       AddIpv6Listener(LServer, LOutput, LSettings);
     end;
+    AddBans(LServer, LOutput, LSettings, LFsSettings.SavePath, LBasePath, LFsSettings.GameBase);
     AddServer(LServer, LSettings, LCoder);
 
     if not AOptions.NoClient then
@@ -1778,6 +1954,10 @@ begin
     end;
 
     AddServerCommands(LServer, LOutput, LSettings);
+    // SV_Init: Cbuf_AddText( "rehashbans\n" ), which runs before the commands of the command line
+    LServer.Parts.Bans.RehashBans;
+    // Com_Init: "game_restart"; com_fullyInitialized at its end (the commands of the command line run later)
+    AddGameRestart(LServer);
 
     // Com_Frame: the network of the client, the packets of the server, SV_Frame, the packets for the client
     LServer.Parts.Loop := TQ3DedicatedLoop.Create(AClock, LServer.Parts.Console.Buffer, LOutput,

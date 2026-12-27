@@ -97,6 +97,7 @@ uses
   DelphiDoom.Tests.Net.NodeListParser in 'Source\DelphiDoom.Tests.Net.NodeListParser.pas',
   DelphiDoom.Net.Datagram6.Types in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.Types.pas',
   DelphiDoom.Net.Datagram6.Intf in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.Intf.pas',
+  DelphiDoom.Net.Datagram6.Multicast.Intf in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.Multicast.Intf.pas',
   DelphiDoom.Net.Ip6.Text in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Ip6.Text.pas',
   DelphiDoom.Net.Datagram6.WinsockTypes in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.WinsockTypes.pas',
   DelphiDoom.Net.Datagram6.WinsockSocket in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.WinsockSocket.pas',

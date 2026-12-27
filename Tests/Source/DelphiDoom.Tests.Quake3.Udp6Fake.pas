@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Quake3.Udp6Fake;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Net.Datagram6.Types, DelphiDoom.Net.Datagram6.Intf;
+  System.SysUtils, System.Generics.Collections, DelphiDoom.Net.Datagram6.Types, DelphiDoom.Net.Datagram6.Intf,
+  DelphiDoom.Net.Datagram6.Multicast.Intf;
 
 type
   TQ3FakeDatagram6 = record
@@ -22,11 +23,12 @@ type
 
   /// <summary>A socket of the IPv6 network in memory, bound to the address of its machine and a port</summary>
   // stile-ok: S05 i finti della rete in memoria stanno insieme
-  TQ3FakeUdp6Socket = class(TInterfacedObject, INetDatagramSocket6)
+  TQ3FakeUdp6Socket = class(TInterfacedObject, INetDatagramSocket6, INetMulticast6)
   strict private
     FNetwork: TQ3FakeUdp6Network;
     FAddress: TNetDatagramAddress6;
     FInbox: TQueue<TQ3FakeDatagram6>;
+    FGroups: TList<TNetIp6Bytes>;
   public
     /// <summary>Takes its parts from the caller</summary>
     constructor Create(const ANetwork: TQ3FakeUdp6Network; const AAddress: TNetDatagramAddress6);
@@ -41,6 +43,14 @@ type
     function LocalPort: Word;
     /// <summary>The address (the machine's, with the port) the socket is bound to</summary>
     property Address: TNetDatagramAddress6 read FAddress;
+    /// <summary>INetMulticast6: always done</summary>
+    function SetMulticastInterface(AInterface: Cardinal; out AError: string): Boolean;
+    /// <summary>INetMulticast6; fails when the network says so (FailJoin)</summary>
+    function JoinGroup(const AGroup: TNetIp6Bytes; AInterface: Cardinal; out AError: string): Boolean;
+    /// <summary>INetMulticast6</summary>
+    procedure LeaveGroup(const AGroup: TNetIp6Bytes; AInterface: Cardinal);
+    /// <summary>The socket gets what is sent to the group on its port</summary>
+    function InGroup(const AGroup: TNetIp6Bytes): Boolean;
   end;
 
   /// <summary>
@@ -54,6 +64,7 @@ type
     FNextPort: Word;
     FOpened: Integer;
     FFailOpen: Boolean;
+    FFailJoin: Boolean;
   public
     /// <summary>An empty network</summary>
     constructor Create;
@@ -74,6 +85,10 @@ type
     property Opened: Integer read FOpened;
     /// <summary>The machine has no IPv6: every Open raises ENetException</summary>
     property FailOpen: Boolean read FFailOpen write FFailOpen;
+    /// <summary>No socket can join a multicast group</summary>
+    property FailJoin: Boolean read FFailJoin write FFailJoin;
+    /// <summary>How many sockets are in the group</summary>
+    function GroupMembers(const AGroup: TNetIp6Bytes): Integer;
   end;
 
   TQ3FakeUdp6Machine = class(TInterfacedObject, INetUdp6)
@@ -121,13 +136,57 @@ begin
   FNetwork := ANetwork;
   FAddress := AAddress;
   FInbox := TQueue<TQ3FakeDatagram6>.Create;
+  FGroups := TList<TNetIp6Bytes>.Create;
 end;
 
 destructor TQ3FakeUdp6Socket.Destroy;
 begin
   FNetwork.Forget(Self);
+  FGroups.Free;
   FInbox.Free;
   inherited Destroy;
+end;
+
+function TQ3FakeUdp6Socket.SetMulticastInterface(AInterface: Cardinal; out AError: string): Boolean;
+begin
+  AError := '';
+  Result := True;
+end;
+
+function TQ3FakeUdp6Socket.JoinGroup(const AGroup: TNetIp6Bytes; AInterface: Cardinal; out AError: string): Boolean;
+begin
+  Result := not FNetwork.FailJoin;
+  if not Result then
+  begin
+    AError := 'join refused';
+    Exit;
+  end;
+  AError := '';
+  if not InGroup(AGroup) then
+    FGroups.Add(AGroup);
+end;
+
+procedure TQ3FakeUdp6Socket.LeaveGroup(const AGroup: TNetIp6Bytes; AInterface: Cardinal);
+var
+  LIndex: Integer;
+  LGroup: TNetIp6Bytes;
+begin
+  for LIndex := FGroups.Count - 1 downto 0 do
+  begin
+    LGroup := FGroups[LIndex];
+    if CompareMem(@LGroup[0], @AGroup[0], SizeOf(AGroup)) then
+      FGroups.Delete(LIndex);
+  end;
+end;
+
+function TQ3FakeUdp6Socket.InGroup(const AGroup: TNetIp6Bytes): Boolean;
+var
+  LGroup: TNetIp6Bytes;
+begin
+  for LGroup in FGroups do
+    if CompareMem(@LGroup[0], @AGroup[0], SizeOf(AGroup)) then
+      Exit(True);
+  Result := False;
 end;
 
 procedure TQ3FakeUdp6Socket.Deliver(const ADatagram: TQ3FakeDatagram6);
@@ -215,9 +274,21 @@ var
 begin
   LDatagram.From := AFrom;
   LDatagram.Data := Copy(AData);
+  // ff00::/8: every socket in the group on that port
   for LSocket in FSockets do
-    if LSocket.Address.Same(ATo) then
+    if LSocket.Address.Same(ATo) or ((ATo.Ip[0] = $FF) and (LSocket.Address.Port = ATo.Port) and
+      LSocket.InGroup(ATo.Ip)) then
       LSocket.Deliver(LDatagram);
+end;
+
+function TQ3FakeUdp6Network.GroupMembers(const AGroup: TNetIp6Bytes): Integer;
+var
+  LSocket: TQ3FakeUdp6Socket;
+begin
+  Result := 0;
+  for LSocket in FSockets do
+    if LSocket.InGroup(AGroup) then
+      Inc(Result);
 end;
 
 function TQ3FakeUdp6Network.Resolve(const AHost: string; out AAddress: TNetDatagramAddress6): Boolean;

@@ -338,3 +338,11 @@ Vedi `docs\QUAKE3_CENSIMENTO.md`, par. 11.
 
 - **Il client segue il `fs_game` del server** (`CL_SystemInfoChanged` e `FS_ConditionalRestart`): il server mette `fs_game` nella `systeminfo` (`CVAR_INIT | CVAR_SYSTEMINFO`, come `FS_Startup`); a ogni gamestate di un server in rete il client con la finestra, se il nome e' diverso, ferma ui, cgame e renderer, cambia cartella sul posto, riavvia renderer e ui ed esegue `q3config.cfg` della mod; cgame riparte dal gamestate. Differenze dal C: un nome che non e' una cartella semplice (`..`, `/`, `\`, `:`, `.`) e' ignorato; dove lo scrittore finirebbe nei dati del gioco il client resta dov'e' e lo dice; il client senza schermo (`-cgame` senza `-glwindow`) non segue; le altre variabili della `systeminfo` non si scrivono in blocco.
 - **`servercache.dat`** (`LAN_LoadCachedServers`/`LAN_SaveServersToCache`): le liste globale, multiplayer e preferiti dei menu si leggono da `fs_homepath` (poi `fs_basepath`) e si scrivono solo in `fs_homepath`, col formato di 1.32 a 32 bit (parita' col C: `Tools\Verifica\254\cachegen.c`).
+
+## Rete, ban e `game_restart` di ioquake3 (issue #295)
+
+- Variabili di rete di ioquake3: `net_enabled` (3), `net_ip6` (`::`), `net_port6` (27960, con la ricerca della porta), `net_mcast6addr`, `net_mcast6iface`. Il socket IPv6 ha la sua porta (`+set net_port6 0` per farla scegliere a Windows).
+- Comandi della console del server: `rehashbans`, `listbans`, `banaddr ip[/subnet] | numero [subnet]`, `exceptaddr`, `bandel`, `exceptdel`, `flushbans`; file `sv_banFile` (`serverbans.dat`) sotto `fs_homepath/<gioco>`, letto all'avvio. Un indirizzo bandito riceve `You are banned from this server.`.
+- `localservers` cerca anche nel gruppo multicast IPv6 (`net_mcast6addr`), in cui entra ogni server che ascolta su IPv6.
+- `game_restart [mod]` (`Com_GameRestart`): il programma riparte sul mod dato (vuoto: il gioco di base).
+- Con `com_protocol 70`/`71` o con IPv6 il battito ai master segue ioquake3 (la porta scritta in `sv_master*` vale).

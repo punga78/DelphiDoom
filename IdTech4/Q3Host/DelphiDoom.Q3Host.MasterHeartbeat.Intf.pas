@@ -4,10 +4,10 @@
 {  needs from its owner                                                        }
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software): sv_main.c       }
-{  (SV_MasterHeartbeat). Copyright (C) 1999-2005 Id Software, Inc. This unit   }
-{  is derived from the Quake III Arena source code and is therefore available  }
-{  under the GNU General Public License, version 2 or (at your option) any     }
-{  later version.                                                              }
+{  (SV_MasterHeartbeat), of 1.32 and of ioquake3. Copyright (C) 1999-2005 Id   }
+{  Software, Inc. and the ioquake3 contributors. This unit is derived from     }
+{  that source code and is therefore available under the GNU General Public   }
+{  License, version 2 or (at your option) any later version.                   }
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Host.MasterHeartbeat.Intf;
@@ -51,6 +51,22 @@ type
 
   /// <summary>NET_OutOfBandPrint( NS_SERVER, address, text ): one datagram out of band to the address</summary>
   TQ3HeartbeatSend = reference to procedure(const AAddress: TQ3NetAddress; const AText: AnsiString);
+
+  /// <summary>
+  ///   The heartbeat as the server drives it: SV_MasterHeartbeat, SV_MasterShutdown and SV_Heartbeat_f, of 1.32
+  ///   (TQ3MasterHeartbeat) or of ioquake3 (TQ3Ioq3MasterHeartbeat)
+  /// </summary>
+  IQ3MasterHeartbeat = interface
+    ['{3E58A0C4-7B21-4D96-8F3A-61C9D2E7B405}']
+    /// <summary>SV_MasterHeartbeat: ATime is svs.time</summary>
+    procedure Frame(ATime: Integer);
+    /// <summary>SV_MasterShutdown: two heartbeats now, whatever the time</summary>
+    procedure Shutdown(ATime: Integer);
+    /// <summary>SV_Heartbeat_f: the next frame sends</summary>
+    procedure Request;
+    /// <summary>svs.nextHeartbeatTime</summary>
+    function NextHeartbeatTime: Integer;
+  end;
 
 implementation
 

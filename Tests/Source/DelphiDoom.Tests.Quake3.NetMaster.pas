@@ -41,6 +41,7 @@ type
     procedure CreateServer(const AMasterName: string);
     procedure CreateClient(const AMasterName: string);
     function ServerPort: Integer;
+    function ServerPort6: Integer;
     procedure Step(AFrames: Integer);
     procedure StepUntil(const ACondition: TFunc<Boolean>; const AWhat: string);
     procedure ConnectAndPlay(const AAddress: string);
@@ -132,9 +133,10 @@ begin
     on E: ENetException do
       TTestSkip.Ignore('la porta 27950 o ::1 non si aprono: ' + E.Message);
   end;
+  // net_enabled 11: NET_DISABLEMCAST, no multicast group of the machine is joined
   FServer := CreateProgram(['-noclient', '-listen', '+set', 'net_ip', '127.0.0.1', '+set', 'net_port', '0', '+set',
-    'g_gametype', '0', '+set', 'dedicated', '2', '+set', 'sv_master1', AMasterName, '+map', 'oa_dm1'], FServerOutput,
-    1);
+    'net_port6', '0', '+set', 'net_enabled', '11', '+set', 'g_gametype', '0', '+set', 'dedicated', '2', '+set',
+    'sv_master1', AMasterName, '+map', 'oa_dm1'], FServerOutput, 1);
 end;
 
 procedure TTestQ3NetMaster.CreateClient(const AMasterName: string);
@@ -146,6 +148,12 @@ end;
 function TTestQ3NetMaster.ServerPort: Integer;
 begin
   Result := FServer.Parts.ListenSocket.LocalPort;
+end;
+
+// net_port6 0: the IPv6 socket has a port of its own (net_port6 of ioquake3)
+function TTestQ3NetMaster.ServerPort6: Integer;
+begin
+  Result := FServer.Parts.ListenSocket6.LocalPort;
 end;
 
 procedure TTestQ3NetMaster.Step(AFrames: Integer);
@@ -230,7 +238,7 @@ begin
     begin
       Result := FMaster.Info6 <> '';
     end, 'il server manda il battito su IPv6 e risponde al getinfo');
-  Assert.AreEqual(ServerPort, Integer(FMaster.ServerPort6));
+  Assert.AreEqual(ServerPort6, Integer(FMaster.ServerPort6));
   Assert.Contains(FMaster.Info6, '\mapname\oa_dm1');
   Assert.AreEqual(0, Logged('4 '), 'niente su IPv4 con un master IPv6');
 
@@ -241,8 +249,8 @@ begin
       Result := Length(FClient.Parts.Browser.Ipv6Servers) = 1;
     end, 'il server IPv6 e'' nella risposta');
   Assert.AreEqual(1, Logged('6 getserversExt Quake3Arena 68 full empty'), FMaster.Log.Text);
-  Assert.AreEqual(ServerPort, Integer(FClient.Parts.Browser.Ipv6Servers[0].Port));
-  LAddress := '[::1]:' + IntToStr(ServerPort);
+  Assert.AreEqual(ServerPort6, Integer(FClient.Parts.Browser.Ipv6Servers[0].Port));
+  LAddress := '[::1]:' + IntToStr(ServerPort6);
   ConnectAndPlay(LAddress);
   Assert.Contains(FClientOutput.ToString, LAddress + ' resolved to ' + LAddress);
 end;

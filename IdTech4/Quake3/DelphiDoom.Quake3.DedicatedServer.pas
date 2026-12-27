@@ -26,7 +26,9 @@ uses
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf, DelphiDoom.Q3Host.ModList.Intf,
   DelphiDoom.Quake3.VideoRestart, DelphiDoom.Q3Host.Pak.Intf,
   DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Net.Http.Intf, DelphiDoom.Quake3.Restart.Intf,
-  DelphiDoom.Quake3.Video.Intf, DelphiDoom.Quake3.Joystick.Intf;
+  DelphiDoom.Quake3.Video.Intf, DelphiDoom.Quake3.Joystick.Intf, DelphiDoom.Q3Host.ServerBans.Intf,
+  DelphiDoom.Q3Host.ServerBans, DelphiDoom.Q3Host.Multicast6.Intf, DelphiDoom.Q3Host.Multicast6,
+  DelphiDoom.Quake3.GameRestart;
 
 type
   /// <summary>
@@ -68,6 +70,18 @@ type
     /// <summary>With ListenSocket6: the two sockets as one, and the table of the IPv6 peers of the server</summary>
     DualSocket: TQ3DualDatagramSocket;
     Peers: TQ3PeerAddressTable;
+    /// <summary>
+    ///   The bans of ioquake3 (sv_banFile and its commands): one list for the life of the program, as the global of
+    ///   the C, kept by BansIntf (the server holds it as IQ3BanCheck); every new server is given to it
+    /// </summary>
+    Bans: TQ3ServerBans;
+    BansIntf: IQ3BanCheck;
+    /// <summary>
+    ///   With ListenSocket6: the IPv6 multicast group of ioquake3 (net_mcast6addr), joined by every server that runs;
+    ///   kept by MulticastIntf
+    /// </summary>
+    Multicast: TQ3Multicast6;
+    MulticastIntf: IQ3ServerMulticast;
     /// <summary>With a client and a network: "connect" to a server elsewhere</summary>
     Remote: TQ3RemoteSession;
     /// <summary>The "rcon" command of the client; nil without a network or a client</summary>
@@ -148,6 +162,8 @@ type
     StartupLines: TArray<AnsiString>;
     /// <summary>With -glwindow: "vid_restart" and "snd_restart"</summary>
     VideoRestart: TQ3VideoRestart;
+    /// <summary>"game_restart" (Com_GameRestart of ioquake3); its method is on a console: it goes after them</summary>
+    GameRestart: TQ3GameRestart;
     /// <summary>
     ///   With a client: the services that start again in place (the file system always; ui, cgame, the renderer and
     ///   the sound when they are there) and how many times each did. It holds them: it is cleared first when the
@@ -305,8 +321,14 @@ begin
   Parts.Loop.Free;
   Parts.Commands.Free;
   Parts.Server.Free;
+  // the bans read the table of the peers: they go with the server, before the table
+  Parts.Bans := nil;
+  Parts.BansIntf := nil;
   // the channel of the server and its address text were released with the network and the server
   Parts.DualSocket.Free;
+  // the group socket is read by the dual socket: it goes after it
+  Parts.Multicast := nil;
+  Parts.MulticastIntf := nil;
   Parts.Peers.Free;
   Parts.Sources.Free;
   Parts.Globals.Free;
@@ -319,6 +341,8 @@ begin
   Parts.Paks := nil;
   Parts.Files := nil;
   Parts.Console.Free;
+  // registered on the console of the client or of the server
+  Parts.GameRestart.Free;
   Parts.Clock := nil;
   inherited Destroy;
 end;

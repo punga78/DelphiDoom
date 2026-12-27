@@ -77,6 +77,10 @@ type
     procedure RconConUnIndirizzoIpv6DovrebbeEseguireIlComandoERispondere;
     [Test]
     procedure RconConUnIndirizzoIpv6SenzaReteIpv6DovrebbeDirloSenzaEseguire;
+    [Test]
+    procedure LocalserversDovrebbeTrovareIlServerNelGruppoMulticastIpv6;
+    [Test]
+    procedure UnGruppoMulticastNonValidoDovrebbeSpegnereIlMulticast;
   end;
 
 implementation
@@ -493,6 +497,36 @@ begin
   Step(5);
   Assert.Contains(FClient4Output.ToString, 'Bad server address');
   Assert.DoesNotContain(FServerOutput.ToString, 'Rcon from');
+end;
+
+// the default of net_mcast6addr (NET_MULTICAST_IP6 of net_ip.c of ioquake3)
+function DefaultGroup: TNetIp6Bytes;
+begin
+  Result := Ip6Address('ff04::696f:7175:616b:6533', 0, 0).Ip;
+end;
+
+procedure TTestQ3NetIpv6.LocalserversDovrebbeTrovareIlServerNelGruppoMulticastIpv6;
+begin
+  CreateServer(Machine6('fd00::1', 0));
+  Assert.AreEqual(0, FNetwork6.GroupMembers(DefaultGroup), 'not before the server runs');
+  FServer.Parts.Loop.RunFrame;
+  Assert.AreEqual(1, FNetwork6.GroupMembers(DefaultGroup), 'NET_JoinMulticast6 in SV_Startup');
+  FClient6 := CreateProgram(['+localservers'], FClient6Output, 3, Machine6('fd00::3', 0));
+  Step(10);
+  Assert.Contains(FClient6Output.ToString, 'Server [fd00::1]:27960: ', FClient6Output.ToString);
+  FServer.Parts.Server.Shutdown;
+  Assert.AreEqual(0, FNetwork6.GroupMembers(DefaultGroup), 'NET_LeaveMulticast6 in SV_Shutdown');
+end;
+
+procedure TTestQ3NetIpv6.UnGruppoMulticastNonValidoDovrebbeSpegnereIlMulticast;
+begin
+  FServer := CreateProgram(['-noclient', '-listen', '+set', 'net_mcast6addr', 'nogroup', '+set', 'g_gametype', '0',
+    '+map', 'oa_dm1'], FServerOutput, 1, Machine6('fd00::1', 0));
+  FServer.Parts.Loop.RunFrame;
+  Assert.Contains(FServerOutput.ToString, 'WARNING: NET_JoinMulticast6: Incorrect multicast address given, ' +
+    'please set cvar net_mcast6addr to a sane value.');
+  Assert.AreEqual(3 or 8, FServer.Parts.Console.CVars.VariableIntegerValue('net_enabled'), 'NET_DISABLEMCAST');
+  Assert.AreEqual(0, FNetwork6.GroupMembers(DefaultGroup));
 end;
 
 end.

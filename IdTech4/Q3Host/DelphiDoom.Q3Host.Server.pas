@@ -16,7 +16,9 @@
 {  version 2 or (at your option) any later version. The legacy protocol of     }
 {  SV_GetChallenge and SV_DirectConnect (client challenge, game name, compat,  }
 {  "challengeResponse %d %d %d", "connectResponse %d") is based on ioquake3    }
-{  (GPL v2 or later).                                                          }
+{  (GPL v2 or later), and so are the ban check of SV_DirectConnect, the        }
+{  multicast group of SV_Startup and SV_Shutdown and the choice of the         }
+{  heartbeat of ioquake3 (issue #295).                                         }
 {                                                                              }
 {******************************************************************************}
 {$Q-}
@@ -38,7 +40,8 @@ uses
   DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.Bot.Server, DelphiDoom.Q3Host.PingHistory,
   DelphiDoom.Q3Host.Pak.Intf, DelphiDoom.Q3Host.Download.Intf, DelphiDoom.Q3Host.ServerDownloads,
   DelphiDoom.Q3Host.MasterHeartbeat.Intf, DelphiDoom.Q3Host.MasterHeartbeat, DelphiDoom.Q3Host.ServerHeartbeatSettings,
-  DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Host.PeerPins.Intf, DelphiDoom.Q3Host.MasterAddress.Types;
+  DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Host.PeerPins.Intf, DelphiDoom.Q3Host.MasterAddress.Types,
+  DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Q3Host.ServerBans.Intf, DelphiDoom.Q3Host.Multicast6.Intf;
 
 type
   /// <summary>
@@ -107,8 +110,9 @@ type
     /// </summary>
     MasterResolver: IQ3MasterResolver;
     /// <summary>
-    ///   The IPv6 address of a master and the way to it: with both and a MasterResolver the heartbeat goes to the two
-    ///   families of each master. nil (the default): IPv4 only, as in 1.32
+    ///   The IPv6 address of a master and the way to it. With MasterResolver6 and a MasterResolver the heartbeat is
+    ///   the one of ioquake3 (TQ3Ioq3MasterHeartbeat: the two families of each master, as net_enabled says), whatever
+    ///   the protocol; so it is with protocol 70 and 71. nil (the default) with protocol 68: the heartbeat of 1.32
     /// </summary>
     MasterResolver6: TQ3MasterAddressResolve;
     MasterSend6: TQ3MasterAddressSend;
@@ -127,6 +131,16 @@ type
     ///   connects, released when it is dropped or its slot is taken again. nil (the default): nothing is pinned
     /// </summary>
     PeerPins: IQ3PeerPins;
+    /// <summary>
+    ///   The bans of ioquake3 (SV_IsBanned, the first check of SV_DirectConnect: "You are banned from this
+    ///   server."). nil (the default): nobody is banned, as in 1.32
+    /// </summary>
+    Bans: IQ3BanCheck;
+    /// <summary>
+    ///   The IPv6 multicast group of ioquake3 (NET_JoinMulticast6 when the server starts to run,
+    ///   NET_LeaveMulticast6 at SV_Shutdown). nil (the default): no group
+    /// </summary>
+    Multicast: IQ3ServerMulticast;
   end;
 
   /// <summary>
@@ -210,7 +224,7 @@ type
       FStateIntf: IQ3HostServerState;
       FSnaps: TQ3ServerSnapshots;
       FDownloads: TQ3ServerDownloads;
-      FHeartbeat: TQ3MasterHeartbeat;
+      FHeartbeat: IQ3MasterHeartbeat;
       FSnapsIntf: IQ3HostServerCommands;
       FCommandsIntf: IQ3HostServerCommands;
       FBotServer: TQ3HostBotServer;
@@ -240,6 +254,10 @@ type
     procedure InitCVars;
     procedure CreateDownloads;
     procedure CreateHeartbeat;
+    function IsOpenArenaEngine: Boolean;
+    function ResolveMasterHost(const AHost: AnsiString; AFamily: TQ3NetAddressExType;
+      out AAddress: TQ3NetAddressEx): Boolean;
+    function SendToMaster(const AAddress: TQ3NetAddressEx; const AText: AnsiString): Boolean;
     procedure RequestHeartbeatIfEmpty;
     procedure WriteDownload(AClient: Integer; AMessage: TQ3Message);
     function IsDownloading(AClient: Integer): Boolean;
@@ -409,7 +427,18 @@ uses
   System.Classes, System.Math, DelphiDoom.Console.Q3.CVar, DelphiDoom.Console.Q3.Intf, DelphiDoom.Net.Q3.Factory,
   DelphiDoom.Net.Q3.InfoString, DelphiDoom.Net.Q3.UserCmdCodec, DelphiDoom.Net.Q3.HashKey, DelphiDoom.IdLib.Hashing.Md4,
   DelphiDoom.Qvm.Factory, DelphiDoom.Q3Host.Opcodes, DelphiDoom.Q3Host.Factory, DelphiDoom.Q3Host.GameFiles,
-  DelphiDoom.Q3Host.MapLoader, DelphiDoom.Q3Host.Bot.Files, DelphiDoom.Q3Host.PureVerifier;
+  DelphiDoom.Q3Host.MapLoader, DelphiDoom.Q3Host.Bot.Files, DelphiDoom.Q3Host.PureVerifier,
+  DelphiDoom.Q3Host.MasterHeartbeat.Ioquake3, DelphiDoom.Q3Host.NetAddressEx;
+
+const
+  // Cvar_VariableIntegerValue( "net_enabled" ) of the heartbeat of ioquake3: the network layer registers it
+  NET_ENABLED_NAME: AnsiString = 'net_enabled';
+  // sv_heartbeat and sv_flatline of the engine of OpenArena, and their default
+  SV_HEARTBEAT_NAME: AnsiString = 'sv_heartbeat';
+  SV_FLATLINE_NAME: AnsiString = 'sv_flatline';
+  LEGACY_HEARTBEAT: AnsiString = 'QuakeArena-1';
+  // the answer of SV_DirectConnect of ioquake3 to a banned address
+  SBanned: AnsiString = 'print'#10'You are banned from this server.'#10;
 
 resourcestring
   SNoGame = 'The server has no game';
@@ -499,9 +528,88 @@ begin
     CreateHeartbeat;
 end;
 
-// SV_MasterHeartbeat needs the resolver of the program: without one the server never talks to a master
-procedure TQ3Server.CreateHeartbeat;
+// Sys_StringToAdr of the heartbeat of ioquake3 on the resolvers of the program (the port is set by the caller)
+function TQ3Server.ResolveMasterHost(const AHost: AnsiString; AFamily: TQ3NetAddressExType;
+  out AAddress: TQ3NetAddressEx): Boolean;
+var
+  LLegacy: TQ3NetAddress;
 begin
+  AAddress := TQ3NetAddressesEx.OfType(naxBad);
+  if AFamily = naxIp6 then
+    Exit(Assigned(FSettings.MasterResolver6) and FSettings.MasterResolver6(AHost, AAddress));
+  Result := FSettings.MasterResolver.Resolve(AHost, LLegacy);
+  if not Result then
+    Exit;
+  if LLegacy.AddressType = Ord(natLoopback) then
+    AAddress := TQ3NetAddressesEx.OfType(naxLoopback)
+  else
+  begin
+    AAddress := TQ3NetAddressesEx.OfType(naxIp);
+    Move(LLegacy.Ip[0], AAddress.Ip[0], SizeOf(AAddress.Ip));
+  end;
+end;
+
+// NET_OutOfBandPrint of the heartbeat of ioquake3: IPv4 through the output, IPv6 through the way of the program
+function TQ3Server.SendToMaster(const AAddress: TQ3NetAddressEx; const AText: AnsiString): Boolean;
+var
+  LLegacy: TQ3NetAddress;
+begin
+  if TQ3NetAddressesEx.TypeOf(AAddress) = naxIp6 then
+    Exit(Assigned(FSettings.MasterSend6) and FSettings.MasterSend6(AAddress, AText));
+  Result := TQ3NetAddressesEx.TryToLegacy(AAddress, LLegacy) and Assigned(FSettings.Output);
+  if not Result then
+    Exit;
+  // the port of TQ3NetAddressEx is in the order of the host, the one of netadr_t in the order of the network
+  LLegacy.Port := Swap(AAddress.Port);
+  FSettings.Output.SendOutOfBand(LLegacy, AText);
+end;
+
+// SV_MasterHeartbeat needs the resolver of the program: without one the server never talks to a master. The rules
+// of ioquake3 for its protocol, for the engine of OpenArena (70 and 71, with sv_heartbeat and sv_flatline) and for a
+// server reached over IPv6 (1.32 has no IPv6); those of 1.32 else
+procedure TQ3Server.CreateHeartbeat;
+var
+  LIoq3: TQ3Ioq3HeartbeatSettings;
+begin
+  if ProtocolProfile.IsIoquake3 or IsOpenArenaEngine or Assigned(FSettings.MasterResolver6) then
+  begin
+    LIoq3 := Default(TQ3Ioq3HeartbeatSettings);
+    LIoq3.Settings := TQ3ServerHeartbeatSettings.Create(FSettings.Console.CVars);
+    LIoq3.NetEnabled :=
+      function: Integer
+      begin
+        Result := FSettings.Console.CVars.VariableIntegerValue(NET_ENABLED_NAME);
+      end;
+    LIoq3.GameName :=
+      function: AnsiString
+      begin
+        Result := FSettings.GameName;
+        if Result = '' then
+          Result := TQ3ProtocolProfile.IOQUAKE3_GAME_NAME;
+      end;
+    if IsOpenArenaEngine then
+    begin
+      LIoq3.Heartbeat :=
+        function: AnsiString
+        begin
+          Result := FSettings.Console.CVars.VariableString(SV_HEARTBEAT_NAME);
+        end;
+      LIoq3.Flatline :=
+        function: AnsiString
+        begin
+          Result := FSettings.Console.CVars.VariableString(SV_FLATLINE_NAME);
+        end;
+    end;
+    LIoq3.Resolve := ResolveMasterHost;
+    LIoq3.Send := SendToMaster;
+    LIoq3.Print :=
+      procedure(AText: AnsiString)
+      begin
+        Print(AText);
+      end;
+    FHeartbeat := TQ3Ioq3MasterHeartbeat.Create(LIoq3);
+    Exit;
+  end;
   FHeartbeat := TQ3MasterHeartbeat.Create(TQ3ServerHeartbeatSettings.Create(FSettings.Console.CVars),
     FSettings.MasterResolver,
     procedure(const AAddress: TQ3NetAddress; const AText: AnsiString)
@@ -514,8 +622,6 @@ begin
     begin
       Print(AText);
     end);
-  if Assigned(FSettings.MasterResolver6) and Assigned(FSettings.MasterSend6) then
-    FHeartbeat.UseIpv6(FSettings.MasterResolver6, FSettings.MasterSend6);
 end;
 
 procedure TQ3Server.RequestHeartbeat;
@@ -583,7 +689,7 @@ var
 begin
   for LIndex := 0 to MAX_CLIENTS - 1 do
     ReleasePeer(LIndex);
-  FHeartbeat.Free;
+  FHeartbeat := nil;
   FDownloads.Free;
   FGame := nil;
   FGameKeeper := nil;
@@ -669,6 +775,19 @@ begin
   LCVars.Get('sv_master3', '', Q3_CVAR_ARCHIVE);
   LCVars.Get('sv_master4', '', Q3_CVAR_ARCHIVE);
   LCVars.Get('sv_master5', '', Q3_CVAR_ARCHIVE);
+  // the engine of OpenArena: the texts of the heartbeat and of the shutdown (the names and the one default
+  // "QuakeArena-1" are in the strings of oa_ded.exe 0.8.8; the flags are not known)
+  if IsOpenArenaEngine then
+  begin
+    LCVars.Get(SV_HEARTBEAT_NAME, LEGACY_HEARTBEAT, 0);
+    LCVars.Get(SV_FLATLINE_NAME, LEGACY_HEARTBEAT, 0);
+  end;
+end;
+
+// protocol 70 or 71 without com_legacyprotocol: the engine of OpenArena (an ioquake3 of 2011), not ioquake3 1.36
+function TQ3Server.IsOpenArenaEngine: Boolean;
+begin
+  Result := (FSettings.Protocol <> TQ3ProtocolProfile.QUAKE3_VERSION) and not ProtocolProfile.IsIoquake3;
 end;
 
 procedure TQ3Server.Print(const AText: AnsiString);
@@ -1017,6 +1136,10 @@ begin
   ShutdownGameProgs;
   Print('------ Server Initialization ------'#10);
   Print(AnsiString('Server: ' + string(AMapName) + #10));
+  // SV_Startup of ioquake3, when the server starts to run: join the IPv6 multicast group, so that clients can scan
+  // for it on the local network
+  if not FRunning and Assigned(FSettings.Multicast) then
+    FSettings.Multicast.Join;
   FRunning := True;
   FInGame := False;
   FRestarting := False;
@@ -1138,6 +1261,8 @@ begin
   if not FRunning then
     Exit;
   Print('----- Server Shutdown -----'#10);
+  if Assigned(FSettings.Multicast) then
+    FSettings.Multicast.Leave;
   MasterShutdown;
   ShutdownGameProgs;
   FRunning := False;
@@ -1370,6 +1495,12 @@ var
   end;
 
 begin
+  // Check whether this client is banned (ioquake3: before anything else)
+  if Assigned(FSettings.Bans) and FSettings.Bans.IsBanned(AFrom) then
+  begin
+    Reply(SBanned);
+    Exit(-1);
+  end;
   LUserinfo := Copy(AUserinfo, 1, 1023);
   LProfile := ProtocolProfile;
   LVersion := CAtoi(TQ3InfoString.ValueForKey(LUserinfo, 'protocol'));

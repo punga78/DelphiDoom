@@ -2,8 +2,9 @@
 {                                                                              }
 {  DelphiDoom: Quake III host library - one socket for IPv4 and IPv6           }
 {                                                                              }
-{  The two sockets of net_ip.c of ioquake3 behind one pair of calls. Written   }
-{  from the description of ioquake3 (its source is not in the repository).     }
+{  The sockets of net_ip.c of ioquake3 (ip_socket, ip6_socket and              }
+{  multicast6_socket) behind one pair of calls. Written from the description   }
+{  of ioquake3; the multicast socket from net_ip.c of Reference\ioquake3.      }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -28,6 +29,9 @@ type
       FIpv4: INetDatagramSocket;
       FIpv6: INetDatagramSocket6;
       FIpv6First: Boolean;
+      FGroupSocket: TFunc<INetDatagramSocket6>;
+    function ReceiveFrom6(const ASocket: INetDatagramSocket6; out AAddress: TQ3NetAddressEx;
+      out AData: TBytes): Boolean;
     function ReceiveIpv4(out AAddress: TQ3NetAddressEx; out AData: TBytes): Boolean;
     function ReceiveIpv6(out AAddress: TQ3NetAddressEx; out AData: TBytes): Boolean;
   public
@@ -41,6 +45,11 @@ type
     function Send(const AAddress: TQ3NetAddressEx; const AData: TBytes): Boolean;
     /// <summary>The next datagram of either socket and who sent it, if there is one</summary>
     function Receive(out AAddress: TQ3NetAddressEx; out AData: TBytes): Boolean;
+    /// <summary>
+    ///   multicast6_socket of ioquake3 when it is not the IPv6 socket (asked at every Receive, may give nil): what
+    ///   arrives there is read as from the IPv6 socket; the answers leave from the IPv6 socket, as in the C
+    /// </summary>
+    property GroupSocket: TFunc<INetDatagramSocket6> read FGroupSocket write FGroupSocket;
   end;
 
 implementation
@@ -108,10 +117,18 @@ begin
 end;
 
 function TQ3DualDatagramSocket.ReceiveIpv6(out AAddress: TQ3NetAddressEx; out AData: TBytes): Boolean;
+begin
+  Result := ReceiveFrom6(FIpv6, AAddress, AData);
+  if not Result and Assigned(FGroupSocket) then
+    Result := ReceiveFrom6(FGroupSocket(), AAddress, AData);
+end;
+
+function TQ3DualDatagramSocket.ReceiveFrom6(const ASocket: INetDatagramSocket6; out AAddress: TQ3NetAddressEx;
+  out AData: TBytes): Boolean;
 var
   LFrom: TNetDatagramAddress6;
 begin
-  Result := Assigned(FIpv6) and FIpv6.Receive(LFrom, AData);
+  Result := Assigned(ASocket) and ASocket.Receive(LFrom, AData);
   if not Result then
     Exit;
   AAddress := Default(TQ3NetAddressEx);
