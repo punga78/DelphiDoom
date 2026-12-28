@@ -578,7 +578,10 @@ di prima, dava `311 blocks queued, 0 dropped, 300 underruns` e il suono a scatti
   `sound mix` dipende dalla velocita' della macchina (i blocchi seguono la scheda): non confrontarla con N2.
 - [ ] **Con la finestra**: `bin\Win32\Release\Tools\Doom3.exe -glwindow -sound -frames 900 +set fs_basepath "<D3>" +set
   fs_savepath <cartella vuota> +map game/mars_city1` (rischi e build di O1). **Riuscita**: la scena di O1 con il suono
-  continuo come sopra; in fondo `sound device: open, N blocks queued, 0 dropped, U underruns` con `U` 0 o 1.
+  continuo come sopra; in fondo `sound device: open, N blocks queued, 0 dropped, U underruns`. Qualche buco nei primi
+  secondi o quando si apre un'area nuova e' atteso (texture caricate al primo uso: un fotogramma di piu' di circa 300 ms
+  supera la scorta); il fallimento sono gli scatti regolari dopo. Chiudere con `-frames` o con la X: dopo il Quit del
+  menu la scheda e' gia' chiusa e la riga dice `not open` (i numeri restano quelli della corsa).
 
 ### N2. Registrazione del mixaggio e confronto senza casse
 - [ ] **Comando**: `bin\Win32\Release\Tools\Doom3.exe -headless -frames 600 -soundrecord c:\temp\mars32.wav +set
