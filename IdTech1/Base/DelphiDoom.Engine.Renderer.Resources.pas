@@ -47,6 +47,14 @@ type
     procedure ResetTextureCache;
     /// <summary>TRendererCacheMain.R_Clear32Cache</summary>
     procedure ClearTextureCache;
+    /// <summary>The lump in the zone, the 32 bit cache of the flat (R_ReadDS32Cache), then PU_CACHE</summary>
+    procedure PrecacheFlat(const AFlat, ALump: Integer);
+    /// <summary>dc_mod and dc_texturemod of the columns to 0</summary>
+    procedure BeforePrecacheTextures;
+    /// <summary>TRendererCacheWalls.R_Precache32bittexture</summary>
+    procedure PrecacheTexture(const ATexture: Integer);
+    /// <summary>The fixed columns, the 3D floors and the slopes</summary>
+    procedure SetupLevelTables;
   end;
 
 implementation
@@ -55,8 +63,11 @@ uses
   DelphiDoom.Engine.Renderer.Parallel,
   DelphiDoom.Text.ConsolePrinter,
   i_system,
+  r_3dfloors,
   r_cache_flats,
   r_cache_main,
+  r_cache_walls,
+  r_column,
   r_depthbuffer,
   r_dynlights,
   r_fake3d,
@@ -65,12 +76,15 @@ uses
   r_hires,
   r_main,
   r_patch,
+  r_slopes,
   r_softlights,
   r_trans8,
   r_voxels,
   r_wall32,
   r_wall8,
-  r_zbuffer;
+  r_zbuffer,
+  w_wad,
+  z_zone;
 
 { TEngineRendererResources }
 
@@ -183,6 +197,33 @@ end;
 procedure TEngineRendererResources.ClearTextureCache;
 begin
   TRendererCacheMain.R_Clear32Cache;
+end;
+
+procedure TEngineRendererResources.PrecacheFlat(const AFlat, ALump: Integer);
+var
+  LFlat: Pointer;
+begin
+  LFlat := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
+  TRendererCacheFlats.R_ReadDS32Cache(AFlat);
+  TZoneRoutines.Z_ChangeTag(LFlat, PU_CACHE);
+end;
+
+procedure TEngineRendererResources.BeforePrecacheTextures;
+begin
+  TRendererColumnDrawers.dc_mod := 0;
+  TRendererColumnDrawers.dc_texturemod := 0;
+end;
+
+procedure TEngineRendererResources.PrecacheTexture(const ATexture: Integer);
+begin
+  TRendererCacheWalls.R_Precache32bittexture(ATexture);
+end;
+
+procedure TEngineRendererResources.SetupLevelTables;
+begin
+  TRendererFixedColumns.R_InitFixedColumn;
+  TRenderer3dFloors.maxvisplane3d := -1;  // JVAL: 3d Floors
+  TRendererSlopes.maxvisslope := -1;  // JVAL: Slopes
 end;
 
 end.

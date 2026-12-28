@@ -47,6 +47,14 @@ type
     procedure ResetTextureCache;
     /// <summary>TGlTextureRoutines.gld_ClearTextureMemory</summary>
     procedure ClearTextureCache;
+    /// <summary>The lump in the zone with PU_CACHE (the texture is made when it is drawn)</summary>
+    procedure PrecacheFlat(const AFlat, ALump: Integer);
+    /// <summary>Nothing</summary>
+    procedure BeforePrecacheTextures;
+    /// <summary>Nothing</summary>
+    procedure PrecacheTexture(const ATexture: Integer);
+    /// <summary>Nothing</summary>
+    procedure SetupLevelTables;
   end;
 
 implementation
@@ -54,7 +62,9 @@ implementation
 uses
   DelphiDoom.Text.ConsolePrinter,
   gl_render,
-  gl_tex;
+  gl_tex,
+  w_wad,
+  z_zone;
 
 { TEngineGlRendererResources }
 
@@ -117,6 +127,26 @@ end;
 procedure TEngineGlRendererResources.ClearTextureCache;
 begin
   TGlTextureRoutines.gld_ClearTextureMemory;
+end;
+
+procedure TEngineGlRendererResources.PrecacheFlat(const AFlat, ALump: Integer);
+begin
+  TWadRoutines.W_CacheLumpNum(ALump, PU_CACHE);
+end;
+
+procedure TEngineGlRendererResources.BeforePrecacheTextures;
+begin
+  // nothing: the columns of the software renderer only
+end;
+
+procedure TEngineGlRendererResources.PrecacheTexture(const ATexture: Integer);
+begin
+  // nothing: no 32 bit cache of the walls
+end;
+
+procedure TEngineGlRendererResources.SetupLevelTables;
+begin
+  // nothing: no fixed columns, 3D floors or slopes of the software renderer
 end;
 
 end.

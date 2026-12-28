@@ -47,6 +47,14 @@ type
     procedure ResetTextureCache;
     /// <summary>After the command useexternaltextures has changed the option</summary>
     procedure ClearTextureCache;
+    /// <summary>R_PrecacheLevel: the flat AFlat present in the level, with its lump ALump</summary>
+    procedure PrecacheFlat(const AFlat, ALump: Integer);
+    /// <summary>R_PrecacheLevel: before the textures of the level</summary>
+    procedure BeforePrecacheTextures;
+    /// <summary>R_PrecacheLevel: after the patches of the texture ATexture present in the level</summary>
+    procedure PrecacheTexture(const ATexture: Integer);
+    /// <summary>R_SetupLevel: the tables of the renderer emptied before a level</summary>
+    procedure SetupLevelTables;
   end;
 
 implementation

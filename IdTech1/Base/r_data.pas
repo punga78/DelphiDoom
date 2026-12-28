@@ -1620,9 +1620,7 @@ var
   LTexturememory: integer;
   LSpritememory: integer;
   LAllocmemory: integer;
-{$IFNDEF OPENGL}
-  LFlat: pointer;
-{$ENDIF}
+  LResources: IEngineRendererResources;
 begin
   TConsolePrinter.Printf('R_PrecacheLevel()'#13#10);
 
@@ -1680,6 +1678,7 @@ begin
   end;
 
   LPlan := TRendererDataState.precache_planner.Plan(LPlaninput);
+  LResources := R_RendererResources;
 
   // Precache flats.
   LFlatmemory := 0;
@@ -1691,13 +1690,7 @@ begin
     if LPlan.FlatPresent[LIndex] then
     begin
       LLump := R_GetLumpForFlat(LIndex);
-{$IFDEF OPENGL}
-      TWadRoutines.W_CacheLumpNum(LLump, PU_CACHE);
-{$ELSE}
-      LFlat := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
-      TRendererCacheFlats.R_ReadDS32Cache(LIndex);
-      TZoneRoutines.Z_ChangeTag(LFlat, PU_CACHE);
-{$ENDIF}
+      LResources.PrecacheFlat(LIndex, LLump);
       LFlatmemory := LFlatmemory + TWadRoutines.W_LumpLength(LLump);
     end;
   end;
@@ -1710,10 +1703,7 @@ begin
   LAllocmemory := TDelphiRoutines.GetAllocMemSize;
 
   TConsolePrinter.Printf(' Precaching textures'#13#10);
-{$IFNDEF OPENGL}
-  TRendererColumnDrawers.dc_mod := 0;
-  TRendererColumnDrawers.dc_texturemod := 0;
-{$ENDIF}
+  LResources.BeforePrecacheTextures;
   for LIndex := 0 to numtextures - 1 do
   begin
     if not LPlan.TexturePresent[LIndex] then
@@ -1727,9 +1717,7 @@ begin
       LTexturememory := LTexturememory + TWadRoutines.W_LumpLength(LLump);
       TWadRoutines.W_CacheLumpNum(LLump, PU_CACHE);
     end;
-{$IFNDEF OPENGL}
-    TRendererCacheWalls.R_Precache32bittexture(LIndex);
-{$ENDIF}
+    LResources.PrecacheTexture(LIndex);
   end;
   LAllocmemory := TDelphiRoutines.GetAllocMemSize - LAllocmemory;
   TConsolePrinter.Printf('%6d KB memory usage for textures'#13#10, [(LTexturememory + LAllocmemory) div 1024]);
@@ -1767,11 +1755,7 @@ end;
 class procedure TRendererData.R_SetupLevel;
 begin
   maxvisplane := -1;
-{$IFNDEF OPENGL}
-  TRendererFixedColumns.R_InitFixedColumn;
-  TRenderer3dFloors.maxvisplane3d := -1;  // JVAL: 3d Floors
-  TRendererSlopes.maxvisslope := -1;  // JVAL: Slopes
-{$ENDIF}
+  R_RendererResources.SetupLevelTables;
   TRendererBsp.max_ds_p := -1;
   TRendererThings.maxvissprite := -1;
 end;

@@ -47,6 +47,8 @@ uses
   DelphiDoom.Iwad.Intf,
   DelphiDoom.Engine.Renderer.Startup.Intf,
   DelphiDoom.Engine.Renderer.ViewBlank.Intf,
+  DelphiDoom.Engine.Renderer.PageLogo.Intf,
+  DelphiDoom.Engine.Renderer.Display.Intf,
   DelphiDoom.Engine.Console.Intf,
   DelphiDoom.Engine.Net.Intf,
   DelphiDoom.Engine.Configuration.Intf,
@@ -286,6 +288,12 @@ type
 
     /// <summary>Gives the blanking of the view of the renderer of the program (ComposeEngine)</summary>
     class procedure D_ConfigureRendererViewBlank(const AViewBlank: IEngineRendererViewBlank); static;
+
+    /// <summary>Gives what the renderer of the program draws over the pages of the demos (ComposeEngine)</summary>
+    class procedure D_ConfigureRendererPageLogo(const APageLogo: IEngineRendererPageLogo); static;
+
+    /// <summary>Gives what D_Display asks of the renderer of the program (ComposeEngine)</summary>
+    class procedure D_ConfigureRendererDisplay(const ADisplay: IEngineRendererDisplay); static;
 
     //==============================================================================
     //
@@ -542,9 +550,6 @@ type
       norender: boolean;  // for comparative timing purposes
       autoscreenshot: boolean;
       shotnumber: integer;
-{$IFNDEF OPENGL}
-      oldusemultithread: boolean;
-{$ENDIF}
 {$IFDEF DEBUG}
       internalerrors: integer;
 {$ENDIF}
@@ -575,6 +580,10 @@ type
       renderer_startup: IEngineRendererStartup;
       // given by the composition root (D_ConfigureRendererViewBlank)
       renderer_view_blank: IEngineRendererViewBlank;
+      // given by the composition root (D_ConfigureRendererPageLogo)
+      renderer_page_logo: IEngineRendererPageLogo;
+      // given by the composition root (D_ConfigureRendererDisplay)
+      renderer_display: IEngineRendererDisplay;
       // given by the composition root (D_ConfigureIwad)
       iwad_locator: IIwadLocator;
       iwad_identifier: IIwadIdentifier;
@@ -590,9 +599,6 @@ type
       map01_lump: integer = -2;
       lastshotnumber: integer = -1;
       diskbusyend: integer = -1;
-{$IFNDEF OPENGL}
-      fullhdpatch: integer = -2;
-{$ENDIF}
   public
     class function D_GameDefines: IScriptGameDefines; static;
     class function D_ActorDef: IEngineActorDefLumps; static;
@@ -615,6 +621,8 @@ type
     class procedure IdentifyVersion; static;
     class procedure FindResponseFile; static;
     class function D_RendererViewBlank: IEngineRendererViewBlank; static;
+    class function D_RendererPageLogo: IEngineRendererPageLogo; static;
+    class function D_RendererDisplay: IEngineRendererDisplay; static;
     class procedure D_CmdVersion; static;
     class procedure D_CmdAddPakFile(const AParm: string); static;
     class procedure D_StartThinkers; static;
@@ -944,11 +952,7 @@ class procedure TMainLocalRoutines.D_FinishUpdate;
 begin
   TEngineParityCalls.Parity_AfterFrame; // the parity tools (nothing when they are off)
   if not noblit then
-{$IFDEF OPENGL}
-    TGlMainRoutines.I_FinishUpdate; // page flip or blit buffer
-{$ELSE}
-    TVideoOutputRoutines.I_FinishUpdate; // page flip or blit buffer
-{$ENDIF}
+    TMainLocalRoutines.D_RendererDisplay.FinishUpdate; // page flip or blit buffer
   if autoscreenshot then
   begin
     shotnumber := TSystemRoutines.I_GetTime;
@@ -1031,13 +1035,7 @@ begin
     TGameSession.OldGameState := -1; // force background redraw
     TMainLocalRoutines.borderdrawcount := 3;
   end;
-{$IFNDEF OPENGL}
-  if TMainLocalRoutines.oldusemultithread <> TSystemRoutines.usemultithread then
-  begin
-    TRendererMain.R_SetRenderingFunctions;
-    TMainLocalRoutines.oldusemultithread := TSystemRoutines.usemultithread;
-  end;
-{$ENDIF}
+  TMainLocalRoutines.D_RendererDisplay.BeforeFrame;
 
 {$IFNDEF OPENGL}
   // save the current screen if about to wipe
@@ -1199,9 +1197,7 @@ begin
   end
   else
   begin
-{$IFDEF OPENGL}
-    TRendererDraw.diskbusy_height := 0;
-{$ENDIF}
+    TMainLocalRoutines.D_RendererDisplay.HideDiskBusy;
     // JVAL: Overlay Drawer before menus
     TScriptOverlayImports.OVR_Drawer;
 
@@ -1354,27 +1350,9 @@ end;
 //
 //==============================================================================
 class procedure TMainRoutines.D_PageDrawer;
-{$IFNDEF OPENGL}
-var
-  LPt: Ppatch_t;
-{$ENDIF}
 begin
   TVideoRoutines.V_PageDrawer(TMainLocalRoutines.pagename);
-{$IFNDEF OPENGL}
-  if TMainRoutines.showfullhdlogo then
-    if TMainLocalRoutines.demosequence = 0 then
-      if (TGameDefState.SCREENWIDTH = 1920) and (TGameDefState.SCREENHEIGHT = 1080) then
-      begin
-        if TMainLocalRoutines.fullhdpatch = -2 then
-          TMainLocalRoutines.fullhdpatch := TWadRoutines.W_CheckNumForName('FULLHD');
-        if TMainLocalRoutines.fullhdpatch > 0 then
-        begin
-          LPt := TWadRoutines.W_CacheLumpNum(TMainLocalRoutines.fullhdpatch, PU_STATIC);
-          TVideoRoutines.V_DrawPatch(120, 1020, SCN_FG, LPt, false);
-          TZoneRoutines.Z_ChangeTag(LPt, PU_CACHE);
-        end;
-      end;
-{$ENDIF}
+  TMainLocalRoutines.D_RendererPageLogo.DrawOverPage(TMainLocalRoutines.demosequence);
 end;
 
 //==============================================================================
@@ -1528,6 +1506,49 @@ begin
   Result := TMainLocalRoutines.renderer_view_blank;
 end;
 
+//==============================================================================
+//
+// D_ConfigureRendererPageLogo
+//
+//==============================================================================
+class procedure TMainRoutines.D_ConfigureRendererPageLogo(const APageLogo: IEngineRendererPageLogo);
+begin
+  TMainLocalRoutines.renderer_page_logo := APageLogo;
+end;
+
+//==============================================================================
+//
+// D_RendererPageLogo
+//
+//==============================================================================
+class function TMainLocalRoutines.D_RendererPageLogo: IEngineRendererPageLogo;
+begin
+  if not Assigned(TMainLocalRoutines.renderer_page_logo) then
+    I_Error('D_RendererPageLogo(): the logo over the pages was not given (D_ConfigureRendererPageLogo)');
+  Result := TMainLocalRoutines.renderer_page_logo;
+end;
+
+//==============================================================================
+//
+// D_ConfigureRendererDisplay
+//
+//==============================================================================
+class procedure TMainRoutines.D_ConfigureRendererDisplay(const ADisplay: IEngineRendererDisplay);
+begin
+  TMainLocalRoutines.renderer_display := ADisplay;
+end;
+
+//==============================================================================
+//
+// D_RendererDisplay
+//
+//==============================================================================
+class function TMainLocalRoutines.D_RendererDisplay: IEngineRendererDisplay;
+begin
+  if not Assigned(TMainLocalRoutines.renderer_display) then
+    I_Error('D_RendererDisplay(): the display of the renderer was not given (D_ConfigureRendererDisplay)');
+  Result := TMainLocalRoutines.renderer_display;
+end;
 //==============================================================================
 //
 // D_AddFile
