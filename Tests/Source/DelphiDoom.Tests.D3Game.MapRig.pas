@@ -184,6 +184,7 @@ const
     'entityDef target_lock { "spawnclass" "idTarget_LockDoor" }'#10 +
     'entityDef target_setkeyval { "spawnclass" "idTarget_SetKeyVal" }'#10 +
     'entityDef func_explosion { "spawnclass" "idExplodable" "def_damage" "damage_splash_test" }'#10 +
+    'entityDef func_fracture { "spawnclass" "idBrittleFracture" }'#10 +
     'entityDef target_enableweapons { "spawnclass" "idTarget_EnableLevelWeapons" }'#10 +
     'entityDef ai_attackcone { "spawnclass" "idCombatNode" }'#10 +
     'entityDef ai_lostcombat { "spawnclass" "idSpawnableEntity" }'#10 +
