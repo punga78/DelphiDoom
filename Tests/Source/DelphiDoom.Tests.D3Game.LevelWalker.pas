@@ -95,6 +95,11 @@ type
     function Fight(const AName: AnsiString; const AMaxFrames: Integer): Boolean;
     /// <summary>Closes the PDA if it is open, as TAB does; true when it is closed within AMaxFrames</summary>
     function ClosePda(const AMaxFrames: Integer): Boolean;
+    /// <summary>
+    ///   Gives the player an item as the console command <c>give</c> does: what he carries from the level before,
+    ///   when the map is started with +map
+    /// </summary>
+    procedure Give(const AItem: AnsiString);
     /// <summary>Turns the view of the player to the point</summary>
     procedure Aim(const APoint: TIdVec3);
     /// <summary>
@@ -132,9 +137,10 @@ implementation
 uses
   System.IOUtils, System.StrUtils, System.Generics.Collections, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk, DelphiDoom.Wad.Fs.DiskWriter, DelphiDoom.IdLib.Math.Mat3,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Host.Types, DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.AI, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Composition,
-  DelphiDoom.D3Game.EntityGuiTrace.Intf, DelphiDoom.D3Render.GuiTrace.Intf, DelphiDoom.Doom3.Types;
+  DelphiDoom.Collision.Types, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.D3Host.Types, DelphiDoom.D3Host.Input.Types,
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.AI, DelphiDoom.D3Game.ClipModel,
+  DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Composition, DelphiDoom.D3Game.EntityGuiTrace.Intf,
+  DelphiDoom.D3Render.GuiTrace.Intf, DelphiDoom.Doom3.Types;
 
 const
   // the eye of the player above its feet (pm_normalviewheight) and the reach of idPlayer::UpdateFocus
@@ -155,6 +161,7 @@ const
   DOOR_OPEN_FRAMES = 90;
   // IMPULSE_19 of Player.h
   IMPULSE_PDA = 19;
+  GIVE_FRAMES = 2;
   // behind a character that leads: a step of frames, how many steps behind, at least how far
   FOLLOW_STEP = 20;
   FOLLOW_BEHIND = 3;
@@ -497,6 +504,21 @@ begin
     begin
       Result := not Player.Pda.IsOpen;
     end, AMaxFrames);
+end;
+
+procedure TD3LevelWalker.Give(const AItem: AnsiString);
+var
+  LArgs: TIdCmdArgs;
+begin
+  LArgs := TIdCmdArgs.Create;
+  try
+    LArgs.TokenizeString('give ' + AItem, False);
+    TD3GiveCommand.Execute(FEngine.Game.Game, FEngine.Game.Game, FEngine.Game.Machine.Events, LArgs);
+  finally
+    LArgs.Free;
+  end;
+  // the item touches its owner with an event posted at 0 ms
+  RunFrames(GIVE_FRAMES);
 end;
 
 procedure TD3LevelWalker.Aim(const APoint: TIdVec3);
