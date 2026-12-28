@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Threading.Types;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
@@ -23,6 +25,8 @@ type
     procedure DovrebbeMettereClasseEMessaggioNelTesto;
     [Test]
     procedure DovrebbeEssereUnErroreDellaLibreria;
+    [Test]
+    procedure DovrebbeMettereProceduraEParametroDelLavoroNelTesto;
   end;
 
 implementation
@@ -67,6 +71,25 @@ begin
     begin
       raise EWorkerJobException.Create(SShortClassName, SShortMessage);
     end, EThreadingException);
+end;
+
+procedure TTestThreadingTypes.DovrebbeMettereProceduraEParametroDelLavoroNelTesto;
+const
+  JOB_PROC = $006FD3DA;
+  JOB_PARAMETER = $00123450;
+var
+  LError: EWorkerJobException;
+begin
+  LError := EWorkerJobException.Create('EAccessViolation', 'nowhere', Pointer(JOB_PROC), Pointer(JOB_PARAMETER));
+  try
+    Assert.IsTrue(Pos(Format('%p', [Pointer(JOB_PROC)]), LError.Message) > 0, LError.Message);
+    Assert.IsTrue(Pos(Format('%p', [Pointer(JOB_PARAMETER)]), LError.Message) > 0, LError.Message);
+    Assert.IsTrue(Pos('nowhere', LError.Message) > 0, LError.Message);
+    Assert.AreEqual(NativeInt(JOB_PROC), NativeInt(LError.JobProc));
+    Assert.AreEqual(NativeInt(JOB_PARAMETER), NativeInt(LError.JobParameter));
+  finally
+    LError.Free;
+  end;
 end;
 
 end.

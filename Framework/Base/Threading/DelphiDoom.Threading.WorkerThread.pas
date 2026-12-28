@@ -41,11 +41,14 @@ type
     FHasFailure: Boolean;
     FFailureClassName: string;
     FFailureMessage: string;
+    FFailureProc: Pointer;
+    FFailureParameter: Pointer;
     FLastResult: Integer;
     /// <summary>Waits for the idle state and returns with FLock held and FBusy false</summary>
     procedure EnterWhenIdle;
-    procedure RecordFailure(const AException: Exception);
-    function TakeFailure(out AClassName, AMessage: string): Boolean;
+    procedure RecordFailure(const AException: Exception; AProc: TWorkerProc; AParameter: Pointer);
+    /// <summary>The pending failure as the exception to raise (nil if none); the failure is cleared</summary>
+    function TakeFailure: EWorkerJobException;
   public
     /// <summary>
     /// Starts the thread, which waits for the first job; also turns on the multi-thread memory manager.
@@ -139,36 +142,37 @@ begin
   until LReady;
 end;
 
-procedure TWorkerThread.RecordFailure(const AException: Exception);
+procedure TWorkerThread.RecordFailure(const AException: Exception; AProc: TWorkerProc; AParameter: Pointer);
 begin
   FLock.Enter;
   try
     FHasFailure := True;
     FFailureClassName := AException.ClassName;
     FFailureMessage := AException.Message;
+    // the procedure of the job is kept for the message: the exception is raised again far from the
+    // job, so without it a crash report only says that some job failed (issue #239)
+    FFailureProc := @AProc;
+    FFailureParameter := AParameter;
   finally
     FLock.Leave;
   end;
 end;
 
-function TWorkerThread.TakeFailure(out AClassName, AMessage: string): Boolean;
+function TWorkerThread.TakeFailure: EWorkerJobException;
 begin
   FLock.Enter;
   try
-    Result := FHasFailure;
-    if Result then
+    if FHasFailure then
     begin
-      AClassName := FFailureClassName;
-      AMessage := FFailureMessage;
+      Result := EWorkerJobException.Create(FFailureClassName, FFailureMessage, FFailureProc, FFailureParameter);
       FHasFailure := False;
       FFailureClassName := '';
       FFailureMessage := '';
+      FFailureProc := nil;
+      FFailureParameter := nil;
     end
     else
-    begin
-      AClassName := '';
-      AMessage := '';
-    end;
+      Result := nil;
   finally
     FLock.Leave;
   end;
@@ -176,8 +180,7 @@ end;
 
 procedure TWorkerThread.Submit(AProc: TWorkerProc; AParameter: Pointer);
 var
-  LClassName: string;
-  LMessage: string;
+  LFailure: EWorkerJobException;
 begin
   if not Assigned(AProc) then
     raise EThreadingException.Create(SNilJob);
@@ -186,8 +189,9 @@ begin
     if FTerminated then
       raise EThreadingException.Create(SWorkerClosed);
     // the failure of the previous job goes to the next one who talks to the worker
-    if TakeFailure(LClassName, LMessage) then
-      raise EWorkerJobException.Create(LClassName, LMessage);
+    LFailure := TakeFailure;
+    if Assigned(LFailure) then
+      raise LFailure;
     FProc := AProc;
     FParameter := AParameter;
     FBusy := True;
@@ -200,12 +204,12 @@ end;
 
 procedure TWorkerThread.Wait;
 var
-  LClassName: string;
-  LMessage: string;
+  LFailure: EWorkerJobException;
 begin
   FIdle.WaitFor(INFINITE);
-  if TakeFailure(LClassName, LMessage) then
-    raise EWorkerJobException.Create(LClassName, LMessage);
+  LFailure := TakeFailure;
+  if Assigned(LFailure) then
+    raise LFailure;
 end;
 
 function TWorkerThread.IsIdle: Boolean;
@@ -275,7 +279,7 @@ begin
         LResult := LProc(LParameter);
       except
         on E: Exception do
-          RecordFailure(E);
+          RecordFailure(E, LProc, LParameter);
       end;
       FLock.Enter;
       try

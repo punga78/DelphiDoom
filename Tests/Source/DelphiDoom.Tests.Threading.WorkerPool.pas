@@ -7,11 +7,14 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Threading.WorkerPool;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
   DUnitX.TestFramework, DelphiDoom.Threading.Intf,
-  DelphiDoom.Threading.WorkerThreadFactory.Intf, DelphiDoom.Threading.WorkerPoolFactory.Intf, DelphiDoom.Tests.Threading.Fakes,
+  DelphiDoom.Threading.WorkerThreadFactory.Intf, DelphiDoom.Threading.WorkerPoolFactory.Intf,
+  DelphiDoom.Tests.Threading.Fakes,
   DelphiDoom.Tests.Threading.Helpers;
 
 type
@@ -46,6 +49,8 @@ type
     procedure DovrebbeAspettareTuttiIWorkerInOrdine;
     [Test]
     procedure DovrebbeAspettareTuttiPoiRiportareIlPrimoErrore;
+    [Test]
+    procedure DovrebbeDireQualeLavoroHaSollevatoIlPrimoErrore;
     [Test]
     procedure DovrebbeChiudereTuttiIWorker;
     [Test]
@@ -174,6 +179,30 @@ begin
   Assert.AreEqual('FakeError1', LClassName);
   // every worker was waited for, even after the first failure
   Assert.AreEqual(4, FLog.Waits.Count);
+end;
+
+procedure TTestThreadingWorkerPool.DovrebbeDireQualeLavoroHaSollevatoIlPrimoErrore;
+var
+  LJobProc: Pointer;
+  LJobParameter: Pointer;
+begin
+  FLog.FailingIndexes.Add(2);
+  FLog.FailingIndexes.Add(3);
+  FPool := TWorkerPool.Create(4, FFactoryIntf);
+  LJobProc := nil;
+  LJobParameter := nil;
+  try
+    FPool.WaitAll;
+    Assert.Fail('WaitAll should have raised');
+  except
+    on E: EWorkerJobException do
+    begin
+      LJobProc := E.JobProc;
+      LJobParameter := E.JobParameter;
+    end;
+  end;
+  Assert.AreEqual(NativeInt(FAKE_JOB_PROC_BASE + 2), NativeInt(LJobProc));
+  Assert.AreEqual(NativeInt(FAKE_JOB_PARAMETER_BASE + 2), NativeInt(LJobParameter));
 end;
 
 procedure TTestThreadingWorkerPool.DovrebbeChiudereTuttiIWorker;
