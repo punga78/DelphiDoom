@@ -61,10 +61,10 @@ Verificato sul codice a `7c9e07586`, sulla storia git e sullo stato delle issue 
 | A32 | `DEH_AddAction` (due overload) e' ancora libera in `deh_base`; `deh_strings` non ricontrollato | non confermata |
 | A35 | `d_delphi`: 6344 righe, 3 routine libere (`tan`, `ZeroMemory`, `FreeAndNil`); le classi ci sono (#273, #275), la divisione in unit piccole no | nessuna issue aperta |
 | A36 | facciate rimaste con il motivo in `docs\FACCIATE.md` (#273 chiusa); numero non ricontato | non confermata |
-| B1, C11 | riaperte il 2026-12-13: lo stato e' in `class var` (`TMapCheck`, `TGameSession`), non in `TEngineWorld` | nessuna issue aperta |
+| B1, C11 | riaperte il 2026-12-13: lo stato e' in `class var` (`TMapCheck`, `TGameSession`), non in `TEngineWorld` | #300 |
 | B2 | riaperta: nessuna prova che il contratto delle callback `PIT_*` abbia un contesto esplicito | non confermata |
-| E15, E16 | riaperte: `{$IF}` di gioco nei cicli caldi e file `.inc` (129 in `IdTech1`) ancora presenti | nessuna issue aperta |
-| E17 | riaperta: `TColumnContext` non esiste nel codice | nessuna issue aperta |
+| E15, E16 | riaperte: `{$IF}` di gioco nei cicli caldi e file `.inc` (129 in `IdTech1`) ancora presenti | #300 |
+| E17 | riaperta: `TColumnContext` non esiste nel codice | #300 |
 | Freddo di `r_main` | i limiti di `detailLevel` sono ancora scritti in `TRendererMain.R_SetViewSize` | nessuna issue aperta |
 
 ## 0bis. Ricensimento del 2026-12-13 (#266): stato vero, voce per voce
