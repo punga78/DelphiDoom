@@ -28,6 +28,8 @@ type
     procedure DovrebbeContareIBlocchiSaltati;
     [Test]
     procedure DovrebbeScrivereSilenzioSeMuto;
+    [Test]
+    procedure IlBloccoSuccessivoDovrebbeAndareAvantiAlTempoSenzaSaltarne;
   end;
 
 implementation
@@ -114,6 +116,33 @@ begin
   finally
     LRig.Free;
   end;
+end;
+
+procedure TTestD3SoundNullOutput.IlBloccoSuccessivoDovrebbeAndareAvantiAlTempoSenzaSaltarne;
+var
+  LOutput: TD3NullSoundOutput;
+  LSystem: TD3SoundSystem;
+  LSystemRef: IInterface;
+begin
+  LOutput := TD3NullSoundOutput.Create;
+  LSystem := TD3SoundSystem.Create(LOutput, TD3SoundCvars.Defaults, nil);
+  LSystemRef := LSystem as IInterface;
+  // nothing written yet: the block 0
+  LSystem.WriteNextBlock;
+  Assert.AreEqual(0, LSystem.GetCurrent44kHzTime);
+  LSystem.WriteNextBlock;
+  LSystem.WriteNextBlock;
+  Assert.AreEqual(3, LSystem.BlocksMixed);
+  Assert.AreEqual(2 * 4096, LSystem.GetCurrent44kHzTime);
+  // the time of the tics is behind the blocks written ahead: nothing to mix, nothing missed
+  LSystem.AsyncUpdateWrite(200);
+  Assert.AreEqual(3, LSystem.BlocksMixed);
+  // the time of the block 3 (279 ms): the block after the last one
+  LSystem.AsyncUpdateWrite(279);
+  Assert.AreEqual(4, LSystem.BlocksMixed);
+  Assert.AreEqual(3 * 4096, LSystem.GetCurrent44kHzTime);
+  Assert.AreEqual(Int64(0), LSystem.MissedBlocks);
+  Assert.AreEqual(4, LOutput.Blocks);
 end;
 
 initialization

@@ -19,7 +19,7 @@ bin\Win32\Release\Tools\Doom3.exe -headless -frames 60 +set fs_basepath "<cartel
 | `+set fs_game <mod>` | cartella del mod |
 | `+set fs_savepath <cartella>` | dove il motore scrive `base\config.spec` (predefinita: `doom3save` accanto all'eseguibile) |
 | `+map <nome>` | mappa `maps/<nome>.map` |
-| `-sound` | il mixaggio va anche alla scheda audio (waveOut, 44100 Hz stereo): la corsa va al passo del suono; senza scheda un avviso e si continua |
+| `-sound` | il mixaggio va anche alla scheda audio (waveOut, 44100 Hz stereo): una corsa piu' veloce del tempo vero va al passo del suono, una piu' lenta mescola i blocchi che servono alla scheda prima dei tic (tre blocchi avanti, circa 280 ms), quindi l'impronta `sound mix` dipende dalla macchina; senza scheda un avviso e si continua. Vale anche con `-glwindow` (riga `sound device:` in fondo) |
 | `-soundrecord <file.wav>` | il mixaggio va anche in un file WAV (44100 Hz, 16 bit, stereo) |
 | `-events <file>` | eventi di tastiera e mouse registrati (sotto): passano dalle associazioni di `default.cfg` e dal generatore degli usercmd al giocatore |
 | `-savegame <F> <file>` | alla fine del fotogramma F salva la partita nel file; se il gioco non si puo' salvare stampa `savegame: frame F, refused: ...` e una riga `savegame: cannot be saved: <classe> <entita'>` per classe (le piu' frequenti prima), non scrive nulla e la corsa finisce con 1 dopo il riepilogo |

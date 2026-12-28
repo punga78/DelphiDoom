@@ -292,7 +292,15 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   al riepilogo `sound samples` (i totali di `listSounds`), `sound mix` (blocchi, valori, impronta FNV-1a 64) e, con le
   opzioni, `sound record`/`sound device`. Su `mars_city1` (600 fotogrammi) le righe di prima non cambiano (anche
   `warnings: 1`: il campione mancante `guisounds.wav` c'era gia'); i numeri, uguali a Win32 e a Win64, sono in
-  `IdTech4\D3Sound\CLAUDE.md`. Con `-sound` la corsa va al passo della scheda (non provato: `docs\PROVE_A_MANO.md`, N1).
+  `IdTech4\D3Sound\CLAUDE.md`. Con `-sound` una corsa piu' veloce va al passo della scheda e una piu' lenta mescola i
+  blocchi che servono alla scheda prima dei tic (2026-12-28, `TD3EngineSound.AsyncUpdate`: la prima prova a mano N1
+  dava `300 underruns` su 311 blocchi e il suono a scatti; regola e prove in `IdTech4\D3Sound\CLAUDE.md`, "Il
+  dispositivo vero"). Senza `-sound` uscita identica a `master` (`mars_city1`, 600 fotogrammi, `-gamedigest`, Win32:
+  `sound mix: 104 blocks, 851968 values, digest 0707d58580d7bd57`, `game digest ... 03d60a198862c4f1`). `-sound` vale
+  anche con `-glwindow` (`TD3RenderCommandLine.Sound`; con `-record` e' un errore d'uso) e la riga `sound device:` e'
+  in fondo al suo resoconto. Test: `Doom3.Application.SuUnaMacchinaLentaLaSchedaNonDovrebbeRestareSenzaSuono`
+  (orologio di una macchina lenta e scheda finta che suona nel suo tempo, `TD3SlowMachineClock`), `Doom3.RenderCommandLine`
+  +1. Ascolto vero non provato (`docs\PROVE_A_MANO.md`, N1).
 
 ## Console del motore (2026-12-27, #298)
 

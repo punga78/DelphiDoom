@@ -30,6 +30,9 @@ type
     /// <summary>-events and its file, in both modes; without a file (or a + command in its place) it is wrong</summary>
     [Test]
     procedure DovrebbeLeggereIlFileDegliEventi;
+    /// <summary>-sound plays the mixing of -glwindow on the card; -record has no card (the option is wrong)</summary>
+    [Test]
+    procedure DovrebbeLeggereSoundSoloNellaFinestra;
   end;
 
 implementation
@@ -106,6 +109,19 @@ begin
   Assert.AreEqual('', LLine.EventsFile, 'no input without the option');
   Assert.IsFalse(TD3RenderCommandLine.TryParse(['-record', 'a.txt', '-events'], LLine), 'no file');
   Assert.IsFalse(TD3RenderCommandLine.TryParse(['-record', 'a.txt', '-events', '+map', 'x'], LLine), 'a command');
+end;
+
+procedure TTestDoom3RenderCommandLine.DovrebbeLeggereSoundSoloNellaFinestra;
+var
+  LLine: TD3RenderCommandLine;
+begin
+  Assert.IsTrue(TD3RenderCommandLine.TryParse(['-glwindow', '-sound', '+map', 'x'], LLine));
+  Assert.IsTrue(LLine.Sound);
+  Assert.IsTrue(TD3RenderCommandLine.TryParse(['-glwindow', '+map', 'x'], LLine));
+  Assert.IsFalse(LLine.Sound, 'no card without the option');
+  Assert.IsTrue(TD3RenderCommandLine.TryParse(['-glwindow', '+set', 'x', '-sound'], LLine));
+  Assert.IsFalse(LLine.Sound, 'after the first + it is a value of the engine');
+  Assert.IsFalse(TD3RenderCommandLine.TryParse(['-record', 'a.txt', '-sound'], LLine));
 end;
 
 end.

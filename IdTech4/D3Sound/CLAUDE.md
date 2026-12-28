@@ -44,11 +44,19 @@ implementata da `TDeclSound`) perche' `IDeclSound.GetSound` da' una lista sola e
   `IGameHostPcmOutput` la tira con `Render` (silenzio se e' vuota; un "buco" e' un blocco arrivato dopo che la coda si era vuotata, quindi
   il silenzio dopo l'ultimo blocco non conta); con la coda
   piena `Write` aspetta (al piu' 2 s, poi il blocco si scarta): chi mescola piu' in fretta del tempo vero va al passo
-  della scheda. `Close` lascia suonare la coda e chiude; l'uscita tiene la sorgente come riferimento debole, quindi
+  della scheda. **Chi mescola piu' piano** (fotogrammi di piu' di 16 ms) chiede `NeedsBlock` (la coda ha meno della sua
+  scorta, un blocco meno della coda: con 4 blocchi, 3 blocchi, circa 280 ms) e mescola `TD3SoundSystem.WriteNextBlock`
+  (il blocco dopo l'ultimo, qualunque sia il tempo): cosi' fa `TD3EngineSound.AsyncUpdate` di `Doom3` dopo il blocco
+  del tic (2026-12-28: prima la scheda restava vuota a ogni blocco, `300 underruns` su 311 blocchi nella prova a mano
+  N1, suono a scatti; il test `Doom3.Application.SuUnaMacchinaLentaLaSchedaNonDovrebbeRestareSenzaSuono` dava 34 buchi
+  su 35 blocchi col codice di prima, ora al piu' 1). Il blocco scritto dalla scorta non aspetta mai; i tic che
+  arrivano dopo un tempo gia' mescolato non fanno nulla (nessun blocco saltato). Senza scheda nulla cambia: i blocchi e
+  l'impronta seguono i tic. Con la scheda i blocchi seguono la scheda (l'impronta `sound mix` dipende dalla macchina).
+  `Close` lascia suonare la coda e chiude; l'uscita tiene la sorgente come riferimento debole, quindi
   l'oggetto vive fino a `Close`. Lo crea solo `Doom3 -sound` (la fabbrica sta in `TD3EngineEnvironment.SoundDevice`,
   data da `Doom3.dpr`): i test usano un'uscita finta senza thread.
 - **Tempo**: `GetCurrent44kHzTime` e' l'inizio dell'ultimo blocco mescolato; un suono parte al blocco dopo
-  (`+ 4096`). `AsyncUpdateWrite(ms)` mescola il blocco di quel tempo e conta come saltati quelli in mezzo.
+  (`+ 4096`; con la scheda e la scorta, circa 3 blocchi dopo cio' che suona). `AsyncUpdateWrite(ms)` mescola il blocco di quel tempo e conta come saltati quelli in mezzo.
 - **`PlaceListener` va chiamato a ogni fotogramma**: e' il solo punto dove i suoni che non ripetono finiscono
   (`ForegroundUpdate` -> `CheckForCompletion`). Un salto del tempo del gioco di piu' di 500 ms sposta indietro
   l'inizio dei suoni (`OffsetSoundTime`), come per una cinematica saltata.
@@ -80,8 +88,8 @@ implementata da `TDeclSound`) perche' `IDeclSound.GetSound` da' una lista sola e
 ## Prove
 
 - Test (progetto `Tests\DelphiDoom.Tests.D3Host`): `D3Sound.Decoder` 6, `D3Sound.Emitter` 18, `D3Sound.World` 12,
-  `D3Sound.NullOutput` 4, `D3Sound.RealData` 3 (si saltano senza `Reference\_dati\doom3`), `D3Game.SoundWorld` 7,
-  `D3Sound.SplitOutput` 3, `D3Sound.DigestOutput` 3, `D3Sound.WaveFileOutput` 4, `D3Sound.PcmDeviceOutput` 7 (uscita
+  `D3Sound.NullOutput` 5, `D3Sound.RealData` 3 (si saltano senza `Reference\_dati\doom3`), `D3Game.SoundWorld` 7,
+  `D3Sound.SplitOutput` 3, `D3Sound.DigestOutput` 3, `D3Sound.WaveFileOutput` 4, `D3Sound.PcmDeviceOutput` 8 (uscita
   finta, nessun thread ne' attesa), `D3Sound.MixGolden` 3. Gli attesi degli altri sono ricavati a mano dal C++, con
   tolleranza del 2% dove la distanza e' tra minima e massima (`LengthFast`).
 - **Parita' col C++ vero del mixaggio di un canale (2026-12-23)**: `Tools\Verifica\255\Build-Harness-Sound.ps1`

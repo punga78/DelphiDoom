@@ -2,7 +2,8 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 program - the frames of the backend in a window          }
 {                                                                              }
-{  Doom3 -glwindow [-frames N] [-width W] [-height H] [-events <file>] +set    }
+{  Doom3 -glwindow [-frames N] [-width W] [-height H] [-events <file>]         }
+{  [-sound] +set                                                               }
 {  fs_basepath <folder> +map <name>: runs the map and draws the view of the    }
 {  player of every frame with the ARB2 backend on the OpenGL context of a      }
 {  window, at the pace of the game (one frame every 16 ms), until the window   }
@@ -69,6 +70,7 @@ type
     function Execute(const AArguments: TArray<string>): Integer;
     function Play(const AEngine: TD3Engine): Integer;
     procedure AttachDevices(const AContext: ID3GlContext);
+    procedure PrintSoundDevice(const AEngine: TD3Engine);
     function RunFrame(const AEngine: TD3Engine; const AFrame: Integer; var AExitCode: Integer): Boolean;
   public
     /// <summary>
@@ -103,8 +105,8 @@ uses
   DelphiDoom.Doom3.MapScreenshot;
 
 const
-  SUsage = 'usage: Doom3 -glwindow [-frames N] [-width W] [-height H] [-events <file>] +set fs_basepath <folder> ' +
-    '+map <name>';
+  SUsage = 'usage: Doom3 -glwindow [-frames N] [-width W] [-height H] [-events <file>] [-sound] ' +
+    '+set fs_basepath <folder> +map <name>';
   STitle = 'Doom 3 (DelphiDoom, ARB2 backend)';
   SFailure = 'Fatal: %s: %s';
   SNoMap = 'no map is running after %d frames';
@@ -115,6 +117,9 @@ const
   SScreenshots = 'save screenshots: %d';
   SDevicesRead = 'input: the keyboard and the mouse of the window';
   SMenuQuit = 'the menu quit the program in frame %d';
+  SSoundDevice = 'sound device: %s, %d blocks queued, %d dropped, %d underruns';
+  SDeviceOpen = 'open';
+  SDeviceClosed = 'not open';
   SContextsNil = 'AContexts';
   SDevicesNil = 'ADevices';
   SInputsNil = 'AInputs';
@@ -169,6 +174,9 @@ begin
     Print(SUsage);
     Exit(D3_EXIT_USAGE);
   end;
+  // -sound: the engine makes the sound card of the environment, as in -headless
+  if FCommandLine.Sound then
+    FEnvironment.Sound.Device := True;
   try
     // one source of events: the recorded ones win over the devices
     if FCommandLine.EventsFile <> '' then
@@ -212,6 +220,21 @@ begin
     FLive.Attach(LDevices);
     Print(SDevicesRead);
   end;
+end;
+
+procedure TD3GlWindowApplication.PrintSoundDevice(const AEngine: TD3Engine);
+var
+  LState: string;
+begin
+  // only with -sound: the lines of the other runs do not change
+  if not Assigned(AEngine.Sound) or not Assigned(AEngine.Sound.Device) then
+    Exit;
+  if AEngine.Sound.Device.IsOpen then
+    LState := SDeviceOpen
+  else
+    LState := SDeviceClosed;
+  Print(Format(SSoundDevice, [LState, AEngine.Sound.Device.QueuedBlocks, AEngine.Sound.Device.DroppedBlocks,
+    AEngine.Sound.Device.Underruns]));
 end;
 
 function TD3GlWindowApplication.RunFrame(const AEngine: TD3Engine; const AFrame: Integer;
@@ -335,6 +358,7 @@ begin
     // only with a save that is not an autosave: the lines of the other runs do not change
     if LScreenshot.Captures > 0 then
       Print(Format(SScreenshots, [LScreenshot.Captures]));
+    PrintSoundDevice(AEngine);
   finally
     // the screenshot draws with the backend: it goes first
     AEngine.SessionSaves.Screenshot := nil;

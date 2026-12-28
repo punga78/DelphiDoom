@@ -4,7 +4,8 @@
 {                                                                              }
 {  Doom3 -record <file> [-frames N] [-from F] [-width W] [-height H]           }
 {    [-events <file>] +...                                                     }
-{  Doom3 -glwindow [-frames N] [-width W] [-height H] [-events <file>] +...    }
+{  Doom3 -glwindow [-frames N] [-width W] [-height H] [-events <file>]         }
+{    [-sound] +...                                                             }
 {                                                                              }
 {  Written for this repository; licensed under the GNU General Public License, }
 {  version 2 or later.                                                         }
@@ -37,6 +38,8 @@ type
     Height: Integer;
     /// <summary>The file of the recorded events of -events (empty: no input)</summary>
     EventsFile: string;
+    /// <summary>-sound of -glwindow: the mixing is played on the sound card</summary>
+    Sound: Boolean;
     /// <summary>The arguments of the engine</summary>
     EngineArguments: TArray<AnsiString>;
     /// <summary>True when the arguments ask for -record or -glwindow</summary>
@@ -70,6 +73,7 @@ const
   SWidthOption = '-width';
   SHeightOption = '-height';
   SEventsOption = '-events';
+  SSoundOption = '-sound';
 
 { TD3RenderCommandLine }
 
@@ -163,6 +167,8 @@ begin
         Exit(False);
       ACommandLine.EventsFile := AArguments[LIndex];
     end
+    else if SameText(LArgument, SSoundOption) then
+      ACommandLine.Sound := True
     else
       Exit(False);
     Inc(LIndex);
@@ -170,7 +176,9 @@ begin
   // the window runs until it is closed, unless the frames are given
   if (ACommandLine.Mode = TD3RenderMode.GlWindow) and not LFramesGiven then
     ACommandLine.Frames := 0;
-  Result := ((ACommandLine.Mode = TD3RenderMode.Recording) and (ACommandLine.FileName <> '')) or
+  // the calls of -record are not played: the sound card is only for the window
+  Result := ((ACommandLine.Mode = TD3RenderMode.Recording) and (ACommandLine.FileName <> '') and
+    not ACommandLine.Sound) or
     (ACommandLine.Mode = TD3RenderMode.GlWindow);
 end;
 

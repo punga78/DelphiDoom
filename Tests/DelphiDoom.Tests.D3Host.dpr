@@ -238,6 +238,7 @@ uses
   DelphiDoom.Tests.D3Sound.DigestOutput in 'Source\DelphiDoom.Tests.D3Sound.DigestOutput.pas',
   DelphiDoom.Tests.D3Sound.WaveFileOutput in 'Source\DelphiDoom.Tests.D3Sound.WaveFileOutput.pas',
   DelphiDoom.Tests.D3Sound.FakePcmOutput in 'Source\DelphiDoom.Tests.D3Sound.FakePcmOutput.pas',
+  DelphiDoom.Tests.D3Sound.SlowMachine in 'Source\DelphiDoom.Tests.D3Sound.SlowMachine.pas',
   DelphiDoom.Tests.D3Sound.PcmDeviceOutput in 'Source\DelphiDoom.Tests.D3Sound.PcmDeviceOutput.pas',
   DelphiDoom.Tests.D3Sound.MixGolden in 'Source\DelphiDoom.Tests.D3Sound.MixGolden.pas',
   DelphiDoom.Tests.D3Game.SoundWorld in 'Source\DelphiDoom.Tests.D3Game.SoundWorld.pas',

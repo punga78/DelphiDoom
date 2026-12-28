@@ -43,6 +43,8 @@ type
     procedure DovrebbeChiudereLUscitaUnaVolta;
     [Test]
     procedure DovrebbeRifiutareUnUscitaNulla;
+    [Test]
+    procedure DovrebbeChiedereUnBloccoFinoAUnBloccoMenoDellaCoda;
   end;
 
 implementation
@@ -193,6 +195,49 @@ begin
     begin
       TD3PcmDeviceSoundOutput.Create(nil).Free;
     end, EArgumentNilException);
+end;
+
+procedure TTestD3SoundPcmDeviceOutput.DovrebbeChiedereUnBloccoFinoAUnBloccoMenoDellaCoda;
+var
+  LBlock: TArray<SmallInt>;
+  LFake: TFakePcmOutput;
+  LFakeRef: IGameHostPcmOutput;
+  LOutput: TD3PcmDeviceSoundOutput;
+  LOutputRef: IInterface;
+begin
+  MakeOutput(True);
+  // closed: no block is wanted
+  Assert.IsFalse(FOutput.NeedsBlock);
+  FOutput.Open;
+  LBlock := Block(3);
+  // two blocks of queue: the lead is one block
+  Assert.IsTrue(FOutput.NeedsBlock);
+  FOutput.Write(@LBlock[0], BLOCK_VALUES);
+  Assert.IsFalse(FOutput.NeedsBlock);
+  Assert.AreEqual(BLOCK_VALUES, FOutput.PendingValues);
+  FFake.Pull(2);
+  Assert.IsTrue(FOutput.NeedsBlock);
+  Assert.AreEqual(BLOCK_VALUES - 2, FOutput.PendingValues);
+  // four blocks of queue: three blocks ahead, the fourth never waits
+  LFake := TFakePcmOutput.Create(True);
+  LFakeRef := LFake;
+  LOutput := TD3PcmDeviceSoundOutput.Create(LFakeRef, 4, 0);
+  LOutputRef := LOutput as IInterface;
+  try
+    LOutput.Open;
+    LOutput.Write(@LBlock[0], BLOCK_VALUES);
+    LOutput.Write(@LBlock[0], BLOCK_VALUES);
+    Assert.IsTrue(LOutput.NeedsBlock);
+    LOutput.Write(@LBlock[0], BLOCK_VALUES);
+    Assert.IsFalse(LOutput.NeedsBlock);
+    LOutput.Write(@LBlock[0], BLOCK_VALUES);
+    Assert.AreEqual(0, LOutput.DroppedBlocks);
+    Assert.AreEqual(4, LOutput.QueuedBlocks);
+  finally
+    // a closed output does not play the queue out
+    LFake.Close;
+    LOutputRef := nil;
+  end;
 end;
 
 initialization
