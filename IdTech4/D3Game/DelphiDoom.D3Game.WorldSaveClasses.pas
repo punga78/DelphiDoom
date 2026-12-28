@@ -153,6 +153,7 @@ begin
   RegisterIfDeclared('idFuncSmoke', TD3FuncSmoke.SaveClass, TD3FuncSmoke.RestoreClass);
   RegisterIfDeclared('idTarget_LockDoor', nil, nil);
   RegisterIfDeclared('idTarget_SetKeyVal', nil, nil);
+  RegisterIfDeclared('idExplodable', nil, nil);
   RegisterIfDeclared('idTarget_EnableLevelWeapons', nil, nil);
   RegisterIfDeclared('idCombatNode', TD3CombatNode.SaveClass, TD3CombatNode.RestoreClass);
   RegisterIfDeclared('idItemPowerup', TD3ItemPowerup.SaveClass, TD3ItemPowerup.RestoreClass);

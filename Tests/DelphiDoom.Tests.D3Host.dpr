@@ -555,6 +555,8 @@ uses
   DelphiDoom.D3Game.Target.SetKeyVal in '..\IdTech4\D3Game\DelphiDoom.D3Game.Target.SetKeyVal.pas',
   DelphiDoom.Tests.D3Game.MoverGuiStates in 'Source\DelphiDoom.Tests.D3Game.MoverGuiStates.pas',
   DelphiDoom.Tests.D3Game.TargetSetKeyVal in 'Source\DelphiDoom.Tests.D3Game.TargetSetKeyVal.pas',
+  DelphiDoom.D3Game.Explodable in '..\IdTech4\D3Game\DelphiDoom.D3Game.Explodable.pas',
+  DelphiDoom.Tests.D3Game.Explodable in 'Source\DelphiDoom.Tests.D3Game.Explodable.pas',
   DelphiDoom.Tests.D3Game.SaveAnimatedClasses in 'Source\DelphiDoom.Tests.D3Game.SaveAnimatedClasses.pas',
   DelphiDoom.Tests.D3Game.FakeSaveClasses in 'Source\DelphiDoom.Tests.D3Game.FakeSaveClasses.pas',
   DelphiDoom.Tests.D3Game.SaveGuards in 'Source\DelphiDoom.Tests.D3Game.SaveGuards.pas',
