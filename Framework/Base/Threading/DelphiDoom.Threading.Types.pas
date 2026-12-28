@@ -58,21 +58,33 @@ type
   strict private
     FOriginalClassName: string;
     FOriginalMessage: string;
+    FJobProc: Pointer;
+    FJobParameter: Pointer;
   public
     /// <summary>
     /// Creates the exception from the class name and the message of the exception the job raised.
     /// </summary>
-    constructor Create(const AOriginalClassName, AOriginalMessage: string);
+    constructor Create(const AOriginalClassName, AOriginalMessage: string); overload;
+    /// <summary>
+    /// Creates the exception and names the job that raised: the address of its procedure and its parameter
+    /// go in the message, so that the map file of the program tells which job failed (issue #239).
+    /// </summary>
+    constructor Create(const AOriginalClassName, AOriginalMessage: string; AJobProc, AJobParameter: Pointer); overload;
     /// <summary>The class name of the exception raised by the job</summary>
     property OriginalClassName: string read FOriginalClassName;
     /// <summary>The message of the exception raised by the job</summary>
     property OriginalMessage: string read FOriginalMessage;
+    /// <summary>The address of the procedure of the job that raised, or nil if not known</summary>
+    property JobProc: Pointer read FJobProc;
+    /// <summary>The parameter of the job that raised, or nil if not known</summary>
+    property JobParameter: Pointer read FJobParameter;
   end;
 
 implementation
 
 const
   SJobFailed = 'A worker job raised %s: %s';
+  SJobFailedAt = 'A worker job (procedure %p, parameter %p) raised %s: %s';
 
 { TWorkerJob }
 
@@ -89,6 +101,16 @@ begin
   inherited CreateFmt(SJobFailed, [AOriginalClassName, AOriginalMessage]);
   FOriginalClassName := AOriginalClassName;
   FOriginalMessage := AOriginalMessage;
+end;
+
+constructor EWorkerJobException.Create(const AOriginalClassName, AOriginalMessage: string;
+  AJobProc, AJobParameter: Pointer);
+begin
+  inherited CreateFmt(SJobFailedAt, [AJobProc, AJobParameter, AOriginalClassName, AOriginalMessage]);
+  FOriginalClassName := AOriginalClassName;
+  FOriginalMessage := AOriginalMessage;
+  FJobProc := AJobProc;
+  FJobParameter := AJobParameter;
 end;
 
 end.

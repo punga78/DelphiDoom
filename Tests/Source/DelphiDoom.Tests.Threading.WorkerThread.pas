@@ -7,11 +7,14 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Threading.WorkerThread;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
   DUnitX.TestFramework, DelphiDoom.Threading.Intf,
-  DelphiDoom.Threading.WorkerThread.Intf, DelphiDoom.Threading.WorkerThreadFactory.Intf, DelphiDoom.Tests.Threading.Helpers;
+  DelphiDoom.Threading.WorkerThread.Intf, DelphiDoom.Threading.WorkerThreadFactory.Intf,
+  DelphiDoom.Tests.Threading.Helpers;
 
 type
   [TestFixture]
@@ -40,6 +43,10 @@ type
     procedure DovrebbeNonEssereInattivoMentreIlLavoroGira;
     [Test]
     procedure DovrebbeRiportareLEccezioneDelLavoroAllAttesa;
+    [Test]
+    procedure DovrebbeDireQualeLavoroHaSollevatoLEccezioneAllAttesa;
+    [Test]
+    procedure DovrebbeDireQualeLavoroHaSollevatoLEccezioneAlProssimoLavoro;
     [Test]
     procedure DovrebbeRiportareLEccezioneUnaSolaVolta;
     [Test]
@@ -163,6 +170,50 @@ begin
   end;
   Assert.AreEqual('EInvalidOpException', LClassName);
   Assert.AreEqual('job failed on purpose', LMessage);
+end;
+
+procedure TTestThreadingWorkerThread.DovrebbeDireQualeLavoroHaSollevatoLEccezioneAllAttesa;
+var
+  LJobProc: Pointer;
+  LJobParameter: Pointer;
+  LMessage: string;
+begin
+  // issue #239: crash.txt said only that "a worker job" failed, re-raised in TWorkerThread.Wait
+  FWorker.Submit(RaiseJob, @FCounter);
+  LJobProc := nil;
+  LJobParameter := nil;
+  LMessage := '';
+  try
+    FWorker.Wait;
+    Assert.Fail('Wait should have raised the exception of the job');
+  except
+    on E: EWorkerJobException do
+    begin
+      LJobProc := E.JobProc;
+      LJobParameter := E.JobParameter;
+      LMessage := E.Message;
+    end;
+  end;
+  Assert.IsTrue(LJobProc = @RaiseJob, 'the procedure of the job is not reported');
+  Assert.IsTrue(LJobParameter = @FCounter, 'the parameter of the job is not reported');
+  Assert.IsTrue(Pos(Format('%p', [@RaiseJob]), LMessage) > 0, LMessage);
+end;
+
+procedure TTestThreadingWorkerThread.DovrebbeDireQualeLavoroHaSollevatoLEccezioneAlProssimoLavoro;
+var
+  LJobProc: Pointer;
+begin
+  FWorker.Submit(RaiseJob, nil);
+  LJobProc := nil;
+  try
+    FWorker.Submit(CountJob, @FCounter);
+    Assert.Fail('Submit should have raised the exception of the previous job');
+  except
+    on E: EWorkerJobException do
+      LJobProc := E.JobProc;
+  end;
+  FWorker.Wait;
+  Assert.IsTrue(LJobProc = @RaiseJob, 'the procedure of the failed job is not reported');
 end;
 
 procedure TTestThreadingWorkerThread.DovrebbeRiportareLEccezioneUnaSolaVolta;

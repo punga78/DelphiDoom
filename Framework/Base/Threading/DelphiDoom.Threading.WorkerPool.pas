@@ -99,8 +99,12 @@ var
   LFailed: Boolean;
   LClassName: string;
   LMessage: string;
+  LJobProc: Pointer;
+  LJobParameter: Pointer;
 begin
   LFailed := False;
+  LJobProc := nil;
+  LJobParameter := nil;
   for LIndex := 0 to High(FWorkers) do
   begin
     try
@@ -112,11 +116,13 @@ begin
           LFailed := True;
           LClassName := E.OriginalClassName;
           LMessage := E.OriginalMessage;
+          LJobProc := E.JobProc;
+          LJobParameter := E.JobParameter;
         end;
     end;
   end;
   if LFailed then
-    raise EWorkerJobException.Create(LClassName, LMessage);
+    raise EWorkerJobException.Create(LClassName, LMessage, LJobProc, LJobParameter);
 end;
 
 procedure TWorkerPool.Shutdown;

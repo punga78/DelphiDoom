@@ -7,11 +7,19 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Threading.Fakes;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
   System.Generics.Collections, DelphiDoom.Threading.Intf,
   DelphiDoom.Threading.WorkerThread.Intf, DelphiDoom.Threading.WorkerThreadFactory.Intf, DelphiDoom.Threading.Types;
+
+const
+  /// <summary>A failing fake worker reports the job procedure FAKE_JOB_PROC_BASE + its index</summary>
+  FAKE_JOB_PROC_BASE = $1000;
+  /// <summary>A failing fake worker reports the job parameter FAKE_JOB_PARAMETER_BASE + its index</summary>
+  FAKE_JOB_PARAMETER_BASE = $2000;
 
 type
   /// <summary>What the fake workers of a test did, in one place</summary>
@@ -29,6 +37,7 @@ type
   end;
 
   /// <summary>A worker that only counts what it is asked and fails when it is told to</summary>
+  // stile-ok: S05 il registro, il worker e la fabbrica finti sono un solo finto, usato insieme dalle fixture del pool
   TFakeWorker = class(TInterfacedObject, IWorkerThread)
   strict private
     FLog: TFakeWorkerLog;
@@ -106,7 +115,8 @@ procedure TFakeWorker.Wait;
 begin
   FLog.Waits.Add(FIndex);
   if FLog.FailingIndexes.Contains(FIndex) then
-    raise EWorkerJobException.Create(SFakeErrorClass + IntToStr(FIndex), SFakeErrorMessage + IntToStr(FIndex));
+    raise EWorkerJobException.Create(SFakeErrorClass + IntToStr(FIndex), SFakeErrorMessage + IntToStr(FIndex),
+      Pointer(NativeInt(FAKE_JOB_PROC_BASE + FIndex)), Pointer(NativeInt(FAKE_JOB_PARAMETER_BASE + FIndex)));
 end;
 
 function TFakeWorker.IsIdle: Boolean;
