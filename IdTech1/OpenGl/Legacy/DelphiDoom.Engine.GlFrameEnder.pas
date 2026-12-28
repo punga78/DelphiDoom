@@ -94,6 +94,7 @@ uses
 {$IFDEF DOOM}
   r_draw,
   st_stuff,
+  DelphiDoom.GlContext.OverlayUpload,
 {$ENDIF}
 {$IFDEF STRIFE}
   f_fade,
@@ -329,7 +330,8 @@ begin
     Dec(FOverlayUpdateTic);
     if FOverlayCreated then
     begin
-      if (TGameSession.GameState = GS_LEVEL) and (TAutomapRoutines.amstate = am_inactive) and not TMenuRoutines.menuactive then
+      if not TGlOverlayUpload.UploadsWhole(TGameSession.GameState = GS_LEVEL,
+        TAutomapRoutines.amstate = am_inactive, TMenuRoutines.menuactive, TStatusBarRoutines.ST_HasReplacement) then
       begin
         if FFullHudTics > 0 then
         begin

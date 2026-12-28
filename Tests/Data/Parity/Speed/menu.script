@@ -1,0 +1,105 @@
+# Speed Haste: the keys and the items of the menus that open the screens of load, save, help and
+# the sliders (issue #239): SPEEDH.JCL has not the pictures of Doom for them. In a race of E1M1:
+# SpeedHaste32 -nowindow -nomusic -nosound -warp 1 1 -dontsavedefaults -autoscript menu.script
+# Before the correction: I_Error M_LSLEFT not found (F2), then HELP1 not found (F1); after: exit 0.
+hold 250
+key 188       # F2 save
+hold 6
+shot 1
+key 27
+hold 4
+key 189       # F3 load
+hold 6
+shot 2
+key 27
+hold 4
+key 190       # F4 sound volume
+hold 6
+shot 3
+key 27
+hold 4
+key 187       # F1 help
+hold 6
+shot 4
+key 13        # second page
+hold 6
+shot 5
+key 27
+hold 4
+key 27        # main menu
+hold 4
+shot 6
+key 27
+hold 4
+key 192       # F6 quicksave: picks a slot
+hold 6
+key 13
+hold 4
+key 97
+hold 2
+key 13        # saved
+hold 40
+key 195       # F9 quickload
+hold 6
+shot 7
+key 121       # yes
+hold 40
+key 188       # F2 again: the slot has a name
+hold 6
+shot 8
+key 27
+hold 4
+key 189       # F3 load slot 0
+hold 6
+key 13
+hold 40
+key 193       # F7 end game
+hold 6
+shot 9
+key 27
+key 27        # main menu
+hold 4
+key 175
+hold 3
+key 13        # options
+hold 4
+key 13        # general (sliders)
+hold 4
+shot 10
+key 27
+hold 4
+key 27
+hold 4
+key 175
+hold 3
+key 13        # load game
+hold 4
+shot 11
+key 27
+hold 4
+key 27
+hold 4
+key 175
+hold 3
+key 13        # save game
+hold 4
+shot 12
+key 27
+hold 4
+key 27
+hold 4
+key 175
+hold 3
+key 13        # help
+hold 4
+shot 13
+key 27
+hold 4
+key 191       # F5 detail
+hold 4
+key 194       # F8 messages
+hold 4
+key 197       # F11 gamma
+hold 4
+shot 14
+hold 20

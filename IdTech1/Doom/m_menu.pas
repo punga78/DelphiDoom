@@ -143,6 +143,8 @@ type
     saveloadborder: function(const x, y: integer): boolean;
     // in place of the whole screen of load or save: true = drawn
     loadsave: function(const info: menuloadsave_t): boolean;
+    // in place of the help page 1 or 2 of Doom (HELP1, HELP2, HELP, CREDIT): true = drawn
+    helppage: function(const page: integer): boolean;
     // a key while a menu is open, before the menu sees it: true = eaten
     responder: function(const ch: integer): boolean;
     // after M_SetKeyboardMode has set the keys of a preset
@@ -2454,6 +2456,9 @@ end;
 class procedure TMenuLocalRoutines.M_DrawReadThis1;
 begin
   TMenuRoutines.inhelpscreens := true;
+  if Assigned(TMenuLocalRoutines.menuext.helppage) then
+    if TMenuLocalRoutines.menuext.helppage(1) then
+      exit;
   if TMenuLocalRoutines.menuext.helppages >= 1 then
   begin
     TVideoRoutines.V_PageDrawer('HELP01');
@@ -2478,6 +2483,9 @@ end;
 class procedure TMenuLocalRoutines.M_DrawReadThis2;
 begin
   TMenuRoutines.inhelpscreens := true;
+  if Assigned(TMenuLocalRoutines.menuext.helppage) then
+    if TMenuLocalRoutines.menuext.helppage(2) then
+      exit;
   if TMenuLocalRoutines.menuext.helppages >= 2 then
   begin
     TVideoRoutines.V_PageDrawer('HELP02');

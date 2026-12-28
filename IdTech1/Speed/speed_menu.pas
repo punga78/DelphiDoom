@@ -29,6 +29,8 @@
 //  episodes are not chosen: there is one, the courses are its maps). Beside the
 //  items the chosen car turns, drawn from its 3D model (M_DrawCarModel of
 //  mn_drawmodel in the fork, which had a screen of its own for the car).
+//  The pictures of Doom that SPEEDH.JCL has not (the frames of load and save,
+//  the sliders, the help pages) are drawn as the fork drew them.
 //
 //------------------------------------------------------------------------------
 
@@ -68,6 +70,12 @@ type
       const ASelected: boolean): boolean; static;
     class function SH_MenuCursor(const AMenu: Pmenu_t; const AItem: integer): boolean; static;
     class function SH_MenuPatch(const AX, AY: integer; const AName: string): boolean; static;
+    class function SH_MenuThermo(const AX, AY, AThermWidth, AThermDot, ANumberOfDots: integer): boolean; static;
+    class function SH_MenuSaveLoadBorder(const AX, AY: integer): boolean; static;
+    class procedure SH_MenuHelpBand(const AY: integer; const ATitle: string); static;
+    class procedure SH_MenuHelpLine(const AX, AY: integer; const AKey, AText: string); static;
+    class function SH_MenuKeyName(const AKey: integer): string; static;
+    class function SH_MenuHelpPage(const APage: integer): boolean; static;
     class procedure SH_MenuInit(const ASet: menuset_t); static;
     class procedure SH_MenuCarPreview; static;
   public
@@ -92,12 +100,14 @@ uses
   i_system,
   r_data,
   v_data,
+  v_video,
   w_wad,
   speed_controls,
   speed_text,
   DelphiDoom.Racing.CarData,
   DelphiDoom.Racing.Types,
-  DelphiDoom.Speed.CarPictures.Types;
+  DelphiDoom.Speed.CarPictures.Types,
+  DelphiDoom.Speed.MenuFrame;
 
 const
   ITEM_COURSE = 0;
@@ -120,6 +130,12 @@ const
   PREVIEW_TICS_PER_STEP = 10;
   MENU_SCREEN_WIDTH = 320;
   MENU_SCREEN_HEIGHT = 200;
+  // the help pages of the fork: their background picture (when the data have it) and the colors of the bands
+  HELP_BACKGROUND = 'MBG_RECO';
+  HELP_BAND_TOP = 64;
+  HELP_BAND_BOTTOM = 80;
+  HELP_BAND_FILL = 63;
+  SAVE_TEXT_INDENT = 4;
   SKILL_NAMES: array[0..4] of string = ('Baby', 'Easy', 'Medium', 'Hard', 'Nightmare');
   GAME_NAMES: array[0..2] of string = ('Championship', 'Single race', 'Practice');
   LABELS: array[0..NUM_ITEMS - 1] of string = ('Course', 'Car', 'Laps', 'Gearbox', 'Game', 'Skill', 'Start the race');
@@ -437,6 +453,167 @@ end;
 
 //==============================================================================
 //
+// SH_MenuThermo
+// menuextension_t.thermo: SPEEDH.JCL has not the pictures of the sliders of
+// Doom (W_GetNumForName would stop the game): the slider of the fork
+//
+//==============================================================================
+class function TSpeedMenuRoutines.SH_MenuThermo(const AX, AY, AThermWidth, AThermDot, ANumberOfDots: integer): boolean;
+begin
+  TSpeedMenuFrame.DrawThermo(System.PByte(TVideoDataRoutines.screens[SCN_TMP]), MENU_SCREEN_WIDTH,
+    MENU_SCREEN_HEIGHT, AX, AY, AThermWidth, AThermDot, ANumberOfDots);
+  Result := true;
+end;
+
+//==============================================================================
+//
+// SH_MenuSaveLoadBorder
+// menuextension_t.saveloadborder: SPEEDH.JCL has not M_LSLEFT, M_LSCNTR and
+// M_LSRGHT (F2 and F3 stopped the game): the frame of the fork
+//
+//==============================================================================
+class function TSpeedMenuRoutines.SH_MenuSaveLoadBorder(const AX, AY: integer): boolean;
+begin
+  // the fork wrote the description 4 pixels right of the frame, the engine writes it at x
+  TSpeedMenuFrame.DrawSaveLoadBorder(System.PByte(TVideoDataRoutines.screens[SCN_TMP]), MENU_SCREEN_WIDTH,
+    MENU_SCREEN_HEIGHT, AX - SAVE_TEXT_INDENT, AY);
+  Result := true;
+end;
+
+//==============================================================================
+//
+// SH_MenuHelpBand
+// M_DrawSmallLine of the fork: a band across the screen with a title
+//
+//==============================================================================
+class procedure TSpeedMenuRoutines.SH_MenuHelpBand(const AY: integer; const ATitle: string);
+var
+  LWidth: integer;
+begin
+  // the sides of the frame are outside the screen: only the two lines and the inside are drawn
+  TSpeedMenuFrame.DrawFrame(System.PByte(TVideoDataRoutines.screens[SCN_TMP]), MENU_SCREEN_WIDTH,
+    MENU_SCREEN_HEIGHT, -1, AY, MENU_SCREEN_WIDTH, AY + 11, HELP_BAND_TOP, HELP_BAND_BOTTOM, HELP_BAND_FILL);
+  LWidth := TMenuRoutines.M_StringWidth(ATitle);
+  TMenuRoutines.M_WriteWhiteText((MENU_SCREEN_WIDTH - LWidth) div 2, AY + 2, ATitle);
+end;
+
+//==============================================================================
+//
+// SH_MenuHelpLine
+// M_WriteHelpText of the fork: the key, then what it does
+//
+//==============================================================================
+class procedure TSpeedMenuRoutines.SH_MenuHelpLine(const AX, AY: integer; const AKey, AText: string);
+var
+  LPosition: menupos_t;
+begin
+  LPosition := TMenuRoutines.M_WriteText(AX, AY, AKey + ': ');
+  TMenuRoutines.M_WriteWhiteText(LPosition.x, LPosition.y, AText);
+end;
+
+//==============================================================================
+//
+// SH_MenuKeyName
+// The name of a key of the game on a help page: a letter or a sign, '?' else
+// (the names of the other keys are on the pages of the controls)
+//
+//==============================================================================
+class function TSpeedMenuRoutines.SH_MenuKeyName(const AKey: integer): string;
+begin
+  if (AKey > Ord(' ')) and (AKey <= Ord('~')) then
+    Result := UpperCase(Char(AKey))
+  else
+    Result := '?';
+end;
+
+//==============================================================================
+//
+// SH_MenuHelpPage
+// menuextension_t.helppage: SPEEDH.JCL has not the help pages of Doom (HELP1,
+// HELP2: F1 stopped the game); the two pages of text of the fork
+// (M_DrawReadThis1 and M_DrawReadThis2), with the keys of this engine
+//
+//==============================================================================
+class function TSpeedMenuRoutines.SH_MenuHelpPage(const APage: integer): boolean;
+var
+  LY: integer;
+begin
+  Result := (APage = 1) or (APage = 2);
+  if not Result then
+    exit;
+
+  // the whole screen: a help page is not drawn over the view
+  if TWadRoutines.W_CheckNumForName(HELP_BACKGROUND) >= 0 then
+    TVideoRoutines.V_DrawPatch(0, 0, SCN_TMP, HELP_BACKGROUND, false)
+  else
+    FillChar(TVideoDataRoutines.screens[SCN_TMP][0], MENU_SCREEN_WIDTH * MENU_SCREEN_HEIGHT,
+      TRendererData.aprox_black);
+  TSpeedTextRoutines.SH_DrawTextCenter(MENU_SCREEN_WIDTH div 2, 15, 'HELP', SPEED_FONT_A, SCN_TMP);
+
+  LY := 34;
+  if APage = 1 then
+  begin
+    SH_MenuHelpBand(LY, 'MISCELLANEOUS OPTIONS');
+    LY := LY + 14;
+    SH_MenuHelpLine(10, LY, 'F1', 'HELP');
+    SH_MenuHelpLine(160, LY, 'F2', 'SAVE');
+    LY := LY + 10;
+    SH_MenuHelpLine(10, LY, 'F3', 'LOAD');
+    SH_MenuHelpLine(160, LY, 'F4', 'SOUND VOLUME');
+    LY := LY + 10;
+    SH_MenuHelpLine(10, LY, 'F5', 'TOGGLE DETAIL');
+    SH_MenuHelpLine(160, LY, 'F6', 'QUICKSAVE');
+    LY := LY + 10;
+    SH_MenuHelpLine(10, LY, 'F7', 'END GAME');
+    SH_MenuHelpLine(160, LY, 'F8', 'MESSAGES');
+    LY := LY + 10;
+    SH_MenuHelpLine(10, LY, 'F9', 'QUICKLOAD');
+    SH_MenuHelpLine(160, LY, 'F10', 'QUIT GAME');
+    LY := LY + 10;
+    SH_MenuHelpLine(10, LY, 'F11', 'GAMMA');
+    SH_MenuHelpLine(160, LY, 'TAB', 'AUTOMAP');
+    LY := LY + 10;
+    SH_MenuHelpLine(10, LY, 'ESC', 'MENU');
+    SH_MenuHelpLine(160, LY, 'PRTSC', 'SCREENSHOT');
+    LY := LY + 10;
+    SH_MenuHelpLine(160, LY, 'PAUSE', 'PAUSE GAME');
+    LY := LY + 14;
+    SH_MenuHelpBand(LY, 'AUTOMAP');
+    LY := LY + 14;
+    SH_MenuHelpLine(10, LY, 'F', 'FOLLOW MODE');
+    SH_MenuHelpLine(160, LY, 'M', 'ADD MARK');
+    LY := LY + 10;
+    SH_MenuHelpLine(10, LY, 'C', 'CLEAR MARKS');
+    SH_MenuHelpLine(160, LY, 'G', 'TOGGLE GRID');
+    LY := LY + 10;
+    SH_MenuHelpLine(10, LY, 'T', 'TOGGLE TEXTURES');
+    SH_MenuHelpLine(160, LY, '+/-', 'ZOOM SIZE');
+  end
+  else
+  begin
+    SH_MenuHelpBand(LY, 'DRIVING CONTROLS');
+    LY := LY + 14;
+    SH_MenuHelpLine(10, LY, 'UP', 'ACCELERATE');
+    SH_MenuHelpLine(160, LY, 'DOWN', 'BRAKE');
+    LY := LY + 10;
+    SH_MenuHelpLine(10, LY, 'LEFT', 'TURN LEFT');
+    SH_MenuHelpLine(160, LY, 'RIGHT', 'TURN RIGHT');
+    LY := LY + 10;
+    SH_MenuHelpLine(10, LY, SH_MenuKeyName(TSpeedControlsRoutines.key_gearup), 'GEAR UP');
+    SH_MenuHelpLine(160, LY, SH_MenuKeyName(TSpeedControlsRoutines.key_geardown), 'GEAR DOWN');
+    LY := LY + 14;
+    SH_MenuHelpBand(LY, 'MENU');
+    LY := LY + 14;
+    SH_MenuHelpLine(10, LY, 'ARROWS', 'NAVIGATE');
+    SH_MenuHelpLine(160, LY, 'ENTER', 'SELECT');
+    LY := LY + 10;
+    SH_MenuHelpLine(10, LY, 'BACKSPACE', 'GO BACK');
+    SH_MenuHelpLine(160, LY, 'ESC', 'EXIT MENU');
+  end;
+end;
+
+//==============================================================================
+//
 // SH_MenuInit
 // menuextension_t.init: the menu of the skills is the menu of the race, and the
 // menu of the episodes is skipped
@@ -491,6 +668,9 @@ begin
   Result.item := @SH_MenuItem;
   Result.cursor := @SH_MenuCursor;
   Result.patch := @SH_MenuPatch;
+  Result.thermo := @SH_MenuThermo;
+  Result.saveloadborder := @SH_MenuSaveLoadBorder;
+  Result.helppage := @SH_MenuHelpPage;
   Result.init := @SH_MenuInit;
 end;
 
