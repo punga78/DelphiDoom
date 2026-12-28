@@ -1586,6 +1586,7 @@ uses
   DelphiDoom.GlContext.PixelFormat in '..\GlContext\DelphiDoom.GlContext.PixelFormat.pas',
   DelphiDoom.GlContext.FullScreenMode in '..\GlContext\DelphiDoom.GlContext.FullScreenMode.pas',
   DelphiDoom.GlContext.DisplayModeClamp in '..\GlContext\DelphiDoom.GlContext.DisplayModeClamp.pas',
+  DelphiDoom.GlContext.OverlayUpload in '..\GlContext\DelphiDoom.GlContext.OverlayUpload.pas',
   DelphiDoom.Engine.GlContext in '..\OpenGl\Legacy\DelphiDoom.Engine.GlContext.pas',
   DelphiDoom.Engine.GlScene.LightPainter in '..\OpenGl\Legacy\DelphiDoom.Engine.GlScene.LightPainter.pas',
   DelphiDoom.Engine.GlScene.SceneDrawer in '..\OpenGl\Legacy\DelphiDoom.Engine.GlScene.SceneDrawer.pas',

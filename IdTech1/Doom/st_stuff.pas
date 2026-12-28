@@ -168,6 +168,11 @@ type
     ///   and updating.
     /// </summary>
     class procedure ST_ConfigureReplacement(const ADrawer: st_replacement_t); static;
+    /// <summary>
+    ///   True when a game has given its own display (ST_ConfigureReplacement): it is drawn over the view at every
+    ///   frame, also where the status bar of Doom is not
+    /// </summary>
+    class function ST_HasReplacement: boolean; static;
 
     //==============================================================================
     // ST_OverlayDrawer
@@ -2156,6 +2161,16 @@ end;
 class procedure TStatusBarRoutines.ST_ConfigureReplacement(const ADrawer: st_replacement_t);
 begin
   TStatusBarData.st_replacement := ADrawer;
+end;
+
+//==============================================================================
+//
+// ST_HasReplacement
+//
+//==============================================================================
+class function TStatusBarRoutines.ST_HasReplacement: boolean;
+begin
+  result := Assigned(TStatusBarData.st_replacement);
 end;
 
 //==============================================================================

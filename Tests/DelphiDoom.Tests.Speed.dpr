@@ -112,6 +112,8 @@ uses
   DelphiDoom.Tests.Speed.ModelDefinitions in 'Source\DelphiDoom.Tests.Speed.ModelDefinitions.pas',
   DelphiDoom.Speed.CarModelAppearance in '..\IdTech1\Speed\DelphiDoom.Speed.CarModelAppearance.pas',
   DelphiDoom.Tests.Speed.CarModelAppearance in 'Source\DelphiDoom.Tests.Speed.CarModelAppearance.pas',
+  DelphiDoom.Speed.MenuFrame in '..\IdTech1\Speed\DelphiDoom.Speed.MenuFrame.pas',
+  DelphiDoom.Tests.Speed.MenuFrame in 'Source\DelphiDoom.Tests.Speed.MenuFrame.pas',
   DelphiDoom.Speed.CarPictures.Types in '..\IdTech1\Speed\DelphiDoom.Speed.CarPictures.Types.pas',
   DelphiDoom.Speed.GamePalettes.Intf in '..\IdTech1\Speed\DelphiDoom.Speed.GamePalettes.Intf.pas',
   DelphiDoom.Tests.Speed.FakeFileSource in 'Source\DelphiDoom.Tests.Speed.FakeFileSource.pas',
