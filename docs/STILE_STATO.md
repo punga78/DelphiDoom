@@ -1,17 +1,17 @@
 # Stato dello stile del codice
 
-File generato da `Tools\Verifica\Controlla-Stile.ps1 -Completo` il 2026-12-25 (commit di partenza 2504bd028): non si modifica a mano. Regole, modi ed eccezioni: [STILE.md](STILE.md) (issue #260).
+File generato da `Tools\Verifica\Controlla-Stile.ps1 -Completo` il 2026-12-28 (commit di partenza 7c9e07586): non si modifica a mano. Regole, modi ed eccezioni: [STILE.md](STILE.md) (issue #260).
 
 ## Riepilogo
 
 | Voce | Valore |
 |---|---:|
-| Unit scansionate (.pas e .dpr) | 9083 |
-| Unit conformi (nessuna violazione, escluse le informative) | 4557 (50.2%) |
-| Unit con violazioni | 4526 |
-| Violazioni (escluse le informative) | 5767 |
-| Violazioni informative (S17) | 17316 |
-| Unit enormi (oltre 3000 righe o in docs\StileEnormi.txt) | 27 |
+| Unit scansionate (.pas e .dpr) | 9527 |
+| Unit conformi (nessuna violazione, escluse le informative) | 5048 (53.0%) |
+| Unit con violazioni | 4479 |
+| Violazioni (escluse le informative) | 5701 |
+| Violazioni informative (S17) | 17602 |
+| Unit enormi (oltre 3000 righe o in docs\StileEnormi.txt) | 28 |
 | Unit escluse (terze parti, docs\StileEsclusi.txt) | 337 |
 | Unit non analizzate (errore dello strumento) | 0 |
 
@@ -20,10 +20,10 @@ File generato da `Tools\Verifica\Controlla-Stile.ps1 -Completo` il 2026-12-25 (c
 | Regola | Gravita | Cosa chiede | Violazioni | Unit coinvolte | di cui procedurali |
 |---|---|---|---:|---:|---:|
 | S02 | media | intestazione di licenza {****...} nelle prime righe | 0 | 0 | - |
-| S03 | media | {$I <file>} subito dopo la riga unit | 4425 | 4425 | - |
+| S03 | media | {$I <file>} subito dopo la riga unit | 4380 | 4380 | - |
 | S04 | bassa | direttive {$IFDEF/IFNDEF/ELSE/ENDIF/IF} a colonna 0 | 0 | 0 | - |
-| S05 | alta | una sola classe, record o interfaccia principale per unit | 981 | 981 | - |
-| S06 | media | nomi dei tipi T/I/E + PascalCase (eccezioni E...) | 302 | 102 | - |
+| S05 | alta | una sola classe, record o interfaccia principale per unit | 969 | 969 | - |
+| S06 | media | nomi dei tipi T/I/E + PascalCase (eccezioni E...) | 293 | 98 | - |
 | S07 | media | campi privati e protetti con prefisso F | 0 | 0 | - |
 | S08 | media | parametri con prefisso A | 0 | 0 | 0 |
 | S09 | media | variabili locali con prefisso L | 0 | 0 | 0 |
@@ -34,10 +34,10 @@ File generato da `Tools\Verifica\Controlla-Stile.ps1 -Completo` il 2026-12-25 (c
 | S14 | media | Assigned() al posto di = nil e <> nil | 0 | 0 | - |
 | S15 | bassa | nessun TAB nei sorgenti | 0 | 0 | - |
 | S16 | alta | niente asm ne {$L} nel codice | 34 | 4 | - |
-| S17 | bassa | righe fino a 120 colonne (informativa) | 17316 | 2984 | - |
+| S17 | bassa | righe fino a 120 colonne (informativa) | 17602 | 3030 | - |
 | S18 | media | messaggi delle eccezioni in costanti S..., non stringhe letterali | 0 | 0 | - |
 
-Nota su S05: la regola e' applicata alla lettera (classi, record e interfacce di primo livello, escluse eccezioni, dichiarazioni anticipate, tipi annidati e unit `*.Types`); 148 unit `*.Intf` su 981 hanno piu' interfacce e rientrano nel conteggio: se vanno ammesse, si decide qui e si aggiorna docs\STILE.md.
+Nota su S05: la regola e' applicata alla lettera (classi, record e interfacce di primo livello, escluse eccezioni, dichiarazioni anticipate, tipi annidati e unit `*.Types`); 148 unit `*.Intf` su 969 hanno piu' interfacce e rientrano nel conteggio: se vanno ammesse, si decide qui e si aggiorna docs\STILE.md.
 
 Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di primo livello della sezione interface; le violazioni sono 0 in classi, 0 in record e 0 in interfacce (per chiedere solo le classi si restringe la regola e si aggiorna docs\STILE.md).
 
@@ -45,12 +45,12 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 
 | Cartella | Unit | Conformi | Violazioni |
 |---|---:|---:|---:|
-| `Framework` | 1337 | 829 | 567 |
-| `Games` | 1472 | 1296 | 278 |
-| `IdTech1` | 1494 | 554 | 1290 |
-| `IdTech4` | 1674 | 950 | 804 |
-| `Strumenti` | 146 | 3 | 167 |
-| `Tests` | 2960 | 925 | 2661 |
+| `Framework` | 1356 | 854 | 561 |
+| `Games` | 1477 | 1302 | 276 |
+| `IdTech1` | 1546 | 627 | 1258 |
+| `IdTech4` | 1758 | 1038 | 798 |
+| `Strumenti` | 247 | 104 | 167 |
+| `Tests` | 3143 | 1123 | 2641 |
 
 ## Per cartella di secondo livello
 
@@ -59,27 +59,27 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `Framework\Audio` | 222 | 32 | 212 |
 | `Framework\AudioMix` | 13 | 7 | 6 |
 | `Framework\Base` | 237 | 212 | 30 |
-| `Framework\Formati` | 458 | 387 | 80 |
-| `Framework\Matematica` | 160 | 80 | 82 |
+| `Framework\Formati` | 479 | 410 | 78 |
+| `Framework\Matematica` | 157 | 81 | 78 |
 | `Framework\Scripting` | 113 | 79 | 39 |
-| `Framework\Sistema` | 134 | 32 | 118 |
+| `Framework\Sistema` | 135 | 33 | 118 |
 | `Games\Greed` | 206 | 182 | 48 |
 | `Games\Keen` | 169 | 153 | 32 |
 | `Games\OpenXcom` | 25 | 20 | 5 |
 | `Games\Racing` | 37 | 35 | 4 |
-| `Games\War` | 332 | 320 | 24 |
-| `Games\Xcom` | 703 | 586 | 165 |
+| `Games\War` | 335 | 324 | 22 |
+| `Games\Xcom` | 705 | 588 | 165 |
 | `IdTech1\Acs` | 22 | 0 | 31 |
 | `IdTech1\Actions` | 5 | 0 | 7 |
 | `IdTech1\ActorDef` | 25 | 0 | 26 |
 | `IdTech1\Automap` | 11 | 0 | 14 |
-| `IdTech1\Base` | 506 | 284 | 341 |
+| `IdTech1\Base` | 534 | 319 | 329 |
 | `IdTech1\Blockmap` | 6 | 0 | 7 |
 | `IdTech1\Common` | 4 | 3 | 32 |
 | `IdTech1\Definitions` | 9 | 0 | 10 |
 | `IdTech1\Dehacked` | 35 | 0 | 38 |
 | `IdTech1\Demo` | 5 | 0 | 5 |
-| `IdTech1\Doom` | 50 | 34 | 64 |
+| `IdTech1\Doom` | 50 | 35 | 61 |
 | `IdTech1\DynLights` | 11 | 0 | 12 |
 | `IdTech1\Endoom` | 21 | 0 | 23 |
 | `IdTech1\EngineSystem` | 23 | 0 | 24 |
@@ -92,8 +92,8 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `IdTech1\GlScene` | 6 | 0 | 7 |
 | `IdTech1\GlTexture` | 6 | 0 | 6 |
 | `IdTech1\Glbsp` | 25 | 1 | 27 |
-| `IdTech1\Heretic` | 46 | 29 | 53 |
-| `IdTech1\Hexen` | 55 | 52 | 10 |
+| `IdTech1\Heretic` | 46 | 30 | 50 |
+| `IdTech1\Hexen` | 55 | 52 | 9 |
 | `IdTech1\Hud` | 18 | 0 | 19 |
 | `IdTech1\IdTech` | 4 | 0 | 4 |
 | `IdTech1\Info` | 12 | 0 | 13 |
@@ -103,13 +103,13 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `IdTech1\Net` | 11 | 0 | 13 |
 | `IdTech1\Nodes` | 16 | 0 | 17 |
 | `IdTech1\Obituary` | 6 | 0 | 7 |
-| `IdTech1\OpenGl` | 74 | 35 | 53 |
+| `IdTech1\OpenGl` | 81 | 45 | 50 |
 | `IdTech1\Parity` | 19 | 1 | 19 |
-| `IdTech1\Radix` | 109 | 28 | 96 |
+| `IdTech1\Radix` | 110 | 32 | 93 |
 | `IdTech1\Renderer` | 34 | 6 | 30 |
 | `IdTech1\ScriptEngine` | 9 | 7 | 2 |
 | `IdTech1\Specials` | 3 | 0 | 4 |
-| `IdTech1\Speed` | 44 | 10 | 40 |
+| `IdTech1\Speed` | 60 | 32 | 33 |
 | `IdTech1\Strife` | 49 | 46 | 10 |
 | `IdTech1\TableExport` | 28 | 14 | 17 |
 | `IdTech1\TextureDefs` | 11 | 4 | 7 |
@@ -120,21 +120,21 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `IdTech4\Aas` | 100 | 2 | 111 |
 | `IdTech4\BotAi` | 124 | 0 | 128 |
 | `IdTech4\Collision` | 54 | 3 | 55 |
-| `IdTech4\D3Backend` | 127 | 127 | 0 |
-| `IdTech4\D3Game` | 373 | 364 | 9 |
-| `IdTech4\D3Host` | 30 | 15 | 20 |
-| `IdTech4\D3Render` | 114 | 114 | 0 |
+| `IdTech4\D3Backend` | 128 | 128 | 0 |
+| `IdTech4\D3Game` | 414 | 406 | 8 |
+| `IdTech4\D3Host` | 31 | 17 | 19 |
+| `IdTech4\D3Render` | 121 | 121 | 0 |
 | `IdTech4\D3Sound` | 21 | 21 | 0 |
 | `IdTech4\Decl` | 105 | 6 | 115 |
-| `IdTech4\Doom3` | 90 | 90 | 0 |
+| `IdTech4\Doom3` | 106 | 106 | 0 |
 | `IdTech4\DoomScript` | 21 | 1 | 24 |
-| `IdTech4\Gui` | 88 | 0 | 103 |
+| `IdTech4\Gui` | 88 | 1 | 101 |
 | `IdTech4\MapFile` | 93 | 0 | 98 |
 | `IdTech4\NetQ3` | 22 | 7 | 16 |
 | `IdTech4\Pmove` | 21 | 0 | 22 |
-| `IdTech4\Q3Host` | 133 | 75 | 67 |
+| `IdTech4\Q3Host` | 140 | 83 | 65 |
 | `IdTech4\Q3Render` | 61 | 45 | 18 |
-| `IdTech4\Quake3` | 85 | 80 | 5 |
+| `IdTech4\Quake3` | 96 | 91 | 5 |
 | `IdTech4\Qvm` | 12 | 0 | 13 |
 | `Strumenti\DD_IDE` | 29 | 1 | 33 |
 | `Strumenti\DD_Tools` | 21 | 1 | 21 |
@@ -143,11 +143,12 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `Strumenti\FontEditor` | 3 | 0 | 4 |
 | `Strumenti\Ide` | 40 | 0 | 48 |
 | `Strumenti\Launcher` | 9 | 1 | 12 |
+| `Strumenti\Mcp` | 101 | 101 | 0 |
 | `Strumenti\ToolsCore` | 9 | 0 | 10 |
 | `Strumenti\VoxelEditor` | 19 | 0 | 21 |
-| `Tests` | 133 | 133 | 0 |
-| `Tests\Shim` | 70 | 18 | 69 |
-| `Tests\Source` | 2757 | 774 | 2592 |
+| `Tests` | 135 | 135 | 0 |
+| `Tests\Shim` | 71 | 19 | 69 |
+| `Tests\Source` | 2937 | 969 | 2572 |
 
 ## Le 50 unit con piu' violazioni
 
@@ -164,7 +165,7 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `IdTech1\Base\nd_main.pas` | 385 | 9 | S06 x 8, S05 x 1 |
 | `IdTech1\Heretic\d_player.pas` | 851 | 9 | S06 x 8, S05 x 1 |
 | `IdTech1\Base\r_voxels.pas` | 2152 | 8 | S06 x 7, S05 x 1 |
-| `IdTech1\Doom\m_menu.pas` | 7924 | 8 | S06 x 7, S05 x 1 |
+| `IdTech1\Doom\m_menu.pas` | 7915 | 8 | S06 x 7, S05 x 1 |
 | `IdTech1\Acs\DelphiDoom.Acs.Parser.pas` | 1919 | 7 | S06 x 5, S03 x 1, S05 x 1 |
 | `IdTech1\Base\m_fixed.pas` | 936 | 7 | S16 x 7 |
 | `IdTech1\Base\p_udmf.pas` | 245 | 7 | S06 x 5, S03 x 1, S05 x 1 |
@@ -177,15 +178,13 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `Tests\Source\DelphiDoom.Tests.Thinkers.OldFloors.pas` | 690 | 6 | S06 x 4, S03 x 1, S05 x 1 |
 | `IdTech1\Base\p_umapinfo.pas` | 105 | 5 | S06 x 3, S03 x 1, S05 x 1 |
 | `IdTech1\Base\r_batchsky.pas` | 741 | 5 | S06 x 4, S03 x 1 |
-| `IdTech1\Base\r_visplanes.pas` | 132 | 5 | S06 x 3, S03 x 1, S05 x 1 |
 | `IdTech1\Base\r_wall32.pas` | 729 | 5 | S06 x 3, S03 x 1, S05 x 1 |
 | `IdTech1\Base\r_wall8.pas` | 753 | 5 | S06 x 3, S03 x 1, S05 x 1 |
 | `IdTech1\Doom\st_lib.pas` | 580 | 5 | S06 x 4, S05 x 1 |
-| `IdTech1\Heretic\m_menu.pas` | 7442 | 5 | S06 x 4, S05 x 1 |
-| `IdTech1\Hexen\m_menu.pas` | 7515 | 5 | S06 x 4, S05 x 1 |
+| `IdTech1\Heretic\m_menu.pas` | 7432 | 5 | S06 x 4, S05 x 1 |
 | `IdTech1\OpenGl\Legacy\gl_defs.pas` | 192 | 5 | S06 x 3, S03 x 1, S05 x 1 |
 | `IdTech1\OpenGl\Legacy\gl_types.pas` | 79 | 5 | S06 x 3, S03 x 1, S05 x 1 |
-| `IdTech1\Strife\m_menu.pas` | 7674 | 5 | S06 x 4, S05 x 1 |
+| `IdTech1\Strife\m_menu.pas` | 7664 | 5 | S06 x 4, S05 x 1 |
 | `Tests\Shim\OpenGlGame\gl_defs.pas` | 124 | 5 | S06 x 3, S03 x 1, S05 x 1 |
 | `Tests\Source\DelphiDoom.Tests.Greed.FixedMath.pas` | 265 | 5 | S16 x 4, S03 x 1 |
 | `Tests\Source\DelphiDoom.Tests.InfoTables.LegacyParams.pas` | 1048 | 5 | S06 x 3, S03 x 1, S05 x 1 |
@@ -198,11 +197,13 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `IdTech1\Doom\info_h.pas` | 656 | 4 | S06 x 2, S03 x 1, S05 x 1 |
 | `IdTech1\Heretic\info_h.pas` | 1623 | 4 | S06 x 2, S03 x 1, S05 x 1 |
 | `IdTech1\Hexen\info_h.pas` | 3765 | 4 | S06 x 2, S03 x 1, S05 x 1 |
+| `IdTech1\Hexen\m_menu.pas` | 7506 | 4 | S06 x 3, S05 x 1 |
 | `IdTech1\Strife\info_h.pas` | 2445 | 4 | S06 x 2, S03 x 1, S05 x 1 |
 | `Tests\Shim\OpenGlGame\d_delphi.pas` | 164 | 4 | S06 x 2, S03 x 1, S05 x 1 |
 | `Tests\Shim\OpenGlGame\p_mobj_h.pas` | 39 | 4 | S06 x 2, S03 x 1, S05 x 1 |
 | `Tests\Source\DelphiDoom.Tests.OpenGl.OldAutomapBuffer.pas` | 211 | 4 | S06 x 2, S03 x 1, S05 x 1 |
 | `Tests\Source\DelphiDoom.Tests.OpenGl.OldTextureBuffers.pas` | 527 | 4 | S06 x 3, S03 x 1 |
+| `Tests\Source\DelphiDoom.Tests.Thinkers.OldCeilings.pas` | 466 | 4 | S06 x 2, S03 x 1, S05 x 1 |
 
 ## Unit enormi (controllate funzione per funzione nel diff)
 
@@ -211,30 +212,31 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `IdTech1\Base\p_common.pas` | 13792 | 2 |
 | `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableFixedSine.pas` | 10264 | 0 |
 | `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableTanToAngleEx.pas` | 8217 | 0 |
-| `IdTech1\Doom\m_menu.pas` | 7924 | 8 |
-| `IdTech1\Strife\m_menu.pas` | 7674 | 5 |
-| `IdTech1\Hexen\m_menu.pas` | 7515 | 5 |
-| `IdTech1\Heretic\m_menu.pas` | 7442 | 5 |
+| `IdTech1\Doom\m_menu.pas` | 7915 | 8 |
+| `IdTech1\Strife\m_menu.pas` | 7664 | 5 |
+| `IdTech1\Hexen\m_menu.pas` | 7506 | 4 |
+| `IdTech1\Heretic\m_menu.pas` | 7432 | 5 |
 | `IdTech1\Base\r_clipper.pas` | 7319 | 2 |
 | `IdTech1\Hexen\DelphiDoom.Engine.World.EnemyRules.pas` | 6767 | 1 |
 | `IdTech1\Common\d_delphi.pas` | 6345 | 32 |
+| `IdTech1\Hexen\DelphiDoom.Hexen.InfoData.pas` | 6005 | 0 |
 | `IdTech1\Base\r_segs2.pas` | 5107 | 1 |
-| `IdTech1\Hexen\DelphiDoom.Hexen.InfoData.pas` | 4958 | 0 |
 | `IdTech1\Strife\DelphiDoom.Engine.World.EnemyRules.pas` | 4458 | 1 |
 | `IdTech1\ScriptEngine\psi_game.pas` | 4428 | 1 |
 | `IdTech1\Hexen\info_h.pas` | 3765 | 4 |
+| `IdTech1\Base\v_video.pas` | 3681 | 1 |
 | `IdTech1\Base\p_mobj_h.pas` | 3647 | 17 |
-| `IdTech1\Base\v_video.pas` | 3580 | 1 |
+| `IdTech1\Strife\DelphiDoom.Strife.InfoData.pas` | 3563 | 0 |
 | `IdTech1\Heretic\DelphiDoom.Engine.World.EnemyRules.pas` | 3455 | 2 |
 | `IdTech1\Base\r_sprite.pas` | 3407 | 2 |
+| `IdTech4\D3Game\DelphiDoom.D3Game.Entity.pas` | 3314 | 0 |
 | `Games\Xcom\Battle\DelphiDoom.XcomBattle.Model.pas` | 3309 | 2 |
-| `IdTech1\Doom\d_main.pas` | 3229 | 0 |
 | `IdTech1\Doom\DelphiDoom.Engine.World.EnemyRules.pas` | 3225 | 1 |
-| `IdTech1\Doom\g_game.pas` | 3196 | 0 |
-| `IdTech4\D3Game\DelphiDoom.D3Game.Entity.pas` | 3166 | 0 |
+| `IdTech1\Doom\g_game.pas` | 3218 | 0 |
+| `IdTech1\Doom\d_main.pas` | 3213 | 0 |
 | `IdTech1\Base\r_things.pas` | 3129 | 3 |
-| `IdTech1\Heretic\g_game.pas` | 3093 | 0 |
-| `IdTech1\Strife\g_game.pas` | 3068 | 0 |
+| `IdTech1\Heretic\g_game.pas` | 3117 | 0 |
+| `IdTech1\Strife\g_game.pas` | 3090 | 0 |
 
 ## Esclusioni (terze parti, docs\StileEsclusi.txt)
 
@@ -254,7 +256,7 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `Tests\Source\DelphiDoom.Tests.Renderer.ClipperOriginal.pas` | 1 |
 | `Tools\Verifica` | 137 |
 
-## Unit conformi (4557)
+## Unit conformi (5048)
 
 Registro delle unit senza violazioni (escluse le informative): il codice toccato di queste unit resta a norma.
 
@@ -267,10 +269,6 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\AudioMix\DelphiDoom.AudioMix.Types.pas`
 - `Framework\Audio\D3\DelphiDoom.Audio.D3.ChannelGain.pas`
 - `Framework\Audio\D3\DelphiDoom.Audio.D3.Types.pas`
-- `Framework\Audio\Q3\DelphiDoom.Audio.Q3.BackgroundTrack.pas`
-- `Framework\Audio\Q3\DelphiDoom.Audio.Q3.Intf.pas`
-- `Framework\Audio\Q3\DelphiDoom.Audio.Q3.SoundSystem.pas`
-- `Framework\Audio\Q3\DelphiDoom.Audio.Q3.State.pas`
 - `Framework\Audio\DelphiDoom.Audio.SoundSample.Cache.pas`
 - `Framework\Audio\DelphiDoom.Audio.SoundSample.Statistics.pas`
 - `Framework\Audio\Formati\Mikmod\DDMikmod.dpr`
@@ -297,6 +295,10 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Audio\Midi\Midi\DelphiDoom.Midi.StreamSequencer.pas`
 - `Framework\Audio\Midi\Opl\DelphiDoom.Opl.Noise.pas`
 - `Framework\Audio\Midi\Xmi\DDXmi.dpr`
+- `Framework\Audio\Q3\DelphiDoom.Audio.Q3.BackgroundTrack.pas`
+- `Framework\Audio\Q3\DelphiDoom.Audio.Q3.Intf.pas`
+- `Framework\Audio\Q3\DelphiDoom.Audio.Q3.SoundSystem.pas`
+- `Framework\Audio\Q3\DelphiDoom.Audio.Q3.State.pas`
 - `Framework\Base\Bytes\DelphiDoom.Bytes.Archive.Intf.pas`
 - `Framework\Base\Bytes\DelphiDoom.Bytes.Reader.pas`
 - `Framework\Base\Bytes\DelphiDoom.Bytes.StreamReader.pas`
@@ -347,23 +349,23 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Base\Configuration\DelphiDoom.Configuration.Types.pas`
 - `Framework\Base\Configuration\DelphiDoom.Configuration.Values.pas`
 - `Framework\Base\Configuration\DelphiDoom.Configuration.Writer.pas`
-- `Framework\Base\Console\DelphiDoom.Console.AutoExec.pas`
 - `Framework\Base\Console\CVar\DelphiDoom.Console.CVar.Context.pas`
 - `Framework\Base\Console\CVar\DelphiDoom.Console.CVar.Intf.pas`
 - `Framework\Base\Console\CVar\DelphiDoom.Console.CVar.Lister.pas`
 - `Framework\Base\Console\CVar\DelphiDoom.Console.CVar.System.pas`
 - `Framework\Base\Console\CVar\DelphiDoom.Console.CVar.Types.pas`
 - `Framework\Base\Console\CVar\DelphiDoom.Console.CVar.Variable.pas`
-- `Framework\Base\Console\DelphiDoom.Console.CheatScrambler.pas`
-- `Framework\Base\Console\DelphiDoom.Console.CheatSequence.pas`
-- `Framework\Base\Console\DelphiDoom.Console.CheatSequenceReader.pas`
-- `Framework\Base\Console\DelphiDoom.Console.CheatTable.pas`
 - `Framework\Base\Console\CmdSystem\DelphiDoom.Console.CmdSystem.Buffer.pas`
 - `Framework\Base\Console\CmdSystem\DelphiDoom.Console.CmdSystem.Completions.pas`
 - `Framework\Base\Console\CmdSystem\DelphiDoom.Console.CmdSystem.FolderCompletion.pas`
 - `Framework\Base\Console\CmdSystem\DelphiDoom.Console.CmdSystem.StandardCommands.pas`
 - `Framework\Base\Console\CmdSystem\DelphiDoom.Console.CmdSystem.System.pas`
 - `Framework\Base\Console\CmdSystem\DelphiDoom.Console.CmdSystem.Types.pas`
+- `Framework\Base\Console\DelphiDoom.Console.AutoExec.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CheatScrambler.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CheatSequence.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CheatSequenceReader.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CheatTable.pas`
 - `Framework\Base\Console\DelphiDoom.Console.CommandLister.pas`
 - `Framework\Base\Console\DelphiDoom.Console.CommandQueue.pas`
 - `Framework\Base\Console\DelphiDoom.Console.CommandRegistry.pas`
@@ -376,6 +378,13 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Base\Console\DelphiDoom.Console.LumpCommands.pas`
 - `Framework\Base\Console\DelphiDoom.Console.MaskMatcher.pas`
 - `Framework\Base\Console\DelphiDoom.Console.Numbers.pas`
+- `Framework\Base\Console\DelphiDoom.Console.ScriptRunner.pas`
+- `Framework\Base\Console\DelphiDoom.Console.SlotCommand.pas`
+- `Framework\Base\Console\DelphiDoom.Console.StandardCommands.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Text.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Types.pas`
+- `Framework\Base\Console\DelphiDoom.Console.UtilityCommands.pas`
+- `Framework\Base\Console\DelphiDoom.Console.VariableCommands.pas`
 - `Framework\Base\Console\Q3\DelphiDoom.Console.Q3.CVar.pas`
 - `Framework\Base\Console\Q3\DelphiDoom.Console.Q3.CVarCommands.pas`
 - `Framework\Base\Console\Q3\DelphiDoom.Console.Q3.CVarSystem.pas`
@@ -393,13 +402,6 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Base\Console\Q3\DelphiDoom.Console.Q3.StandardCommands.pas`
 - `Framework\Base\Console\Q3\DelphiDoom.Console.Q3.Types.pas`
 - `Framework\Base\Console\Q3\DelphiDoom.Console.Q3.UnhandledCommands.pas`
-- `Framework\Base\Console\DelphiDoom.Console.ScriptRunner.pas`
-- `Framework\Base\Console\DelphiDoom.Console.SlotCommand.pas`
-- `Framework\Base\Console\DelphiDoom.Console.StandardCommands.pas`
-- `Framework\Base\Console\DelphiDoom.Console.Text.pas`
-- `Framework\Base\Console\DelphiDoom.Console.Types.pas`
-- `Framework\Base\Console\DelphiDoom.Console.UtilityCommands.pas`
-- `Framework\Base\Console\DelphiDoom.Console.VariableCommands.pas`
 - `Framework\Base\Logging\DelphiDoom.Logging.Factory.pas`
 - `Framework\Base\Logging\DelphiDoom.Logging.Intf.pas`
 - `Framework\Base\Logging\DelphiDoom.Logging.Log.pas`
@@ -423,15 +425,25 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Base\Scanner\DelphiDoom.Scanner.IdDictCommands.pas`
 - `Framework\Base\Scanner\DelphiDoom.Scanner.IdDictLister.pas`
 - `Framework\Base\Scanner\DelphiDoom.Scanner.IdLangDict.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Numbers.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.PaletteGenerator.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Preprocessor.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Preprocessor.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3ScriptFiles.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Scanner.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.ScriptDefinesSource.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.ScriptDirective.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.ScriptGameDefines.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.ScriptIncludeSource.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Strings.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Text.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.TextPreprocessor.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.TokenEntry.pas`
 - `Framework\Base\Scanner\IdParser\DelphiDoom.Scanner.IdParser.Define.pas`
 - `Framework\Base\Scanner\IdParser\DelphiDoom.Scanner.IdParser.Evaluator.pas`
 - `Framework\Base\Scanner\IdParser\DelphiDoom.Scanner.IdParser.GlobalDefines.pas`
 - `Framework\Base\Scanner\IdParser\DelphiDoom.Scanner.IdParser.Types.pas`
 - `Framework\Base\Scanner\IdParser\DelphiDoom.Scanner.IdParser.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.Numbers.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.PaletteGenerator.Intf.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.Preprocessor.Intf.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.Preprocessor.pas`
 - `Framework\Base\Scanner\Q3\DelphiDoom.Scanner.Q3.Compressor.pas`
 - `Framework\Base\Scanner\Q3\DelphiDoom.Scanner.Q3.Define.pas`
 - `Framework\Base\Scanner\Q3\DelphiDoom.Scanner.Q3.DefineHash.pas`
@@ -446,16 +458,6 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Base\Scanner\Q3\DelphiDoom.Scanner.Q3.SourceHandles.pas`
 - `Framework\Base\Scanner\Q3\DelphiDoom.Scanner.Q3.TokenNode.pas`
 - `Framework\Base\Scanner\Q3\DelphiDoom.Scanner.Q3.Types.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3ScriptFiles.Intf.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.Scanner.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.ScriptDefinesSource.Intf.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.ScriptDirective.Intf.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.ScriptGameDefines.Intf.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.ScriptIncludeSource.Intf.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.Strings.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.Text.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.TextPreprocessor.pas`
-- `Framework\Base\Scanner\DelphiDoom.Scanner.TokenEntry.pas`
 - `Framework\Base\Serializer\DelphiDoom.Serializer.DiskLayout.Intf.pas`
 - `Framework\Base\Serializer\DelphiDoom.Serializer.DiskLayout.pas`
 - `Framework\Base\Serializer\DelphiDoom.Serializer.DiskLayouts.Intf.pas`
@@ -509,6 +511,8 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Base\Yaml\DelphiDoom.Yaml.Stream.pas`
 - `Framework\Base\Yaml\DelphiDoom.Yaml.Token.pas`
 - `Framework\Base\Yaml\DelphiDoom.Yaml.Types.pas`
+- `Framework\Formati\Anm\DelphiDoom.Anm.Decoder.pas`
+- `Framework\Formati\Anm\DelphiDoom.Anm.Types.pas`
 - `Framework\Formati\Cinematic\DelphiDoom.Cinematic.AudioCollector.pas`
 - `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Factory.pas`
 - `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Flic.Decoder.pas`
@@ -650,6 +654,17 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Formati\Models\DelphiDoom.Models.Md4.Types.pas`
 - `Framework\Formati\Models\DelphiDoom.Models.Md4Reader.Intf.pas`
 - `Framework\Formati\Models\DelphiDoom.Models.Md4Skinner.Intf.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Mdr.BoneDecompressor.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Mdr.Factory.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Mdr.Intf.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Mdr.Model.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Mdr.Reader.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Mdr.Skinner.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Mdr.TagLerper.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Mdr.Types.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.MdrReader.Intf.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.MdrSkinner.Intf.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.MdrTagLerper.Intf.pas`
 - `Framework\Formati\Models\DelphiDoom.Models.StaticModelLoader.Intf.pas`
 - `Framework\Formati\Models\DelphiDoom.Models.Types.pas`
 - `Framework\Formati\Models\Dynamic\DelphiDoom.Models.Dynamic.BeamModel.pas`
@@ -744,8 +759,17 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.DeformBuilder.pas`
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Factory.pas`
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Intf.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.Channel.Types.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.ChunkReader.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.ClipReader.pas`
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.Converter.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.EnvelopeReader.pas`
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.Loader.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.Reader.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.ShaderReader.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.SurfaceReader.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.SurfaceReader5.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.TextureReader.pas`
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.Types.pas`
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Ma.Converter.pas`
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Ma.Loader.pas`
@@ -761,6 +785,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.SilEdgeBuilder.pas`
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.SurfaceFinisher.pas`
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.SurfacePlanner.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.TangentDeriver.pas`
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Types.pas`
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.VectorSubset.pas`
 - `Framework\Formati\Models\Static\DelphiDoom.Models.Static.VertexWelder.pas`
@@ -842,12 +867,20 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Formati\Texture\DelphiDoom.Texture.Types.pas`
 - `Framework\Formati\Wad\DDWad.dpr`
 - `Framework\Formati\Wad\DelphiDoom.Wad.Builder.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Factory.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.FileBase.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.GameSearchFilter.Intf.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Indicators.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Level.Types.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Name.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.PakPathResolver.Intf.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Text.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Types.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Zip.Intf.pas`
 - `Framework\Formati\Wad\Dll\DelphiDoom.Wad.Dll.ClientBuilder.pas`
 - `Framework\Formati\Wad\Dll\DelphiDoom.Wad.Dll.ClientSource.pas`
 - `Framework\Formati\Wad\Dll\DelphiDoom.Wad.Dll.ErrorSink.pas`
 - `Framework\Formati\Wad\Dll\DelphiDoom.Wad.Dll.Loader.pas`
-- `Framework\Formati\Wad\DelphiDoom.Wad.Factory.pas`
-- `Framework\Formati\Wad\DelphiDoom.Wad.FileBase.pas`
 - `Framework\Formati\Wad\Fs\DelphiDoom.Wad.Fs.AddonParser.pas`
 - `Framework\Formati\Wad\Fs\DelphiDoom.Wad.Fs.Disk.pas`
 - `Framework\Formati\Wad\Fs\DelphiDoom.Wad.Fs.DiskWriter.pas`
@@ -869,17 +902,12 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Formati\Wad\Fs\DelphiDoom.Wad.Fs.Types.pas`
 - `Framework\Formati\Wad\Fs\DelphiDoom.Wad.Fs.WriteFile.pas`
 - `Framework\Formati\Wad\Fs\DelphiDoom.Wad.Fs.Writer.pas`
-- `Framework\Formati\Wad\DelphiDoom.Wad.GameSearchFilter.Intf.pas`
-- `Framework\Formati\Wad\DelphiDoom.Wad.Indicators.pas`
-- `Framework\Formati\Wad\DelphiDoom.Wad.Level.Types.pas`
-- `Framework\Formati\Wad\DelphiDoom.Wad.Name.pas`
 - `Framework\Formati\Wad\Pak\DelphiDoom.Wad.Pak.GameDirectories.pas`
 - `Framework\Formati\Wad\Pak\DelphiDoom.Wad.Pak.Index.pas`
 - `Framework\Formati\Wad\Pak\DelphiDoom.Wad.Pak.Intf.pas`
 - `Framework\Formati\Wad\Pak\DelphiDoom.Wad.Pak.Names.pas`
 - `Framework\Formati\Wad\Pak\DelphiDoom.Wad.Pak.PathResolver.pas`
 - `Framework\Formati\Wad\Pak\DelphiDoom.Wad.Pak.Types.pas`
-- `Framework\Formati\Wad\DelphiDoom.Wad.PakPathResolver.Intf.pas`
 - `Framework\Formati\Wad\Source\DelphiDoom.Wad.Source.Base.pas`
 - `Framework\Formati\Wad\Source\DelphiDoom.Wad.Source.Folder.pas`
 - `Framework\Formati\Wad\Source\DelphiDoom.Wad.Source.Pak.pas`
@@ -887,9 +915,6 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Formati\Wad\Source\DelphiDoom.Wad.Source.Wad.pas`
 - `Framework\Formati\Wad\Source\DelphiDoom.Wad.Source.Wad2.pas`
 - `Framework\Formati\Wad\Source\DelphiDoom.Wad.Source.Zip.pas`
-- `Framework\Formati\Wad\DelphiDoom.Wad.Text.pas`
-- `Framework\Formati\Wad\DelphiDoom.Wad.Types.pas`
-- `Framework\Formati\Wad\DelphiDoom.Wad.Zip.Intf.pas`
 - `Framework\Formati\Zlib\DDZlib.dpr`
 - `Framework\Formati\Zlib\DelphiDoom.Zlib.Client.pas`
 - `Framework\Formati\Zlib\DelphiDoom.Zlib.Deflater.pas`
@@ -946,7 +971,9 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Matematica\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Md4.pas`
 - `Framework\Matematica\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Md5.pas`
 - `Framework\Matematica\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Types.pas`
+- `Framework\Matematica\IdLib\Math\DelphiDoom.IdLib.Math.Mat3.pas`
 - `Framework\Matematica\IdLib\Math\DelphiDoom.IdLib.Math.Math.pas`
+- `Framework\Matematica\IdLib\Math\DelphiDoom.IdLib.Math.Vec3.pas`
 - `Framework\Matematica\IdLib\Text\DelphiDoom.IdLib.Text.Base64.pas`
 - `Framework\Matematica\IdLib\Text\DelphiDoom.IdLib.Text.CmdArgs.pas`
 - `Framework\Matematica\IdLib\Text\DelphiDoom.IdLib.Text.Lexer.pas`
@@ -956,6 +983,16 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Angles.pas`
 - `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.CQuat.pas`
 - `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Complex.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat2.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat4.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat5.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat6.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Polar3.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Polynomial.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Quat.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Surface.SweptSpline.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Vec6.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.MsvcRandom.pas`
 - `Framework\Matematica\MathCore\Float\Curve\DelphiDoom.MathCore.Float.Curve.Arithmetic.Angles.pas`
 - `Framework\Matematica\MathCore\Float\Curve\DelphiDoom.MathCore.Float.Curve.Arithmetic.Scalar.pas`
 - `Framework\Matematica\MathCore\Float\Curve\DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec2.pas`
@@ -963,18 +1000,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Matematica\MathCore\Float\Curve\DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec4.pas`
 - `Framework\Matematica\MathCore\Float\Curve\DelphiDoom.MathCore.Float.Curve.Arithmetic.VecX.pas`
 - `Framework\Matematica\MathCore\Float\Curve\DelphiDoom.MathCore.Float.Curve.Intf.pas`
-- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat2.pas`
-- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat3.pas`
-- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat4.pas`
-- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat5.pas`
-- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat6.pas`
 - `Framework\Matematica\MathCore\Float\MatX\DelphiDoom.MathCore.Float.MatX.LuUpdate.pas`
-- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Polar3.pas`
-- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Polynomial.pas`
-- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Quat.pas`
-- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Surface.SweptSpline.pas`
-- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Vec6.pas`
-- `Framework\Matematica\MathCore\DelphiDoom.MathCore.MsvcRandom.pas`
 - `Framework\Matematica\MathCore\Patch\DelphiDoom.MathCore.Patch.VertexMath.pas`
 - `Framework\Scripting\Ddc\DelphiDoom.Ddc.CommandLine.pas`
 - `Framework\Scripting\Ddc\DelphiDoom.Ddc.Console.Intf.pas`
@@ -1063,6 +1089,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram.WinsockSocket.pas`
 - `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram.WinsockUdp.pas`
 - `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.Intf.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.Multicast.Intf.pas`
 - `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.PeerTransport.pas`
 - `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.Types.pas`
 - `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.WinsockSocket.pas`
@@ -1577,6 +1604,8 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Games\War\DelphiDoom.War.LevelLoader.Intf.pas`
 - `Games\War\DelphiDoom.War.LittleEndian.pas`
 - `Games\War\DelphiDoom.War.Map.Builder.pas`
+- `Games\War\DelphiDoom.War.Map.CustomGame.Types.pas`
+- `Games\War\DelphiDoom.War.Map.CustomGame.pas`
 - `Games\War\DelphiDoom.War.Map.Factory.pas`
 - `Games\War\DelphiDoom.War.Map.Fog.pas`
 - `Games\War\DelphiDoom.War.Map.FogUpdater.pas`
@@ -1606,6 +1635,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Games\War\DelphiDoom.War.MapUi.CommandPreview.pas`
 - `Games\War\DelphiDoom.War.MapUi.CommandRunner.pas`
 - `Games\War\DelphiDoom.War.MapUi.CommandState.pas`
+- `Games\War\DelphiDoom.War.MapUi.ConstructTiles.pas`
 - `Games\War\DelphiDoom.War.MapUi.DebugArrow.pas`
 - `Games\War\DelphiDoom.War.MapUi.DebugFlowField.pas`
 - `Games\War\DelphiDoom.War.MapUi.DebugNearUnits.pas`
@@ -1705,6 +1735,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Games\War\DelphiDoom.War.Model.StateStorage.pas`
 - `Games\War\DelphiDoom.War.Model.Stats.Types.pas`
 - `Games\War\DelphiDoom.War.Model.StraightSteering.pas`
+- `Games\War\DelphiDoom.War.Model.StuckEscape.pas`
 - `Games\War\DelphiDoom.War.Model.TargetGeometry.pas`
 - `Games\War\DelphiDoom.War.Model.TerrainEntities.pas`
 - `Games\War\DelphiDoom.War.Model.Types.pas`
@@ -2083,6 +2114,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Games\Xcom\Formats\DelphiDoom.Xcom.RouteReader.pas`
 - `Games\Xcom\Formats\DelphiDoom.Xcom.ScrDecoder.pas`
 - `Games\Xcom\Formats\DelphiDoom.Xcom.SpkDecoder.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.SpriteFrameSize.pas`
 - `Games\Xcom\Formats\DelphiDoom.Xcom.SpriteSheet.pas`
 - `Games\Xcom\Formats\DelphiDoom.Xcom.Types.pas`
 - `Games\Xcom\Formats\DelphiDoom.Xcom.WordTableReader.pas`
@@ -2333,6 +2365,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgRenderer.pas`
 - `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgStroker.pas`
 - `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgTypes.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgUnsupported.pas`
 - `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgXmlReader.pas`
 - `Games\Xcom\Surface\DelphiDoom.XcomSurface.TtfFamilyName.pas`
 - `Games\Xcom\Surface\DelphiDoom.XcomSurface.Types.pas`
@@ -2422,6 +2455,8 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech1\Base\DelphiDoom.Engine.Floor.Thinker.pas`
 - `IdTech1\Base\DelphiDoom.Engine.GameTexts.Types.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Generalized.Rules.pas`
+- `IdTech1\Base\DelphiDoom.Engine.GlRendererResources.pas`
+- `IdTech1\Base\DelphiDoom.Engine.GlRendererViewBlank.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Hud.Drawer.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Hud.Environment.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Hud.Intf.pas`
@@ -2430,14 +2465,17 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech1\Base\DelphiDoom.Engine.Info.StateTokens.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Info.Tables.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Info.Things.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Input.WindowlessPoller.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Level.Loader.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Level.MapReader.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Level.Nodes.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Level.RendererSteps.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Level.RendererSteps.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Light.Sector.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Log.StandardErrorSink.pas`
 - `IdTech1\Base\DelphiDoom.Engine.MapInfo.Records.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Midi.StreamPlayer.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Models.Formats.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Music.Mp3Backend.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Music.MusBackend.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Net.Game.pas`
@@ -2448,27 +2486,38 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech1\Base\DelphiDoom.Engine.Parity.Adapter.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Parity.FrameSource.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Parity.FrameSource.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Parity.Hooks.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Parity.PilotCommand.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Parity.StateSource.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Parity.Zone.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Plat.Thinker.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Platform.Files.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Platform.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.BackScreen.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.BackScreen.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.ColormapSteps.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.ColormapSteps.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.CustomColormapRules.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.FunctionDump.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Fuzz.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Fuzz.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.Hud.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.Hud.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Lights.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Lights.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.LumpDirectory.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.Menu.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.Menu.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Pages.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Pages.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.Palette.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.Palette.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.Parallel.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.PatchSource.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.Pk3Catalog.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.PlainColormapRules.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Resources.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Resources.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.RuleSteps.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.RuleSteps.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.Rules.Intf.pas`
@@ -2477,9 +2526,19 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.SpriteSource.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.Startup.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.Startup.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.StatusBar.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.StatusBar.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.SubsectorLocator.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Surface.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Surface.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.ViewBlank.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.ViewBlank.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.WadFiles.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.WadFiles.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.Wipe.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Renderer.Wipe.pas`
+- `IdTech1\Base\DelphiDoom.Engine.RunMode.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.RunMode.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Scanner.ActorFunctions.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Screenshot.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Screenshot.Service.pas`
@@ -2487,10 +2546,13 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech1\Base\DelphiDoom.Engine.Script.Actors.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Script.DllSource.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Script.Output.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Script.Overlay.Canvas.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Script.Overlay.Commands.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Script.Players.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Script.World.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Speed.DataConverter.pas`
 - `IdTech1\Base\DelphiDoom.Engine.System.ShutdownPlan.pas`
+- `IdTech1\Base\DelphiDoom.Engine.System.StandardError.pas`
 - `IdTech1\Base\DelphiDoom.Engine.TableExport.Actions.pas`
 - `IdTech1\Base\DelphiDoom.Engine.TableExport.BuiltInTables.pas`
 - `IdTech1\Base\DelphiDoom.Engine.TableExport.DataFiles.pas`
@@ -2507,8 +2569,12 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech1\Base\DelphiDoom.Engine.Video.DisplayModeApplier.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Video.DisplayOutput.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Video.DisplayOutput.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Video.ModeHost.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Video.PageHost.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Video.Screens.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Video.WindowHost.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Video.WindowlessPresenter.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Video.WindowlessResolution.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Voxel.DefinitionSink.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Voxel.FileSource.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Voxel.ItemBuilder.Intf.pas`
@@ -2631,6 +2697,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech1\Base\r_main.pas`
 - `IdTech1\Base\r_patch.pas`
 - `IdTech1\Base\r_pk3textures.pas`
+- `IdTech1\Base\r_plane.pas`
 - `IdTech1\Base\r_precalc.pas`
 - `IdTech1\Base\r_range.pas`
 - `IdTech1\Base\r_renderstyle.pas`
@@ -2645,6 +2712,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech1\Base\r_things_sortvissprites.pas`
 - `IdTech1\Base\r_translations.pas`
 - `IdTech1\Base\r_utils.pas`
+- `IdTech1\Base\r_visplanes.pas`
 - `IdTech1\Base\sc_consts.pas`
 - `IdTech1\Base\sc_params.pas`
 - `IdTech1\Base\sc_states.pas`
@@ -2690,6 +2758,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech1\Doom\d_items.pas`
 - `IdTech1\Doom\d_main.pas`
 - `IdTech1\Doom\ddc_doom.dpr`
+- `IdTech1\Doom\deh_main.pas`
 - `IdTech1\Doom\doomdef.pas`
 - `IdTech1\Doom\doomstat.pas`
 - `IdTech1\Doom\dstrings.pas`
@@ -2718,6 +2787,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech1\Heretic\d_check.pas`
 - `IdTech1\Heretic\d_main.pas`
 - `IdTech1\Heretic\ddc_heretic.dpr`
+- `IdTech1\Heretic\deh_main.pas`
 - `IdTech1\Heretic\doomstat.pas`
 - `IdTech1\Heretic\f_finale.pas`
 - `IdTech1\Heretic\g_game.pas`
@@ -2792,15 +2862,24 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlDisplayModeApplier.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlDisplayOutput.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlEndoomPresenter.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlFrameEnder.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlLevel.RendererSteps.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlParityFrameSource.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererBackScreen.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererColormapSteps.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererFuzz.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererHud.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererLights.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererMenu.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererPages.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererPalette.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererRuleSteps.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererStartup.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererStatusBar.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererSurface.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererWadFiles.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererWipe.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlScene.ModelPainter.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlVoxelItemBuilder.pas`
 - `IdTech1\OpenGl\Legacy\gl_ambient.pas`
 - `IdTech1\OpenGl\Legacy\gl_automap.pas`
@@ -2817,11 +2896,16 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech1\OpenGl\Legacy\gl_slopes.pas`
 - `IdTech1\OpenGl\Legacy\gl_tex.pas`
 - `IdTech1\OpenGl\Legacy\gl_voxels.pas`
+- `IdTech1\OpenGl\Legacy\mdl_base.pas`
 - `IdTech1\OpenGl\Legacy\mdl_script.pas`
 - `IdTech1\OpenGl\Legacy\mdl_script_functions.pas`
 - `IdTech1\OpenGl\Legacy\mdl_script_model.pas`
 - `IdTech1\OpenGl\Legacy\mdl_script_proclist.pas`
 - `IdTech1\Parity\ParityTool.dpr`
+- `IdTech1\Radix\DelphiDoom.Engine.World.PhysicsExtension.pas`
+- `IdTech1\Radix\DelphiDoom.Engine.World.RadixBounce.pas`
+- `IdTech1\Radix\DelphiDoom.Engine.World.RadixSteps.pas`
+- `IdTech1\Radix\DelphiDoom.Radix.Physics.Movement.pas`
 - `IdTech1\Radix\Radix32.dpr`
 - `IdTech1\Radix\mn_font.pas`
 - `IdTech1\Radix\radix_actions.pas`
@@ -2863,6 +2947,28 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech1\ScriptEngine\psi_map.pas`
 - `IdTech1\ScriptEngine\psi_overlay.pas`
 - `IdTech1\ScriptEngine\psi_system.pas`
+- `IdTech1\Speed\DelphiDoom.Engine.Speed.CarAppearances.pas`
+- `IdTech1\Speed\DelphiDoom.Engine.Speed.Composition.pas`
+- `IdTech1\Speed\DelphiDoom.Engine.Speed.GlComposition.pas`
+- `IdTech1\Speed\DelphiDoom.Engine.Speed.Model.pas`
+- `IdTech1\Speed\DelphiDoom.Engine.Speed.ModelFormats.pas`
+- `IdTech1\Speed\DelphiDoom.Engine.Speed.ModelTarget.pas`
+- `IdTech1\Speed\DelphiDoom.Engine.Speed.ModelTextures.pas`
+- `IdTech1\Speed\DelphiDoom.Engine.Speed.PlayerCarModel.pas`
+- `IdTech1\Speed\DelphiDoom.Speed.ActorDefinitions.pas`
+- `IdTech1\Speed\DelphiDoom.Speed.CarModelAppearance.pas`
+- `IdTech1\Speed\DelphiDoom.Speed.CarPictures.Types.pas`
+- `IdTech1\Speed\DelphiDoom.Speed.CarPreview.Intf.pas`
+- `IdTech1\Speed\DelphiDoom.Speed.CarPreview.pas`
+- `IdTech1\Speed\DelphiDoom.Speed.CarSpriteBuilder.pas`
+- `IdTech1\Speed\DelphiDoom.Speed.CarSpriteRenderer.pas`
+- `IdTech1\Speed\DelphiDoom.Speed.Factory.pas`
+- `IdTech1\Speed\DelphiDoom.Speed.FileSource.Intf.pas`
+- `IdTech1\Speed\DelphiDoom.Speed.GamePalettes.Intf.pas`
+- `IdTech1\Speed\DelphiDoom.Speed.ModelAppearances.Intf.pas`
+- `IdTech1\Speed\DelphiDoom.Speed.ModelDefinitions.pas`
+- `IdTech1\Speed\DelphiDoom.Speed.Types.pas`
+- `IdTech1\Speed\GLSpeedHaste32.dpr`
 - `IdTech1\Speed\Speed32.dpr`
 - `IdTech1\Speed\SpeedHaste32.dpr`
 - `IdTech1\Speed\speed_controls.pas`
@@ -3057,6 +3163,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Backend\DelphiDoom.D3Backend.SurfaceChain.Types.pas`
 - `IdTech4\D3Backend\DelphiDoom.D3Backend.SurfaceChainRenderer.pas`
 - `IdTech4\D3Backend\DelphiDoom.D3Backend.SurfaceListRenderer.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.TgaFile.pas`
 - `IdTech4\D3Backend\DelphiDoom.D3Backend.Types.pas`
 - `IdTech4\D3Backend\DelphiDoom.D3Backend.VariableStageImages.Intf.pas`
 - `IdTech4\D3Backend\DelphiDoom.D3Backend.VariableStageImages.pas`
@@ -3093,6 +3200,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.AFEntity.Base.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AFEntity.Generic.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AFEntity.Gibbable.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AFEntity.WithAttachedHead.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.AttackOffsets.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.AttackPosition.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.AttackPosition.pas`
@@ -3102,6 +3210,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.Cinematic.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.Classes.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.CombatEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.CombatNodeEvents.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.Enemy.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.EnemyEvents.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.Events.pas`
@@ -3119,6 +3228,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.Sight.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.SightWorld.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.Trajectory.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.TravelEvents.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.Turn.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.Wander.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AI.pas`
@@ -3143,6 +3253,9 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.Animation.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AnimatorSave.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.AnimatorSink.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Barrel.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Beam.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.BrittleFracture.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.CVars.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Camera.Anim.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Camera.AnimParser.pas`
@@ -3159,6 +3272,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.CollisionModels.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.CombatLinkRunner.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.CombatModel.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.CombatNode.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Composition.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.DamageEffect.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.DamageEffects.pas`
@@ -3167,6 +3281,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.DamageZoneStats.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.DamageZoneStats.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.DeathDrops.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Debris.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.DecalWinding.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.DeclFigures.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.DeclFxDecls.pas`
@@ -3185,6 +3300,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.EnemyList.Rules.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.EnemyLists.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Entity.DormancyEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Entity.GuiEvents.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Entity.KeyEvents.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Entity.PlaceEvents.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Entity.ThreadEvents.pas`
@@ -3192,13 +3308,23 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.EntityEvents.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.EntityFloor.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.EntityFx.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.EntityGuiCommands.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.EntityGuiSet.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.EntityGuiTrace.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.EntityGuis.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.EntityRenderModels.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.EventCatalog.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Explodable.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ExplodingBarrel.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Figures.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ForceField.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.FrameCommands.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.FramePresenter.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.FuncAasObstacle.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.FuncEmitter.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.FuncPortal.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.FuncRadioChatter.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.FuncSmoke.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.FuncSplat.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.FxDecls.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.FxRenderModelStats.Intf.pas`
@@ -3209,6 +3335,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.GameSaveGame.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.GibTime.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.GravityCVar.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.GuiSave.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.HeadStats.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.HeadStats.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.HudCVars.Intf.pas`
@@ -3221,6 +3348,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.Item.Moveable.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Item.MoveablePda.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Item.Pda.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Item.Powerup.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Item.VideoCd.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Item.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ItemRemover.pas`
@@ -3229,7 +3357,6 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.LevelScripts.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Light.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Local.pas`
-- `IdTech4\D3Game\DelphiDoom.D3Game.LocalTrace.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.LocationEntity.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.LocationSeparator.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.MapChange.pas`
@@ -3241,6 +3368,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.MapSteps.Skill.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.MaterialCatalog.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Md5SurfaceMeshes.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Misc.Classes.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Missile.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ModelDefLookup.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ModelDefParsers.Intf.pas`
@@ -3255,7 +3383,9 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.Mover.Rotater.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Mover.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.MoverBinary.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.MoverGuiTargets.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.NightmareCVar.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ObjectFunctions.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Objective.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ObjectiveComplete.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PVS.Builder.pas`
@@ -3275,6 +3405,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.PhysicsRigidBody.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PhysicsStatic.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Plat.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Player.PdaEvents.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Player.TeleportEvents.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Player.WeaponEvents.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Player.pas`
@@ -3295,19 +3426,26 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerDamageCVars.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerFocus.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerGame.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerHealthPool.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerHits.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerHud.Types.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerHud.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerHudRunner.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerInfluence.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerItems.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.Types.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerLanding.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerMapLoader.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerMoveRules.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerMovement.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerPda.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerPda.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerPdaServices.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerPhysics.Types.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerPhysicsOwner.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerPhysicsOwner.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerPowerUps.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerPushBody.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerSpeed.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerStart.pas`
@@ -3321,7 +3459,11 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerWeapon.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerWeapons.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Portals.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Projectile.Bfg.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Projectile.BfgBeams.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Projectile.Classes.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Projectile.Guided.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Projectile.SoulCube.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Projectile.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ProjectileHandle.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ProjectileStats.Intf.pas`
@@ -3357,6 +3499,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.ScriptHost.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ScriptThread.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ScriptWorld.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Shaking.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ShotWorld.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.SkillCVar.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.SmokeEmitter.Intf.pas`
@@ -3386,15 +3529,19 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.CallObjectFunction.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.Classes.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.Damage.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Target.EnableLevelWeapons.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.EndLevel.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.FadeEntity.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.FadeSoundClass.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.GiveEmail.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Target.GiveSecurity.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.LightFadeIn.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.LightFadeOut.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Target.LockDoor.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.Remove.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.SessionCommand.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.SetInfluence.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Target.SetKeyVal.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.SetPrimaryObjective.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.SetShaderParm.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.SetShaderTime.pas`
@@ -3415,6 +3562,8 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.VacuumEntity.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.VacuumSeparator.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ViewFov.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ViewScreen.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ViewScreenSource.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Weapon.Classes.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Weapon.Events.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Weapon.Fire.pas`
@@ -3433,6 +3582,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.WorldClasses.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.WorldSaveClasses.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Worldspawn.pas`
+- `IdTech4\D3Host\DelphiDoom.D3Host.Console.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.Input.Types.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.InputEventFile.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.InputFeed.Intf.pas`
@@ -3440,6 +3590,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Host\DelphiDoom.D3Host.KeyInput.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.Lifecycle.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.RecordedInput.pas`
+- `IdTech4\D3Host\DelphiDoom.D3Host.SaveGameNames.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.Session.Intf.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.Session.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.SessionCommand.pas`
@@ -3451,6 +3602,9 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Render\DelphiDoom.D3Render.AreaRefs.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.AreaTree.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.Areas.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.BeamModel.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.BeamSnapshot.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.BeamTriSurface.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.Decal.Types.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.DecalMaterial.Intf.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.DecalProjection.pas`
@@ -3470,6 +3624,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Render\DelphiDoom.D3Render.DrawViewPlan.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.DynamicModel.Intf.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.DynamicModels.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.EntityBoundsModel.Intf.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.EntityDef.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.EntityDefs.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.EntityHandles.Intf.pas`
@@ -3486,6 +3641,8 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Render\DelphiDoom.D3Render.GuiModelDeviceContext.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.GuiSurfaceAxis.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.GuiSurfaceRenderer.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.GuiTrace.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.GuiTrace.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.Interaction.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.InteractionBuilder.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.InteractionCull.pas`
@@ -3498,6 +3655,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Render\DelphiDoom.D3Render.LightProjection.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.LightScissor.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.LightTrisBuilder.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.LocalTrace.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.Material.Intf.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.MaterialRegisters.Intf.pas`
 - `IdTech4\D3Render\DelphiDoom.D3Render.Materials.Intf.pas`
@@ -3593,20 +3751,24 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\Doom3\DelphiDoom.Doom3.Application.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.BackendLog.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.CVars.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.ConsoleServices.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.ConsoleSubsystem.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.DeadActorsSummary.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.DeclSubsystem.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.Engine.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.EngineConsole.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.EngineFile.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.EngineLinks.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.EngineLog.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.EngineSound.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.EngineSteps.pas`
-- `IdTech4\Doom3\DelphiDoom.Doom3.EntityGuis.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.EventsFile.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.Files.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.FrameCallCounter.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.GameDigest.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.GlWindowApplication.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.GlWindowInput.Intf.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.GlWindowInput.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.GuiDrawing.Types.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.GuiDrawing.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.GuiLanguage.pas`
@@ -3621,6 +3783,10 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\Doom3\DelphiDoom.Doom3.HudGuiAdapter.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.HudGuis.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.HudSummary.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.InputFeedChain.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.LateInputFeed.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.MapBackend.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.MapScreenshot.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.Md5RenderModels.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.NullWindow.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.ProcessSystem.pas`
@@ -3633,14 +3799,20 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\Doom3\DelphiDoom.Doom3.RenderReport.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.RenderSummary.Types.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.RenderSummary.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SaveGameCommands.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.SaveGameFile.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SaveGameHeader.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SaveScreenshot.Intf.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.SceneObserver.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.ScriptedEvents.Types.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.ScriptedEvents.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.SessionGui.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.SessionGuis.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SessionMapsLine.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.SessionMenuHost.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.SessionReport.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SessionSaveFiles.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SessionSaves.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.SessionScreen.Types.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.SessionSounds.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.SessionUsercmds.pas`
@@ -3676,10 +3848,13 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\Doom3\DelphiDoom.Doom3.View.Screen.Intf.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.View.Types.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.View.WindowsCursor.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.ViewScreen.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.WindowEvents.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.WindowsInputFeed.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.WindowsKeyMap.pas`
 - `IdTech4\Doom3\Doom3.dpr`
 - `IdTech4\DoomScript\DelphiDoom.DoomScript.Thread.pas`
+- `IdTech4\Gui\DelphiDoom.Gui.Window.pas`
 - `IdTech4\NetQ3\DelphiDoom.Net.Q3.AddressEx.Types.pas`
 - `IdTech4\NetQ3\DelphiDoom.Net.Q3.DemoReader.pas`
 - `IdTech4\NetQ3\DelphiDoom.Net.Q3.DemoWriter.pas`
@@ -3721,11 +3896,15 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterExtResponse.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterExtServers.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterHeartbeat.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterHeartbeat.Ioquake3.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterHeartbeat.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterServers.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ModList.Intf.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ModList.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.Multicast6.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.Multicast6.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.NetAddressEx.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.NetStringToAdr.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.OperatorCommands.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.PacketChannel.Dual.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.PacketChannel.Intf.pas`
@@ -3751,6 +3930,9 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.Server.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerAdmin.Intf.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerAdmin.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerBans.DiskFile.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerBans.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerBans.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerCache.Codec.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerCache.DiskStore.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerCache.Intf.pas`
@@ -3761,6 +3943,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerSnapshots.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.UiLanServers.Types.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.UiLanServers.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.UiNetAddress.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.UiPingList.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Executor.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Flares.pas`
@@ -3837,6 +4020,9 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\Quake3\DelphiDoom.Quake3.FramePacing.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.GameFolder.Intf.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.GameFolderRestart.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.GameRestart.Intf.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.GameRestart.Steps.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.GameRestart.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Input.BindCommands.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Input.ButtonSet.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Input.CenterViewCommand.pas`
@@ -3849,6 +4035,10 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\Quake3\DelphiDoom.Quake3.Input.StartupConfig.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Input.State.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Input.UserCmdBuilder.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Joystick.BallMouse.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Joystick.Input.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Joystick.Intf.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Joystick.Windows.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.LocalGame.CvarMirror.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.LocalGame.Intf.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.LocalGame.pas`
@@ -3884,16 +4074,122 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\Quake3\DelphiDoom.Quake3.Sound.Intf.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Sound.PakFiles.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Types.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Video.GammaControl.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Video.Intf.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Video.Mode.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Video.Output.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.VideoRestart.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.WriteFolder.pas`
 - `IdTech4\Quake3\Quake3Server.dpr`
 - `Strumenti\DD_IDE\DD_IDE.dpr`
 - `Strumenti\DD_Tools\DD_Tools.dpr`
 - `Strumenti\Launcher\Launcher.dpr`
+- `Strumenti\Mcp\DDMcp.dpr`
+- `Strumenti\Mcp\DelphiDoom.Mcp.AcsScriptCompiler.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.ActorDefChecker.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Arguments.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.CommandLine.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.ContentTool.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.DdcScriptCompiler.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.DefinitionChecker.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.DehackedChecker.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.DmxSound.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Docs.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Docs.Types.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.DocsCatalog.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.DocsSearcher.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Factory.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.FrameConverter.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.FrameConverter.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.GameLogReader.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.GameProfile.Types.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.GameProfiles.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.GameRun.Types.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.GameRunArguments.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.GlbspNodeBuilder.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.ImageConverter.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.ImageConverter.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Launcher.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LevelAnalyzer.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LevelCheck.Types.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LevelChecker.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LevelCompiler.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LevelDescription.Types.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LevelDescriptionReader.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LevelEditor.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LevelLumpNames.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LevelLumps.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LevelMap.Types.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LevelReachability.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LevelReportJson.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LogMessages.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LumpData.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LumpNames.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.LumpPlacer.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.MapInfoChecker.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.MapInfoGameServices.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.MusicConverter.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.MusicConverter.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.NodeBuilder.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.PaletteColors.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.PascalScriptMessages.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.PilotReportReader.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.PilotScript.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.ProcessLaunch.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.ProcessRunner.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Resource.Types.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.ScriptCompiler.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.ScriptIncludes.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.SectorLocator.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Server.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Server.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.SoundConverter.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.SoundConverter.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.StateHashReader.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.StreamTransport.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tool.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.ToolRegistry.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.ToolRegistry.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.DefsEdit.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.DemoPlay.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.DemoRecord.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.DocsSearch.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.GameRun.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.GameToolBase.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.ImageExport.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.ImageImport.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.LevelCheck.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.LevelCreate.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.LevelEdit.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.LevelToolBase.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.MusicImport.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.PaletteCreate.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.ResourceToolBase.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.ScriptCompile.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.SoundExport.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.SoundImport.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.WadCreate.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.WadInfo.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.WadListLumps.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.WadMoveLump.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.WadPutLump.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.WadReadLump.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.WadRemoveLump.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.WadRenameLump.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Tools.WadToolBase.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Transport.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Types.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.WadLibrary.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.WadLibrary.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.WindowsProcessRunner.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Workspace.Intf.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.Workspace.pas`
+- `Strumenti\Mcp\DelphiDoom.Mcp.WorkspaceIncludes.pas`
 - `Tests\DelphiDoom.Tests.Aas.dpr`
 - `Tests\DelphiDoom.Tests.Acs.dpr`
 - `Tests\DelphiDoom.Tests.Actions.dpr`
 - `Tests\DelphiDoom.Tests.ActorDef.dpr`
+- `Tests\DelphiDoom.Tests.Anm.dpr`
 - `Tests\DelphiDoom.Tests.AsmParity.dpr`
 - `Tests\DelphiDoom.Tests.Audio.dpr`
 - `Tests\DelphiDoom.Tests.AudioMix.dpr`
@@ -3955,6 +4251,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\DelphiDoom.Tests.MapFile.dpr`
 - `Tests\DelphiDoom.Tests.MapInfo.dpr`
 - `Tests\DelphiDoom.Tests.MathCore.dpr`
+- `Tests\DelphiDoom.Tests.Mcp.dpr`
 - `Tests\DelphiDoom.Tests.Midi.dpr`
 - `Tests\DelphiDoom.Tests.Mikmod.dpr`
 - `Tests\DelphiDoom.Tests.Models.dpr`
@@ -4038,6 +4335,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Shim\Rules\p_map.pas`
 - `Tests\Shim\Rules\p_mobj.pas`
 - `Tests\Shim\Rules\p_secnodes.pas`
+- `Tests\Shim\Speed\d_delphi.pas`
 - `Tests\Shim\Wad\i_system.pas`
 - `Tests\Shim\Wad\w_pak.pas`
 - `Tests\Shim\Wad\z_zone.pas`
@@ -4047,13 +4345,21 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.Aas.Reach.Golden.pas`
 - `Tests\Source\DelphiDoom.Tests.Aas.Route.Golden.pas`
 - `Tests\Source\DelphiDoom.Tests.Aas.Route.Units.pas`
+- `Tests\Source\DelphiDoom.Tests.Anm.Builder.pas`
+- `Tests\Source\DelphiDoom.Tests.Anm.Decoder.pas`
+- `Tests\Source\DelphiDoom.Tests.Anm.Reference.pas`
 - `Tests\Source\DelphiDoom.Tests.AsmParity.EngineFixed.pas`
 - `Tests\Source\DelphiDoom.Tests.Audio.D3ChannelGainSteps.pas`
 - `Tests\Source\DelphiDoom.Tests.Audio.Q3.BackgroundTrack.pas`
 - `Tests\Source\DelphiDoom.Tests.Audio.Q3.MusicFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Audio.SoundSampleStatistics.pas`
 - `Tests\Source\DelphiDoom.Tests.Base.ChangeSpriteFlip.pas`
+- `Tests\Source\DelphiDoom.Tests.Base.RunMode.pas`
+- `Tests\Source\DelphiDoom.Tests.Base.StandardErrorSink.pas`
 - `Tests\Source\DelphiDoom.Tests.Base.WadRuntimeList.pas`
+- `Tests\Source\DelphiDoom.Tests.Base.WindowlessPoller.pas`
+- `Tests\Source\DelphiDoom.Tests.Base.WindowlessPresenter.pas`
+- `Tests\Source\DelphiDoom.Tests.Base.WindowlessResolution.pas`
 - `Tests\Source\DelphiDoom.Tests.Base.ZColumnCache.pas`
 - `Tests\Source\DelphiDoom.Tests.Collision.Q3Model.pas`
 - `Tests\Source\DelphiDoom.Tests.Collision.RenderModel.pas`
@@ -4171,15 +4477,18 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.D3Backend.StageCinematics.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Backend.StageTexturing.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Backend.SubviewParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.TgaFile.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Backend.VariableStageImages.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Backend.VertexCache.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Backend.ViewTypes.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.AFConstraintFixed.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AFEntityWithAttachedHead.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.AI.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.AIAlert.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.AIAvoidance.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.AICinematic.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.AICinematicPlay.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AICombatNodeEvents.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.AIMissile.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.AIMoveParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.AIMoveScenario.pas`
@@ -4191,14 +4500,22 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.D3Game.ActorEvents.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.ActorPain.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.ActorScript.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AlphaLabsBeams.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Animated.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.AseCube.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Barrels.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Beam.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.BfgProjectile.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Bind.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.BodyParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.BodyScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.BoxCollisionModel.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.BrittleFracture.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.CVars.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Camera.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.ClipModelKeys.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.ClipShutdown.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.CombatNode.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Composition.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.DamageEffectsParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.DamageInflictor.pas`
@@ -4208,8 +4525,13 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.D3Game.EnemyLists.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.EntityFx.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.EntityFxModels.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.EntityGuiCommands.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.EntityGuiEvents.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.EntityGuiSet.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.EntityPlaceEvents.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.EntitySounds.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.EventCatalog.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Explodable.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.FakeDormancyCVar.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.FakeFadeSoundWorld.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.FakeFlashTrace.pas`
@@ -4227,8 +4549,12 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.D3Game.FakeWeaponScripts.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.FakeWorldCVars.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.FigureSweepFake.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.ForceField.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.FreedInstancePoison.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FuncAasObstacle.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.FuncEmitter.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FuncPortal.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FuncSmoke.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.FuncSplat.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.FxRenderModels.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.GameDecals.pas`
@@ -4236,6 +4562,8 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.D3Game.Gibs.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Inventory.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Item.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.LevelWalk.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.LevelWalker.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Light.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.LocationEntity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MapChange.pas`
@@ -4246,6 +4574,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityCombat.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityDamage.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityDoorPush.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityGuiFocus.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityHeadShot.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityHeads.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityHud.pas`
@@ -4256,14 +4585,17 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityPushables.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MarsCitySentry.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MarsCitySmoke.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCitySoulCube.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityTurret.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityWeapon.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityWeapons.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityZombie.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MaterialCatalog.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MissileParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MissileScenario.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Moveable.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MoveableItem.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MoverGuiStates.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MoverPeriodic.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Movers.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.PVS.MarsCity.pas`
@@ -4284,12 +4616,19 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.D3Game.PlayerConditionRules.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.PlayerDamageParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.PlayerDamageScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerGuiFocus.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerHealthPool.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerHits.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.PlayerHud.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.PlayerHudGame.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.PlayerHudParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.PlayerHudScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerItems.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.PlayerJournal.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.PlayerMapLoader.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerPda.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerPdaGame.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerPowerUps.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.PlayerStartGame.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.PlayerViewFade.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.PlayerViewGame.pas`
@@ -4307,24 +4646,31 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.D3Game.RadiusParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.RadiusScenario.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Ragdoll.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.RealPlay.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.RenderModelCollision.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.RenderPresentRunner.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SaveAnimatedClasses.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SaveBornAfter.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SaveBornAfterFigures.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SaveClassTable.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SaveClasses.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SaveGameParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SaveGuards.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SaveMiscClasses.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SavePlayerRig.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SaveProjectiles.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SaveWorldClasses.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.ScriptHost.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.ScriptWorld.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SessionCommands.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.ShaderParms.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Shaking.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SightNavigator.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SightParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SightScenario.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SkillMapSteps.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SmokeParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SoulCube.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Sound.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SoundEmitter.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SoundWorld.pas`
@@ -4336,6 +4682,10 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.D3Game.SysCmds.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SysGameEvents.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SysWorldEvents.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.TargetCallObjectFunction.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.TargetEnableLevelWeapons.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.TargetLockDoor.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.TargetSetKeyVal.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Targets.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.TestUsercmds.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.TraceParity.pas`
@@ -4346,6 +4696,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.D3Game.ViewParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.ViewScenario.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.WeaponFlashLight.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.WeaponHeldProjectile.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.WeaponMelee.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.WeaponParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.WeaponScenario.pas`
@@ -4360,11 +4711,15 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.D3Host.InputEventFile.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Host.Proof.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Host.RecordedInput.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Host.Session.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Host.SessionGuiFake.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Host.SessionMenu.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Host.SessionMenuSaves.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Host.SessionSaveFilesFake.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Host.SessionWorld.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Host.SystemInput.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Host.WorldProof.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.BeamModel.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Render.DecalParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Render.Decals.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Render.DrawVertTriSurface.pas`
@@ -4375,6 +4730,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.D3Render.GuiFakes.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Render.GuiModel.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Render.GuiModelParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.GuiTrace.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Render.LightFlowParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Render.LightParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Render.LightVolumes.pas`
@@ -4432,23 +4788,40 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.Doom3.EngineFile.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.EngineLinks.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.EngineSteps.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.FakeGlContext.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.FakeGlWindow.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.FakeSystemDevices.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.FakeWindowsDevices.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.FakeWriteFile.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.Files.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.FloatMask.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.FrameCallCounter.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.GlWindowApplication.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.GlWindowInput.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.GuiMaterial.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.GuiSave.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.GuiSystem.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.Guis.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.HeadlessStubs.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.Input.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.InputFeedChain.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.LateInputFeed.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.MapBackend.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.MapScreenshot.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.ProcessSystem.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.RealRoq.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.RecordApplication.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.RecordMarsCity.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.RenderCommandLine.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.SaveGameCommands.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.SaveGameHeader.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.ScriptedEvents.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.SessionGuis.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.SessionSaveFiles.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.SessionSaves.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.SessionUsercmds.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.SoundLog.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.SyntheticGame.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.View.Application.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.View.Camera.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.View.CommandLine.pas`
@@ -4466,6 +4839,8 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.Doom3.View.ModelLibrary.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.View.MouseLook.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.View.SceneBuilder.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.ViewScreen.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.WindowEvents.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.WindowsInputFeed.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.WindowsKeyMap.pas`
 - `Tests\Source\DelphiDoom.Tests.GameHost.FakeColorDisplay.pas`
@@ -4478,16 +4853,77 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.Geometry.FloatMath.pas`
 - `Tests\Source\DelphiDoom.Tests.Geometry.Mat3.pas`
 - `Tests\Source\DelphiDoom.Tests.Geometry.Plane.pas`
+- `Tests\Source\DelphiDoom.Tests.Geometry.Rotations.pas`
 - `Tests\Source\DelphiDoom.Tests.Geometry.Sphere.pas`
 - `Tests\Source\DelphiDoom.Tests.Geometry.TraceModelMass.pas`
+- `Tests\Source\DelphiDoom.Tests.Gui.SaveGame.pas`
 - `Tests\Source\DelphiDoom.Tests.Imaging.ColorFlatBuilder.pas`
 - `Tests\Source\DelphiDoom.Tests.Imaging.Pk3TexturePatch.pas`
 - `Tests\Source\DelphiDoom.Tests.MapFile.ProcModelParity.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.AcsScriptCompiler.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.ActorDefChecker.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.Arguments.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.CommandLine.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.DdcScriptCompiler.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.DefsEditTool.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.DehackedChecker.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.DemoTools.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.DmxSound.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.DocsSearch.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.FakeContentTool.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.FakeDdcScriptCompiler.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.FakeDocsCatalog.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.FakeNodeBuilder.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.FakeProcessRunner.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.FakeScriptIncludes.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.FakeTool.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.FakeTransport.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.FrameConverter.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.GameLogReader.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.GameRunArguments.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.GameRunTool.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.GlbspNodeBuilder.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.ImageConverter.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.Launcher.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.LevelAnalyzer.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.LevelChecker.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.LevelCompiler.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.LevelDescriptionReader.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.LevelEditor.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.LevelLumps.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.LevelReachability.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.LevelTools.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.Levels.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.LumpData.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.LumpNames.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.LumpPlacer.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.LumpTools.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.MapBuilder.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.MapInfoChecker.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.MusicConverter.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.PaletteColors.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.PascalScriptMessages.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.PilotReportReader.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.PilotScript.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.ProcessLaunch.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.ResourceData.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.ResourceTools.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.Server.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.SoundConverter.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.StateHashReader.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.StreamTransport.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.TrickleStream.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.WadTools.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.WindowsProcessRunner.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.Workspace.pas`
+- `Tests\Source\DelphiDoom.Tests.Mcp.WorkspaceIncludes.pas`
 - `Tests\Source\DelphiDoom.Tests.Midi.Parity.pas`
 - `Tests\Source\DelphiDoom.Tests.Midi.StreamSequencer.pas`
 - `Tests\Source\DelphiDoom.Tests.Models.DeformBuilderPolarity.pas`
+- `Tests\Source\DelphiDoom.Tests.Models.LwoChannels.pas`
 - `Tests\Source\DelphiDoom.Tests.Models.Md4Reader.pas`
 - `Tests\Source\DelphiDoom.Tests.Models.Md4Skinner.pas`
+- `Tests\Source\DelphiDoom.Tests.Models.MdrReader.pas`
 - `Tests\Source\DelphiDoom.Tests.Models.StaticAse.pas`
 - `Tests\Source\DelphiDoom.Tests.Models.StaticDoom3Data.pas`
 - `Tests\Source\DelphiDoom.Tests.Net.Datagram6PeerTransport.pas`
@@ -4497,6 +4933,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.Net.Q3.ProtocolProfile.pas`
 - `Tests\Source\DelphiDoom.Tests.Net.Q3.RealDemos.pas`
 - `Tests\Source\DelphiDoom.Tests.Net.Q3.ServerMessageParser.pas`
+- `Tests\Source\DelphiDoom.Tests.Net.Q3NetchanIoq3.pas`
 - `Tests\Source\DelphiDoom.Tests.Net.Winsock6.pas`
 - `Tests\Source\DelphiDoom.Tests.Net.WinsockLoopback.pas`
 - `Tests\Source\DelphiDoom.Tests.OpenGl.ClientArrays.pas`
@@ -4535,12 +4972,15 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.Q3Host.HttpFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.LanServers.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.LocalLoop.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.LoopRig.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.MasterDualServers.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.MasterExtServers.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.MasterHeartbeat.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.MasterHeartbeatIoq3.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.MasterResolverFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.MasterServers.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.ModList.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.Multicast6.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.NetAddressEx.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.PacketChannelDual.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.PakChecksums.pas`
@@ -4548,8 +4988,11 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.Q3Host.PeerPins.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.PingHistory.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.PrintRedirect.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ProtocolRoundTrip.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.PureVerifierEdges.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.ReferencingFiles.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ServerAdmin.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ServerBans.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.ServerCache.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.ServerDownloads.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.ServerHeartbeat.pas`
@@ -4576,6 +5019,8 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.Q3Render.LightForPoint.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.Marks.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.Md4.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.Mdr.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.MdrSamples.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.Model.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.Portal.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.PortalParity.pas`
@@ -4595,6 +5040,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.Q3Render.WglContext.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.WglPlatformFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.Application.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.BallMouse.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.BindCommands.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.ButtonSet.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.Calendar.pas`
@@ -4624,11 +5070,17 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.Quake3.FramePacing.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.GameFolderFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.GameFolderRestart.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.GameRestart.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.GammaControl.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.GlWindow.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.InputCvars.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.InputRig.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.InputState.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.JoystickFake.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.JoystickInput.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.JoystickWindow.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.KeyBindings.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.KeyEventsFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.LocalGame.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.LoopbackMaster.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.MarkReach.pas`
@@ -4637,11 +5089,13 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.Quake3.MenuConnection.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.MenuInput.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.MenuReach.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.ModeScreenFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.MouseLook.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.NameUdpFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.NetGameFolder.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.NetIpv6.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.NetLinks.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.NetListener.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.NetMarks.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.NetMaster.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.NetPlay.pas`
@@ -4663,15 +5117,32 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.Quake3.Udp6Recording.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.UdpFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.UserCmdBuilder.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.VideoMode.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.VideoModeWindow.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.VideoOutput.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.VideoRestart.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.WindowSound.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.WriteFolder.pas`
+- `Tests\Source\DelphiDoom.Tests.Radix.PhysicsMovement.pas`
 - `Tests\Source\DelphiDoom.Tests.Renderer.FlatNameSearch.pas`
 - `Tests\Source\DelphiDoom.Tests.Renderer.FlatRecord.pas`
 - `Tests\Source\DelphiDoom.Tests.Renderer.ParallelOptions.pas`
 - `Tests\Source\DelphiDoom.Tests.Renderer.Profiles.pas`
 - `Tests\Source\DelphiDoom.Tests.Renderer.TextureNameSearch.pas`
 - `Tests\Source\DelphiDoom.Tests.Shared.GuardedMemory.pas`
+- `Tests\Source\DelphiDoom.Tests.Speed.CarModelAppearance.pas`
+- `Tests\Source\DelphiDoom.Tests.Speed.CarPreview.pas`
+- `Tests\Source\DelphiDoom.Tests.Speed.CarSpriteRenderer.pas`
+- `Tests\Source\DelphiDoom.Tests.Speed.EngineDataConverter.pas`
+- `Tests\Source\DelphiDoom.Tests.Speed.EngineModel.pas`
+- `Tests\Source\DelphiDoom.Tests.Speed.EngineModelFormats.pas`
+- `Tests\Source\DelphiDoom.Tests.Speed.FakeFileSource.pas`
+- `Tests\Source\DelphiDoom.Tests.Speed.FakeGamePalettes.pas`
+- `Tests\Source\DelphiDoom.Tests.Speed.FakeGl.pas`
+- `Tests\Source\DelphiDoom.Tests.Speed.FakeTextureSource.pas`
+- `Tests\Source\DelphiDoom.Tests.Speed.FullGame.pas`
+- `Tests\Source\DelphiDoom.Tests.Speed.ModelDefinitions.pas`
+- `Tests\Source\DelphiDoom.Tests.Speed.TriangleRasterizer.pas`
 - `Tests\Source\DelphiDoom.Tests.TableExport.DataComparer.pas`
 - `Tests\Source\DelphiDoom.Tests.TableExport.DataFormat.pas`
 - `Tests\Source\DelphiDoom.Tests.TableExport.DataNames.pas`
@@ -4680,12 +5151,15 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.TableExport.DataTables.pas`
 - `Tests\Source\DelphiDoom.Tests.TableExport.DataTool.pas`
 - `Tests\Source\DelphiDoom.Tests.TableExport.DataWriter.pas`
+- `Tests\Source\DelphiDoom.Tests.TableExport.FlagCoverage.pas`
+- `Tests\Source\DelphiDoom.Tests.TableExport.FlagGuard.pas`
 - `Tests\Source\DelphiDoom.Tests.TableExport.InfoDataWriter.pas`
 - `Tests\Source\DelphiDoom.Tests.Texture.Image.pas`
 - `Tests\Source\DelphiDoom.Tests.TextureDefs.OldStrife.pas`
 - `Tests\Source\DelphiDoom.Tests.TextureDefs.Pk3Writer.pas`
 - `Tests\Source\DelphiDoom.Tests.Video.PatchKernels.pas`
 - `Tests\Source\DelphiDoom.Tests.Video.WindowMessages.pas`
+- `Tests\Source\DelphiDoom.Tests.Wad.DiskTimestamp.pas`
 - `Tests\Source\DelphiDoom.Tests.Wad.GameFolderSelection.pas`
 - `Tests\Source\DelphiDoom.Tests.Wad.PakPathResolver.pas`
 - `Tests\Source\DelphiDoom.Tests.Wad.PathDivergence.pas`
@@ -4700,26 +5174,42 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.War.AppSessionSnapshot.pas`
 - `Tests\Source\DelphiDoom.Tests.War.ConstructionBuild.pas`
 - `Tests\Source\DelphiDoom.Tests.War.ConstructionTraining.pas`
+- `Tests\Source\DelphiDoom.Tests.War.CountingAudio.pas`
+- `Tests\Source\DelphiDoom.Tests.War.DungeonConstructs.pas`
 - `Tests\Source\DelphiDoom.Tests.War.DungeonRock.pas`
+- `Tests\Source\DelphiDoom.Tests.War.FlowSteeringMapEdge.pas`
 - `Tests\Source\DelphiDoom.Tests.War.FollowBlocked.pas`
 - `Tests\Source\DelphiDoom.Tests.War.GatherStates.pas`
+- `Tests\Source\DelphiDoom.Tests.War.GraphicsParity.pas`
+- `Tests\Source\DelphiDoom.Tests.War.Level.pas`
+- `Tests\Source\DelphiDoom.Tests.War.LevelParity.pas`
 - `Tests\Source\DelphiDoom.Tests.War.LongPlay.pas`
+- `Tests\Source\DelphiDoom.Tests.War.MapUiConstructTiles.pas`
+- `Tests\Source\DelphiDoom.Tests.War.MapUiCustom.pas`
 - `Tests\Source\DelphiDoom.Tests.War.MapUiPanel.pas`
 - `Tests\Source\DelphiDoom.Tests.War.MapUiUnits.pas`
+- `Tests\Source\DelphiDoom.Tests.War.MapUiWorld.pas`
 - `Tests\Source\DelphiDoom.Tests.War.MissionGoals.pas`
 - `Tests\Source\DelphiDoom.Tests.War.MissionScene.pas`
 - `Tests\Source\DelphiDoom.Tests.War.ModelSnapshot.pas`
 - `Tests\Source\DelphiDoom.Tests.War.MoveMapEdge.pas`
 - `Tests\Source\DelphiDoom.Tests.War.PortMissions.pas`
 - `Tests\Source\DelphiDoom.Tests.War.PushingSteering.pas`
+- `Tests\Source\DelphiDoom.Tests.War.Raster.pas`
+- `Tests\Source\DelphiDoom.Tests.War.RasterScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.War.RecordingRandom.pas`
 - `Tests\Source\DelphiDoom.Tests.War.RenderDrawing.pas`
 - `Tests\Source\DelphiDoom.Tests.War.SaveSnapshot.pas`
+- `Tests\Source\DelphiDoom.Tests.War.SelectInput.pas`
 - `Tests\Source\DelphiDoom.Tests.War.StaticTileExit.pas`
+- `Tests\Source\DelphiDoom.Tests.War.StuckEscape.pas`
+- `Tests\Source\DelphiDoom.Tests.War.TraceCollector.pas`
 - `Tests\Source\DelphiDoom.Tests.War.UiCinematics.pas`
 - `Tests\Source\DelphiDoom.Tests.War.UiRig.pas`
 - `Tests\Source\DelphiDoom.Tests.Xcom.ByteReaderParity.pas`
 - `Tests\Source\DelphiDoom.Tests.Xcom.ExportArguments.pas`
 - `Tests\Source\DelphiDoom.Tests.Xcom.LbmCursorParity.pas`
+- `Tests\Source\DelphiDoom.Tests.Xcom.SpriteFrameSize.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomBasescape.TransferFilter.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomBattle.BattleUnit.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomBattle.BattlescapeGame.pas`
@@ -4736,6 +5226,8 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.XcomBattle.TileYaml.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomBattle.UnitFallState.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomBattle.UnitWalkState.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattleStates.AbortMissionState.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattleStates.BattleInput.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomBattleStates.BattlescapeState.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomBattleStates.UnitInfoState.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomBattlescape.Camera.pas`
@@ -4765,6 +5257,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.XcomEngine.HdPngDecoder.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomEngine.HdSpriteComposition.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomEngine.HdSpriteOptions.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.InkComposer.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomEngine.KeyNames.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomEngine.LanguageNames.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomEngine.LightingOptions.pas`
@@ -4816,4 +5309,4 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\Source\DelphiDoom.Tests.XcomTour.MsvcRandomParity.pas`
 - `Tests\Source\DelphiDoom.Tests.XcomTour.PolygonLookupParity.pas`
 
-Tempo di esecuzione dell'analisi: 102.9 s.
+Tempo di esecuzione dell'analisi: 187.3 s.

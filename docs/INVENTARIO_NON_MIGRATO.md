@@ -23,6 +23,50 @@ Issue #185 (`refs #185`). Documento di decisione: elenca **in modo esatto** cio'
 
 **Misure di costo gia' disponibili** (da non rifare): sonda `PIT_CheckLine` (A globali 132 B / D record 92 B ma +60% / B campo del mondo +55-60% / C puntatore locale +10-35%), `TMapCheck` dentro `p_map.pas` = 0 B su 38 routine, `R_DrawColumnLowest` (statico stessa unit 19/81 istruzioni uguale, altra unit +2, record globale +3, `TColumnContext` +3 e +16%), 68 coppie di colonne x 4 giochi uguali, `R_SetRenderingFunctions` -4908 byte, misura a coppie del 2026-11-16 (`master` `cb99f3ff1` contro `c6c8903c`: demo1 entro +0,83% nelle quattro combinazioni; demo3 Win64 rifiutata per dispersione, differenza <= +1,79%).
 
+## 0ter. Riverifica del 2026-12-28: prevale sul resto del documento
+
+Verificato sul codice a `7c9e07586`, sulla storia git e sullo stato delle issue (`gh issue view`). Nessuna build, test, golden o gioco eseguito: "a classi" vuol dire che la routine nominata non e' piu' libera (nessuna intestazione libera nell'`implementation`), non che il comportamento sia stato riprovato. La #185, le figlie #244-#247, il residuo #266 e le #270-#273, #275, #277-#281 sono chiuse; #177 e #248-#250 pure. I par. 0bis-3 restano come cronaca.
+
+**Misure.** Routine libere (intestazioni a colonna 0 nell'`implementation`, senza nome di classe) in tutto `IdTech1`: 242 in 55 file, per lo piu' `Compose*`, `*_Configure*` e facciate; il gruppo piu' grande e' `ScriptEngine\dd_compiler.pas` (56, non elencato nel par. 0bis). Variabili globali (`Tools\Verifica\273\Censisci-Globali.ps1`): 9 in `IdTech1` e 1 in `Framework` (le 9 sono tabelle). Blocchi `asm`: 30 (`d_delphi` 22, `m_fixed` 7, `r_softlights` 1). Direttive `{$IF...OPENGL}` in `IdTech1` (`.pas`, `.dpr`): 678 in 56 file.
+
+### Voci del par. 0bis che risultano chiuse
+
+| ID | Riscontro |
+|---|---|
+| C4 | `G_DoCompleted` e' un metodo di classe nei quattro `g_game` |
+| C10 | `p_saveg` x3 e `sv_save` senza routine libere (#273); parita' dei salvataggi provata il 2026-12-18 (#271, `docs\PIANO_RESIDUO_A_CLASSI.md` par. 4.3) |
+| C13 | `displayplayer`, `viewactive` in `TGameSession`; `wipegamestate` in `TMainRoutines` |
+| C17, C18 | #271 chiusa: banchi superati cancellati, resta quello dei salvataggi (`Tools\Verifica\harness`); prova dei salvataggi rieseguita |
+| D1, D2 | `V_PageDrawer`, `V_TileScreen8`, `V_DrawPatchFullScreenTMP320x200`, `V_CopyAddRect`, `V_CopyCustomScreen`, `V_CopyRawDataToScreen`, `V_RemoveTransparency` sono metodi in `v_video` |
+| D4 | `I_SetPalette64`, `I_FinishUpdate8_64`, `_64a`, `I_BlitBuffer` sono metodi in `i_video` |
+| E7, E10 | `r_fake3d`, `r_data`, `r_colormaps`, `r_patch`, `r_precalc`, `r_translations`, `r_pk3textures`, `r_clipper` senza routine libere |
+| E14 | parte nei corpi fatta (`docs\PIANO_RESIDUO_A_CLASSI.md` par. 7); restano `R_GetColormap32` e le direttive intorno a dichiarazioni |
+| A7 | `z_zone`, `i_startup`, `v_data` senza routine libere |
+| A27 | #272 chiusa: `info.pas` e `sounddata.pas` usano le tabelle generate (`DelphiDoom.<Gioco>.InfoData`) |
+| A39 | chiusa dalle ondate 7-12 di #266; il resto e' nel conteggio qui sopra |
+| Buco di `R_InitTexturesOld` | routine cancellata (`4946c0f64`): il `TEXTURE1` del teaser di Strife lo legge `IdTech1\TextureDefs` (non verificato se un golden esegua quel ramo) |
+
+### Voci aperte, parziali o non confermate
+
+| ID | Riscontro | Dove |
+|---|---|---|
+| E18 | `{$IF...OPENGL}` ancora presenti (conteggio sopra) | #252 aperta |
+| E19 | flat in parallelo dietro `-renderparallel`, spento; muri non fatti | #269 aperta |
+| A8, A9 | `asm` di `m_fixed`, `r_softlights`, `d_delphi` | #276 aperta |
+| A34 | #270 chiusa, ma `docs\COPERTURA_TEST.md` non misura le regole di `IdTech1` (`Base` 0%): la copertura al 90% delle regole non risulta | nessuna issue aperta |
+| D8 | terzo copione dell'automap aggiunto (#271); restano teletrasporto, colori degli altri giocatori, `am_overlay`, `am_textured` | #271 chiusa |
+| C16 | nessun test di `TEngineAcsHost.LevelTime` (solo l'host finto di `Tests.Acs`) | non confermata |
+| A1 | `DoomMain` e' un metodo; resta libera `WindowProc` in `i_main`, e le `GL_Configure*` di `gl_main` | non confermata |
+| A31 | `D_DisplayHU` e' un metodo; le altre estrazioni `Startup.*` da `D_DoomMain` non risultano fatte | non confermata |
+| A32 | `DEH_AddAction` (due overload) e' ancora libera in `deh_base`; `deh_strings` non ricontrollato | non confermata |
+| A35 | `d_delphi`: 6344 righe, 3 routine libere (`tan`, `ZeroMemory`, `FreeAndNil`); le classi ci sono (#273, #275), la divisione in unit piccole no | nessuna issue aperta |
+| A36 | facciate rimaste con il motivo in `docs\FACCIATE.md` (#273 chiusa); numero non ricontato | non confermata |
+| B1, C11 | riaperte il 2026-12-13: lo stato e' in `class var` (`TMapCheck`, `TGameSession`), non in `TEngineWorld` | nessuna issue aperta |
+| B2 | riaperta: nessuna prova che il contratto delle callback `PIT_*` abbia un contesto esplicito | non confermata |
+| E15, E16 | riaperte: `{$IF}` di gioco nei cicli caldi e file `.inc` (129 in `IdTech1`) ancora presenti | nessuna issue aperta |
+| E17 | riaperta: `TColumnContext` non esiste nel codice | nessuna issue aperta |
+| Freddo di `r_main` | i limiti di `detailLevel` sono ancora scritti in `TRendererMain.R_SetViewSize` | nessuna issue aperta |
+
 ## 0bis. Ricensimento del 2026-12-13 (#266): stato vero, voce per voce
 
 Questa sezione **prevale** sulle colonne "Stato" e sulle proposte dei par. 1, 3 e 4 quando dicono cose diverse: quelle restano come cronaca (fotografia del 2026-11-17 piu' le annotazioni delle ondate). Le issue #185 e #244-#247 sono chiuse: "chiudere" qui vuol dire spuntare la voce dal residuo della #266. Verificato **sul codice** all'albero `b56f5e4d6`: intestazioni delle routine libere (non metodi) a colonna 0 nell'`implementation` di `IdTech1\Base|Common|Doom|Heretic|Hexen|Strife`, `{$IF}` di gioco, blocchi `asm`, righe dei file, presenza di classi e progetti di test; violazioni di stile da `logs\stile.csv` del 2026-12-11. Nessuna build, nessun gioco avviato, nessun test eseguito. I conteggi sono per intestazione (le varianti in rami `{$IF}` contano piu' volte) e le voci date per fatte sono controllate a campione (nessuna routine libera nella unit), non riga per riga.
@@ -278,44 +322,34 @@ Fuori dal perimetro di questo inventario (issue #248-#250 sono figlie della #177
 | F3 | #250 fetta 7 (contesto GL; prove a mano di finestra, schermo intero, Alt+Tab: #239) e fetta 6 (lightmap dei voxel, a ogni tic) | #177 | Serve un livello di prova e la misura a coppie | C/F | n.a. |
 | F4 | Residuo della fetta 4 e fette 10, 6, 7, 11, 12 elencate nel par. 4 di #185 | #177 | Il piano dice "fette 0-11 fatte"; non verificato qui | C/F | n.a. |
 
-## 4. Cosa serve per chiudere #185
+## 4. Chiusura della #185: esito (aggiornato il 2026-12-28)
 
-Il corpo dell'issue ha **cinque spunte di fase** e quattro **regole**. Una spunta e' soddisfatta solo se le sue figlie lo sono e la regola di verifica e' chiusa.
+La #185 e' chiusa (2026-12-10, per la Release 1) e il suo residuo, #266, pure (2026-12-15). La tabella delle spunte, delle regole e l'ordine consigliato del 2026-11-17 sono superati; il testo di allora e' nella storia di git. Riscontri come nel par. 0ter.
 
 ### 4.1 Spunte di fase
 
-Aggiornamento 2026-12-13 (par. 0bis): la tabella qui sotto e' la fotografia del 2026-11-17. Delle fasi 1-3 resta una sola estrazione fredda, i limiti di `detailLevel` di `R_SetViewSize`, rinviata al lotto di stile (#260); C18, D8 e A34 sono prove: restano voci da chiudere con motivo, prove da eseguire (#266) e lavori di Release 2.
-
-| Spunta | Stato | Riferimento nel piano | Che cosa manca |
-|---|---|---|---|
-| **0. Strumenti di parita'** | **soddisfatta** (`[x]`) | par. 3, 8 | Niente |
-| **1. Finire il freddo** | **no** | par. 12, 13.2 | Figlie: #241 `[x]`, #242 `[x]`, #243 `[x]`, **#246 `[ ]`** (D1, D2, D4, D6, D8; D3, D7 chiudibili con motivo; D5 in #252). Senza figlia: A1-A9 (finestra, `v_displaymode`, `hu_stuff`, colla di `s_sound`, `m_fixed`) |
-| **2. Logica di gioco in un mondo solo** | **no** | par. 10, 11, 13.1 | Figlie **#244 `[ ]`** (esito: tutte voci **CM**, si chiude con motivo) e **#245 `[ ]`** (C4, C6, C12, C13 da fare; C10 salvataggi in R2; C1-C3, C5, C7-C9, C11, C14 **CM**). Senza figlia: 2b (A10), 2d `p_common` (A13), 2e (A23-A26), 2g (A21-A22), 2i (A27), 2j (A28-A30), `d_main`/`deh_main` (A31-A32) e i residui "duplicati con ragione" (A14-A20, A33) |
-| **3. Renderer software** | **no** | par. 13.5-13.8 | Figlia **#247 `[ ]`**: E1, E5, E6, E8, E9, E11-E13 (caldo, `MC`), E7, E10, E14 (freddo, `MF`); E3, E4, E15-E17 `CM` per il par. 13.8/13.6; E18-E19 in R2 |
-| **4. Renderer OpenGL** | **no** | par. 4 fase 4, `OPENGL_PIANO.md` | Figlie **#177**, #248, #249, #250 aperte (3.6): prerequisito formale, non analizzato qui |
-| **5. Chiusura** | **no** (una voce gia' vera, una a meta') | par. 4 fase 5, 13.3 | Win64 (A38); A37 fatta (riconfermata nell'ondata 13); mancano `d_delphi` (A35) e le facciate che servono ancora (A36, parziale: par. 11.35) |
+| Spunta | Stato | Che cosa resta |
+|---|---|---|
+| 0. Strumenti di parita' | fatta | - |
+| 1. Freddo | fatta a meno delle voci del par. 0ter | A1, D8 |
+| 2. Logica di gioco in un mondo solo | routine a metodi di classe | B1, B2, C11 (stato non in `TEngineWorld`), A31, A32 |
+| 3. Renderer software | routine a metodi di classe | E15-E17; #269 (parallelo) |
+| 4. Renderer OpenGL | #177, #248, #249, #250 chiuse | eseguibile unico: #252; prove a mano: #239 |
+| 5. Chiusura | #273 e #275 chiuse | #276 (`asm`), A35 |
 
 ### 4.2 Regole dell'issue
 
-| Regola | Stato | Evidenza o mancanza |
-|---|---|---|
-| **Compatibilita' byte per byte** (salvataggi, demo, rete) | **soddisfatta per le fette fatte, non provata nelle recenti** | Corpus intero 44/44 a 8 e 32 bit (88/88), layout dei salvataggi uguale ai golden e tra 32 e 64 bit, demo riregistrate uguali; mancano le prove dei punti C18 (salvataggi dopo `ondata8-245-5`, demo di Hexen e Strife, caricamento incrociato `f2_map02`), `Confronta-Funzioni`/golden dopo `ondata4`/`ondata5` di #247, rete e deathmatch (il corpus non li esercita) |
-| **Copertura almeno al 90% per libreria** | **non verificato** (sola lettura) | Non misurabile senza `DelphiCodeCoverage`; le unit delle regole e dei grandi `case` non hanno test DUnitX (A34) |
-| **Prestazioni entro il 5% misurate a coppie a macchina scarica** | **parziale** | Chiusa il 2026-11-16 per `master` `cb99f3ff1` (demo1 entro +0,83% nelle quattro combinazioni; demo3 Win64 rifiutata per dispersione, <= +1,79%). **Non misurate** le tornate dopo: #246 (tag `ondata-notte-246-1..7`, `ondata2-246-1..6`), #247 (`ondata-notte-247-1..5`, `ondata2-247-6`, `ondata3-247-1..4`, `ondata4-247-1..4`, `ondata5-247-1..2`), #245 (`ondata6..8-245-*`) |
-| **Nessuna chiamata virtuale o a interfaccia per colonna, span, pixel, seg o thinker** | **soddisfatta** | Tutte le classi del caldo sono `sealed` con metodi statici; `TColumnContext` annullato (E17). Da ricontrollare con `grep` a fine lavoro |
-| **Un passo che non rispetta parita' o prestazioni si annulla** | **in uso** | Annullati: `TColumnContext`, `P_CheckForPushSpecial` in `p_map`, `V_DrawPatchZoomed32` nella prima forma, classe `TMapCheck` in unit separata |
-
-### 4.3 Ordine consigliato per arrivare alla chiusura
-
-Superato: l'ordine di oggi e' "Che cosa chiudere e che cosa no" del par. 0bis.
-
-1. Chiudere **#244** con motivazione (B1-B4, nessun lavoro).
-2. Fare le voci **MF** di costo XS-S (A3, A20, C15, C16, C17, C18, D8) e quelle **MF** di #245 (C4, C6, C12).
-3. Decidere le grandi non assegnate (A13 `p_common`, A28-A32 menu/avvio/DeHackEd/hud) prima di dichiarare la fase 2 "finita".
-4. Un giro unico di **misura a coppie a macchina scarica** (par. 13.4) per tutte le tornate non misurate, prima di aprire altre fette calde (`MC`).
-5. Fase 5 (A35-A37) solo dopo la 2, la 3 e la 4.
+| Regola | Stato |
+|---|---|
+| Compatibilita' byte per byte | ultima verifica completa dichiarata nella #266 (2026-12-15: 47589 test, golden 98/98, salvataggi, PK3, impronte OpenGL); non rieseguita qui. Rete e deathmatch non sono nel corpus |
+| Copertura al 90% per libreria | misurata in `docs\COPERTURA_TEST.md` (#270), con le eccezioni motivate li'; `IdTech1\Base` non e' misurata |
+| Prestazioni entro il 5% | #266: `Doom32` a 9 coppie, +0,5% / 0,0% (globali in classe) e +0,5% / +0,4% (`FixedMul` in Pascal). `docs\MISURA_FINALE_2026-12-10.md` e' indicativa (7 combinazioni su 8 non affidabili). Le fette successive della #252 sono pubblicate senza misure |
+| Nessuna chiamata virtuale o a interfaccia per colonna, span, pixel, seg o thinker | regola in vigore; non ricontrollata in questo giro |
+| Un passo che non rispetta parita' o prestazioni si annulla | regola in vigore |
 
 ## 5. Decisioni che spettano all'utente
+
+**Aggiornamento del 2026-12-28**: le domande qui sotto sono quelle del 2026-11-17. Le decisioni del 2026-12-13 sono in `docs\PIANO_RESIDUO_A_CLASSI.md` par. 5; salvataggi (C10) e tabelle (A27) risultano fatti (par. 0ter).
 
 > **Release 1 chiusa il 2026-12-10** (milestone chiusa, 28 issue). Misura a coppie accettata come indicativa su decisione dell'utente (`docs\MISURA_FINALE_2026-12-10.md`: nessuna combinazione oltre il 5%, 7 su 8 non affidabili). Residuo, parita' sul master aggregato e misura da ripetere: issue #266 (Release 2).
 
