@@ -266,6 +266,8 @@ uses
   DelphiDoom.Engine.GlRendererWadFiles,
   DelphiDoom.Engine.GlRendererResources,
   DelphiDoom.Engine.GlRendererViewBlank,
+  DelphiDoom.Engine.GlRendererPageLogo,
+  DelphiDoom.Engine.GlRendererDisplay,
 {$ELSE}
   DelphiDoom.Engine.Configuration.SoftwareOptions,
   DelphiDoom.Engine.Configuration.GlOptionReserve,
@@ -301,6 +303,8 @@ uses
   DelphiDoom.Engine.Renderer.WadFiles,
   DelphiDoom.Engine.Renderer.Resources,
   DelphiDoom.Engine.Renderer.ViewBlank,
+  DelphiDoom.Engine.Renderer.PageLogo,
+  DelphiDoom.Engine.Renderer.Display,
 {$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -1200,9 +1204,23 @@ begin
   TMainRoutines.D_ConfigureRendererStartup(TEngineGlRendererStartup.Create(LGlbsp));
   // the HOM detection and -blancbeforerender (D_RenderPlayerView): software only
   TMainRoutines.D_ConfigureRendererViewBlank(TEngineGlRendererViewBlank.Create);
+  // the FULLHD logo over the first page of the demos (D_PageDrawer): software only
+  TMainRoutines.D_ConfigureRendererPageLogo(TEngineGlRendererPageLogo.Create);
+  // the blit of the frame and the small differences of D_Display
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+  TMainRoutines.D_ConfigureRendererDisplay(TEngineGlRendererDisplay.Create(
+    procedure
+    begin
+      TRendererDraw.diskbusy_height := 0;
+    end));
+{$ELSE}
+  TMainRoutines.D_ConfigureRendererDisplay(TEngineGlRendererDisplay.Create(nil));
+{$ENDIF}
 {$ELSE}
   TMainRoutines.D_ConfigureRendererStartup(TEngineRendererStartup.Create);
   TMainRoutines.D_ConfigureRendererViewBlank(TEngineRendererViewBlank.Create);
+  TMainRoutines.D_ConfigureRendererPageLogo(TEngineRendererPageLogo.Create(@TMainRoutines.showfullhdlogo));
+  TMainRoutines.D_ConfigureRendererDisplay(TEngineRendererDisplay.Create);
 {$ENDIF}
 end;
 
