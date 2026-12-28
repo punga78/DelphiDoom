@@ -22,8 +22,10 @@ type
   ///   whole blocks (<c>Write</c>); the output pulls bytes from its own thread (<c>Render</c>). Between them a queue
   ///   of a few blocks: when it is full <c>Write</c> waits for the output to play some (so a program that mixes
   ///   faster than real time goes at the pace of the sound card), at most the time given, after which the block is
-  ///   dropped. When the queue is empty the output plays silence. The output is given (an interface: a fake in the
-  ///   tests) and is opened by <c>Open</c>; <c>Close</c> lets the queue play out and closes it
+  ///   dropped. When the queue is empty the output plays silence. <c>NeedsBlock</c> says when the queue holds less
+  ///   than its lead (one block less than the queue): a program slower than real time mixes the next blocks then, so
+  ///   the card always has something to play. The output is given (an interface: a fake in the tests) and is opened
+  ///   by <c>Open</c>; <c>Close</c> lets the queue play out and closes it
   /// </summary>
   TD3PcmDeviceSoundOutput = class(TInterfacedObject, ID3SoundOutput, IGameHostPcmSource)
   strict private
@@ -46,7 +48,6 @@ type
       FUnderruns: Integer;
       FQueuedBlocks: Integer;
     function TryPush(const ASamples: PSmallInt; const ACount: Integer): Boolean;
-    function Queued: Integer;
   public
     /// <summary>
     ///   Over that output (raises <c>EArgumentNilException</c> if nil), with a queue of AQueueBlocks blocks of 4096
@@ -69,6 +70,13 @@ type
     procedure Write(const ASamples: PSmallInt; const ACount: Integer);
     /// <summary>The thread of the output: the queued samples, then silence</summary>
     procedure Render(ABuffer: PByte; AByteCount: Integer);
+    /// <summary>
+    ///   True when the output is open and the queue holds less than its lead: the blocks of the queue but one, so
+    ///   that a block written now never waits (with one block of queue: when it is empty)
+    /// </summary>
+    function NeedsBlock: Boolean;
+    /// <summary>The samples (both speakers) queued and not played yet</summary>
+    function PendingValues: Integer;
     /// <summary>True between a successful <c>Open</c> and <c>Close</c></summary>
     property IsOpen: Boolean read FOpen;
     /// <summary>The blocks queued</summary>
@@ -132,7 +140,7 @@ begin
     Exit;
   // the queue plays out: at most its length in time plus the wait
   LLimit := TThread.GetTickCount64 + UInt64(Length(FQueue) div SPEAKERS * 1000 div FREQUENCY) + FWaitMilliseconds;
-  while (Queued > 0) and FDevice.IsOpen and (TThread.GetTickCount64 < LLimit) do
+  while (PendingValues > 0) and FDevice.IsOpen and (TThread.GetTickCount64 < LLimit) do
     FPlayed.WaitFor(50);
   FOpen := False;
   FDevice.Close;
@@ -145,7 +153,7 @@ begin
   Result := SPEAKERS;
 end;
 
-function TD3PcmDeviceSoundOutput.Queued: Integer;
+function TD3PcmDeviceSoundOutput.PendingValues: Integer;
 begin
   FLock.Enter;
   try
@@ -153,6 +161,19 @@ begin
   finally
     FLock.Leave;
   end;
+end;
+
+function TD3PcmDeviceSoundOutput.NeedsBlock: Boolean;
+var
+  LLead: Integer;
+begin
+  if not FOpen then
+    Exit(False);
+  LLead := Length(FQueue) - BLOCK_VALUES;
+  if LLead < BLOCK_VALUES then
+    Result := PendingValues = 0
+  else
+    Result := PendingValues < LLead;
 end;
 
 function TD3PcmDeviceSoundOutput.TryPush(const ASamples: PSmallInt; const ACount: Integer): Boolean;

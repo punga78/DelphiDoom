@@ -51,6 +51,7 @@ type
     FMissedBlocks: Int64;
     FActiveSounds: Integer;
     FMostActiveSounds: Integer;
+    procedure MixBlock(const ABlock: Int64);
   public
     /// <summary>A system on that device, with those cvars and shaders</summary>
     constructor Create(const AOutput: ID3SoundOutput; const ACvars: TD3SoundCvars;
@@ -70,6 +71,12 @@ type
     ///   of that time is mixed and written (the blocks in between are counted as missed, as the original prints them)
     /// </summary>
     procedure AsyncUpdateWrite(const AInTime: Integer);
+    /// <summary>
+    ///   Mixes and writes the block after the last one (the block 0 when none was written yet), whatever the time:
+    ///   for a device that wants to be kept some blocks ahead of what it plays (the position of the buffer of
+    ///   idSoundSystemLocal::AsyncUpdate). A later <c>AsyncUpdateWrite</c> of a time before the next block does nothing
+    /// </summary>
+    procedure WriteNextBlock;
     /// <summary>idSoundSystemLocal::SetMute: the blocks are written silent</summary>
     procedure SetMute(const AMuted: Boolean);
     /// <summary>StopAllSounds of the playing world</summary>
@@ -161,8 +168,6 @@ procedure TD3SoundSystem.AsyncUpdateWrite(const AInTime: Integer);
 var
   LBlockTime: Single;
   LBlock: Int64;
-  LSampleTime: Integer;
-  LNumSpeakers: Integer;
 begin
   if not Assigned(FOutput) then
     Exit;
@@ -177,7 +182,25 @@ begin
     Exit;
   if LBlock <> FNextWriteBlock then
     Inc(FMissedBlocks, LBlock - FNextWriteBlock);
-  LSampleTime := Integer(LBlock * D3_MIX_BLOCK);
+  MixBlock(LBlock);
+end;
+
+procedure TD3SoundSystem.WriteNextBlock;
+begin
+  if not Assigned(FOutput) then
+    Exit;
+  if FNextWriteBlock = D3_NO_BLOCK then
+    MixBlock(0)
+  else
+    MixBlock(FNextWriteBlock);
+end;
+
+procedure TD3SoundSystem.MixBlock(const ABlock: Int64);
+var
+  LSampleTime: Integer;
+  LNumSpeakers: Integer;
+begin
+  LSampleTime := Integer(ABlock * D3_MIX_BLOCK);
   LNumSpeakers := FOutput.GetNumberOfSpeakers;
   // clear the buffer for all the mixing output
   FillChar(FMixBuffer[0], D3_MIX_BLOCK * LNumSpeakers * SizeOf(Single), 0);
@@ -190,7 +213,7 @@ begin
   TD3SpeakerMixer.ToSamples(@FSamples[0], @FMixBuffer[0], D3_MIX_BLOCK * LNumSpeakers);
   FOutput.Write(@FSamples[0], D3_MIX_BLOCK * LNumSpeakers);
   // only move to the next block if the write was successful
-  FNextWriteBlock := LBlock + 1;
+  FNextWriteBlock := ABlock + 1;
   FCurrentSoundTime := LSampleTime;
   Inc(FBlocksMixed);
 end;

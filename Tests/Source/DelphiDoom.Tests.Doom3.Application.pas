@@ -55,6 +55,12 @@ type
     procedure DovrebbeUscireConErroreConSoundSenzaSchedaAudioNelProgramma;
     [Test]
     procedure DovrebbeAndareAvantiSeLaSchedaAudioNonSiApre;
+    /// <summary>
+    ///   On a machine whose frames are slower than the 16 ms of a tic the card keeps playing: the blocks it needs are
+    ///   mixed ahead of the tics (before, every block came after the queue had run dry: one hole a block)
+    /// </summary>
+    [Test]
+    procedure SuUnaMacchinaLentaLaSchedaNonDovrebbeRestareSenzaSuono;
     [Test]
     procedure DovrebbeRifiutareSoundRecordSenzaFile;
     [Test]
@@ -116,7 +122,7 @@ implementation
 
 uses
   DelphiDoom.Clock.ManualClock, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Doom3.Application,
-  DelphiDoom.Tests.D3Sound.FakePcmOutput,
+  DelphiDoom.Tests.D3Sound.FakePcmOutput, DelphiDoom.Tests.D3Sound.SlowMachine,
   DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.Tests.Doom3.SyntheticGame;
 
 const
@@ -252,6 +258,55 @@ begin
     end), Output);
   Assert.IsTrue(Output.Contains('the sound card could not be opened'), Output);
   Assert.IsTrue(Output.Contains('sound device: not open, 0 blocks queued, 4 dropped, 0 underruns'), Output);
+end;
+
+procedure TTestDoom3Application.SuUnaMacchinaLentaLaSchedaNonDovrebbeRestareSenzaSuono;
+const
+  // every reading of the time costs 12 ms: a frame reads it at least twice (the tic), so it is longer than 16 ms
+  STEP_MILLISECONDS = 12;
+  FRAMES = 200;
+var
+  LCard: TFakePcmOutput;
+  LCardRef: IGameHostPcmOutput;
+  LClock: TD3SlowMachineClock;
+  LEnvironment: TD3EngineEnvironment;
+  LOutput: TStringBuilder;
+  LDeviceLine: string;
+  LUnderruns: Integer;
+begin
+  LCard := TFakePcmOutput.Create(True);
+  LCardRef := LCard;
+  LClock := TD3SlowMachineClock.Create(STEP_MILLISECONDS, LCard);
+  LOutput := FOutput;
+  LEnvironment := Default(TD3EngineEnvironment);
+  LEnvironment.Clock := LClock;
+  LEnvironment.Disk := FDiskRef;
+  LEnvironment.DiskWriter := FDisk;
+  LEnvironment.Output :=
+    procedure(const AText: string)
+    begin
+      LOutput.Append(AText);
+      // the card has no thread: after the summary it goes, so that the shutdown does not wait for its queue
+      if AText.StartsWith('sound device: ') then
+        LCard.Close;
+    end;
+  LEnvironment.BasePath := SBase;
+  LEnvironment.SavePath := 'c:\save';
+  LEnvironment.SoundDevice :=
+    function: IGameHostPcmOutput
+    begin
+      Result := LCardRef;
+    end;
+  Assert.AreEqual(D3_EXIT_OK, TD3HeadlessApplication.Run(['-headless', '-sound', '-frames', IntToStr(FRAMES), '+map',
+    'a'], LEnvironment), Output);
+  // the machine was slower than the game: 200 frames of 16 ms took more than 3,2 s
+  Assert.IsTrue(LClock.Milliseconds > Int64(FRAMES) * 16 * 3 div 2, IntToStr(LClock.Milliseconds));
+  LDeviceLine := LineOf(Output, 'sound device: ');
+  Assert.IsTrue(LDeviceLine.StartsWith('sound device: open, '), LDeviceLine);
+  Assert.IsTrue(LDeviceLine.Contains(' 0 dropped, '), LDeviceLine);
+  LUnderruns := StrToInt(LDeviceLine.Substring(LDeviceLine.LastIndexOf(', ') + 2).Replace(' underruns', ''));
+  // at most the hole of the loading of the map, longer than the lead of the card
+  Assert.IsTrue(LUnderruns <= 1, LDeviceLine);
 end;
 
 procedure TTestDoom3Application.DovrebbeRifiutareIlSalvataggioContandoLeClassiCheLoImpediscono;

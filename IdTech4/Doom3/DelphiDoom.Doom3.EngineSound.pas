@@ -26,7 +26,9 @@ type
   ///   declarations) makes the system and the playing world (no render world: no portals) on its devices: always the
   ///   counter of the summary and the digest of the mixing; with the options also a WAV file and the sound card. The
   ///   time of the mixing moves on by one frame of the game (16 ms) at every asynchronous tic, so a run gives the same
-  ///   blocks however fast it goes; with the sound card the queue of the card holds the run back to real time.
+  ///   blocks however fast it goes; with the sound card the queue of the card holds a faster run back to real time,
+  ///   and a slower one mixes the blocks the card needs ahead of the tics (three blocks ahead of what it plays), so
+  ///   the sound has no holes (the blocks then follow the card, not the tics).
   ///   <c>Shutdown</c> stops the mixing, lets the card play its queue and finishes the WAV file; the cache, the system
   ///   and the world are released by the destructor, after the game that may still hold emitters.
   /// </summary>
@@ -109,6 +111,10 @@ uses
 const
   // s_numberOfSpeakers
   D3_SPEAKERS = 2;
+  // the queue of the card (blocks of 4096 frames, about 93 ms): it is kept one block short of full, three blocks ahead
+  D3_DEVICE_QUEUE_BLOCKS = 4;
+  // a bound to the blocks mixed for the card in one tic (the lead is three)
+  D3_DEVICE_MOST_BLOCKS_PER_TIC = D3_DEVICE_QUEUE_BLOCKS;
   SNoSoundDevice = 'this program has no sound card to play on';
   SDeviceNotOpened = 'the sound card could not be opened: the run goes on without it';
 
@@ -163,7 +169,7 @@ begin
   begin
     if not Assigned(FDeviceFactory) then
       raise ED3SoundException.Create(SNoSoundDevice);
-    FDevice := TD3PcmDeviceSoundOutput.Create(FDeviceFactory());
+    FDevice := TD3PcmDeviceSoundOutput.Create(FDeviceFactory(), D3_DEVICE_QUEUE_BLOCKS);
     LOutputs := LOutputs + [FDevice];
     if not FDevice.Open then
       FLog.Warning(SDeviceNotOpened);
@@ -218,11 +224,22 @@ begin
 end;
 
 procedure TD3EngineSound.AsyncUpdate(const ATime: Integer);
+var
+  LBlocks: Integer;
 begin
   if not FRunning then
     Exit;
   Inc(FTicTime, D3_SOUND_FRAME_MSEC);
   FSystem.AsyncUpdateWrite(FTicTime);
+  // a frame longer than a tic would leave the card without sound: the blocks it needs go ahead of the tics, as the
+  // original mixes ahead of the position of the card (idSoundSystemLocal::AsyncUpdate); without the card nothing
+  // changes (the digest of the mixing follows the tics only)
+  LBlocks := 0;
+  while Assigned(FDevice) and FDevice.NeedsBlock and (LBlocks < D3_DEVICE_MOST_BLOCKS_PER_TIC) do
+  begin
+    FSystem.WriteNextBlock;
+    Inc(LBlocks);
+  end;
 end;
 
 procedure TD3EngineSound.AsyncUpdateWrite(const ATime: Integer);
