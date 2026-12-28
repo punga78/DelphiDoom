@@ -98,6 +98,12 @@ type
     ///   (LengthFast) without navigation or in the same area; -1 if a point has no area or there is no route
     /// </summary>
     function TravelDistance(const AStart, AEnd: TIdVec3): Single;
+    /// <summary>
+    ///   The prediction of idAI::Event_TestAnimMove: idAI::PredictPath of a second (one frame) from the origin with
+    ///   the move of the animation as velocity, stopped by a block, a ledge or an obstacle (only a block for a flying
+    ///   AI); true if nothing stopped it
+    /// </summary>
+    function PredictMove(const AOrigin, AMove: TIdVec3): Boolean;
     /// <summary>idAI::PathToGoal</summary>
     function PathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
       const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3): Boolean;
@@ -174,6 +180,8 @@ uses
   DelphiDoom.IdLib.Math.Vec2;
 
 const
+  // PredictPath( ..., 1000, 1000, ... ) of idAI::Event_TestAnimMove
+  D3_PREDICT_MOVE_TIME = 1000;
   SSaveMoveValue = 'idMoveState::Restore: bad value %d';
   SMoveDone = 'AI_MOVE_DONE';
   SForward = 'AI_FORWARD';
@@ -330,6 +338,27 @@ begin
       (Abs(APosition.Y - LOrigin.Y) <= D3_REACHED_SIDE) and (APosition.Z >= LOrigin.Z - D3_REACHED_BELOW) and
       (APosition.Z <= LOrigin.Z + D3_REACHED_ABOVE);
   end;
+end;
+
+function TD3AIMovement.PredictMove(const AOrigin, AMove: TIdVec3): Boolean;
+var
+  LStopEvents: Integer;
+  LPath: TD3PredictedPath;
+  LEntity: TD3Entity;
+begin
+  // a body that is not an entity has no clip model to move: blocked
+  if not Assigned(FBody.GetEntity) then
+    Exit(False);
+  LEntity := FBody.GetEntity();
+  if not Assigned(LEntity) then
+    Exit(False);
+  if FState.MoveType = TD3MoveType.Fly then
+    LStopEvents := D3_SE_BLOCKED
+  else
+    LStopEvents := D3_SE_ENTER_OBSTACLE or D3_SE_BLOCKED or D3_SE_ENTER_LEDGE_AREA;
+  FPredictor.PredictPath(LEntity, FAas, AOrigin, AMove, D3_PREDICT_MOVE_TIME, D3_PREDICT_MOVE_TIME,
+    LStopEvents, LPath);
+  Result := LPath.EndEvent = 0;
 end;
 
 function TD3AIMovement.TravelDistance(const AStart, AEnd: TIdVec3): Single;

@@ -48,6 +48,7 @@ type
     procedure AssertNoUnsupportedEventsBut(const AKnown: array of string);
     procedure WalkMarsCity1;
     procedure WalkUnderground;
+    procedure WalkMarsCity2;
   public
     [Setup]
     procedure Setup;
@@ -70,6 +71,13 @@ type
     /// </summary>
     [Test]
     procedure SuMcUndergroundDovrebbeArrivareAllInvasioneSeguendoGliScript;
+    /// <summary>
+    ///   mars_city2 from the start: the player brings the pistol of mc_underground (given by the test: the map is
+    ///   loaded with +map), picks up the weapons of the start and fights his way through the triggers and the
+    ///   scripts of the level
+    /// </summary>
+    [Test]
+    procedure SuMarsCity2DovrebbeAttraversareIlPrimoTrattoSeguendoGliScript;
   end;
 
 implementation
@@ -82,6 +90,7 @@ const
   SPak = 'base\pak000.pk4';
   SMarsCity = 'game/mars_city1';
   SUnderground = 'game/mc_underground';
+  SMarsCity2 = 'game/mars_city2';
   START_FRAMES = 100;
   INTRO_FRAMES = 7000;
   TALK_FRAMES = 60;
@@ -93,6 +102,8 @@ const
   // the guard of the security check of mc_underground talks before he enables trigger_once_96
   CHECK_FRAMES = 4000;
   PISTOL_SLOT = 1;
+  // def_weapon3 of player_doommarine
+  MACHINEGUN_SLOT = 3;
   RAISE_FRAMES = 240;
   FIGHT_FRAMES = 1500;
   ARRIVED_DISTANCE = 64.0;
@@ -444,9 +455,82 @@ begin
   end;
   WalkUnderground;
   // not ported (docs\PENDING_ISSUES.md, #299): the cover of the zombies (moveToCover, getClosestHiddenTarget: the
-  // AAS search for a hidden place and idAI::EntityCanSeePos), idEntity::Teleport of restorePosition (the crane of
-  // the invasion) and testAnimMove (the move of an animation predicted along the AAS)
-  AssertNoUnsupportedEventsBut(['getClosestHiddenTarget', 'moveToCover', 'restorePosition', 'testAnimMove']);
+  // AAS search for a hidden place and idAI::EntityCanSeePos) and idEntity::Teleport of restorePosition (the crane
+  // of the invasion); testAnimMove is ported since mars_city2
+  AssertNoUnsupportedEventsBut(['getClosestHiddenTarget', 'moveToCover', 'restorePosition']);
+end;
+
+procedure TTestD3GameLevelWalk.WalkMarsCity2;
+var
+  LWalker: TD3LevelWalker;
+  LHatch: TD3Door;
+begin
+  LWalker := FWalker;
+  FWalker.Start(SMarsCity2, START_FRAMES);
+  Report('the start of mars_city2');
+  // what the player brings from mc_underground: the pistol and its clips
+  FWalker.Give('weapon_pistol');
+  FWalker.Give('ammo_clip_small');
+  Report('the pistol of mc_underground');
+  // the weapons of the airlock (the flashlight of player_doommarine is his already: idItem leaves it there)
+  Touch('tim_weapon_machinegun_1');
+  Touch('tim_weapon_shotgun_2');
+  Assert.IsTrue(FWalker.Player.Inventory.HasWeapon(MACHINEGUN_SLOT), 'the machinegun');
+  // the start is next to trigger_once_2
+  TouchIfThere('trigger_once_2');
+  TouchIfThere('trigger_once_75');
+
+  // the zombie of the airlock: trigger_once_49 wakes monster_zsec_pistol_2, whose death enables trigger_once_15
+  Touch('trigger_once_49');
+  Assert.IsTrue(FWalker.RaiseWeapon(MACHINEGUN_SLOT, RAISE_FRAMES), 'the machinegun raised');
+  Assert.IsTrue(FWalker.Fight('monster_zsec_pistol_2', FIGHT_FRAMES), 'monster_zsec_pistol_2 killed');
+  Assert.IsTrue(FWalker.Player.Health > 0, 'the player survives the zombie');
+  Report('the zombie of the airlock');
+
+  // trigger_once_15 -> trigger_relay_95: the hatch opens and the ladder comes down (lower_airlock_ladder)
+  LHatch := FWalker.Find('tim_func_door_231') as TD3Door;
+  Touch('trigger_once_15');
+  WaitFor('the hatch of the airlock opens',
+    function: Boolean
+    begin
+      Result := LHatch.IsOpen;
+    end, DOOR_FRAMES);
+
+  // up the ladder: the maintenance man in the ceiling, then the bridge that blows up (trigger_once_8 ->
+  // trigger_relay_96: func_explosion_1, removed two seconds later)
+  Touch('trigger_once_4');
+  TouchIfThere('trigger_once_42');
+  TouchIfThere('trigger_once_22');
+  Assert.IsNotNull(FWalker.Find('func_explosion_1'), 'func_explosion_1 spawned');
+  Touch('trigger_once_8');
+  WaitFor('the bridge blows up (func_explosion_1 removed)',
+    function: Boolean
+    begin
+      Result := not Assigned(LWalker.Find('func_explosion_1'));
+    end, START_FRAMES * 2);
+
+  // down to the lab: trigger_once_3 shows the zombie of the corridor and (trigger_relay_123) drops func_door_249,
+  // behind which trigger_relay_124 wakes the zombie without a limb
+  TouchIfThere('trigger_once_55');
+  TouchIfThere('trigger_once_53');
+  Touch('trigger_once_3');
+  Assert.IsTrue(FWalker.Fight('monster_zombie_labcoat_pipe_2', FIGHT_FRAMES), 'the zombie of the corridor killed');
+  Assert.IsTrue(FWalker.Fight('monster_zombie_labcoat_limb_1', FIGHT_FRAMES), 'the zombie behind the door killed');
+  Assert.IsTrue(FWalker.Player.Health > 0, 'the player survives the zombies');
+  Report('the zombies of the lab');
+end;
+
+procedure TTestD3GameLevelWalk.SuMarsCity2DovrebbeAttraversareIlPrimoTrattoSeguendoGliScript;
+begin
+  if FBase = '' then
+  begin
+    Assert.Pass('Doom 3 data not found (base\pak000.pk4): test skipped');
+    Exit;
+  end;
+  WalkMarsCity2;
+  // the warning on mrdr_speaker_shutter1 stays: no .def of the data has the entityDef sound_lightsout_shutter, and
+  // idGameLocal::SpawnEntityDef gives the same "Unknown classname"
+  AssertNoUnsupportedEventsBut([]);
 end;
 
 initialization
