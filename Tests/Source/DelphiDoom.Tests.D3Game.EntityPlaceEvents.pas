@@ -65,6 +65,12 @@ type
     /// <summary>Without navigation the travel distance is the distance in the plane (idVec2::LengthFast)</summary>
     [Test]
     procedure TravelDistanceSenzaNavigazioneDovrebbeEssereLaDistanzaNelPiano;
+    /// <summary>
+    ///   testAnimMove: the move of an animation that nothing blocks is 1, a missing animation 0 (the soldiers of
+    ///   mars_city2 ask it before they step aside; before, the event had no handler and answered 0)
+    /// </summary>
+    [Test]
+    procedure TestAnimMoveDovrebbeDireSeLAnimazioneSiPuoFare;
   end;
 
 implementation
@@ -90,6 +96,7 @@ const
     'scriptEvent float travelDistanceToEntity( entity ent );'#10 +
     'scriptEvent float travelDistanceBetweenPoints( vector source, vector dest );'#10 +
     'scriptEvent void setHealth( float health );'#10 +
+    'scriptEvent float testAnimMove( string anim );'#10 +
     'object watcher { boolean AI_DEAD; void init(); };'#10 +
     'void watcher::init() {'#10'%s'#10'  while( 1 ) { sys.waitFrame(); }'#10'}'#10;
   SDefinitions =
@@ -255,6 +262,15 @@ begin
   Assert.AreEqual(Double(TIdVec2.Create(100, 0).LengthFast), Double(LToEntity), 0.00001);
   Assert.AreEqual(Double(TIdVec2.Create(30, 40).LengthFast), Double(LBetween), 0.00001);
   Assert.IsTrue(Abs(LBetween - 50) < 0.5, 'about 50');
+end;
+
+procedure TTestD3GameEntityPlaceEvents.TestAnimMoveDovrebbeDireSeLAnimazioneSiPuoFare;
+begin
+  Compose(
+    '  setKey( "idle", "" + testAnimMove( "idle" ) );'#10 +
+    '  setKey( "missing", "" + testAnimMove( "walk_missing" ) );');
+  Assert.AreEqual('1', Key('idle'), 'nothing blocks the idle of the cube ' + FLog.Entries.Text);
+  Assert.AreEqual('0', Key('missing'), 'no such animation');
 end;
 
 initialization
