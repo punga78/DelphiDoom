@@ -660,6 +660,7 @@ end;
 {$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
 class function TEngineFixedRoutines.FixedDiv_fast(const ADividend, ADivisor: fixed_t): fixed_t; assembler;
 asm
+  push ebx
   mov ebx, ADivisor
   cmp ebx, 0
   jne @@loop1
@@ -673,6 +674,7 @@ asm
   sar edx, 16
   idiv ebx
 @@exit:
+  pop ebx
 end;
 {$ELSEIF DEFINED(CPUX86)}
 class function TEngineFixedRoutines.FixedDiv_fast(const ADividend, ADivisor: fixed_t): fixed_t;
@@ -737,11 +739,13 @@ end;
 {$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
 class function TEngineFixedRoutines.FixedDiv2(const ADividend, ADivisor: fixed_t): fixed_t;  register; assembler;
 asm
+  push ebx
   mov ebx, ADivisor
   mov edx, eax
   sal eax, 16
   sar edx, 16
   idiv ebx
+  pop ebx
 end;
 {$ELSEIF DEFINED(CPUX86)}
 class function TEngineFixedRoutines.FixedDiv2(const ADividend, ADivisor: fixed_t): fixed_t; register;

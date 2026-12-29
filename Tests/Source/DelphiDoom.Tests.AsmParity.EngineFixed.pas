@@ -66,12 +66,6 @@ const
   RANDOM_PAIRS = 1000000;
   RANDOM_PAIRS_RAISING = 100000;
 
-resourcestring
-  // the asm of FixedDiv2 and FixedDiv_fast writes EBX without saving it (docs\PIANO_RESIDUO_A_CLASSI.md, par. 7):
-  // called from a test it corrupts the caller, so they are compared only where they are Pascal (Win64,
-  // DD_PASCAL_FIXED)
-  SAsmWritesEbx = 'asm of the engine: EBX not saved, compared only in the Pascal builds';
-
 { TTestAsmEngineFixed }
 
 procedure TTestAsmEngineFixed.DovrebbeMoltiplicareComeIlFixedMulInAssembler;
@@ -218,30 +212,22 @@ end;
 
 procedure TTestAsmEngineFixed.DovrebbeDividereComeIlFixedDiv2ESollevareNegliStessiCasi;
 begin
-{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
-  Assert.Pass(SAsmWritesEbx);
-{$ELSE}
   TParityRunner.CompareBinary('FixedDiv2', TAsmOracles.Binary('FixedDiv2'),
     function(A, B: Integer): Integer
     begin
       Result := TEngineFixedRoutines.FixedDiv2(A, B);
     end,
     RANDOM_PAIRS_RAISING);
-{$ENDIF}
 end;
 
 procedure TTestAsmEngineFixed.DovrebbeDividereComeIlFixedDivFastESollevareNegliStessiCasi;
 begin
-{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
-  Assert.Pass(SAsmWritesEbx);
-{$ELSE}
   TParityRunner.CompareBinary('FixedDiv_fast', TAsmOracles.Binary('FixedDiv_fast'),
     function(A, B: Integer): Integer
     begin
       Result := TEngineFixedRoutines.FixedDiv_fast(A, B);
     end,
     RANDOM_PAIRS_RAISING);
-{$ENDIF}
 end;
 
 procedure TTestAsmEngineFixed.DovrebbeDividereComeIlFixedDivLWESollevareNegliStessiCasi;
