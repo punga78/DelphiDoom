@@ -1,6 +1,6 @@
 ﻿{******************************************************************************}
 {                                                                              }
-{  DelphiDoom: Doom 3 game library - a target and what is in its PVS          }
+{  DelphiDoom: Doom 3 game library - a target and what is in its PVS           }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }

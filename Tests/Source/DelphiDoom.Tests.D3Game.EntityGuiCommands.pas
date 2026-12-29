@@ -54,6 +54,12 @@ type
     /// <summary>An unknown command and <c>print</c> are read and skipped; nothing without entities or commands</summary>
     [Test]
     procedure DovrebbeSaltareIComandiSconosciuti;
+    /// <summary>
+    ///   idEntity::FixupLocalizedStrings: a value of the map that is an id of the language is its text in the spawn
+    ///   args and in the gui (mc_underground names the script of a button so); the ids compare case sensitive
+    /// </summary>
+    [Test]
+    procedure IValoriDellaLinguaDovrebberoDiventareIlLoroTesto;
   end;
 
 implementation
@@ -64,7 +70,7 @@ uses
 const
   SMapName = 'guicommands';
   SEntities = '{'#10'"classname" "func_static"'#10'"name" "panel"'#10'"origin" "0 64 16"'#10 +
-    '"gui" "guis/panel.gui"'#10'"gui_parm1" "0"'#10'}'#10 +
+    '"gui" "guis/panel.gui"'#10'"gui_parm1" "0"'#10'"gui_parm2" "#str_00300"'#10'"gui_parm3" "#STR_00300"'#10'}'#10 +
     '{'#10'"classname" "func_static"'#10'"name" "switch"'#10'"origin" "64 0 16"'#10'"target" "panel"'#10'}'#10 +
     '{'#10'"classname" "func_static"'#10'"name" "hidden1"'#10'"origin" "0 -64 16"'#10'"hide" "1"'#10'}'#10;
   SScript = 'void gui_func() { sys.println( "gui function ran" ); }'#10'void main() { }'#10;
@@ -75,6 +81,8 @@ procedure TTestD3GameEntityGuiCommands.Setup;
 begin
   FGuis := TD3FakeHudGuis.Create;
   FGuisRef := FGuis;
+  FGuis.AddString('#str_00300', 'gui_func');
+  FGuis.AddString('#STR_00300', 'not asked');
   FRig := TD3MapRig.Create;
   FRig.Game.EntityGuis := FGuis;
   FRig.AddMap(SMapName, SScript);
@@ -179,6 +187,16 @@ begin
     begin
       TD3EntityGuiCommands.Create(nil, FRig.Game).Free;
     end, EArgumentNilException);
+end;
+
+procedure TTestD3GameEntityGuiCommands.IValoriDellaLinguaDovrebberoDiventareIlLoroTesto;
+var
+  LPanel: TD3Entity;
+begin
+  LPanel := FRig.Game.FindEntity('panel');
+  Assert.AreEqual('gui_func', string(LPanel.SpawnArgs.GetString('gui_parm2')));
+  Assert.AreEqual('gui_func', string(LPanel.Guis.Guis[0].GetStateString('gui_parm2')));
+  Assert.AreEqual('#STR_00300', string(LPanel.SpawnArgs.GetString('gui_parm3')));
 end;
 
 initialization

@@ -4,8 +4,8 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.cpp (StopMove, ReachedPos,         }
 {  PointReachableAreaNum, TravelDistance, PathToGoal, MoveToEntity,            }
-{  MoveToPosition,                                                             }
-{  MoveToEnemy, MoveToAttackPosition, the destination of MOVE_TO_ENEMY of      }
+{  MoveToPosition, MoveToEnemy, MoveToAttackPosition, the destination of        }
+{  MOVE_TO_ENEMY of                                                            }
 {  SetEnemyPosition, GetMovePos, WanderAround, the move state of FaceEnemy and  }
 {  FaceEntity, MoveToCover, SlideToPosition, the slide of AnimMove) and         }
 {  AI_events.cpp (SaveMove, RestoreMove). The wandering is in                   }
@@ -300,6 +300,8 @@ begin
       MoveToPosition(FSavedState.Destination);
     TD3MoveCommand.SlideToPosition:
       SlideToPosition(FSavedState.Destination, FSavedState.Duration);
+    TD3MoveCommand.Wander:
+      WanderAround;
   end;
 end;
 

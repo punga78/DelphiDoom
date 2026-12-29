@@ -198,6 +198,11 @@ begin
   Assert.AreEqual(Ord(TD3MoveCommand.Wander), Ord(FMovement.State.Command));
   Assert.IsTrue(FMovement.GetMovePos(LSeek));
   Assert.IsFalse(FMovement.MoveDone);
+  // idAI::Event_RestoreMove: MOVE_WANDER wanders again
+  FMovement.SaveMove;
+  FMovement.StopMove(TD3MoveStatus.Done);
+  FMovement.RestoreMove;
+  Assert.AreEqual(Ord(TD3MoveCommand.Wander), Ord(FMovement.State.Command), 'restored');
 end;
 
 procedure TTestD3GameAIWander.DovrebbeSceglierLaDiagonaleVersoLaDestinazione(const ADestinationX, ADestinationY,

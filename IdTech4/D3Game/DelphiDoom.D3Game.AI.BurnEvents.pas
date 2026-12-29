@@ -1,6 +1,6 @@
 ﻿{******************************************************************************}
 {                                                                              }
-{  DelphiDoom: Doom 3 game library - the events of a corpse that burns away   }
+{  DelphiDoom: Doom 3 game library - the events of a corpse that burns away    }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI_events.cpp (idAI::Event_PreBurn,   }
 {  Event_Burn, Event_ClearBurn).                                               }

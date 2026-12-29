@@ -1,6 +1,6 @@
 ﻿{******************************************************************************}
 {                                                                              }
-{  DelphiDoom: Doom 3 game library - the areas an AI can hide in              }
+{  DelphiDoom: Doom 3 game library - the areas an AI can hide in               }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.cpp (idAASFindCover: the           }
 {  constructor, the destructor and TestArea).                                  }

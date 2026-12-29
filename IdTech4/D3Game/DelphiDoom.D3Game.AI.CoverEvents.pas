@@ -1,10 +1,9 @@
 ﻿{******************************************************************************}
 {                                                                              }
-{  DelphiDoom: Doom 3 game library - the events of an AI that hides           }
+{  DelphiDoom: Doom 3 game library - the events of an AI that hides            }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI_events.cpp                         }
-{  (idAI::Event_MoveToCover,                                                   }
-{  idAI::Event_GetClosestHiddenTarget).                                        }
+{  (idAI::Event_MoveToCover, idAI::Event_GetClosestHiddenTarget).              }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
