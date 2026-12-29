@@ -49,6 +49,13 @@ type
     procedure WalkMarsCity1;
     procedure WalkUnderground;
     procedure WalkMarsCity2;
+    procedure PickUpAll(const ANames: array of AnsiString);
+    procedure Survive(const AStep: string);
+    procedure DefendUntil(const AStep: string; const ACondition: TFunc<Boolean>; const AMaxFrames: Integer);
+    procedure WalkMarsCity2KeyCard;
+    procedure WalkMarsCity2Infirmary;
+    procedure WalkMarsCity2MarineCommand;
+    procedure WalkMarsCity2Exit;
   public
     [Setup]
     procedure Setup;
@@ -73,24 +80,33 @@ type
     procedure SuMcUndergroundDovrebbeArrivareAllInvasioneSeguendoGliScript;
     /// <summary>
     ///   mars_city2 from the start: the player brings the pistol of mc_underground (given by the test: the map is
-    ///   loaded with +map), picks up the weapons of the start and fights his way through the triggers and the
-    ///   scripts of the level
+    ///   loaded with +map), picks up the weapons of the start and fights his way to the lab; the ACO door wants the
+    ///   card of the offices (the third objective), then the sentry leads him to the elevator of the exit and the
+    ///   session starts game/admin. He heals with the medkits of the map
     /// </summary>
     [Test]
-    procedure SuMarsCity2DovrebbeAttraversareIlPrimoTrattoSeguendoGliScript;
+    procedure SuMarsCity2DovrebbeArrivareAllUscitaSeguendoGliScript;
   end;
 
 implementation
 
 uses
   System.IOUtils, System.StrUtils, System.RegularExpressions, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.D3Host.Session;
+  DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Elevator,
+  DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.D3Host.Session;
 
 const
   SPak = 'base\pak000.pk4';
   SMarsCity = 'game/mars_city1';
   SUnderground = 'game/mc_underground';
   SMarsCity2 = 'game/mars_city2';
+  SAdmin = 'game/admin';
+  // the inv_name of item_keycard_aco_1 and the gui_parm7 of the ACO door
+  ACO_CARD = '#str_03055';
+  // aco_door.gui is gui2 of the frame (the side of the lab, that wants the card); the middle of its button (Btn2,
+  // 44 .. 289 of 480)
+  ACO_GUI = 2;
+  ACO_BUTTON_Y = 0.35;
   START_FRAMES = 100;
   INTRO_FRAMES = 7000;
   TALK_FRAMES = 60;
@@ -105,7 +121,17 @@ const
   // def_weapon3 of player_doommarine
   MACHINEGUN_SLOT = 3;
   RAISE_FRAMES = 240;
-  FIGHT_FRAMES = 1500;
+  FIGHT_FRAMES = 2000;
+  // no monster in sight for this long: the fight is over
+  QUIET_FRAMES = 90;
+  // impfest of marscity2_cin_imp_1
+  IMP_FRAMES = 600;
+  // a look around while waiting: longer than the reload of FightOff
+  DEFEND_FRAMES = 30;
+  // trigger_relay_111 (32 s)
+  ORDERS_FRAMES = 2400;
+  // trigger_relay_203 (4.25 s) and the way of the elevator (4 s)
+  ELEVATOR_FRAMES = 600;
   ARRIVED_DISTANCE = 64.0;
   TELEPORT_DISTANCE = 1.0;
   // func_door::locked of the scripts: lock( 2 ) and lock( 0 )
@@ -520,7 +546,262 @@ begin
   Report('the zombies of the lab');
 end;
 
-procedure TTestD3GameLevelWalk.SuMarsCity2DovrebbeAttraversareIlPrimoTrattoSeguendoGliScript;
+procedure TTestD3GameLevelWalk.PickUpAll(const ANames: array of AnsiString);
+var
+  LName: AnsiString;
+begin
+  for LName in ANames do
+    FWalker.PickUp(LName);
+end;
+
+procedure TTestD3GameLevelWalk.Survive(const AStep: string);
+begin
+  Assert.IsTrue(FWalker.FightOff(QUIET_FRAMES, FIGHT_FRAMES), AStep + ': the fight is over and the player survives');
+  Report(AStep);
+end;
+
+procedure TTestD3GameLevelWalk.DefendUntil(const AStep: string; const ACondition: TFunc<Boolean>;
+  const AMaxFrames: Integer);
+var
+  LEnd: Integer;
+begin
+  // a long wait where monsters come: a player shoots them
+  LEnd := FWalker.Frames + AMaxFrames;
+  while not ACondition() and (FWalker.Frames < LEnd) do
+    Assert.IsTrue(FWalker.FightOff(DEFEND_FRAMES, FIGHT_FRAMES), AStep + ': the player survives the wait');
+  Assert.IsTrue(ACondition(), AStep);
+  Report(AStep);
+end;
+
+procedure TTestD3GameLevelWalk.WalkMarsCity2KeyCard;
+var
+  LWalker: TD3LevelWalker;
+  LDoor: TD3Door;
+  LObjectives, LHealth: Integer;
+begin
+  LWalker := FWalker;
+  FWalker.Guide := 'char_sentry_1';
+  // the first aid of the lab
+  LHealth := FWalker.Player.Health;
+  PickUpAll(['item_armor_shard_16', 'item_armor_shard_10', 'item_medkit_14']);
+  Assert.IsTrue(FWalker.Player.Health > LHealth, 'item_medkit_14 heals the player');
+
+  // the ACO door without its card: trigger_once_36, in front of it on the side of the lab, gives the third objective
+  // (item_objective_3) and is the first of the two counts of trigger_count_5; the card would remove it
+  // (func_remove_17). The click on the door (aco_door.gui) opens nothing
+  LDoor := FWalker.Find('func_door_13') as TD3Door;
+  LObjectives := FWalker.Player.Journal.Objectives.Count;
+  Touch('trigger_once_36');
+  FWalker.RunFrames(TALK_FRAMES);
+  Assert.AreEqual(LObjectives + 1, FWalker.Player.Journal.Objectives.Count, 'item_objective_3 given');
+  Assert.IsTrue(FWalker.ClickGui('func_static_5316', ACO_GUI, ACO_BUTTON_Y), 'the gui of the ACO door');
+  FWalker.RunFrames(TALK_FRAMES);
+  Assert.AreEqual(LOCKED, LDoor.IsLocked, 'func_door_13 stays locked without the card');
+  Assert.IsFalse(FWalker.CanWalk('char_sentry_1', 'target_null_1', 'item_armor_shard_31'), 'no way without the card');
+  Report('the ACO door without the card');
+
+  // the offices: the guard with the shotgun behind the door, the one with the machinegun behind trigger_once_67
+  OpenDoor('tim_func_door_237');
+  Assert.IsTrue(FWalker.Fight('monster_zsec_shotgun_1', FIGHT_FRAMES), 'monster_zsec_shotgun_1 killed');
+  Touch('trigger_once_67');
+  Assert.IsTrue(FWalker.Fight('monster_zsec_machinegun_15', FIGHT_FRAMES), 'monster_zsec_machinegun_15 killed');
+  Survive('the offices');
+
+  // the imp at its meal, behind the glass: no camera, the imp and the body (idAnimated) play their animation and are
+  // removed at its end; trigger_once_45 is armed
+  Touch('impfeasttrigger');
+  WaitFor('the imp leaves its meal',
+    function: Boolean
+    begin
+      Result := not Assigned(LWalker.Find('marscity2_cin_imp_1')) and
+        not Assigned(LWalker.Find('marscity2_cin_fatty_1'));
+    end, IMP_FRAMES);
+
+  // the card: the second count of trigger_count_5 (item_objectivecomplete_3) and trigger_once_24
+  Touch('item_keycard_aco_1');
+  Assert.IsTrue(FWalker.Player.FindInventoryItem(ACO_CARD), 'the ACO keycard in the inventory');
+  WaitFor('item_objectivecomplete_3',
+    function: Boolean
+    begin
+      Result := LWalker.Player.Journal.Objectives.Count = LObjectives;
+    end, START_FRAMES);
+  Touch('trigger_once_24');
+  TouchIfThere('trigger_once_45');
+  PickUpAll(['ammo_clip_small_3', 'ammo_clip_small_4']);
+  Survive('the offices with the card');
+
+  // the ACO door with the card: trigger_relay_18 unlocks it half a second later, then it opens as any other door
+  Assert.IsTrue(FWalker.ClickGui('func_static_5316', ACO_GUI, ACO_BUTTON_Y), 'the gui of the ACO door');
+  WaitFor('the card unlocks func_door_13',
+    function: Boolean
+    begin
+      Result := LDoor.IsLocked = 0;
+    end, START_FRAMES);
+  Assert.IsTrue(FWalker.CanWalk('char_sentry_1', 'target_null_1', 'item_armor_shard_31'), 'the way behind the door');
+  OpenDoor('func_door_13');
+  Survive('behind the ACO door');
+end;
+
+procedure TTestD3GameLevelWalk.WalkMarsCity2Infirmary;
+begin
+  // the security office and the corridor
+  PickUpAll(['item_medkit_small_2', 'item_armor_shard_31', 'item_armor_shard_32']);
+  Touch('tim_trigger_once_3');
+  OpenDoor('tim_func_door_100');
+  TouchIfThere('delete_sentry_failsafe');
+
+  // the dark room: its door fires trigger_once_9 (the light goes, two zombies), trigger_once_59 wakes two more
+  OpenDoor('tim_func_door_214');
+  Touch('trigger_once_59');
+  Survive('the dark room');
+  PickUpAll(['item_armor_shard_33', 'item_armor_shard_36', 'ammo_clip_small_2', 'ammo_clip_small_5']);
+
+  // the infirmary: the burning zombie (trigger_once_37), the guard (trigger_once_32)
+  OpenDoor('tim_func_door_247');
+  PickUpAll(['item_medkit_19', 'ammo_clip_large_6']);
+  Touch('trigger_once_37');
+  Assert.IsTrue(FWalker.Fight('monster_zombie_bernie_2', FIGHT_FRAMES), 'monster_zombie_bernie_2 killed');
+  Touch('trigger_once_33');
+  Touch('trigger_once_32');
+  Survive('the infirmary');
+
+  // behind it: the zombie with the wrench and a guard (trigger_once_29), the imp of the ceiling (trigger_once_30)
+  OpenDoor('tim_func_door_243');
+  PickUpAll(['item_armor_shard_4']);
+  Touch('trigger_once_29');
+  Assert.IsTrue(FWalker.Fight('monster_zombie_fat_wrench_1', FIGHT_FRAMES), 'monster_zombie_fat_wrench_1 killed');
+  Survive('the zombie with the wrench');
+  Touch('trigger_once_30');
+  Survive('the imp of the ceiling');
+  OpenDoor('tim_func_door_242');
+  Touch('trigger_once_57');
+  OpenDoor('tim_func_door_241');
+  Survive('out of the infirmary');
+end;
+
+procedure TTestD3GameLevelWalk.WalkMarsCity2MarineCommand;
+var
+  LWalker: TD3LevelWalker;
+  LObjectives: Integer;
+  LOrders: TD3TriggerMulti;
+  LDoor: TD3Door;
+begin
+  LWalker := FWalker;
+  PickUpAll(['item_medkit_5', 'ammo_clip_small_6']);
+  Touch('trigger_once_65');
+  Touch('trigger_once_66');
+  OpenDoor('mal_func_door_85');
+  Touch('trigger_once_78');
+  Survive('the burning zombie of trigger_once_78');
+  // the marine and the zombie of the corridor (trigger_once_6)
+  Touch('trigger_once_6');
+  PickUpAll(['item_medkit_small_7', 'item_medkit_3', 'item_armor_security_3', 'ammo_clip_large_4',
+    'ammo_clip_large_5']);
+  TouchIfThere('trigger_once_35');
+  OpenDoor('func_door_252');
+  OpenDoor('combat_prep_door');
+  Survive('the ready room');
+
+  // the first objective ends at the door of the communications (trigger_once_52)
+  LObjectives := FWalker.Player.Journal.Objectives.Count;
+  Touch('trigger_once_52');
+  WaitFor('item_objectivecomplete_1',
+    function: Boolean
+    begin
+      Result := LWalker.Player.Journal.Objectives.Count = LObjectives - 1;
+    end, START_FRAMES);
+
+  // the orders of the sergeant (tim_trigger_once_8 -> connect_sarge_speaker): 32 seconds later trigger_relay_111 arms
+  // trigger_once_69 and trigger_once_47, and 4 more seconds later the second objective comes; the clearance it gives
+  // goes to the PDA, that a player come here with +map does not have. The zombie of the corridor comes meanwhile
+  OpenDoor('tim_func_door_179');
+  LOrders := FWalker.Find('trigger_once_47') as TD3TriggerMulti;
+  Assert.IsTrue(LOrders.TriggerFirst, 'trigger_once_47 waits for the orders');
+  TouchIfThere('tim_trigger_once_8');
+  DefendUntil('the orders of the sergeant arm trigger_once_47',
+    function: Boolean
+    begin
+      Result := not LOrders.TriggerFirst;
+    end, ORDERS_FRAMES);
+
+  DefendUntil('item_objective_2',
+    function: Boolean
+    begin
+      Result := LWalker.Player.Journal.Objectives.Count = LObjectives;
+    end, START_FRAMES * 4);
+
+  // the office of the command: trigger_once_47 unlocks its door
+  TouchIfThere('trigger_once_80');
+  Survive('the guards on the way back');
+  Touch('trigger_once_69');
+  LDoor := FWalker.Find('tim_func_door_167') as TD3Door;
+  Assert.AreEqual(LOCKED, LDoor.IsLocked, 'tim_func_door_167 is locked before the orders are out');
+  Touch('trigger_once_47');
+  WaitFor('trigger_once_47 unlocks tim_func_door_167',
+    function: Boolean
+    begin
+      Result := LDoor.IsLocked = 0;
+    end, START_FRAMES);
+  OpenDoor('tim_func_door_167');
+  Survive('the office of the command');
+end;
+
+procedure TTestD3GameLevelWalk.WalkMarsCity2Exit;
+var
+  LWalker: TD3LevelWalker;
+  LDoor: TD3Door;
+begin
+  LWalker := FWalker;
+  // trigger_once_17, right behind the door: the wreck between the lab and the kitchen goes (trigger_relay_118,
+  // remove_clip 3 seconds later)
+  TouchIfThere('trigger_once_17');
+  WaitFor('remove_clip hides func_static_53015',
+    function: Boolean
+    begin
+      Result := LWalker.Find('func_static_53015').IsHidden;
+    end, START_FRAMES * 4);
+  Survive('the guards of trigger_once_17');
+  PickUpAll(['item_medkit_11', 'item_medkit_18', 'item_armor_security_10']);
+
+  // the kitchen to the lobby
+  Touch('trigger_once_58');
+  OpenDoor('tim_func_door_79');
+  Survive('the kitchen');
+  Touch('trigger_once_19');
+  Survive('behind the kitchen');
+  Touch('trigger_once_21');
+  OpenDoor('seneca_func_door_2');
+  Touch('trigger_once_72');
+  Survive('the lobby');
+
+  // trigger_once_26 wakes the sentry that leads the player (lead_player) through the checkpoint and the ACO offices to
+  // the elevator of the exit; it shoots the monsters on its way
+  Touch('trigger_once_26');
+  Survive('the guards of the checkpoint');
+  Assert.IsTrue(FWalker.Follow('char_sentry_1',
+    function: Boolean
+    begin
+      Result := (LWalker.Find('char_sentry_1').GetPhysics.GetOrigin -
+        LWalker.Find('sentry_final_destination').GetPhysics.GetOrigin).Length < ARRIVED_DISTANCE;
+    end, SENTRY_FRAMES * 2), 'the sentry leads the player to sentry_final_destination');
+  Assert.IsTrue(FWalker.Player.Health > 0, 'the player survives the way');
+  Report('the sentry at sentry_final_destination');
+
+  // the panel calls the elevator (changefloor 2) and, 4.25 seconds later (trigger_relay_203), opens its doors
+  Assert.IsTrue(FWalker.ClickGui('func_static_4362'), 'the gui that calls the elevator');
+  Assert.AreEqual('', string.Join('; ', FWalker.MovesWithoutWay), 'every move from the lab has a way on foot');
+  LDoor := FWalker.Find('mc2_outerdoor_1') as TD3Door;
+  WaitFor('the elevator arrives and its doors open',
+    function: Boolean
+    begin
+      Result := LDoor.IsOpen;
+    end, ELEVATOR_FRAMES);
+  Assert.AreEqual(2, (FWalker.Find('func_elevator_1') as TD3Elevator).CurrentFloor, 'func_elevator_1 is up');
+  FWalker.RunFrames(START_FRAMES);
+  LeaveBy('func_elevator_1', SAdmin);
+end;
+
+procedure TTestD3GameLevelWalk.SuMarsCity2DovrebbeArrivareAllUscitaSeguendoGliScript;
 begin
   if FBase = '' then
   begin
@@ -528,9 +809,17 @@ begin
     Exit;
   end;
   WalkMarsCity2;
-  // the warning on mrdr_speaker_shutter1 stays: no .def of the data has the entityDef sound_lightsout_shutter, and
-  // idGameLocal::SpawnEntityDef gives the same "Unknown classname"
+  WalkMarsCity2KeyCard;
   AssertNoUnsupportedEventsBut([]);
+  WalkMarsCity2Infirmary;
+  WalkMarsCity2MarineCommand;
+  WalkMarsCity2Exit;
+  // not ported and not in the way (docs\PENDING_ISSUES.md, #299): the size of the monsters on an attack path, the
+  // attack cone of the running guards, the slide to a combat node, the leap test and the burn of the imp, the cover
+  // of the zombies. The warning on mrdr_speaker_shutter1 is not one of these: no .def of the data has the entityDef
+  // sound_lightsout_shutter, and idGameLocal::SpawnEntityDef gives the same "Unknown classname"
+  AssertNoUnsupportedEventsBut(['getSize', 'entityInAttackCone', 'slideTo', 'testAnimMoveTowardEnemy', 'preBurn',
+    'burn', 'getClosestHiddenTarget', 'moveToCover']);
 end;
 
 initialization

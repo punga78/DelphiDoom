@@ -40,9 +40,19 @@ type
     FCinematicsSkipped: Integer;
     FPlaceReport: string;
     FBlocker: AnsiString;
+    FGuide: AnsiString;
+    FMovesWithoutWay: TArray<string>;
     function FloorUnder(const AStart: TIdVec3; const ADepth: Single; out AFloor: TIdVec3): Boolean;
     function IsFreeFor(const AFeet: TIdVec3): Boolean;
     function PlaceInside(const AEntity: TD3Entity; const AAngles: TIdAngles): Boolean;
+    procedure MeasureWay(const AFrom: TIdVec3; const ATarget: AnsiString);
+    function CanStandAt(const AFeet: TIdVec3): Boolean;
+    function Sees(const AEntity: TD3Entity): Boolean;
+    function NearestMonster: TD3Entity;
+    function FindGuiPlace(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetY: Single;
+      out AFeet: TIdVec3; out AAngles: TIdAngles): Boolean;
+    function AimAtGui(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetY: Single; const AEye: TIdVec3;
+      var AAngles: TIdAngles): Boolean;
     class function PlaceOffset(const AStep: Integer): Single; static;
   public
     /// <summary>The walker on the data in ABase (the folder with base\pak000.pk4)</summary>
@@ -93,6 +103,22 @@ type
     ///   every other frame (the pistol fires on the press); true if it is dead within AMaxFrames
     /// </summary>
     function Fight(const AName: AnsiString; const AMaxFrames: Integer): Boolean;
+    /// <summary>
+    ///   Shoots, from where the player stands, every monster he sees, the nearest first, and reloads while he sees
+    ///   none; ends when none has been seen for AQuietFrames frames (true), or the player is dead or AMaxFrames
+    ///   frames have run (false)
+    /// </summary>
+    function FightOff(const AQuietFrames, AMaxFrames: Integer): Boolean;
+    /// <summary>
+    ///   Walks over an item of the map: true if the player took it, false if it is not there any more or he does not
+    ///   need it (idPlayer::Give: a medkit at full health stays)
+    /// </summary>
+    function PickUp(const AName: AnsiString): Boolean;
+    /// <summary>
+    ///   There is a way on foot between two entities of the map for the navigation of the character (his AAS, where a
+    ///   locked door closes its areas): idAI::TravelDistance is not -1
+    /// </summary>
+    function CanWalk(const ACharacter, AFrom, ATo: AnsiString): Boolean;
     /// <summary>Closes the PDA if it is open, as TAB does; true when it is closed within AMaxFrames</summary>
     function ClosePda(const AMaxFrames: Integer): Boolean;
     /// <summary>
@@ -110,12 +136,13 @@ type
     /// <summary>
     ///   Moves the player in front of the gui of the entity (AGuiId as the material says it: 1 for <c>gui</c>, 2 for
     ///   <c>gui2</c>), looks at its middle and clicks it (idPlayer::Weapon_GUI); false if no place gives the focus on
-    ///   the gui
+    ///   the gui. ATargetY is the height of the button on the gui (0 the top, 1 the bottom)
     /// </summary>
-    function ClickGui(const AName: AnsiString; const AGuiId: Integer = 1): Boolean;
+    function ClickGui(const AName: AnsiString; const AGuiId: Integer = 1; const ATargetY: Single = 0.5): Boolean;
     /// <summary>
     ///   Walks behind a character that leads the player: every few frames the player is put where the character was
-    ///   a moment before, until AArrived is true or AMaxFrames frames have run
+    ///   a moment before; he walks to it when it stands and shoots the monsters he sees, until AArrived is true
+    ///   (true), or one of the two is dead or AMaxFrames frames have run (false)
     /// </summary>
     function Follow(const AName: AnsiString; const AArrived: TFunc<Boolean>; const AMaxFrames: Integer): Boolean;
     /// <summary>The lines of the engine written since the last call that tell of a problem</summary>
@@ -124,6 +151,12 @@ type
     function Output: string;
     /// <summary>Writes a line on the console of the tests, with the frame</summary>
     procedure Log(const AText: string);
+    /// <summary>
+    ///   The character whose navigation (AAS) measures the way on foot of every move of the player; empty: no measure
+    /// </summary>
+    property Guide: AnsiString read FGuide write FGuide;
+    /// <summary>The moves with no way on foot for the guide, each with its two ends</summary>
+    property MovesWithoutWay: TArray<string> read FMovesWithoutWay;
     /// <summary>The engine</summary>
     property Engine: TD3Engine read FEngine;
     /// <summary>Frames run since the start</summary>
@@ -135,7 +168,7 @@ type
 implementation
 
 uses
-  System.IOUtils, System.StrUtils, System.Generics.Collections, DelphiDoom.Geometry.Bounds,
+  System.IOUtils, System.StrUtils, System.Math, System.Generics.Collections, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk, DelphiDoom.Wad.Fs.DiskWriter, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Collision.Types, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.D3Host.Types, DelphiDoom.D3Host.Input.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.AI, DelphiDoom.D3Game.ClipModel,
@@ -161,16 +194,35 @@ const
   DOOR_OPEN_FRAMES = 90;
   // IMPULSE_19 of Player.h
   IMPULSE_PDA = 19;
+  // IMPULSE_13 of Player.h, after some frames with no monster in sight
+  IMPULSE_RELOAD = 13;
+  RELOAD_FRAMES = 20;
+  PICK_UP_FRAMES = 30;
+  // the key team of player_doommarine and of the characters (the monsters are of team 1)
+  PLAYER_TEAM = 0;
   GIVE_FRAMES = 2;
   // behind a character that leads: a step of frames, how many steps behind, at least how far
   FOLLOW_STEP = 20;
+  // with no monster in sight for these frames the player goes on
+  FOLLOW_QUIET = 10;
   FOLLOW_BEHIND = 3;
   FOLLOW_DISTANCE = 64.0;
+  // a character that moved less than this in a step stands; the forward key held
+  STILL_DISTANCE = 1.0;
+  // nearer than this the player does not walk to it: he would stand in its way
+  APPROACH_DISTANCE = 128.0;
+  WALK_MOVE = 127;
   // the grid of the places looked for in front of a gui
   GRID_STEP = 16;
   GRID_YAWS = 16;
   GRID_PITCH = 20.0;
   GRID_REACH = 160.0;
+  // the first place from where the view, moved by small steps, gets this near to the button (within the reach of
+  // idPlayer::UpdateFocus, with a margin)
+  GUI_DISTANCE = 60.0;
+  GUI_TOLERANCE = 0.15;
+  AIM_STEPS = 16;
+  AIM_STEP = 1.0;
   SNoPlaceInside = '%s: no place inside it for the player (%s)';
   SNoSuchEntity = '%s: no such entity';
   SNoGuiTrace = 'the game does not trace the guis';
@@ -377,6 +429,7 @@ var
   LTrigger: TD3Entity;
   LAngles: TIdAngles;
   LYaw: Single;
+  LFrom: TIdVec3;
 begin
   LTrigger := Find(AName);
   if not Assigned(LTrigger) then
@@ -385,8 +438,10 @@ begin
   // a facing trigger wants the view along its angle
   if LTrigger.SpawnArgs.GetFloat('angle', '0', LYaw) then
     LAngles := TIdAngles.Create(0, LYaw, 0);
+  LFrom := Player.GetPhysics.GetOrigin;
   if not PlaceInside(LTrigger, LAngles) then
     raise Exception.CreateFmt(SNoPlaceInside, [string(AName), FPlaceReport]);
+  MeasureWay(LFrom, AName);
   RunFrames(AFrames);
 end;
 
@@ -410,7 +465,7 @@ end;
 function TD3LevelWalker.OpenDoor(const AName: AnsiString; const AMaxFrames: Integer): Boolean;
 var
   LDoor: TD3Door;
-  LCenter, LHalf, LFloor, LFeet: TIdVec3;
+  LCenter, LHalf, LFloor, LFeet, LFrom: TIdVec3;
   LSide: Integer;
   LDirection: TIdVec3;
   LReach: Single;
@@ -443,7 +498,9 @@ begin
     LFeet := LFloor + TIdVec3.Create(0, 0, 1);
     if not IsFreeFor(LFeet) then
       Continue;
+    LFrom := Player.GetPhysics.GetOrigin;
     Player.Teleport(LFeet, TIdAngles.Create(0, (LDirection * -1).ToYaw, 0), nil);
+    MeasureWay(LFrom, AName);
     Result := WaitUntil(
       function: Boolean
       begin
@@ -492,6 +549,129 @@ begin
   Result := LMonster.Health <= 0;
   Log(Format('fight %s: %d frames, monster %d, player %d', [string(AName), LFrame, LMonster.Health,
     Player.Health]));
+end;
+
+procedure TD3LevelWalker.MeasureWay(const AFrom: TIdVec3; const ATarget: AnsiString);
+var
+  LTo: TIdVec3;
+begin
+  if not (Find(FGuide) is TD3AI) then
+    Exit;
+  LTo := Player.GetPhysics.GetOrigin;
+  if TD3AI(Find(FGuide)).Movement.TravelDistance(AFrom, LTo) >= 0 then
+    Exit;
+  FMovesWithoutWay := FMovesWithoutWay + [Format('%s: from (%.0f %.0f %.0f) to (%.0f %.0f %.0f)', [string(ATarget),
+    AFrom.X, AFrom.Y, AFrom.Z, LTo.X, LTo.Y, LTo.Z])];
+  Log('no way on foot to ' + FMovesWithoutWay[High(FMovesWithoutWay)]);
+end;
+
+function TD3LevelWalker.CanStandAt(const AFeet: TIdVec3): Boolean;
+begin
+  // not inside the walls, and nothing that would be telefragged
+  Result := (Game.GetClip.Contents(AFeet, Player.GetPhysics.GetClipModel, TIdMat3.Identity, CONTENTS_SOLID or
+    CONTENTS_PLAYERCLIP, Player) = 0) and IsFreeFor(AFeet);
+end;
+
+function TD3LevelWalker.Sees(const AEntity: TD3Entity): Boolean;
+var
+  LTrace: TCollisionTrace;
+begin
+  LTrace := Default(TCollisionTrace);
+  Game.GetClip.TracePoint(LTrace, Player.View.FirstPersonViewOrigin, Center(AEntity), CONTENTS_SOLID, Player);
+  Result := LTrace.Fraction >= 1;
+end;
+
+function TD3LevelWalker.NearestMonster: TD3Entity;
+var
+  LIndex: Integer;
+  LEntity: TD3Entity;
+  LDistance, LBest: Single;
+begin
+  Result := nil;
+  LBest := MaxSingle;
+  for LIndex := 0 to Game.NumEntities - 1 do
+  begin
+    LEntity := Game.GetEntityByNumber(LIndex);
+    if not (LEntity is TD3AI) or LEntity.IsHidden or (LEntity.Health <= 0) or not LEntity.TakeDamage or
+      (TD3AI(LEntity).Team = PLAYER_TEAM) then
+      Continue;
+    LDistance := (Center(LEntity) - Player.View.FirstPersonViewOrigin).Length;
+    if (LDistance < LBest) and Sees(LEntity) then
+    begin
+      LBest := LDistance;
+      Result := LEntity;
+    end;
+  end;
+end;
+
+function TD3LevelWalker.FightOff(const AQuietFrames, AMaxFrames: Integer): Boolean;
+var
+  LMonster: TD3Entity;
+  LFrame, LQuiet: Integer;
+  LHeld: Boolean;
+begin
+  LHeld := False;
+  LFrame := 0;
+  LQuiet := 0;
+  while (LFrame < AMaxFrames) and (LQuiet < AQuietFrames) and (Player.Health > 0) do
+  begin
+    LMonster := NearestMonster;
+    LHeld := Assigned(LMonster) and not LHeld;
+    if Assigned(LMonster) then
+    begin
+      LQuiet := 0;
+      Aim(Center(LMonster));
+    end
+    else
+      Inc(LQuiet);
+    if LQuiet = RELOAD_FRAMES then
+      FEngine.Game.TestUsercmds.SendImpulse(IMPULSE_RELOAD);
+    FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, LHeld);
+    RunFrames(1);
+    Inc(LFrame);
+    if Assigned(LMonster) and (LMonster.Health <= 0) then
+      Log(Format('%s killed, player %d', [string(LMonster.GetName), Player.Health]));
+  end;
+  FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, False);
+  Result := (Player.Health > 0) and (LQuiet >= AQuietFrames);
+  if Result and (LFrame = LQuiet) then
+    Exit;
+  Log(Format('fight off: %d frames, player %d, armor %d, weapon %s, clip %d', [LFrame, Player.Health, Player.Armor,
+    string(Player.Weapons.CurrentWeaponName), Player.Weapons.GetWeapon.AmmoInClip]));
+end;
+
+function TD3LevelWalker.PickUp(const AName: AnsiString): Boolean;
+begin
+  Result := Assigned(Find(AName)) and not Find(AName).IsHidden;
+  if Result then
+    Result := TouchTrigger(AName, PICK_UP_FRAMES);
+  Log(Format('pick up %s: %s, player %d, armor %d', [string(AName), BoolToStr(Result, True), Player.Health,
+    Player.Armor]));
+end;
+
+function TD3LevelWalker.CanWalk(const ACharacter, AFrom, ATo: AnsiString): Boolean;
+var
+  LName: AnsiString;
+  LFloors: array [0 .. 1] of TIdVec3;
+  LIndex: Integer;
+  LDistance: Single;
+begin
+  for LIndex := 0 to High(LFloors) do
+  begin
+    if LIndex = 0 then
+      LName := AFrom
+    else
+      LName := ATo;
+    if not Assigned(Find(LName)) then
+      raise Exception.CreateFmt(SNoSuchEntity, [string(LName)]);
+    if not FloorUnder(Center(Find(LName)), FLOOR_DEPTH, LFloors[LIndex]) then
+      Exit(False);
+  end;
+  if not (Find(ACharacter) is TD3AI) then
+    raise Exception.CreateFmt(SNoSuchEntity, [string(ACharacter)]);
+  LDistance := TD3AI(Find(ACharacter)).Movement.TravelDistance(LFloors[0], LFloors[1]);
+  Result := LDistance >= 0;
+  Log(Format('way from %s to %s: %.0f', [string(AFrom), string(ATo), LDistance]));
 end;
 
 function TD3LevelWalker.ClosePda(const AMaxFrames: Integer): Boolean;
@@ -579,62 +759,105 @@ begin
   RunFrames(1);
 end;
 
-function TD3LevelWalker.ClickGui(const AName: AnsiString; const AGuiId: Integer): Boolean;
+function TD3LevelWalker.AimAtGui(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetY: Single;
+  const AEye: TIdVec3; var AAngles: TIdAngles): Boolean;
 var
-  LEntity: TD3Entity;
   LTrace: ID3EntityGuiTrace;
-  LMin, LMax, LEye, LForward, LBestEye, LBestForward: TIdVec3;
-  LX, LY, LYaw, LPitch: Integer;
   LPoint: TD3GuiPoint;
-  LAngles: TIdAngles;
+  LStep, LMove: Integer;
+  LBest, LMiss: Single;
+  LAngles, LBestAngles: TIdAngles;
 begin
-  LEntity := Find(AName);
-  if not Assigned(LEntity) then
-    raise Exception.CreateFmt(SNoSuchEntity, [string(AName)]);
   if not Supports(Game, ID3EntityGuiTrace, LTrace) then
     raise Exception.Create(SNoGuiTrace);
-  LMin := LEntity.GetPhysics.GetAbsBoundsMin;
-  LMax := LEntity.GetPhysics.GetAbsBoundsMax;
-  Result := False;
+  LBest := MaxSingle;
+  LBestAngles := AAngles;
+  // a step up, down, left or right while the view gets nearer to the button
+  for LStep := 0 to AIM_STEPS do
+    for LMove := 0 to 4 do
+    begin
+      LAngles := LBestAngles;
+      case LMove of
+        1: LAngles.Pitch := LAngles.Pitch + AIM_STEP;
+        2: LAngles.Pitch := LAngles.Pitch - AIM_STEP;
+        3: LAngles.Yaw := LAngles.Yaw + AIM_STEP;
+        4: LAngles.Yaw := LAngles.Yaw - AIM_STEP;
+      end;
+      LPoint := LTrace.GuiTrace(AEntity.EntityNumber, AEye, AEye + LAngles.ToForward * GUI_DISTANCE);
+      if not LPoint.IsHit or (LPoint.GuiId <> AGuiId) then
+        Continue;
+      LMiss := Max(Abs(LPoint.X - 0.5), Abs(LPoint.Y - ATargetY));
+      if LMiss < LBest then
+      begin
+        LBest := LMiss;
+        LBestAngles := LAngles;
+      end;
+      // from the first angles nothing of that gui is seen
+      if (LStep = 0) and (LMove = 0) and (LBest = MaxSingle) then
+        Exit(False);
+    end;
+  AAngles := LBestAngles;
+  Result := LBest < GUI_TOLERANCE;
+end;
+
+function TD3LevelWalker.FindGuiPlace(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetY: Single;
+  out AFeet: TIdVec3; out AAngles: TIdAngles): Boolean;
+var
+  LMin, LMax, LEye, LFloor, LForward: TIdVec3;
+  LX, LY, LYaw, LPitch: Integer;
+begin
+  LMin := AEntity.GetPhysics.GetAbsBoundsMin;
+  LMax := AEntity.GetPhysics.GetAbsBoundsMax;
   LX := Trunc(LMin.X - GRID_REACH);
-  while (LX <= LMax.X + GRID_REACH) and not Result do
+  while LX <= LMax.X + GRID_REACH do
   begin
     LY := Trunc(LMin.Y - GRID_REACH);
-    while (LY <= LMax.Y + GRID_REACH) and not Result do
+    while LY <= LMax.Y + GRID_REACH do
     begin
-      LEye := TIdVec3.Create(LX, LY, LMin.Z + EYE_HEIGHT);
-      for LYaw := 0 to GRID_YAWS - 1 do
+      if FloorUnder(TIdVec3.Create(LX, LY, (LMin.Z + LMax.Z) * 0.5), FLOOR_DEPTH, LFloor) then
       begin
-        for LPitch := -1 to 1 do
-        begin
-          LAngles := TIdAngles.Create(LPitch * GRID_PITCH, LYaw * 360.0 / GRID_YAWS, 0);
-          LForward := LAngles.ToForward;
-          LPoint := LTrace.GuiTrace(LEntity.EntityNumber, LEye, LEye + LForward * (FOCUS_DISTANCE * 0.75));
-          // the first gui of the entity (gui, not gui2 or gui3: an elevator has its status on gui2)
-          if LPoint.IsHit and (LPoint.GuiId = AGuiId) and (LPoint.X > 0.3) and (LPoint.X < 0.7) and
-            (LPoint.Y > 0.3) and (LPoint.Y < 0.7) then
+        AFeet := LFloor + TIdVec3.Create(0, 0, 1);
+        LEye := AFeet + TIdVec3.Create(0, 0, EYE_HEIGHT);
+        // to the middle of the entity (a panel), then all around (the frame of a door, an elevator)
+        LForward := Center(AEntity) - LEye;
+        LForward.Normalize;
+        AAngles := TIdAngles.Create(-LForward.ToPitch, LForward.ToYaw, 0);
+        if AimAtGui(AEntity, AGuiId, ATargetY, LEye, AAngles) and CanStandAt(AFeet) then
+          Exit(True);
+        for LYaw := 0 to GRID_YAWS - 1 do
+          for LPitch := -1 to 1 do
           begin
-            Result := True;
-            LBestEye := LEye;
-            LBestForward := LForward;
-            Break;
+            AAngles := TIdAngles.Create(LPitch * GRID_PITCH, LYaw * 360.0 / GRID_YAWS, 0);
+            if AimAtGui(AEntity, AGuiId, ATargetY, LEye, AAngles) and CanStandAt(AFeet) then
+              Exit(True);
           end;
-        end;
-        if Result then
-          Break;
       end;
       Inc(LY, GRID_STEP);
     end;
     Inc(LX, GRID_STEP);
   end;
+  Result := False;
+end;
+
+function TD3LevelWalker.ClickGui(const AName: AnsiString; const AGuiId: Integer; const ATargetY: Single): Boolean;
+var
+  LEntity: TD3Entity;
+  LFeet, LFrom: TIdVec3;
+  LAngles: TIdAngles;
+begin
+  LEntity := Find(AName);
+  if not Assigned(LEntity) then
+    raise Exception.CreateFmt(SNoSuchEntity, [string(AName)]);
+  Result := FindGuiPlace(LEntity, AGuiId, ATargetY, LFeet, LAngles);
   if not Result then
     Exit;
-  LAngles := TIdAngles.Create(-LBestForward.ToPitch, LBestForward.ToYaw, 0);
-  Player.Teleport(LBestEye - TIdVec3.Create(0, 0, EYE_HEIGHT), LAngles, nil);
+  LFrom := Player.GetPhysics.GetOrigin;
+  Player.Teleport(LFeet, LAngles, nil);
+  MeasureWay(LFrom, AName);
   RunFrames(2);
   Result := Player.Focus.GuiEntity = LEntity;
-  Log(Format('gui of %s from (%.0f %.0f %.0f): focus %s, active %s', [string(AName), LBestEye.X, LBestEye.Y,
-    LBestEye.Z, BoolToStr(Result, True), BoolToStr(Player.Focus.GuiActive, True)]));
+  Log(Format('gui of %s from (%.0f %.0f %.0f): focus %s, active %s', [string(AName), LFeet.X, LFeet.Y, LFeet.Z,
+    BoolToStr(Result, True), BoolToStr(Player.Focus.GuiActive, True)]));
   if not Result then
     Exit;
   FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, True);
@@ -647,9 +870,9 @@ function TD3LevelWalker.Follow(const AName: AnsiString; const AArrived: TFunc<Bo
   const AMaxFrames: Integer): Boolean;
 var
   LTrail: TList<TIdVec3>;
-  LCharacter: TD3Entity;
-  LFrame: Integer;
-  LSpot, LFloor: TIdVec3;
+  LCharacter, LMonster: TD3Entity;
+  LFrame, LBefore: Integer;
+  LSpot, LFloor, LFeet, LCharacterFeet: TIdVec3;
 begin
   LCharacter := Find(AName);
   if not Assigned(LCharacter) then
@@ -660,8 +883,31 @@ begin
     Result := AArrived();
     while not Result and (LFrame < AMaxFrames) do
     begin
-      RunFrames(FOLLOW_STEP);
-      Inc(LFrame, FOLLOW_STEP);
+      LBefore := Frames;
+      LMonster := NearestMonster;
+      if Assigned(LMonster) then
+        FightOff(FOLLOW_QUIET, AMaxFrames - LFrame)
+      else
+      begin
+        // it stands and waits for a player who comes nearer (state_Wait of the sentry asks for his velocity)
+        LFeet := Player.GetPhysics.GetOrigin;
+        LCharacterFeet := LCharacter.GetPhysics.GetOrigin;
+        if (LTrail.Count > 0) and ((LTrail.Last - LCharacterFeet).Length < STILL_DISTANCE) and
+          ((LFeet - LCharacterFeet).Length > APPROACH_DISTANCE) then
+        begin
+          Aim(Center(LCharacter));
+          FEngine.Game.TestUsercmds.SetMoves(WALK_MOVE, 0, 0);
+        end;
+        RunFrames(FOLLOW_STEP);
+        FEngine.Game.TestUsercmds.SetMoves(0, 0, 0);
+      end;
+      Inc(LFrame, Frames - LBefore);
+      // the script of a dead character removes it
+      if (Find(AName) <> LCharacter) or (LCharacter.Health <= 0) or (Player.Health <= 0) then
+      begin
+        Log(Format('%s or the player is dead on the way', [string(AName)]));
+        Exit(False);
+      end;
       LTrail.Add(LCharacter.GetPhysics.GetOrigin);
       // where the character was FOLLOW_BEHIND steps ago, if it is far enough from it not to be in its way
       if LTrail.Count > FOLLOW_BEHIND then
