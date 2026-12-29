@@ -28,6 +28,7 @@ type
     FSettings: TAasSettings;
     FFlew: Boolean;
     FTravelFlags: Integer;
+    FCenters: TArray<TIdVec3>;
   public
     /// <summary>Settings of the default box</summary>
     constructor Create;
@@ -99,6 +100,8 @@ type
     property Flew: Boolean read FFlew;
     /// <summary>The travel flags of the last path</summary>
     property TravelFlags: Integer read FTravelFlags;
+    /// <summary>The centres of the areas from 1 on, in the order of the search of a goal; empty: no goal</summary>
+    property Centers: TArray<TIdVec3> read FCenters write FCenters;
   end;
 
 implementation
@@ -146,6 +149,8 @@ end;
 function TD3FakeNavigator.AreaCenter(const AAreaNum: Integer): TIdVec3;
 begin
   Result := Default(TIdVec3);
+  if (AAreaNum > 0) and (AAreaNum <= Length(FCenters)) then
+    Result := FCenters[AAreaNum - 1];
 end;
 
 function TD3FakeNavigator.AreaFlags(const AAreaNum: Integer): Integer;
@@ -260,9 +265,18 @@ end;
 function TD3FakeNavigator.FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin,
   ATarget: TIdVec3; const ATravelFlags: Integer; var AObstacles: array of TAasObstacle;
   const ACallback: IAasAreaCallback): Boolean;
+var
+  LAreaNum: Integer;
 begin
   AGoal := Default(TAasGoal);
   Result := False;
+  for LAreaNum := 1 to Length(FCenters) do
+    if ACallback.TestArea(Self, LAreaNum) then
+    begin
+      AGoal.AreaNum := LAreaNum;
+      AGoal.Origin := AreaCenter(LAreaNum);
+      Exit(True);
+    end;
 end;
 
 end.

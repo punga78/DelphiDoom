@@ -112,7 +112,7 @@ uses
   DelphiDoom.D3Game.Light, DelphiDoom.D3Game.RenderLight, DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Models.Anim.Animator, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PlayerBodyModel.Intf,
-  DelphiDoom.D3Game.Beam;
+  DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.AI;
 
 const
   SPrelightPrefix = '_prelight_';
@@ -235,8 +235,8 @@ begin
   Result := (AOld.Model = ANew.Model) and (AOld.HasCallback = ANew.HasCallback) and
     AOld.Bounds.Compare(ANew.Bounds) and AOld.Origin.Compare(ANew.Origin) and AOld.Axis.Compare(ANew.Axis) and
     SameShaderParms(AOld.ShaderParms, ANew.ShaderParms) and (AOld.CustomSkin = ANew.CustomSkin) and
-    (AOld.CustomShader = ANew.CustomShader) and (AOld.Guis[0] = ANew.Guis[0]) and (AOld.Guis[1] = ANew.Guis[1]) and
-    (AOld.Guis[2] = ANew.Guis[2]);
+    (AOld.NoShadow = ANew.NoShadow) and (AOld.CustomShader = ANew.CustomShader) and
+    (AOld.Guis[0] = ANew.Guis[0]) and (AOld.Guis[1] = ANew.Guis[1]) and (AOld.Guis[2] = ANew.Guis[2]);
 end;
 
 class function TD3RenderPresenter.ModelName(const AEntity: TD3Entity): AnsiString;
@@ -359,6 +359,8 @@ begin
     AParms.ShaderParms[LElement] := AEntity.GetShaderParm(LElement);
   // renderEntity.customSkin: the skin of the spawn args, or of SetSkin (the default skin of a model def is not ported)
   AParms.CustomSkin := AEntity.CustomSkin;
+  // renderEntity.noShadow, only of the AIs (preBurn); the key noshadows of the other entities is not presented
+  AParms.NoShadow := (AEntity is TD3AI) and TD3AI(AEntity).NoShadow;
   // the guis of the entity by name (idEntity::Spawn: gui, gui2, gui3), seventh slice
   AParms.Guis[0] := AEntity.SpawnArgs.GetString('gui');
   AParms.Guis[1] := AEntity.SpawnArgs.GetString('gui2');

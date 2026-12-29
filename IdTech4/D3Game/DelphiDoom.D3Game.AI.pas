@@ -80,6 +80,8 @@ type
     FMelee: TD3AIMelee;
     // missileLaunchOffset: one entry per animation and one for the number 0
     FAttackOffsets: TArray<TIdVec3>;
+    FNoShadow: Boolean;
+    function MoveToCoverFrom(const AEntity: TD3Entity; const AHideFromPosition: TIdVec3): Boolean;
     procedure SpawnAI;
     procedure CalculateAttackOffsets;
     function IsFoe: TD3FoeFunc;
@@ -262,6 +264,23 @@ type
     ///   from which a projectile of that animation reaches the entity (where the enemy was seen, for the enemy)
     /// </summary>
     procedure MoveToAttackPosition(const AEntity: TD3Entity; const AAnimName: AnsiString);
+    /// <summary>
+    ///   idAI::Event_MoveToCover: the move stops, then (with an enemy) idAI::MoveToCover: the nearest area that is
+    ///   not in the PVS of where the enemy was last seen. Without the PVS of the map (a game without it, or a map
+    ///   without areas) no area hides from anything: the destination is unreachable
+    /// </summary>
+    procedure MoveToCover;
+    /// <summary>
+    ///   idAI::EntityCanSeePos: an actor whose origin is there would see the AI if it stood at the position: they
+    ///   are in the same PVS and a trace from its eyes reaches the feet or the top of the box of the AI. As in the
+    ///   original the PVS is that of where the two are now, not of the two positions
+    /// </summary>
+    function EntityCanSeePosition(const AActor: TD3Entity; const AActorOrigin, APosition: TIdVec3): Boolean;
+    /// <summary>idAI::Event_EntityInAttackCone: the entity is within the key <c>attack_cone</c> (70 degrees by
+    ///   default) around the ideal yaw, at any height; false for nil</summary>
+    function EntityInAttackCone(const AEntity: TD3Entity): Boolean;
+    /// <summary>renderEntity.noShadow: the body casts no shadow (the key <c>noshadows</c>, then the script)</summary>
+    property NoShadow: Boolean read FNoShadow write FNoShadow;
     /// <summary>idAI::Event_CanReachEnemy; false in a world that is not a game</summary>
     function CanReachEnemy: Boolean;
     /// <summary>idAI::Event_LocateEnemy; nothing in a world that is not a game</summary>
@@ -312,9 +331,14 @@ uses
   DelphiDoom.D3Game.ActorShooter, DelphiDoom.D3Game.AI.SightWorld, DelphiDoom.D3Game.Actor.Eyes,
   DelphiDoom.D3Game.AI.AttackOffsets, DelphiDoom.D3Game.AI.AttackPosition, DelphiDoom.D3Game.AI.MeleeOwner,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.ProjectileHandle, DelphiDoom.D3Game.Player,
-  DelphiDoom.D3Game.Projectile.SoulCube;
+  DelphiDoom.D3Game.Projectile.SoulCube, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.MapPvs.Intf,
+  DelphiDoom.D3Game.AI.CoverPosition, DelphiDoom.D3Game.Entity.PlaceEvents;
 
 const
+  SNoShadowsKey = 'noshadows';
+  SAttackConeKey = 'attack_cone';
+  // EntityCanSeePos looks a little above the floor
+  POSITION_LIFT: Single = 1.0;
   SMissingCinematicAnim = 'missing ''%s'' key on %s';
   SCinematicNoHide = 'cinematic_no_hide';
   SSaveAI = 'idAI::Restore: the AI ''%s'' differs from the save';
@@ -703,6 +727,7 @@ begin
   Animator.SetRemoveOriginOffset(True);
   FAllowMovement := True;
   FAllowJointMod := True;
+  FNoShadow := SpawnArgs.GetBool(SNoShadowsKey);
   ReadTurnAndTalk;
 
   if Assigned(FMelee) then
@@ -975,6 +1000,94 @@ begin
   end;
 end;
 
+procedure TD3AI.MoveToCover;
+var
+  LEnemy: TD3Entity;
+begin
+  FMovement.StopMove(TD3MoveStatus.DestinationNotFound);
+  LEnemy := EnemyOf;
+  if Assigned(LEnemy) then
+    MoveToCoverFrom(LEnemy, FEnemy.LastVisibleEnemyPos);
+end;
+
+// idAI::MoveToCover
+function TD3AI.MoveToCoverFrom(const AEntity: TD3Entity; const AHideFromPosition: TIdVec3): Boolean;
+var
+  LPvs: ID3MapPvs;
+  LFinder: IAasAreaCallback;
+  LBounds: TGeoBounds;
+begin
+  // without navigation, entity or PVS the movement stops before it needs the search
+  if not (Assigned(FMovement.Aas) and Assigned(AEntity) and Supports(Game, ID3MapPvs, LPvs)) then
+    Exit(FMovement.MoveToCover(nil, Default(TGeoBounds), AHideFromPosition, nil));
+  LBounds := TGeoBounds.Make(AEntity.GetPhysics.GetAbsBoundsMin, AEntity.GetPhysics.GetAbsBoundsMax);
+  LFinder := TD3AICoverPosition.Create(AHideFromPosition, LPvs.CreateTarget);
+  try
+    Result := FMovement.MoveToCover(AEntity, LBounds, AHideFromPosition, LFinder);
+  finally
+    // the search goes now, as the idAASFindCover on the stack of the original
+    LFinder := nil;
+  end;
+end;
+
+function TD3AI.EntityCanSeePosition(const AActor: TD3Entity; const AActorOrigin, APosition: TIdVec3): Boolean;
+var
+  LPvs: ID3MapPvs;
+  LActorAreas, LAreas: TArray<Integer>;
+  LActorCount, LCount: Integer;
+  LWorld: ID3SightWorld;
+  LEye, LPoint: TIdVec3;
+
+  function Reaches: Boolean;
+  var
+    LTrace: TD3ShotTrace;
+  begin
+    LTrace := LWorld.TracePoint(LEye, LPoint, CONTENTS_SOLID, AActor);
+    Result := (LTrace.Fraction >= 1.0) or (LTrace.Entity = Self);
+  end;
+
+begin
+  if Supports(Game, ID3MapPvs, LPvs) then
+  begin
+    LActorCount := AActor.GetPVSAreas(LActorAreas);
+    LCount := GetPVSAreas(LAreas);
+    if not LPvs.AreasShareView(LActorAreas, LActorCount, LAreas, LCount) then
+      Exit(False);
+  end;
+
+  LWorld := TD3GameSightWorld.Create(Game, World);
+  LEye := AActorOrigin + TD3ActorEyes.EyeOffset(AActor);
+  LPoint := APosition;
+  LPoint.Z := LPoint.Z + POSITION_LIFT;
+  GetPhysics.DisableClip;
+  try
+    Result := Reaches;
+    if not Result then
+    begin
+      LPoint.Z := LPoint.Z + TD3EntityPlaceEvents.GetSize(Self).Z;
+      Result := Reaches;
+    end;
+  finally
+    GetPhysics.EnableClip;
+  end;
+end;
+
+function TD3AI.EntityInAttackCone(const AEntity: TD3Entity): Boolean;
+var
+  LDelta, LGravity: TIdVec3;
+  LYaw: Single;
+begin
+  if not Assigned(AEntity) then
+    Exit(False);
+  LDelta := AEntity.GetPhysics.GetOrigin - TD3ActorEyes.EyePosition(Self);
+  // infinite vertical vision, so project it onto our orientation plane
+  LGravity := TD3ActorEyes.GravityNormal(Self);
+  LDelta := LDelta - LGravity * (LGravity * LDelta);
+  LDelta.Normalize;
+  LYaw := TIdMath.AngleNormalize180(FTurning.IdealYaw - LDelta.ToYaw);
+  Result := Abs(LYaw) < SpawnArgs.GetFloat(SAttackConeKey, '70') * 0.5;
+end;
+
 function TD3AI.CanReachEnemy: Boolean;
 begin
   Result := Assigned(FEnemy) and FEnemy.CanReachEnemy;
@@ -1108,7 +1221,7 @@ var
   LSaved: TD3MoveState;
 begin
   LSaved := FMovement.SavedState;
-  // the two commands that need the enemy and the attack; the others are the movement's
+  // the commands that need the enemy, the attack or the PVS; the others are the movement's
   if LSaved.Command = TD3MoveCommand.ToEnemy then
   begin
     if Assigned(FEnemy) then
@@ -1118,6 +1231,11 @@ begin
   begin
     if Assigned(Game) then
       MoveToAttackPositionOf(LSaved.GoalEntity.GetEntity(Game), LSaved.Anim);
+  end
+  else if LSaved.Command = TD3MoveCommand.ToCover then
+  begin
+    if Assigned(Game) and Assigned(FEnemy) then
+      MoveToCoverFrom(LSaved.GoalEntity.GetEntity(Game), FEnemy.LastVisibleEnemyPos);
   end
   else
     FMovement.RestoreMove;
@@ -1196,7 +1314,10 @@ begin
   Turn;
 
   LDelta.Zero;
-  if FAllowMovement then
+  // a slide goes on even if the movement is not allowed (the scripts forbid it before they ask for one)
+  if FMovement.State.Command = TD3MoveCommand.SlideToPosition then
+    LDelta := FMovement.SlideDelta(LOldOrigin)
+  else if FAllowMovement then
     LDelta := GetMoveDelta(LOldAxis, ViewAxis);
   // the animation must not take the AI past the position
   if FMovement.State.Command = TD3MoveCommand.ToPosition then
@@ -1753,6 +1874,8 @@ begin
   ASave.WriteInt(LAI.FCinematic.Current);
   ASave.WriteInt(LAI.FTalkTarget.Value);
   ASave.WriteBool(LAI.FWakeOnFlashlight);
+  // renderEntity.noShadow of idEntity::Save
+  ASave.WriteBool(LAI.FNoShadow);
   LAI.FMovement.SaveTo(ASave);
   ASave.WriteBool(LAI.FDisableGravity);
   ASave.WriteBool(LAI.FIgnoreObstacles);
@@ -1807,6 +1930,7 @@ begin
   LAI.FCinematic.Current := LCinematic;
   LAI.FTalkTarget := TD3EntityPtr.FromValue(ARestore.ReadInt);
   LAI.FWakeOnFlashlight := ARestore.ReadBool;
+  LAI.FNoShadow := ARestore.ReadBool;
   LAI.FMovement.RestoreFrom(ARestore);
   LAI.FDisableGravity := ARestore.ReadBool;
   LAI.FIgnoreObstacles := ARestore.ReadBool;

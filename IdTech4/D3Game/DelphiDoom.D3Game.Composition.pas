@@ -184,7 +184,7 @@ uses
   DelphiDoom.D3Game.Entity.GuiEvents, DelphiDoom.D3Game.Entity.ThreadEvents, DelphiDoom.D3Game.Entity.KeyEvents,
   DelphiDoom.D3Game.Entity.PlaceEvents,
   DelphiDoom.D3Game.Entity.DormancyEvents,
-  DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.DormancyCVar.Intf,
+  DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.DormancyCVar.Intf, DelphiDoom.D3Game.MapPvs,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.DamageEffects, DelphiDoom.D3Game.ProjectileStats, DelphiDoom.D3Game.Projectile.Classes,
@@ -415,6 +415,8 @@ begin
   LServices.RenderWorld := TD3RenderFactory.CreateWorld(AFiles, ALog, FRenderMaterials, FSurfaceCleanup);
   // gameLocal.pvs: made when a map is loaded, only with g_dormancy on
   LServices.Dormancy := TD3GameDormancy.Create(TD3PVS.Create(LServices.RenderWorld, APrinter), LCVars);
+  // and the one of the AIs, made when one looks for cover: it prints nothing (the original has one PVS)
+  LServices.MapPvs := TD3MapPvs.Create(TD3PVS.Create(LServices.RenderWorld, nil));
   // gameLocal.userInfo[ 0 ]: the cvars CVAR_USERINFO of the single player
   LServices.UserInfo := TD3UserInfoCVars.Create(ACVars);
   FFxDecls := TD3DeclFxDecls.Create(AManager);

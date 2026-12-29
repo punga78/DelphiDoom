@@ -71,6 +71,12 @@ type
     /// </summary>
     [Test]
     procedure TestAnimMoveDovrebbeDireSeLAnimazioneSiPuoFare;
+    /// <summary>testAnimMoveTowardEnemy: 0 without an enemy, then as testAnimMove</summary>
+    [Test]
+    procedure TestAnimMoveTowardEnemyDovrebbeVolereUnNemico;
+    /// <summary>getSize: the sides of the box of the clip model</summary>
+    [Test]
+    procedure GetSizeDovrebbeDareIlRiquadroDelCorpo;
   end;
 
 implementation
@@ -78,7 +84,7 @@ implementation
 uses
   System.IOUtils, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Decl.Factory,
   DelphiDoom.Decl.Source.Memory, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
-  DelphiDoom.Tests.D3Game.SyntheticData;
+  DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.D3Game.AI;
 
 const
   SScript =
@@ -97,6 +103,9 @@ const
     'scriptEvent float travelDistanceBetweenPoints( vector source, vector dest );'#10 +
     'scriptEvent void setHealth( float health );'#10 +
     'scriptEvent float testAnimMove( string anim );'#10 +
+    'scriptEvent float testAnimMoveTowardEnemy( string anim );'#10 +
+    'scriptEvent vector getSize();'#10 +
+    'scriptEvent float getFloatKey( string key );'#10 +
     'object watcher { boolean AI_DEAD; void init(); };'#10 +
     'void watcher::init() {'#10'%s'#10'  while( 1 ) { sys.waitFrame(); }'#10'}'#10;
   SDefinitions =
@@ -271,6 +280,30 @@ begin
     '  setKey( "missing", "" + testAnimMove( "walk_missing" ) );');
   Assert.AreEqual('1', Key('idle'), 'nothing blocks the idle of the cube ' + FLog.Entries.Text);
   Assert.AreEqual('0', Key('missing'), 'no such animation');
+end;
+
+procedure TTestD3GameEntityPlaceEvents.TestAnimMoveTowardEnemyDovrebbeVolereUnNemico;
+begin
+  Compose(
+    '  setKey( "alone", "" + testAnimMoveTowardEnemy( "idle" ) );'#10 +
+    '  while( getFloatKey( "enemy" ) == 0 ) { sys.waitFrame(); }'#10 +
+    '  setKey( "idle", "" + testAnimMoveTowardEnemy( "idle" ) );'#10 +
+    '  setKey( "missing", "" + testAnimMoveTowardEnemy( "walk_missing" ) );');
+  Assert.AreEqual('0', Key('alone'), 'no enemy ' + FLog.Entries.Text);
+  (Entity('watcher1') as TD3AI).Enemy.SetEnemy(FComposition.Game.GetLocalPlayer);
+  Entity('watcher1').SpawnArgs.SetValue('enemy', '1');
+  Frames(2);
+  Assert.AreEqual('1', Key('idle'), 'nothing blocks the idle of the cube ' + FLog.Entries.Text);
+  Assert.AreEqual('0', Key('missing'), 'no such animation');
+end;
+
+procedure TTestD3GameEntityPlaceEvents.GetSizeDovrebbeDareIlRiquadroDelCorpo;
+begin
+  Compose(
+    '  if ( getSize() == ''16 16 64'' ) { setKey( "size", "ok" ); }'#10 +
+    '  if ( $plain1.getSize() == ''16 16 16'' ) { setKey( "plain", "ok" ); }');
+  Assert.AreEqual('ok', Key('size'), 'the AI ' + FLog.Entries.Text);
+  Assert.AreEqual('ok', Key('plain'), 'a still entity');
 end;
 
 initialization
