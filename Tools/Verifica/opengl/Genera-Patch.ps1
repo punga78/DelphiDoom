@@ -78,7 +78,7 @@ Edit-File 'IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlContext.pas' {
 Edit-File 'IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlLevel.Preprocessor.pas' {
   param($t)
   $t = Replace-Once $t "implementation$crlf${crlf}uses$crlf" "implementation$crlf${crlf}uses$crlf  HarnessGl,$crlf"
-  Replace-Once $t "  FWalls.BeginLevel(numsegs);$crlf" "  FWalls.BeginLevel(numsegs);$crlf  HarnessGl_AfterPreprocess(gld_vertexes, gld_texcoords, FNumVertexes, sectorloops);$crlf"
+  Replace-Once $t "  FWalls.BeginLevel(TSetupBaseRoutines.numsegs);$crlf" ("  FWalls.BeginLevel(TSetupBaseRoutines.numsegs);$crlf" + "  HarnessGl_AfterPreprocess(TGlRenderRoutines.gld_vertexes, TGlRenderRoutines.gld_texcoords, FNumVertexes, TGlRenderRoutines.sectorloops);$crlf")
 }
 
 Edit-File 'IdTech1\Base\DelphiDoom.Engine.Composition.pas' {
