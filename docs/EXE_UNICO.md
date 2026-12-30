@@ -45,7 +45,7 @@ Le unit con almeno 5 aperture (aperture / righe nei rami). "Caldo": il ramo gira
 | `r_things` | 49 / 1856 | `R_ProjectSprite` (modelli e voxel GL, luce, `gld_AddSprite`), `R_DrawPSprite` (`gld_DrawWeapon`), ordinamento e cache degli sprite solo software | logica | si' (per sprite) | alto |
 | `d_main` x4 | 43/40/36/34, circa 210 ciascuno | due `D_Display` intere (wipe, blit, barra contro `I_SetPalette`/GL), parametri `-fullscreen`/`-zaxisshift`/`-fake3d`, GWA automatico, `GL_InitGraphics`, define di script `OPENGL` | logica | tiepido (`D_Display`) | medio |
 | `am_textured` | 40 / 456 | rasterizzatore dei triangoli software (thread, segmenti) contro l'automap GL | logica + `class var` | si' (per pixel dell'automap) | medio |
-| `m_menu` x4 | 37-39, circa 905 ciascuno | menu delle opzioni video: voci GL (`od_opengl`, menu OpenGL) contro voci software (lightmap, fake3d, colonne ottimizzate); schermo intero `boolean` contro `integer` | dati (tabelle `menuitem_t`) e logica | freddo | medio (tabelle legate per indirizzo) |
+| `m_menu` x4 (**fatto**, par. 3.18) | 37-39, circa 905 ciascuno | menu delle opzioni video: voci GL (`od_opengl`, menu OpenGL) contro voci software (lightmap, fake3d, colonne ottimizzate); schermo intero `boolean` contro `integer` | dati (tabelle `menuitem_t`) e logica | freddo | medio (tabelle legate per indirizzo) |
 | `DelphiDoom.Engine.Composition` | 35 / 201 | sceglie le classi gemelle (par. 1.4) e compone le scene GL | composition root | freddo | basso |
 | `Strife\st_stuff` | 33 / 34 | schermo di destinazione (`SCN_ST` contro `SCN_FG`), palette, multithread | logica | tiepido | basso |
 | `r_plane` | 32 / 1012 | tutta la gestione dei visplane e degli span (il GL non la usa) | dati + logica | si' | alto |
@@ -84,6 +84,7 @@ Le **coppie gia' nella forma finale** (una interfaccia, due classi, scelta in `C
 | `IEngineEndoomPresenter` | `TEngineEndoomPresenter` | `TEngineGlEndoomPresenter` |
 | `IEngineRendererStartup` (fetta 3) | `TEngineRendererStartup` | `TEngineGlRendererStartup` |
 | `IEngineRendererMenu` (fetta 3) | `TEngineRendererMenu` | `TEngineGlRendererMenu` |
+| `IEngineRendererMenuPages` (fetta 3, par. 3.18) | `TEngineRendererMenuPages` | `TEngineGlRendererMenuPages` |
 | `IEngineRendererPalette` (fetta 4) | `TEngineRendererPalette` | `TEngineGlRendererPalette` |
 | `IEngineRendererHud` (fetta 4) | `TEngineRendererHud` | `TEngineGlRendererHud` |
 | `IEngineRendererWipe` (fetta 4, non in Strife) | `TEngineRendererWipe` | `TEngineGlRendererWipe` |
@@ -212,7 +213,7 @@ Ordine: prima cio' che rende possibile collegare le due parti nello stesso progr
 | **0** (fatta qui) | censimento e strumenti (`Censisci-OpenGl.ps1`, `Omonimi-Renderer.ps1`), questo documento | - | - | - |
 | **1. Omonimi** (**fatta**, par. 3.1, in una forma diversa da quella scritta qui) | i 10 nomi del par. 1.5 diventano diversi: `TVoxelModel` di `gl_voxels` -> `TGlVoxelModel`, `r_generatespritesfromvoxels` e `fixstallhack` in una sola unit comune (sono opzioni del `.ini`), `NATIVEWIDTH`/`NATIVEHEIGHT` in una unit comune del video, le quattro deleghe `I_*` di `gl_main` e `i_video` chiamate attraverso `IEngineDisplayOutput` (gia' c'e': palette, lettura dello schermo, chiusura) e la nuova strategia del fine fotogramma; `DoomMain` resta nei `.dpr` fino alla fetta 6 | golden 88/88, flusso GL, `Controlla-Defs` (le opzioni spostate sono scritte per indirizzo) | `Prova-Costo`: `I_SetPalette` diventa una chiamata a interfaccia **per cambio di palette** (non per pixel), `I_FinishUpdate` una per fotogramma | un nome legato alla unit sbagliata compila e cambia il programma senza errori: `Omonimi-Renderer.ps1` a 0, `Omonimi-Map.ps1` a 0 da legare, lettura dei `.map` (ogni chiamante deve legare la unit del suo renderer); i banchi con `{$IF DECLARED}` (par. 1.8) compilano nel ramo sbagliato senza errore |
 | **2. Dichiarazioni senza codice** (**fatta**, par. 3.2, senza `fog_*`, che sono campi di record: fetta 5) | `VERSIONSLOPES`, `viewpitch`, `diskbusy_height`, `WINDOWWIDTH`/`WINDOWHEIGHT`, `fog_*` dichiarate sempre; `r_segs` senza gli `{$IFNDEF}` ridondanti; `fullscreen` in due variabili (par. 2.4) | golden 88/88, flusso GL, `Controlla-Defs` | `Prova-Costo`: nessuna routine cambia dimensione (si spostano solo indirizzi di dati) | `fullscreen` scritto come `Integer` in uno spazio da un byte (difetto gia' visto con `usegamma` nell'ondata 11); il `.ini` scritto all'uscita deve restare uguale (prova a mano: `.ini` prima e dopo una partita); gli shim `Tests\Shim\OpenGl*` di `doomdef` vanno allineati |
-| **3. Freddo** (**parziale**, par. 3.3; par. 3.8: il bordo della vista dopo un salvataggio; par. 3.9: i file `.GWA` in `W_AddFile`; par. 3.13: le tabelle della luce; par. 3.14-3.17: `r_debug`, precache, `D_Display`) | `R_Init`/`R_ShutDown`, `d_main` (parametri, avvio del renderer, define di script `OPENGL` che diventa una scelta all'avvio), menu delle opzioni (le tabelle `menuitem_t` dei due renderer ci stanno tutte e due, si sceglie quale mostrare), `Composition` senza `{$IFDEF OPENGL}` ma ancora con un solo renderer collegato | golden 88/88, flusso GL, menu provati a mano | nessuna (freddo) | tabelle del menu legate per indirizzo: `Controlla-Defs` e prova a mano del menu video nei due programmi |
+| **3. Freddo** (**parziale**, par. 3.3; par. 3.8: il bordo della vista dopo un salvataggio; par. 3.9: i file `.GWA` in `W_AddFile`; par. 3.13: le tabelle della luce; par. 3.14-3.17: `r_debug`, precache, `D_Display`; par. 3.18: `m_menu`) | `R_Init`/`R_ShutDown`, `d_main` (parametri, avvio del renderer, define di script `OPENGL` che diventa una scelta all'avvio), menu delle opzioni (le tabelle `menuitem_t` dei due renderer ci stanno tutte e due, si sceglie quale mostrare), `Composition` senza `{$IFDEF OPENGL}` ma ancora con un solo renderer collegato | golden 88/88, flusso GL, menu provati a mano | nessuna (freddo) | tabelle del menu legate per indirizzo: `Controlla-Defs` e prova a mano del menu video nei due programmi |
 | **4. 2D tiepido** (**parziale**, par. 3.4, 3.10, 3.11 e 3.12) | `v_video` (32 bit sempre in GL come strategia del disegno 2D), HUD, barre di stato, `hu_stuff`, `Hud.Drawer`, wipe (`f_wipe`, `f_fade` di Strife), `am_map` (linee) | golden dei fotogrammi a 8 e 32 bit (88/88), flusso GL con automap (`-glautomap`) | misura a coppie (`V_DrawPatch` per patch) | coordinate dell'HUD in OpenGL (scalate sulle misure GL): flusso GL diverso |
 | **5. Dati** (**parziale**, par. 3.5: le colormap personalizzate; par. 3.6: `texture_t` e `flat_t`; par. 3.7: le regole del renderer e la preparazione delle colormap) | record del par. 1.6 nella forma scelta (par. 2.4), un record per passo | golden 88/88, flusso GL, `Impronte.ps1` (57 mappe: scrive `length` e `iSegID`), salvataggi vecchi che si caricano (formato invariato) | `Prova-Costo` e misura a coppie (passo dei cicli) | un offset cambiato in una routine calda costa prestazioni; un campo GL sovrapposto a uno software letto anche dalla logica rompe lo stato (`-statehash`); i quattro `Tests.Rules*` (compilano `r_defs` con `OPENGL`) e gli shim `Tests\Shim\OpenGlGame` di `r_defs`, `info_h`, `p_mobj_h` vanno cambiati nello stesso commit |
 | **6. Caldo e finestra** | varianti dallo stesso testo (par. 2.3) per `r_main`, `r_bsp`, `r_things`, `r_plane`, `r_draw`, `am_textured`; `DoomMain` unico con la strategia della finestra (`i_main` + `gl_main`, A1) | golden 88/88 (la variante software e' lo stesso testo), flusso GL dei cinque scenari, prova a mano di finestra, schermo intero, Alt+Tab (#239) | `Prova-Costo` (routine della variante software uguali byte per byte), misura a coppie software **e** OpenGL (`Misura-Gl.ps1`) | la variante sbagliata scelta nel fotogramma; il ciclo dei messaggi (fuoco, tastiera) |
@@ -696,6 +697,65 @@ Le due classi OpenGL stanno in `IdTech1\Base\` e non in `OpenGl\Legacy\`: `Legac
 **Da eseguire** (chi integra): i golden interi dei quattro giochi a 8 e 32 bit, il flusso GL (`Confronta.ps1`) e le prove a mano di `docs\PROVE_A_MANO.md` sezione R.
 
 **Resta**: `m_menu` (un passo da solo, par. 3.16), `v_video`/`r_draw`/`am_map` e `DrawIndex` (servono misure), `r_visplanes` e `info_common` (record caldi), `i_io`/`i_system` (fetta 7), la seconda vista di `GLHexen32`.
+
+### 3.18 Fetta 3, nona parte: le pagine e le voci di `m_menu` (2026-12-30, base `3d1b1d9ac`)
+
+**Censimento delle 142 aperture** (Doom 36, Heretic 35, Hexen 36, Strife 35; circa 1030 righe nei blocchi di ogni gioco):
+
+| Tipo | Doom / Heretic / Hexen / Strife | Che cosa cambia con il renderer |
+|---|---|---|
+| `uses` | 2 / 2 / 3 / 2 | le unit `gl_*` contro `i_video`, `r_batchcolumn`, `r_scale`, `r_slopes`, `r_fake3d`, `r_softlights`, `r_voxels` (Hexen anche `r_segs`) |
+| costanti e indici | 3 | densita' della nebbia; indice dell'intensita' del colore della lightmap |
+| dichiarazioni di metodi | 5 | routine che aprono, disegnano e cambiano le pagine |
+| voci di enum | 5 / 4 / 4 / 4 | `od_opengl` contro `od_detail`; lightmap, `diher8bittransparency` (solo Doom), `usefake3d` e il gruppo finale delle opzioni avanzate |
+| enum interi | 2 | la pagina della lightmap; le cinque pagine OpenGL |
+| tabelle in `TMenuData`/`TMenuDefinitions` | 2 | le tabelle delle stesse sei pagine |
+| corpi di routine | 5 | apertura, disegno, cambio di valore, comando di console |
+| voci negli inizializzatori | 5 | prima voce di Display, tre gruppi delle opzioni avanzate, indirizzo di `fixstallhack` |
+| legami per indirizzo | 4 | `prevMenu` e `leftMenu` del modo video, `leftMenu` dell'automap, `rightMenu` dei 32 bit |
+| pagine intere | 2 | lightmap (12 voci); OpenGL, Models, Voxels, Filter, Fog (13+3+2+3+8 voci, in Debug due di piu') |
+| comando di console | 1 | `menu_optionsdisplayopengl...` contro `menu_optionsdisplaydetail...` |
+
+Le pagine OpenGL erano uguali nei quattro giochi. Differenze vere tra i giochi: i nomi della prima voce (`MENU_OPE`/`MENU_DET` in Doom, `/OpenGL` e `/Detail` negli altri), la patch `MENU_LIG` e la voce `diher8bittransparency` solo in Doom, `r_fakecontrast` solo in Hexen, `Precise ScaleFromGlobalAngle` senza `R_` in Strife.
+
+**Che cosa c'e' ora.** I quattro `m_menu` non hanno piu' nessuna direttiva `OPENGL`:
+
+| Pezzo | Dove | Ruolo |
+|---|---|---|
+| `IEngineRendererMenuPages` | `Base\DelphiDoom.Engine.Renderer.MenuPages(.Intf, .Types)`, `OpenGl\Legacy\DelphiDoom.Engine.GlRendererMenuPages` | la **descrizione** di un renderer: pagine, voci, prima voce di Display, comandi, `fixstallhack`, cambio e testo dei valori, cursori. `TEngineRendererMenuPages` (lightmap e interruttori del software) e `TEngineGlRendererMenuPages` (cinque pagine) |
+| `TRendererMenuProfiles` | `Base\DelphiDoom.Engine.Renderer.MenuProfiles` | le differenze tra i giochi elencate sopra |
+| `IEngineRendererMenuTables` | `Base\DelphiDoom.Engine.Renderer.MenuTables(.Intf, .Types)` | una classe per i quattro giochi: scrive le voci nelle tabelle del menu, crea i `menu_t` delle pagine del renderer, fa i legami, cambia i valori e disegna. **Gli indirizzi restano fermi**: gli array si creano una volta in `Build` e non cambiano piu' misura |
+| `TEngineMenuItem`, `TEngineMenu` | `Base\DelphiDoom.Engine.Menu.Types` | i record `menuitem_t` e `menu_t`, prima dichiarati quattro volte con campi un po' diversi; `m_menu` li chiama con i nomi storici |
+| `ComposeRendererMenu` | `Composition` | sceglie descrizione e profilo; le due voci dei soli programmi Debug (`Draw Sky`, `Generate sprites from voxels`) sono un parametro del costruttore |
+
+`M_InitMenus` chiama `Build` all'inizio, `AddAdvancedItems` nei tre punti dove stavano i rami (gli elementi comuni restano scritti li') e `Link` alla fine. Una voce si riconosce dal suo indirizzo (`@currentMenu.menuitems[itemOn]`), non dal parametro della routine, che nelle voci con le frecce vale 0 o 1. La "pagina principale" e' quella che apre la prima voce di Display: Detail nel software (resta di `m_menu`), OpenGL nell'altro; i quattro legami e il comando di console la seguono.
+
+**Conservato com'era**: i tasti rapidi doppi; `Precache`/`Models` compresi; l'indice dell'intensita' parte da 16 e non da 12 finche' la pagina non e' disegnata (non si vede: la pagina e' disegnata prima di poterlo cambiare); i valori fuori intervallo corretti durante il disegno; `Reset to default` non tocca `r_uselightmaps`. **Unica modifica fuori dai menu**: tre `PBoolean` di `radix_menu` sono `System.PBoolean` (`d_delphi` ne dichiara un altro, incompatibile con il campo del record comune).
+
+**Prova dei menu del software** (`Tools\Verifica\252\Confronta-Menu.ps1`, senza finestra): un copione `-autoscript` per gioco (`Tests\Data\Parity\Menu\<Gioco>.script`; Speed Haste usa il suo `menu.script`) apre Display, l'anello delle sei pagine con `<<` e `>>`, tutte le pagine che dipendevano dal renderer, cambia ogni voce andata e ritorno, porta i cursori ai limiti, prova reset, tasti rapidi e riapertura. Confronta `-framehash` e `-statehash` con i golden registrati **dagli eseguibili di partenza**:
+
+```
+powershell -NoProfile -File Tools\Verifica\252\Confronta-Menu.ps1                      # tutti, 8 e 32 bit, bin\Win32\Release
+powershell -NoProfile -File Tools\Verifica\252\Confronta-Menu.ps1 -Game Doom -RefExe "Doom=C:\...\Doom32.exe"
+powershell -NoProfile -File Tools\Verifica\252\Confronta-Menu.ps1 -Exe "Doom=...;Hexen=..." -Noise
+```
+
+Esito: rumore zero sugli eseguibili di partenza 10 su 10; dopo il cambiamento **10 su 10 uguali a Win32 e 10 su 10 a Win64** (793, 766, 755, 739 e 733 fotogrammi: Doom, Heretic, Hexen, Strife, Speed). Prova negativa: due voci scambiate nella pagina della lightmap, o un'opzione diversa nel `.ini` (`r_lightmaponmasked=0`, prima differenza al tic 104), danno "DIFFERENT". **Non coperto**: `Apply` del modo video (cambierebbe la finestra), la pagina dei comandi di console, il mouse.
+
+**Prova del ramo OpenGL** (nessun gioco OpenGL avviato): `Tools\Verifica\252\Estrai-Menu.ps1` legge `M_InitMenus` e i comandi dal commit `3d1b1d9ac`, risolve `OPENGL` e `DEBUG` e scrive `Tests\Data\RendererMenu\<Gioco>.<soft|gl>.<release|debug>.txt` (16 file); `TTestRendererMenuGolden` (progetto nuovo `DelphiDoom.Tests.RendererMenu`) confronta pagine, posizioni, legami, stato, nome, comando, **indirizzo della variabile**, tasto, tipo di routine, pagina aperta e ordine delle opzioni avanzate. Con due voci OpenGL scambiate falliscono gli otto casi OpenGL. Non prova il disegno a schermo ne' che `M_InitMenus` chiami i passi nell'ordine giusto con OpenGL: quel testo pero' e' lo stesso che il software esegue nella prova sopra.
+
+**Effetto sul censimento** (`Censisci-OpenGl.ps1`): da 594 a **453** aperture, file da 53 a **49** (`m_menu` 36/35/36/35 -> 0; `Composition` +1). I quattro `m_menu` da 30521 a 26512 righe.
+
+**Verifica**:
+- **Build** Release Win32 e Win64: gli undici programmi di gioco e i quattro `ddc_*`, 0 errori; avvisi uguali a quelli del par. 3.17 in tutti e quindici, a 32 e 64 bit.
+- **Test**: `DelphiDoom.Tests.RendererMenu` 55 su 55 a Win32 e Win64, 0 avvisi (16 confrontano le tabelle, gli altri provano cambi, limiti, cursori, disegno, legami).
+- **Costo** (`Prova-Costo.ps1` e lunghezza del codice per unit nei `.map`, Win32, `Doom32`, `GLDoom32`, `GLStrife32`, circa 1750 unit ciascuno): oltre alle unit nuove cambiano lunghezza solo `m_menu` (-3252, -4412 e -4332 byte), `Composition`, il programma e `p_simpledialog` (-4). Fuori da quelle toccate: `d_delphi` -20 (nessuna routine sua cambia: con ogni probabilita' il tipo `PBoolean` che `m_menu` non usa piu'); un `TList<Integer>` generico che il linker conta ora in `ScriptHost.Variables.HashTable` e non in `Palette.CustomColormapLumps` (1604 byte uguali); 4 byte in `Voxel.FileSource.TryReadFile` (`GLDoom32`) e in `V_ShrinkFlatTo64x64` (`GLStrife32`), **non spiegati** (sorgente invariato, routine di caricamento). Le altre dimensioni che `Prova-Costo` segnala non sono codice cambiato: misura la distanza dal simbolo seguente, e l'ordine delle unit nell'eseguibile e' diverso. Tutte le unit del renderer (`r_*`, `gl_*`) hanno la lunghezza di prima. Misura a coppie non eseguita.
+- **Ordine di chiusura** (letto dai `.map`): in `GLDoom32` cambia posto solo `gl_defs`, che ora si chiude dopo `gl_render`; ha soltanto stringhe e nessuna `finalization` propria. In `Doom32` si scambiano `hu_stuff` e `ps_keywords`, in `GLStrife32` `uPSC_dll` e `ps_keywords` (solo pulizia del compilatore).
+- `Omonimi-Renderer.ps1` 0, `Omonimi-Map.ps1` 0 da legare nei quattro giochi, `Controlla-Rebinding.ps1` 0, `Controlla-Defs.ps1` uscita 0 sugli otto `.map`, `strati` e `stile` senza violazioni; `git apply --check Tools\Verifica\opengl\hook-gl.patch` riesce.
+
+**Da eseguire** (chi integra): i golden interi a 8 e 32 bit, il flusso GL, le prove a mano di `docs\PROVE_A_MANO.md` sezione R.
+
+**Resta**: `v_video`/`r_draw`/`am_map` e `DrawIndex` (servono misure), `r_visplanes` e `info_common` (record caldi), `i_io`/`i_system` (fetta 7), la seconda vista di `GLHexen32`.
 
 ## 4. Perche' nessuna fetta di codice in questo passo
 
