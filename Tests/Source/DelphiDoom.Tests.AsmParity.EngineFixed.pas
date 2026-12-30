@@ -23,8 +23,7 @@ type
   ///   with the old assembler, on the limit values, on all the combinations of signs, on the products that do
   ///   not fit in 32 bits and on millions of pseudo random inputs. The inputs and the names of the fingerprints
   ///   are the ones of TTestAsmFixedMath, so at 64 bit the same golden file holds. The divisions, FixedMulDiv8/16/256,
-  ///   FixedInt and the light factor of r_softlights are Pascal at 32 bit only with DD_PASCAL_FIXED (issue #276):
-  ///   build the project with Tools\Compila-Interbloccato.ps1 -Define DD_PASCAL_FIXED -Etichetta pascal to test them.
+  ///   FixedInt and the light factor of r_softlights are Pascal at 32 bit too since issue #276.
   /// </summary>
   [TestFixture]
   [Category('asm')]
@@ -176,8 +175,8 @@ begin
     end;
 end;
 
-// with DD_PASCAL_FIXED (issue #276) the routines below are Pascal at Win32 too: these compare them with the old
-// assembler (Win32) or with the fingerprints it gave (Win64); without the define they are the assembler itself
+// the routines below are Pascal at Win32 too (issue #276): these compare them with the old
+// assembler (Win32) or with the fingerprints it gave (Win64)
 procedure TTestAsmEngineFixed.DovrebbeMoltiplicareEDividereComeIlFixedMulDivInAssembler;
 begin
   TParityRunner.CompareBinary('FixedMulDiv8', TAsmOracles.Binary('FixedMulDiv8'),
@@ -240,7 +239,7 @@ begin
     RANDOM_PAIRS_RAISING);
 end;
 
-// ASM_CalcFactor is a method of a class of the implementation of r_softlights: with DD_PASCAL_FIXED its body at Win32
+// ASM_CalcFactor is a method of a class of the implementation of r_softlights: its body at Win32
 // is the expression below, so FixedDivLW and this test cover it. The subtraction wraps around on purpose (as in
 // r_softlights, which has the overflow checks off)
 {$Q-}
@@ -255,7 +254,7 @@ begin
 end;
 {$Q+}
 
-// FixedMulDiv8/16/256 and FixedInt are inline with DD_PASCAL_FIXED: the result written over an operand
+// FixedMulDiv8/16/256 and FixedInt are inline at Win32: the result written over an operand
 procedure TTestAsmEngineFixed.DovrebbeDareLoStessoRisultatoDelFixedMulDivScrivendoSuUnOperando;
 var
   LValues: TArray<Integer>;

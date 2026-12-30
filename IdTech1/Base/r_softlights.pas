@@ -203,6 +203,7 @@ const
 
 
 type
+  // stile-ok: S06 historical name of the engine
   lightparams_t = record
     lightsourcex: fixed_t;
     lightsourcey: fixed_t;
@@ -240,6 +241,7 @@ type
 
 
 type
+  // stile-ok: S06 historical name of the engine
   fastzbuf_t = record
     db: Pzbufferitem_t;
     next: integer;
@@ -275,7 +277,7 @@ type
     class procedure calc_precalc32op1; static;
     class function R_FastZBufferAt(const AX, AY: integer; const APfdb: Pfastzbuf_t): Pzbufferitem_t; static;
     class function ASM_CalcFactor(const ADividend, ADivisor: Cardinal): Cardinal; static;
-{$IF DEFINED(CPUX86) AND DEFINED(DD_PASCAL_FIXED)}
+{$IFDEF CPUX86}
       inline;
 {$ENDIF}
     class procedure R_DrawColumnLightmap8(const AParms: Plightparams_t); static;
@@ -722,43 +724,18 @@ end;
 //
 // ASM_CalcFactor
 //  Calculate  FRACUNIT - FixedDivLW(ADividend, ADivisor)
-//  DD_PASCAL_FIXED (issue #276, see m_fixed): Pascal also at Win32
 //
 //==============================================================================
-{$IF NOT DEFINED(CPUX86)}
+{$IFNDEF CPUX86}
 class function TRendererSoftLightsLocal.ASM_CalcFactor(const ADividend, ADivisor: Cardinal): Cardinal;
 begin
   result := TFixedMath.OneMinusDivideUnsigned(ADividend, ADivisor);
 end;
-{$ELSEIF DEFINED(DD_PASCAL_FIXED)}
+{$ELSE}
 class function TRendererSoftLightsLocal.ASM_CalcFactor(const ADividend, ADivisor: Cardinal): Cardinal;
 begin
   // sub eax, FRACUNIT; neg eax: FRACUNIT - quotient, modulo 2^32
   result := Cardinal(FRACUNIT) - TEngineFixedRoutines.FixedDivLW(ADividend, ADivisor);
-end;
-{$ELSE}
-class function TRendererSoftLightsLocal.ASM_CalcFactor(const ADividend, ADivisor: Cardinal): Cardinal; assembler;
-asm
-  push ebx
-  mov ebx, eax
-  shr ebx, $0e
-  cmp edx, ebx
-  jbe @@retmax
-  mov ebx, edx
-  cmp ebx, 0
-  jne @@loop1
-@@retmax:
-  mov eax, MAXINT
-  jmp @@exit
-@@loop1:
-  mov edx, eax
-  sal eax, 16
-  sar edx, 16
-  idiv ebx
-@@exit:
-  sub eax, FRACUNIT
-  neg eax
-  pop ebx
 end;
 {$ENDIF}
 

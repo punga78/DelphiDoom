@@ -1,6 +1,6 @@
 ﻿<#
-  Issue #276: quanto costa togliere l'assembler. Confronta a coppie (Tools\Misura-Coppie.ps1, -timedemo, ordine
-  invertito a ogni coppia) l'eseguibile con l'asm e quello compilato con DD_PASCAL_FIXED, sui quattro giochi e nei modi a
+  Issue #276: quanto costa togliere l'assembler (tolto il 2026-12-30 dopo la misura). Confronta a coppie (Tools\Misura-Coppie.ps1, -timedemo, ordine
+  invertito a ogni coppia) l'eseguibile con l'asm e quello compilato in Pascal, sui quattro giochi e nei modi a
   8 e 32 bit, e scrive per ognuno il rallentamento in % (mediane e minimi dei tic reali; positivo = la variante e' piu'
   lenta). Serve per qualunque coppia di eseguibili (anche vecchio contro nuovo, issue #266): le etichette si cambiano
   con -EtichettaRiferimento e -EtichettaVariante.
@@ -17,7 +17,7 @@
       -Riferimento <cartella con Doom\Doom32.exe, Heretic\Heretic32.exe...> -Variante <cartella come sopra>
       -DataRoot <bin con Doom\DOOM1.WAD...> [-WorkRoot <cartella>] [-Coppie 5] [-Giochi Doom,Heretic,Hexen,Strife]
       [-Modi 8,32] [-MaxDispersione 3] [-Uscita <file .txt>] [-EtichettaRiferimento asm] [-EtichettaVariante pascal]
-      [-ArgomentiVariante '-renderparallel 4']
+      [-ArgomentiVariante '-renderparallel 4'] [-ExtraIni 'soft_screenwidth=1920;soft_screenheight=1080']
   -ArgomentiVariante (issue #269): argomenti in piu' solo per la variante, per misurare lo stesso eseguibile con e senza
   un'opzione (Riferimento e Variante possono essere la stessa cartella).
   Esce con 0 se tutte le misure sono state fatte (anche rumorose), 1 se almeno una e' fallita.
@@ -34,7 +34,8 @@ param(
   [string]$Uscita = '',
   [string]$EtichettaRiferimento = 'asm',
   [string]$EtichettaVariante = 'pascal',
-  [string]$ArgomentiVariante = ''
+  [string]$ArgomentiVariante = '',
+  [string]$ExtraIni = ''
 )
 $ErrorActionPreference = 'Stop'
 # Convert-Path: su una cartella di rete Resolve-Path da' il percorso col prefisso del provider
@@ -68,6 +69,7 @@ Write-Riga ("Misura a coppie: {0} contro {1}, {2} coppie per misura, {3}" -f $Et
   (Get-Date -Format 'yyyy-MM-dd HH:mm'))
 Write-Riga ("Riferimento: {0}" -f $Riferimento)
 Write-Riga ("Variante:    {0}" -f $Variante)
+if ($ExtraIni -ne '') { Write-Riga ("Configurazione cambiata: {0}" -f $ExtraIni) }
 Write-Riga ("Priorita' dei giochi: {0}" -f $(if ($env:DD_GAME_PRIORITY) { $env:DD_GAME_PRIORITY } else { 'BelowNormal (predefinita di Esegui-gioco.ps1)' }))
 Write-Riga ''
 $tabella = New-Object System.Collections.Generic.List[string]
@@ -90,6 +92,7 @@ foreach ($gioco in $Giochi) {
     }
     if ($info.Extra -ne '') { $argomenti += @('-ExtraArgs', $info.Extra) }
     if ($ArgomentiVariante -ne '') { $argomenti += @('-NuovoExtraArgs', $ArgomentiVariante) }
+    if ($ExtraIni -ne '') { $argomenti += @('-ExtraIni', $ExtraIni) }
     # gli errori del figlio (un gioco che non parte) sono righe del risultato, non la fine di questo script
     $ErrorActionPreference = 'Continue'
     $testo = @(& powershell @argomenti 2>&1 | ForEach-Object { "$_" })

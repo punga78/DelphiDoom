@@ -10,7 +10,7 @@ Dalla radice del repository, su `master`:
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools\Verifica\Prepara-Pacchetto-Misure.ps1 -Destinazione D:\Progetti\DelphiDoom\bin\Misure
 ```
 
-Compila il nuovo, il nuovo con `DD_PASCAL_FIXED`, il vecchio (`824b95887` per i quattro giochi, `5aec7f9aa` per Xcom32) e prova che ogni eseguibile parte e finisce. Il pacchetto precedente nella stessa cartella viene sovrascritto: le sue `risultati\` restano.
+Compila il nuovo, il vecchio (`824b95887` per i quattro giochi, `5aec7f9aa` per Xcom32) e prova che ogni eseguibile parte e finisce. Il pacchetto precedente nella stessa cartella viene sovrascritto: le sue `risultati\` restano.
 
 ## 2. Eseguire (sull'ospite)
 
@@ -28,18 +28,26 @@ Prova breve, per controllare che tutto parta (i numeri non valgono):
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Esegui-Misure.ps1 -Coppie 1 -Ripetizioni 1 -Giochi Doom -Modi 8 -ThreadParalleli 2 -Scale 2
 ```
 
+### Solo il parallelo a 1920x1080 (#269)
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Esegui-Misure.ps1 -Salta vecchionuovo,xcom -Risoluzione 1920x1080 -ThreadParalleli 2,4
+```
+
+`-Risoluzione` cambia `soft_screenwidth` e `soft_screenheight` dei quattro giochi, per il riferimento e per la variante; la risoluzione usata è scritta in `riepilogo.md` e in ogni `.txt`.
+
 ## 3. Durata
 
-La durata sull'ospite **non è nota**: non è mai stata misurata. Nella VM (2 processori, occupati da altri lavori) la prova breve ha dato circa 1-3 minuti per ogni misura dei giochi con 1 coppia, 1 modo e 1-2 giochi, e 22 minuti per Xcom32 con 1 ripetizione alla sola scala 2x. Scalando ai parametri predefiniti vengono circa 2 ore per Xcom32 e, per le quattro misure dei giochi, da 1,5 a 4 ore: in tutto **tra 4 e 6 ore nella VM**, da considerare un limite alto. Conviene lasciare una mezza giornata.
+Sull'ospite la corsa intera del 2026-12-30 è durata 90 minuti (con la misura `assembler`, poi tolta). La stima fatta prima, nella VM: con la VM (2 processori, occupati da altri lavori) la prova breve ha dato circa 1-3 minuti per ogni misura dei giochi con 1 coppia, 1 modo e 1-2 giochi, e 22 minuti per Xcom32 con 1 ripetizione alla sola scala 2x. Scalando ai parametri predefiniti vengono circa 2 ore per Xcom32 e, per le quattro misure dei giochi, da 1,5 a 4 ore: in tutto **tra 4 e 6 ore nella VM**, da considerare un limite alto. Conviene lasciare una mezza giornata.
 
-Si può spezzare con `-Salta`: per esempio `-Salta xcom` un giorno e `-Salta assembler,vecchionuovo,parallelo` un altro.
+Si può spezzare con `-Salta`: per esempio `-Salta xcom` un giorno e `-Salta vecchionuovo,parallelo` un altro.
 
 ## 4. Cosa restituire
 
 L'intera cartella `risultati\<data>\` del pacchetto:
 
 - `riepilogo.md`: macchina, esito e minuti di ogni misura, tabelle (basta questo per decidere);
-- un `.txt` per misura (`assembler`, `vecchionuovo`, `parallelo2`, `parallelo4`, `xcom`) con ogni corsa;
+- un `.txt` per misura (`vecchionuovo`, `parallelo2`, `parallelo4`, `xcom`) con ogni corsa;
 - `console.txt`.
 
 La cartella `lavoro\` si può cancellare. Una riga "rumorosa" va ripetuta prima di decidere.
@@ -48,7 +56,6 @@ La cartella `lavoro\` si può cancellare. Una riga "rumorosa" va ripetuta prima 
 
 | misura | issue | confronto |
 |---|---|---|
-| `assembler` | #276 | nuovo con asm contro nuovo con `DD_PASCAL_FIXED` |
 | `vecchionuovo` | #266, #275, #277, #279 | prima e dopo, differenza cumulata di tutte le modifiche tra i due commit |
 | `parallelo2`, `parallelo4` | #269 | stesso eseguibile con e senza `-renderparallel N` (pavimenti e soffitti) |
 | `xcom` | #211, #217, #207, #208 | Xcom32 vecchio e nuovo; costo di ogni opzione rispetto a opzioni spente |
@@ -75,7 +82,7 @@ Core i7-11800H (8 core), Windows 11, 90 minuti, 0 corse fallite. Giochi a **640x
 
 Positivo = più lento; (r) = misura rumorosa.
 
-- **#276**: il costo del Pascal si vede solo in Doom: `demo1` passa da 175 a 187 tic per 5026 gametic, cioè circa 0,07 ms per gametic. Supera la regola del 5%.
+- **#276**: il costo del Pascal si vede solo in Doom: `demo1` passa da 175 a 187 tic per 5026 gametic, cioè circa 0,07 ms per gametic. Supera la regola del 5%. **Deciso il 2026-12-30**: l'utente accetta il costo, l'assembler è stato tolto e la misura `assembler` non è più nel pacchetto.
 - **#266, #275, #277, #279**: nessun rallentamento.
 - **#269**: a 640x480 il parallelo dei pavimenti non è mai più veloce, e con 4 thread va peggio che con 2. **Non misurato a risoluzioni più alte**, dove i pavimenti pesano di più.
 - **Xcom32** (#207, #208, #211, #217): quasi tutte le misure sono rumorose e non mostrano una regressione netta. Il pacchetto HD a 4x in movimento scende da 39,1 a 29,2 ms per fotogramma (la misura nuova è rumorosa); a 4x in movimento la luce costa 5-7 ms e l'HD circa 8 ms per fotogramma.

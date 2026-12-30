@@ -1,18 +1,19 @@
 ﻿<#
   Esegue in sequenza le misure di tempo del pacchetto preparato da Tools\Verifica\Prepara-Pacchetto-Misure.ps1
-  (issue #284: residui di #276, #266, #275, #277, #279, #269, #211, #217, #207, #208). Si lancia dalla cartella del pacchetto, sul computer su cui si misura (non nella VM):
+  (issue #284: residui di #266, #275, #277, #279, #269, #211, #217, #207, #208). Si lancia dalla cartella del pacchetto, sul computer su cui si misura (non nella VM):
 
     powershell -NoProfile -ExecutionPolicy Bypass -File .\Esegui-Misure.ps1 [-DataRoot D:\Progetti\DelphiDoom\bin]
-      [-Coppie 5] [-Ripetizioni 3] [-Salta assembler,vecchionuovo,parallelo,xcom] [-ThreadParalleli 2,4]
-      [-Giochi Doom,Heretic,Hexen,Strife] [-Modi 8,32] [-Scale 2,4]
+      [-Coppie 5] [-Ripetizioni 3] [-Salta vecchionuovo,parallelo,xcom] [-ThreadParalleli 2,4]
+      [-Giochi Doom,Heretic,Hexen,Strife] [-Modi 8,32] [-Scale 2,4] [-Risoluzione 640x480]
   Prova breve (pochi minuti, i numeri non valgono): -Coppie 1 -Ripetizioni 1 -Giochi Doom -Modi 8 -ThreadParalleli 2 -Scale 2
 
   Misure (ognuna scrive un file in risultati\<data>\):
-    assembler.txt     #276: nuovo con l'assembler contro nuovo con DD_PASCAL_FIXED, quattro giochi, modi 8 e 32
     vecchionuovo.txt  #266, #275, #277, #279: vecchio (prima delle conversioni del 2026-12-16) contro nuovo
     paralleloN.txt    #269: nuovo contro nuovo con -renderparallel N (lavori paralleli del renderer software), un file
                       per ogni N di -ThreadParalleli, quattro giochi, modi 8 e 32
     xcom.txt          #211/#217/#207/#208: Xcom32 vecchio contro nuovo, g03_2, 2x e 4x, ferma e in movimento, sei opzioni
+  -Risoluzione (issue #269): la finestra dei quattro giochi, larghezza x altezza; per il parallelo a 1920x1080:
+    .\Esegui-Misure.ps1 -Salta vecchionuovo,xcom -Risoluzione 1920x1080 -ThreadParalleli 2,4
   e riepilogo.md con le tabelle e i dati della macchina. Le misure rumorose non si rifiutano: sono etichettate.
   I giochi girano a priorita' Normal (DD_GAME_PRIORITY), uno per volta.
   Esce con 0 se tutte le misure sono state fatte (anche rumorose), 1 se almeno una e' fallita.
@@ -25,7 +26,8 @@ param(
   [string[]]$ThreadParalleli = @('2', '4'),
   [string[]]$Giochi = @('Doom', 'Heretic', 'Hexen', 'Strife'),
   [string[]]$Modi = @('8', '32'),
-  [string[]]$Scale = @('2', '4')
+  [string[]]$Scale = @('2', '4'),
+  [ValidatePattern('^\d+x\d+$')][string]$Risoluzione = '640x480'
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -48,7 +50,9 @@ $env:DD_GAME_PRIORITY = 'Normal'
 $exe = Join-Path $root 'exe'
 $started = Get-Date
 $outcomes = New-Object System.Collections.Generic.List[object]
-$common = @('-Coppie', "$Coppie", '-Giochi', ($Giochi -join ','), '-Modi', ($Modi -join ','))
+$larghezza, $altezza = $Risoluzione -split 'x'
+$common = @('-Coppie', "$Coppie", '-Giochi', ($Giochi -join ','), '-Modi', ($Modi -join ','),
+  '-ExtraIni', "soft_screenwidth=$larghezza;soft_screenheight=$altezza")
 
 function Invoke-Misura([string]$Nome, [string]$Script, [string[]]$Argomenti) {
   Write-Output "===== $Nome ($(Get-Date -Format 'HH:mm')) ====="
@@ -61,10 +65,6 @@ function Invoke-Misura([string]$Nome, [string]$Script, [string[]]$Argomenti) {
   Write-Output "  uscita $LASTEXITCODE, risultati in $file"
 }
 
-if ($Salta -notcontains 'assembler') {
-  Invoke-Misura 'assembler' 'Tools\Verifica\276\Misura-Assembler.ps1' (@('-Riferimento', "$exe\nuovo", '-Variante', "$exe\pascal",
-    '-DataRoot', $DataRoot, '-EtichettaRiferimento', 'asm', '-EtichettaVariante', 'pascal') + $common)
-}
 if ($Salta -notcontains 'vecchionuovo') {
   Invoke-Misura 'vecchionuovo' 'Tools\Verifica\276\Misura-Assembler.ps1' (@('-Riferimento', "$exe\vecchio", '-Variante', "$exe\nuovo",
     '-DataRoot', $DataRoot, '-EtichettaRiferimento', 'vecchio', '-EtichettaVariante', 'nuovo') + $common)
@@ -94,7 +94,7 @@ $md.Add("- Durata: $([int]((Get-Date) - $started).TotalMinutes) minuti; giochi a
 $md.Add("- Dati: $DataRoot")
 $info = Join-Path $root 'pacchetto.txt'
 if (Test-Path $info) { foreach ($line in (Get-Content $info)) { $md.Add("- $line") } }
-$md.Add("- Parametri: $Coppie coppie, $Ripetizioni ripetizioni; giochi $($Giochi -join ','), modi $($Modi -join ','), scale di Xcom32 $($Scale -join ',')")
+$md.Add("- Parametri: $Coppie coppie, $Ripetizioni ripetizioni; giochi $($Giochi -join ','), modi $($Modi -join ','), risoluzione $Risoluzione, scale di Xcom32 $($Scale -join ',')")
 $md.Add('')
 $md.Add('| misura | esito | minuti |')
 $md.Add('|---|---|---:|')
@@ -103,7 +103,6 @@ foreach ($outcome in $outcomes) {
   $md.Add("| $($outcome.Name) | $esito | $($outcome.Minutes.ToString('0.0', [Globalization.CultureInfo]::InvariantCulture)) |")
 }
 $titles = [ordered]@{
-  assembler = '## #276: assembler contro Pascal (DD_PASCAL_FIXED), tic reali di -timedemo'
   vecchionuovo = '## #266, #275, #277, #279: vecchio contro nuovo, tic reali di -timedemo'
   xcom = '## #211, #217, #207, #208: Xcom32, secondi di CPU (costo della scena = scena - base; 360 fotogrammi)'
 }

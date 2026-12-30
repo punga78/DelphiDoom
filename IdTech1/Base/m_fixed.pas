@@ -22,9 +22,8 @@
 //
 // DESCRIPTION:
 //  Fixed point arithemtics, implementation.
-//  DD_PASCAL_FIXED (issue #276, given only to measure: Tools\Compila-Interbloccato.ps1 -Define): at Win32 the
-//  divisions, FixedMulDiv8/16/256 and FixedInt are Pascal instead of asm, with the same results and the same
-//  exceptions (Tests\DelphiDoom.Tests.AsmParity); without it the code is the one of before, byte for byte.
+//  No assembler (issue #276): the Win32 forms avoid the Int64 products and divisions of the RTL and give the results
+//  and the exceptions of the old asm (Tests\DelphiDoom.Tests.AsmParity).
 //
 //------------------------------------------------------------------------------
 //  Site  : https://sourceforge.net/projects/delphidoom/
@@ -127,21 +126,21 @@ type
     ///   (ALeft * ARight) shr 19
     /// </summary>
     class function FixedMulDiv8(const ALeft, ARight: fixed_t): fixed_t; static;
-{$IF DEFINED(CPUX86) AND DEFINED(DD_PASCAL_FIXED)}
+{$IFDEF CPUX86}
       inline;
 {$ENDIF}
     /// <summary>
     ///   (ALeft * ARight) shr 20
     /// </summary>
     class function FixedMulDiv16(const ALeft, ARight: fixed_t): fixed_t; static;
-{$IF DEFINED(CPUX86) AND DEFINED(DD_PASCAL_FIXED)}
+{$IFDEF CPUX86}
       inline;
 {$ENDIF}
     /// <summary>
     ///   (ALeft * ARight) shr 24
     /// </summary>
     class function FixedMulDiv256(const ALeft, ARight: fixed_t): fixed_t; static;
-{$IF DEFINED(CPUX86) AND DEFINED(DD_PASCAL_FIXED)}
+{$IFDEF CPUX86}
       inline;
 {$ENDIF}
     /// <summary>
@@ -200,7 +199,7 @@ type
     ///   The integer part of a 16.16 number
     /// </summary>
     class function FixedInt(const AValue: integer): integer; static;
-{$IF DEFINED(CPUX86) AND DEFINED(DD_PASCAL_FIXED)}
+{$IFDEF CPUX86}
       inline;
 {$ENDIF}
     /// <summary>
@@ -260,11 +259,7 @@ type
 implementation
 
 uses
-  doomtype
-{$IF NOT DEFINED(CPUX86) OR DEFINED(DD_PASCAL_FIXED)}
-  , DelphiDoom.MathCore.FixedMath
-{$ENDIF}
-  ;
+  doomtype, DelphiDoom.MathCore.FixedMath;
 
 //==============================================================================
 //
@@ -397,13 +392,7 @@ end;
 // FixedMulDiv8
 //
 //==============================================================================
-{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
-class function TEngineFixedRoutines.FixedMulDiv8(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 19
-end;
-{$ELSEIF DEFINED(CPUX86)}
+{$IFDEF CPUX86}
 class function TEngineFixedRoutines.FixedMulDiv8(const ALeft, ARight: fixed_t): fixed_t;
 var
   LLeftHigh, LLeftLow, LRightHigh, LRightLow: integer;
@@ -437,13 +426,7 @@ end;
 // FixedMulDiv16
 //
 //==============================================================================
-{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
-class function TEngineFixedRoutines.FixedMulDiv16(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 20
-end;
-{$ELSEIF DEFINED(CPUX86)}
+{$IFDEF CPUX86}
 class function TEngineFixedRoutines.FixedMulDiv16(const ALeft, ARight: fixed_t): fixed_t;
 var
   LLeftHigh, LLeftLow, LRightHigh, LRightLow: integer;
@@ -473,13 +456,7 @@ end;
 // FixedMulDiv256
 //
 //==============================================================================
-{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
-class function TEngineFixedRoutines.FixedMulDiv256(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 24
-end;
-{$ELSEIF DEFINED(CPUX86)}
+{$IFDEF CPUX86}
 class function TEngineFixedRoutines.FixedMulDiv256(const ALeft, ARight: fixed_t): fixed_t;
 var
   LLeftHigh, LLeftLow, LRightHigh, LRightLow: integer;
@@ -612,29 +589,7 @@ end;
 // FixedDivLW
 //
 //==============================================================================
-{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
-class function TEngineFixedRoutines.FixedDivLW(const ADividend, ADivisor: Cardinal): Cardinal; assembler;
-asm
-  push ebx
-  mov ebx, eax
-  shr ebx, $0e
-  cmp edx, ebx
-  jbe @@retmax
-  mov ebx, edx
-  cmp ebx, 0
-  jne @@loop1
-@@retmax:
-  mov eax, MAXINT
-  jmp @@exit
-@@loop1:
-  mov edx, eax
-  sal eax, 16
-  sar edx, 16
-  idiv ebx
-@@exit:
-  pop ebx
-end;
-{$ELSEIF DEFINED(CPUX86)}
+{$IFDEF CPUX86}
 class function TEngineFixedRoutines.FixedDivLW(const ADividend, ADivisor: Cardinal): Cardinal;
 begin
   // the processor divides the values as signed ones, as FixedDiv2
@@ -657,26 +612,7 @@ end;
 // FixedDiv_fast
 //
 //==============================================================================
-{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
-class function TEngineFixedRoutines.FixedDiv_fast(const ADividend, ADivisor: fixed_t): fixed_t; assembler;
-asm
-  push ebx
-  mov ebx, ADivisor
-  cmp ebx, 0
-  jne @@loop1
-  mov eax, MAXINT
-  jmp @@exit
-@@loop1:
-  mov ebx, ADivisor
-  mov eax, ADividend
-  mov edx, eax
-  sal eax, 16
-  sar edx, 16
-  idiv ebx
-@@exit:
-  pop ebx
-end;
-{$ELSEIF DEFINED(CPUX86)}
+{$IFDEF CPUX86}
 class function TEngineFixedRoutines.FixedDiv_fast(const ADividend, ADivisor: fixed_t): fixed_t;
 begin
   if ADivisor = 0 then
@@ -736,18 +672,7 @@ end;
 // FixedDiv2
 //
 //==============================================================================
-{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
-class function TEngineFixedRoutines.FixedDiv2(const ADividend, ADivisor: fixed_t): fixed_t;  register; assembler;
-asm
-  push ebx
-  mov ebx, ADivisor
-  mov edx, eax
-  sal eax, 16
-  sar edx, 16
-  idiv ebx
-  pop ebx
-end;
-{$ELSEIF DEFINED(CPUX86)}
+{$IFDEF CPUX86}
 class function TEngineFixedRoutines.FixedDiv2(const ADividend, ADivisor: fixed_t): fixed_t; register;
 begin
   // a dividend in -32768..32767 shifted by 16 fits in 32 bits: one 32 bit idiv gives the quotient of the 64 bit one
@@ -770,12 +695,7 @@ end;
 // FixedInt
 //
 //==============================================================================
-{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
-class function TEngineFixedRoutines.FixedInt(const AValue: integer): integer; assembler;
-asm
-  sar eax, FRACBITS
-end;
-{$ELSEIF DEFINED(CPUX86)}
+{$IFDEF CPUX86}
 class function TEngineFixedRoutines.FixedInt(const AValue: integer): integer;
 begin
   // sar 16: the high half read as a signed 16 bit number

@@ -6,7 +6,7 @@
   Uso (dalla radice del repository o del worktree):
     powershell -NoProfile -ExecutionPolicy Bypass -File Tools\Compila-Interbloccato.ps1 -Progetti Doom32,Heretic32
       [-Configurazione Release|Debug] [-Piattaforma Win32|Win64|both] [-AttesaMinuti 120]
-      [-Define DD_PASCAL_FIXED -Etichetta pascal]
+      [-Define SIMBOLO -Etichetta nome]
 
   L'attesa del turno puo' essere lunga: con molti progetti va lanciata in background. Esce con il numero di
   progetti falliti (o non compilati per attesa scaduta).
@@ -14,10 +14,10 @@
   Varianti (issue #276): -Define aggiunge simboli ai define del progetto (variabile d'ambiente DCC_Define, che il
   .dproj completa con i suoi: DOOM, RELEASE...; un /p:DCC_Define li sostituirebbe) e chiede -Etichetta, che sposta
   eseguibile e dcu in bin\<Piattaforma>\<Configurazione>-<etichetta>\... e dcu\<Piattaforma>\<Configurazione>-<etichetta>\...
-  (es. bin\Win32\Release-pascal\Doom\Doom32.exe) e i log in logs\<etichetta>. La cartella dei dcu separata non e' un
+  (es. bin\Win32\Release-nome\Doom\Doom32.exe) e i log in logs\<etichetta>. La cartella dei dcu separata non e' un
   dettaglio: dcc ricompila guardando le date dei file, non i define, e con i dcu della build normale la variante
-  riuserebbe in silenzio le unit compilate senza il simbolo. Interruttori noti: DD_PASCAL_FIXED (m_fixed e r_softlights
-  in Pascal anche a Win32, solo per misurarne il costo: docs\PIANO_RESIDUO_A_CLASSI.md).
+  riuserebbe in silenzio le unit compilate senza il simbolo. Oggi il codice non ha interruttori di questo
+  tipo (quello della #276 e' stato tolto con l'assembler il 2026-12-30).
 #>
 param(
   [Parameter(Mandatory = $true)][string[]]$Progetti,

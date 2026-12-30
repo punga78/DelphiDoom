@@ -1,6 +1,6 @@
 ﻿<#
   Prepara il pacchetto delle misure di tempo da eseguire su un computer quieto (l'ospite fisico della VM: le misure
-  nella VM non sono affidabili). Issue #284, che raccoglie i residui di #276 (Pascal al posto dell'assembler), #266,
+  nella VM non sono affidabili). Issue #284, che raccoglie i residui di #266,
   #275, #277 e #279 (vecchio contro nuovo), #211, #217, #207 e #208 (opzioni grafiche di Xcom32), #269 (lavori paralleli del renderer software: lo stesso eseguibile
   nuovo con e senza -renderparallel N, nessun eseguibile in piu').
 
@@ -10,10 +10,9 @@
 
   Cosa fa:
     1. compila (Win32 Release, tutto ricompilato: build.bat passa -B a dcc) Doom32, Heretic32, Hexen32, Strife32 e Xcom32
-       dell'albero corrente (nuovo) e i quattro giochi con DD_PASCAL_FIXED (Compila-Interbloccato.ps1 -Define, uscite in
-       bin\Win32\Release-pascal);
+       dell'albero corrente (nuovo);
     2. in un worktree temporaneo compila i quattro giochi di -Vecchio e Xcom32 di -VecchioXcom, poi lo cancella;
-    3. copia in <Destinazione>: exe\vecchio|nuovo|pascal\<Gioco>\<Gioco>32.exe, exe\xcom-vecchio|xcom-nuovo\Xcom32.exe,
+    3. copia in <Destinazione>: exe\vecchio|nuovo\<Gioco>\<Gioco>32.exe, exe\xcom-vecchio|xcom-nuovo\Xcom32.exe,
        gli script di misura presi da questo albero (stessa struttura Tools\..., perche' Parity-Common.ps1 trova la radice
        tre cartelle sopra di se'), le demo registrate e il salvataggio g03_2 che usano, Esegui-Misure.ps1, LEGGIMI.md e
        pacchetto.txt (commit, data, SHA-256 degli eseguibili). I WAD e i dati di OpenXcom non si copiano: sull'ospite
@@ -60,15 +59,12 @@ $nuovo = (& git -C $root rev-parse --short HEAD)
 $sporco = @(& git -C $root status --porcelain --untracked-files=no)
 Write-Output "Nuovo: $nuovo$(if ($sporco.Count -gt 0) { " con $($sporco.Count) file modificati non committati" }) ($root)"
 
-# --- 1. nuovo e nuovo con DD_PASCAL_FIXED -------------------------------------------------------------------------
+# --- 1. nuovo ---------------------------------------------------------------------------------------------------
 Write-Output 'Build del nuovo'
 Invoke-Build $compila @('-Progetti', "$progettiGiochi,Xcom32")
-Write-Output 'Build del nuovo con DD_PASCAL_FIXED'
-Invoke-Build $compila @('-Progetti', $progettiGiochi, '-Define', 'DD_PASCAL_FIXED', '-Etichetta', 'pascal')
 foreach ($gioco in $giochi.Keys) {
   $exe = $giochi[$gioco] + '.exe'
   Copy-Exe (Join-Path $root "bin\Win32\Release\$gioco\$exe") (Join-Path $Destinazione "exe\nuovo\$gioco\$exe")
-  Copy-Exe (Join-Path $root "bin\Win32\Release-pascal\$gioco\$exe") (Join-Path $Destinazione "exe\pascal\$gioco\$exe")
 }
 Copy-Exe (Join-Path $root 'bin\Win32\Release\OpenXcom\Xcom32.exe') (Join-Path $Destinazione 'exe\xcom-nuovo\Xcom32.exe')
 
@@ -112,7 +108,7 @@ Copy-Item (Join-Path $root 'Tools\Verifica\Esegui-Misure.ps1') (Join-Path $Desti
 
 $info = New-Object System.Collections.Generic.List[string]
 $info.Add("Pacchetto preparato il $(Get-Date -Format 'yyyy-MM-dd HH:mm') da $nuovo$(if ($sporco.Count -gt 0) { ' (con modifiche non committate)' })")
-$info.Add("vecchio = $vecchioCompleto, nuovo = $nuovo, pascal = $nuovo con DD_PASCAL_FIXED, xcom-vecchio = $vecchioXcomCompleto, xcom-nuovo = $nuovo (Win32 Release)")
+$info.Add("vecchio = $vecchioCompleto, nuovo = $nuovo, xcom-vecchio = $vecchioXcomCompleto, xcom-nuovo = $nuovo (Win32 Release)")
 foreach ($exe in (Get-ChildItem (Join-Path $Destinazione 'exe') -Recurse -Filter *.exe | Sort-Object FullName)) {
   $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.Substring(0, 16)
   $info.Add("$($exe.FullName.Substring($Destinazione.Length + 1)) SHA-256 $hash...")
@@ -133,12 +129,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Esegui-Misure.ps1
 ``````
 
 I dati dei giochi si leggono da ``D:\Progetti\DelphiDoom\bin`` (``Doom``, ``Heretic``, ``Hexen``, ``Strife``, ``OpenXcom``); se stanno altrove: ``-DataRoot <cartella bin>``.
-Opzioni: ``-Coppie 5`` (coppie per gioco e modo), ``-Ripetizioni 3`` (Xcom32), ``-ThreadParalleli 2,4`` (i numeri di thread di ``parallelo``), ``-Salta assembler,vecchionuovo,parallelo,xcom``, ``-Giochi``, ``-Modi``, ``-Scale``.
+Opzioni: ``-Coppie 5`` (coppie per gioco e modo), ``-Ripetizioni 3`` (Xcom32), ``-ThreadParalleli 2,4`` (i numeri di thread di ``parallelo``), ``-Salta vecchionuovo,parallelo,xcom``, ``-Giochi``, ``-Modi``, ``-Scale``, ``-Risoluzione 640x480``.
 Prova breve: ``-Coppie 1 -Ripetizioni 1 -Giochi Doom -Modi 8 -ThreadParalleli 2 -Scale 2``. Pagina completa nel repository: ``docs\MISURE_OSPITE.md``.
 
 ## Cosa misura
 
-- ``assembler``: nuovo con l'assembler contro nuovo con ``DD_PASCAL_FIXED`` (Pascal al posto dell'asm in ``m_fixed`` e ``r_softlights``), Doom, Heretic, Hexen e Strife, modi a 8 e 32 bit, ``-timedemo``.
 - ``vecchionuovo`` (#266, #275, #277, #279): vecchio contro nuovo, stessi giochi e modi. La differenza e' cumulata su tutte le modifiche tra i due commit.
 - ``parallelo`` (#269): il nuovo senza opzioni contro lo stesso nuovo con ``-renderparallel N`` (pavimenti e soffitti del renderer software disegnati da N thread di lavoro; i muri in parallelo non ci sono ancora), per ogni N di ``-ThreadParalleli``, stessi giochi e modi. Serve a decidere se accendere i lavori paralleli, che oggi sono spenti se non si passa l'opzione. Un rallentamento negativo vuol dire che il parallelo e' piu' veloce; i core della macchina sono nel riepilogo.
 - ``xcom`` (#211, #217, #207, #208): Xcom32 vecchio contro nuovo, battaglia ``g03_2``, 2x e 4x, ferma e in movimento, opzioni spente, ``smoothLight``, luce completa, pacchetto HD sintetico (generato nella cartella ``lavoro``), ``smoothSprites``, ``smoothCamera`` + ``smoothMovement``. Non misurati: il passo delle unita' (nessuna cammina nella scena), ``smoothGlobe`` e ``smoothFlights``.
@@ -175,12 +170,12 @@ try {
   foreach ($gioco in $giochi.Keys) {
     $exe = $giochi[$gioco] + '.exe'
     $tabella = @{}
-    foreach ($variante in 'vecchio', 'nuovo', 'pascal') { $tabella["prova_${variante}_$exe"] = Join-Path $locale "exe\$variante\$gioco\$exe" }
+    foreach ($variante in 'vecchio', 'nuovo') { $tabella["prova_${variante}_$exe"] = Join-Path $locale "exe\$variante\$gioco\$exe" }
     $dir = Initialize-ParityRunDir -Game $gioco -WorkRoot $lavoro -DataRoot $DataRoot -Executables $tabella
     $d = $demo[$gioco]
     if ($d[2] -ne '') { Copy-Item (Join-Path $locale "Tests\Data\Parity\$gioco\$($d[2]).lmp") (Join-Path $dir ($d[1] + '.lmp')) -Force }
     $gametic = @{}
-    foreach ($variante in 'vecchio', 'nuovo', 'pascal', 'parallelo') {
+    foreach ($variante in 'vecchio', 'nuovo', 'parallelo') {
       $log = Join-Path $dir ("DATA\LOGS\{0}32_stdout.txt" -f $gioco)
       Remove-Item $log -ErrorAction SilentlyContinue
       # parallelo: l'eseguibile nuovo con i lavori paralleli del renderer software (#269)

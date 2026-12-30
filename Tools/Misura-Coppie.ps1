@@ -22,7 +22,8 @@
       [-Lmp <file .lmp>] [-ExtraArgs '-devparm'] [-NuovoExtraArgs '-renderparallel 4']
   -Lmp: una demo registrata (Tests\Data\Parity\<Gioco>\*.lmp, issue #276) copiata nella cartella di lavoro col nome
   di -Demo; -ExtraArgs: argomenti in piu' del gioco (Hexen shareware vuole -devparm per una demo esterna);
-  -NuovoExtraArgs: argomenti in piu' solo per -Nuovo (issue #269: lo stesso eseguibile con e senza un'opzione).
+  -NuovoExtraArgs: argomenti in piu' solo per -Nuovo (issue #269: lo stesso eseguibile con e senza un'opzione);
+  -ExtraIni 'soft_screenwidth=1920;soft_screenheight=1080': chiavi della configurazione fissa cambiate per entrambi.
 #>
 param(
   [Parameter(Mandatory = $true)][string]$Vecchio,
@@ -38,7 +39,8 @@ param(
   [string]$DataRoot = '',
   [string]$Lmp = '',
   [string]$ExtraArgs = '',
-  [string]$NuovoExtraArgs = ''
+  [string]$NuovoExtraArgs = '',
+  [string]$ExtraIni = ''
 )
 . (Join-Path $PSScriptRoot 'Verifica\185\Parity-Common.ps1')
 $games = Get-ParityGames
@@ -81,7 +83,8 @@ function Get-Stats {
 
 $oldName = 'mis_old_' + $games[$Game].Exe
 $newName = 'mis_new_' + $games[$Game].Exe
-$dir = Initialize-ParityRunDir -Game $Game -WorkRoot $WorkRoot -DataRoot $DataRoot -Executables @{ $oldName = $Vecchio; $newName = $Nuovo }
+$dir = Initialize-ParityRunDir -Game $Game -WorkRoot $WorkRoot -DataRoot $DataRoot -Executables @{ $oldName = $Vecchio; $newName = $Nuovo } `
+  -ExtraIni @($ExtraIni -split ';' | Where-Object { $_ -ne '' })
 if ($Lmp -ne '') { Copy-Item $Lmp (Join-Path $dir ($Demo + '.lmp')) -Force }
 
 function Invoke-Timed {
