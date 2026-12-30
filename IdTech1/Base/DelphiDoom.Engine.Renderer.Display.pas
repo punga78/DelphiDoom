@@ -25,6 +25,12 @@ type
   strict private
     FOldUseMultiThread: Boolean;
   public
+    /// <summary>Nothing: the software renderer has no work before the frame</summary>
+    procedure StartFrame;
+    /// <summary>False: the view goes on the screen after the status bar</summary>
+    function DrawsViewFirst: Boolean;
+    /// <summary>False: D_Display makes the wipe</summary>
+    function WipesInUpdate: Boolean;
     /// <summary>TVideoOutputRoutines.I_FinishUpdate</summary>
     procedure FinishUpdate;
     /// <summary>TRendererMain.R_SetRenderingFunctions when usemultithread has changed</summary>
@@ -41,6 +47,21 @@ uses
   r_main;
 
 { TEngineRendererDisplay }
+
+procedure TEngineRendererDisplay.StartFrame;
+begin
+  // nothing
+end;
+
+function TEngineRendererDisplay.DrawsViewFirst: Boolean;
+begin
+  Result := False;
+end;
+
+function TEngineRendererDisplay.WipesInUpdate: Boolean;
+begin
+  Result := False;
+end;
 
 procedure TEngineRendererDisplay.FinishUpdate;
 begin

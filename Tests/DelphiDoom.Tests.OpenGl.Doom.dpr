@@ -83,7 +83,14 @@ uses
   DelphiDoom.Engine.GlScene.Fog in '..\IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlScene.Fog.pas',
   DelphiDoom.Engine.GlScene.LightMarker in '..\IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlScene.LightMarker.pas',
   DelphiDoom.Tests.OpenGl.SceneLightMarker in 'Source\DelphiDoom.Tests.OpenGl.SceneLightMarker.pas',
-  DelphiDoom.Tests.OpenGl.SceneFog in 'Source\DelphiDoom.Tests.OpenGl.SceneFog.pas';
+  DelphiDoom.Tests.OpenGl.SceneFog in 'Source\DelphiDoom.Tests.OpenGl.SceneFog.pas',
+  d_net in 'Shim\OpenGlGame\d_net.pas',
+  hu_stuff in 'Shim\OpenGlGame\hu_stuff.pas',
+  mt_utils in 'Shim\OpenGlGame\mt_utils.pas',
+  v_data in 'Shim\OpenGlGame\v_data.pas',
+  DelphiDoom.Engine.Renderer.Display.Intf in '..\IdTech1\Base\DelphiDoom.Engine.Renderer.Display.Intf.pas',
+  DelphiDoom.Engine.GlRendererDisplay in '..\IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererDisplay.pas',
+  DelphiDoom.Tests.OpenGl.RendererDisplay in 'Source\DelphiDoom.Tests.OpenGl.RendererDisplay.pas';
 
 var
   Runner: ITestRunner;

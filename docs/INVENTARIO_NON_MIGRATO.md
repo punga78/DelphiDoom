@@ -57,7 +57,7 @@ Verificato sul codice a `7c9e07586`, sulla storia git e sullo stato delle issue 
 | D8 | terzo copione dell'automap aggiunto (#271); restano teletrasporto, colori degli altri giocatori, `am_overlay`, `am_textured` | #271 chiusa |
 | C16 | nessun test di `TEngineAcsHost.LevelTime` (solo l'host finto di `Tests.Acs`) | non confermata |
 | A1 | `DoomMain` e' un metodo; resta libera `WindowProc` in `i_main`, e le `GL_Configure*` di `gl_main` | non confermata |
-| A31 | `D_DisplayHU` e' un metodo; le altre estrazioni `Startup.*` da `D_DoomMain` non risultano fatte | non confermata |
+| A31 | `D_DisplayHU` non c'e' piu': `D_Display` e' una sola per i due renderer (`docs\EXE_UNICO.md` par. 3.17); le altre estrazioni `Startup.*` da `D_DoomMain` non risultano fatte | non confermata |
 | A32 | `DEH_AddAction` (due overload) e' ancora libera in `deh_base`; `deh_strings` non ricontrollato | non confermata |
 | A35 | `d_delphi`: 6344 righe, 3 routine libere (`tan`, `ZeroMemory`, `FreeAndNil`); le classi ci sono (#273, #275), la divisione in unit piccole no | nessuna issue aperta |
 | A36 | facciate rimaste con il motivo in `docs\FACCIATE.md` (#273 chiusa); numero non ricontato | non confermata |

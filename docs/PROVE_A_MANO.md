@@ -635,6 +635,11 @@ Nei due programmi (software e OpenGL) di Heretic e Hexen, o di Doom: cambio di g
 - [ ] Gli otto punti sopra.
 - [ ] Menu video: schermo intero dalla voce e con Alt+Invio, testo della profondita'; `-fullscreen`, `-windowed`, `-fake3d`; `.ini` uguale prima e dopo.
 - [ ] `-file qualcosa.gwa` nel software (un lump) e in OpenGL (un WAD).
+- [ ] **`D_Display` unificata** (`docs\EXE_UNICO.md` par. 3.17), nei quattro giochi OpenGL (`R32` = `bin\Win32\Release`): `R32\Doom\GLDoom32.exe -iwad DOOM1.WAD -windowed`, `R32\Heretic\GLHeretic32.exe -iwad HERETIC1.WAD -windowed`, `R32\Hexen\GLHexen32.exe -iwad HEXEN.WAD -windowed`, `R32\Strife\GLStrife32.exe -iwad STRIFE0.WAD -windowed`; poi lo stesso con i quattro programmi software.
+  - **Fare**: dal titolo iniziare una partita (wipe; dissolvenza in Strife); ridurre la vista con `-` finche' compare il bordo, aprire e chiudere menu e console sopra il bordo; automap piena e in sovrapposizione (`Tab`), anche in pausa; finire un livello (intermezzo e ritorno); uscire dal menu (schermo ENDOOM: Doom, Heretic e Strife); una partita con `drawfps 1` nella console.
+  - **Riuscita**: HUD, barra, menu e console **sopra** la vista e mai sotto; nessun resto del menu o della console sul bordo dopo la chiusura; il wipe parte una volta sola per cambio di schermo e il menu vi resta sopra; l'automap in sovrapposizione si vede sulla vista; ENDOOM compare e un tasto chiude; il contatore dei fotogrammi segna un valore pari a quello di prima (non doppio). **Fallimento**: schermo nero o vista che copre l'HUD, wipe ripetuto a ogni fotogramma, bordo sporco. **Log**: `bin\<Gioco>\DATA\LOGS\*_stderr.txt`, `crash.txt` accanto all'exe.
+  - **Non e' una regressione**: `GLHexen32` disegna la vista (e l'automap in sovrapposizione) due volte per fotogramma, come prima.
+  - `-nodraw` (per confronto, facoltativo): il software non mostra niente, OpenGL mostra la vista senza HUD, come prima.
 
 ## S. Misure di tempo sull'ospite (#284)
 

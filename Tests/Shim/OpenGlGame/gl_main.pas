@@ -20,6 +20,10 @@ type
   public
     /// <summary>Calls the shim routine of the same name</summary>
     class procedure GL_SwapBuffers; static;
+    /// <summary>Writes its name in EventLog</summary>
+    class procedure I_StartUpdate; static;
+    /// <summary>Writes its name in EventLog</summary>
+    class procedure I_FinishUpdate; static;
   end;
 
 implementation
@@ -35,6 +39,16 @@ end;
 class procedure TGlMainRoutines.GL_SwapBuffers;
 begin
   gl_main.GL_SwapBuffers;
+end;
+
+class procedure TGlMainRoutines.I_StartUpdate;
+begin
+  ShimEvent('I_StartUpdate');
+end;
+
+class procedure TGlMainRoutines.I_FinishUpdate;
+begin
+  ShimEvent('I_FinishUpdate');
 end;
 
 end.
