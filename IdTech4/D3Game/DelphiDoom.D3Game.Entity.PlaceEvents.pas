@@ -4,7 +4,8 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Entity.cpp (idEntity::Event_GetAngles,   }
 {  Event_SetAngles, Event_GetOrigin, Event_SetOrigin, Event_GetWorldOrigin,    }
-{  Event_SetWorldOrigin, Event_GetLinearVelocity, Event_Touches,               }
+{  Event_SetWorldOrigin, Event_GetLinearVelocity, Event_SetLinearVelocity,     }
+{  Event_GetSize, Event_Touches,                                               }
 {  Event_DistanceTo, Event_DistanceToPoint).                                   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -31,9 +32,10 @@ type
   /// <summary>
   ///   The events of <c>idEntity</c> on where it is: <c>getAngles</c> (the angles of the axis of the physics),
   ///   <c>setAngles</c>, <c>getOrigin</c> and <c>setOrigin</c> (relative to the master it is bound to),
-  ///   <c>getWorldOrigin</c> and <c>setWorldOrigin</c>, <c>getLinearVelocity</c> (zero for a physics that does not
-  ///   move by itself), <c>touches</c> (the absolute bounds), <c>distanceTo</c> (MAX_WORLD_SIZE for no entity) and
-  ///   <c>distanceToPoint</c>; the distances are <c>idVec3::LengthFast</c> of the origins; <c>getSize</c> is the box
+  ///   <c>getWorldOrigin</c> and <c>setWorldOrigin</c>, <c>getLinearVelocity</c> and <c>setLinearVelocity</c> (zero
+  ///   for a physics that does not move by itself, that ignores it), <c>touches</c> (the absolute bounds),
+  ///   <c>distanceTo</c> (MAX_WORLD_SIZE for no entity) and <c>distanceToPoint</c>; the distances are
+  ///   <c>idVec3::LengthFast</c> of the origins; <c>getSize</c> is the box
   /// </summary>
   TD3EntityPlaceEvents = class sealed
   strict private
@@ -200,6 +202,15 @@ begin
         LThreads.ReturnVector(LMoving.GetLinearVelocity)
       else
         LThreads.ReturnVector(TIdVec3.Create(0, 0, 0));
+    end);
+  AType.AddEvent(ARegistry.Define('setLinearVelocity', 'v', #0),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LMoving: ID3BodyVelocity;
+    begin
+      // idPhysics_Static (and idPhysics_Base) ignores the velocity
+      if Supports(TD3Entity(ATarget).GetPhysics, ID3BodyVelocity, LMoving) then
+        LMoving.SetBodyLinearVelocity(AArgs[0].VectorValue, 0);
     end);
   AType.AddEvent(ARegistry.Define('touches', 'E', 'd'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

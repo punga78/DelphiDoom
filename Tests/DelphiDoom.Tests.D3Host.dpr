@@ -541,6 +541,7 @@ uses
   DelphiDoom.Tests.D3Game.CombatNode in 'Source\DelphiDoom.Tests.D3Game.CombatNode.pas',
   DelphiDoom.Tests.D3Game.AICombatNodeEvents in 'Source\DelphiDoom.Tests.D3Game.AICombatNodeEvents.pas',
   DelphiDoom.Tests.D3Game.AICoverEvents in 'Source\DelphiDoom.Tests.D3Game.AICoverEvents.pas',
+  DelphiDoom.Tests.D3Game.AIJumpEvents in 'Source\DelphiDoom.Tests.D3Game.AIJumpEvents.pas',
   DelphiDoom.Tests.D3Game.FakePvs in 'Source\DelphiDoom.Tests.D3Game.FakePvs.pas',
   DelphiDoom.Tests.D3Game.MapPvs in 'Source\DelphiDoom.Tests.D3Game.MapPvs.pas',
   DelphiDoom.Tests.D3Game.AFEntityWithAttachedHead in 'Source\DelphiDoom.Tests.D3Game.AFEntityWithAttachedHead.pas',

@@ -114,6 +114,8 @@ type
     function GetClipMask: Integer;
     /// <summary>idPhysics_Actor::GetGravityNormal: zero without gravity</summary>
     function GetGravityNormal: TIdVec3;
+    /// <summary>idPhysics_Base::GetGravity</summary>
+    function GetGravity: TIdVec3;
     /// <summary>idPhysics_Base::SetGravity (the clip model stays upright)</summary>
     procedure SetGravity(const AGravity: TIdVec3);
     /// <summary>The move of the next frame; a move that is not zero wakes the body</summary>
@@ -348,6 +350,11 @@ end;
 function TD3PhysicsMonster.GetGravityNormal: TIdVec3;
 begin
   Result := FGravityNormal;
+end;
+
+function TD3PhysicsMonster.GetGravity: TIdVec3;
+begin
+  Result := FGravityVector;
 end;
 
 procedure TD3PhysicsMonster.SetGravity(const AGravity: TIdVec3);

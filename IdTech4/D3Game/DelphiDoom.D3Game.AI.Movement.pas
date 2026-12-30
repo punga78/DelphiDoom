@@ -108,6 +108,13 @@ type
     ///   AI); true if nothing stopped it
     /// </summary>
     function PredictMove(const AOrigin, AMove: TIdVec3): Boolean;
+    /// <summary>
+    ///   The prediction of idAI::Event_PredictEnemyPos: where idAI::PredictPath brings another entity from the
+    ///   origin with the velocity in the milliseconds (one frame), on the navigation of this AI; stopped by a block
+    ///   or a ledge (only a block for a flying AI)
+    /// </summary>
+    function PredictPosition(const AEntity: TD3Entity; const AOrigin, AVelocity: TIdVec3;
+      const AMilliseconds: Integer): TIdVec3;
     /// <summary>idAI::PathToGoal</summary>
     function PathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
       const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3): Boolean;
@@ -390,6 +397,20 @@ begin
   FPredictor.PredictPath(LEntity, FAas, AOrigin, AMove, D3_PREDICT_MOVE_TIME, D3_PREDICT_MOVE_TIME,
     LStopEvents, LPath);
   Result := LPath.EndEvent = 0;
+end;
+
+function TD3AIMovement.PredictPosition(const AEntity: TD3Entity; const AOrigin, AVelocity: TIdVec3;
+  const AMilliseconds: Integer): TIdVec3;
+var
+  LStopEvents: Integer;
+  LPath: TD3PredictedPath;
+begin
+  if FState.MoveType = TD3MoveType.Fly then
+    LStopEvents := D3_SE_BLOCKED
+  else
+    LStopEvents := D3_SE_BLOCKED or D3_SE_ENTER_LEDGE_AREA;
+  FPredictor.PredictPath(AEntity, FAas, AOrigin, AVelocity, AMilliseconds, AMilliseconds, LStopEvents, LPath);
+  Result := LPath.EndPos;
 end;
 
 function TD3AIMovement.TravelDistance(const AStart, AEnd: TIdVec3): Single;
