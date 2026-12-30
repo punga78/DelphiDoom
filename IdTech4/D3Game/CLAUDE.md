@@ -386,7 +386,7 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 
 - **Scostamento dichiarato**: i modelli `.lwo`/`.ase` senza `.cm` non si convertono; il `idMoveable` che li usa (in `mars_city1` 35 entita' su 61) resta con la fisica statica e un avviso, dove il C++ converte il modello di rendering (se non puo', si ferma con un errore).
 
-- **Non portati**: spline iniziale, `fx_collide`, volume del rimbalzo, modello rotto, `idBarrel`, `idExplodingBarrel` (estrae molti numeri casuali), `AddForce`, le velocita' di spinta, `Save`/`Restore`. `setOwner`, `setLinearVelocity` e `setAngularVelocity` (di `idEntity` in C++) rispondono solo su `idMoveable`. 
+- **Non portati**: spline iniziale, `fx_collide`, volume del rimbalzo, modello rotto, `idBarrel`, `idExplodingBarrel` (estrae molti numeri casuali), `AddForce`, le velocita' di spinta, `Save`/`Restore`. `setOwner`, `setLinearVelocity` e `setAngularVelocity` (di `idEntity` in C++) rispondono solo su `idMoveable` (`setLinearVelocity` e' su `idEntity` dal 2026-12-30).
 - **Modelli per nome** (`idClipModel::CheckModel` chiama `LoadModel`): `TD3Clip.CollisionModels` carica il `.cm` alla prima richiesta anche per `clipmodel` e `model` di ogni entita' (`CreateNamedClipModel`). Effetto in `mars_city1`: le entita' (`func_static` comprese) il cui modello ha un `.cm` sono ora solide, come nel C++; senza `CollisionModels` (rig del mondo e del clip) nulla cambia.
 - **Licenza**: `Moveable`, `PhysicsRigidBody`, `Geometry.TraceModel.Mass` e `TD3Clip.Contacts` derivano dal sorgente GPL di Doom 3 (GPL v3 o successiva con gli Additional Terms); `Physics.Impact.Intf`, `CollisionModels(.Intf)` e i test sono GPL v2 o successiva.
 
@@ -1953,7 +1953,7 @@ Blocchi trovati e tolti, nell'ordine (ognuno con un test DUnitX su dati sintetic
 
 Comportamenti del C++ visti sui dati veri e tenuti (non difetti): il primo PDA raccolto apre il PDA (`idPlayer::GivePDA`) e finche' e' aperto il clic va alla sua gui, non a quella guardata (prima della chiusura il clic sull'ascensore non faceva nulla); `trigger_once_30` e' toccato dalla fine della cinematica della reception (`info_player_teleport_recep` sta dentro); un trigger a due impronte (`stepontrigger`) non ha nulla in mezzo ai suoi limiti; le porte hanno `fl.takedamage` (`Event_SpawnDoorTrigger`) e un teletrasporto dentro una porta la colpisce (`KillBox`), per questo la prova non ci mette il giocatore.
 
-- **Eventi ancora senza gestore** (dichiarati nel test, nessuno ferma il percorso fatto): `startSpline` e `removeInitialSplineAngles` (il topo di `Startmouse1` su `func_splinemover`: le spline dei mover non sono portate), `moveToCover` e `getClosestHiddenTarget` (la copertura degli zombie: `idAI::MoveToCover`, `idAASFindCover`, `EntityCanSeePos`), `restorePosition` (`idEntity::Teleport` della gru dell'invasione), `testAnimMove` (il moto di un'animazione previsto sull'AAS).
+- **Eventi ancora senza gestore** (stato di questo giro: `testAnimMove` portato nel secondo, `moveToCover` e `getClosestHiddenTarget` nel quarto; dichiarati nel test, nessuno ferma il percorso fatto): `startSpline` e `removeInitialSplineAngles` (il topo di `Startmouse1` su `func_splinemover`: le spline dei mover non sono portate), `moveToCover` e `getClosestHiddenTarget` (la copertura degli zombie: `idAI::MoveToCover`, `idAASFindCover`, `EntityCanSeePos`), `restorePosition` (`idEntity::Teleport` della gru dell'invasione), `testAnimMove` (il moto di un'animazione previsto sull'AAS).
 - **Numeri** (codice finale): `Tests.D3Host` 1300 su 1300 a Win32 e Win64 (era 1261: +2 `D3Game.LevelWalk`, +3 `D3Game.TargetCallObjectFunction`, +6 `D3Game.EntityPlaceEvents`, +1 `D3Game.PlayerPdaGame`, il resto venuto da `master` dopo la #298); `Tests.D3Game` 420 su 420 a Win32 e Win64; `Tests.D3BackendScene` 85 (84 passati, 1 saltato come prima) a Win32 e Win64; `Doom3` compilato a Win32 e Win64. Le due prove sui dati veri: mars_city1 6900 fotogrammi, mc_underground 3900. **Impronte invariate** (`-gamedigest`, corsa intera contro `-savegame`/`-loadgame`): `mars_city1` 600 -> 700 Win32 `03d60a198862c4f1` -> `16da19101be1920f`, Win64 `b0eeb92b25578da5` -> `3cdcc2f82989c44b`; `mc_underground` 200 -> 300 Win32 `3f92a2f075bb82be` -> `1114f89ecb23e66f`, Win64 `1c8e5b780ebcf514` -> `89d2be8f62eb0999`; salvata = rimessa e finale dopo `-loadgame` uguale alla corsa intera (dedotto, non misurato: nei fotogrammi delle impronte gli eventi portati non cambiano lo stato, e `idTarget_GiveSecurity` e' solo in `mars_city2`). `build.bat stile` e `Controlla-Stile -Diff master` nessuna violazione, `build.bat strati` 0 violazioni nuove.
 - **Parita'**: nessuna col C++ (attesi da `Target.cpp`, `Entity.cpp`, `AI.cpp`, `AI_events.cpp`, `Player.cpp` e dagli script e dalle mappe).
 
@@ -1985,12 +1985,51 @@ Correzioni a cio' che era scritto nel secondo giro:
 
 - `trigger_once_36` sta **davanti** a `func_door_13`, dal lato del laboratorio, non dietro. E' il primo dei due conteggi di `trigger_count_5` (il secondo e' la tessera, che toglie anche il trigger con `func_remove_17`): va toccato prima della tessera, poi `item_objectivecomplete_3` chiude l'obiettivo.
 - La scena dell'imp **non e' una cinematica con camera**: `marscity2_cin_imp_1` e `marscity2_cin_fatty_1` recitano la loro animazione e si rimuovono dopo circa 232 fotogrammi. Non c'e' nulla da saltare con ESC.
-- La tessera resta nell'inventario dopo la porta: `func_itemremove_1` toglie `ACO Keycard`, ma l'`inv_name` della mappa e' `#str_03055` e `idPlayer::FindInventoryItem` confronta per nome anche nel C++ (dedotto dal sorgente).
+- ~~La tessera resta nell'inventario dopo la porta~~ **(sbagliato, corretto nel quarto giro)**: `func_itemremove_1` toglie `ACO Keycard` e l'`inv_name` della mappa e' `#str_03055`; `idEntity::FixupLocalizedStrings` lo traduce allo spawn, quindi la tessera sparisce come nell'originale.
 
 Il walker (solo test): `FightOff` spara dal posto dove sta il giocatore a ogni mostro che vede e ricarica; `PickUp` raccoglie un oggetto passandoci sopra; `CanWalk` e `Guide`/`MovesWithoutWay` misurano la strada a piedi con l'AAS di `char_sentry_1` (`idAI::TravelDistance`); `Follow` cammina incontro a chi lo guida quando questo si ferma, senza andargli piu' vicino di 128 unita', e spara ai mostri che vede; `ClickGui` cerca un posto libero sul pavimento e mira all'altezza del bottone. **Il test chiede che ogni spostamento dal laboratorio al pannello dell'ascensore abbia una strada a piedi** nello stato delle porte di quel momento (l'ascensore non sta nell'AAS: l'ultimo passo dentro la cabina non e' misurato), e che da davanti a `func_door_13` non ce ne sia una prima della tessera e ce ne sia una dopo. Il giocatore si cura solo con gli oggetti della mappa; muore davvero se non si difende (visto: fermo ad aspettare gli ordini del sergente, ucciso da `marscity2_hallway_zombie_1`). Arriva all'uscita con 76 di vita e 100 di armatura, dopo 28 mostri uccisi (il dato conta anche quelli finiti con l'aiuto della sentinella).
 
-- **Eventi senza gestore** trovati nel tratto nuovo e non portati (non lo fermano, elencati nel test; fino alla tessera l'elenco e' vuoto): `getSize`, `entityInAttackCone`, `slideTo`, `testAnimMoveTowardEnemy`, `preBurn`, `burn`, piu' i gia' noti `getClosestHiddenTarget` e `moveToCover` (tollerati; nella corsa finale non sono scattati). Effetti in `docs\PENDING_ISSUES.md`. **Il combattimento e' quindi piu' facile che nell'originale** e che il giocatore sopravviva non prova la parita'.
+- **Eventi senza gestore** trovati nel tratto nuovo e non portati (**tutti portati nel quarto giro**; non lo fermano, elencati nel test; fino alla tessera l'elenco e' vuoto): `getSize`, `entityInAttackCone`, `slideTo`, `testAnimMoveTowardEnemy`, `preBurn`, `burn`, piu' i gia' noti `getClosestHiddenTarget` e `moveToCover` (tollerati; nella corsa finale non sono scattati). Effetti in `docs\PENDING_ISSUES.md`. **Il combattimento e' quindi piu' facile che nell'originale** e che il giocatore sopravviva non prova la parita'.
 - **La sentinella aspetta un giocatore che si muove**: `state_Wait` di `ai_character_sentry.script` riparte solo se la velocita' del giocatore va verso di lei (`getLinearVelocity`); col solo teletrasporto aspettava per sempre. Non e' un difetto del port.
 - **Non percorso**: `func_door_3` (il PDA di Duncan), i mostri fuori dal tratto, le skill diverse da 1. Il giocatore parte con `+map` e non ha un PDA: la clearance di `target_givesecurity_1` non e' verificata qui (il bersaglio e' provato da `D3Game.PlayerPdaGame`).
 - **Verifica** (solo mirata): `D3Game.LevelWalk` 3 su 3 a Win32 (mars_city2 rifatta sul codice finale) e 3 su 3 a Win64; le due piattaforme danno le stesse righe per mars_city2. `Tests.D3Game` e `Doom3` compilati a Win32 e Win64. Suite intere non eseguite. Nessun avviso nuovo; `build.bat stile` e `strati` 0 violazioni nuove.
 - **Parita'**: nessuna col C++ (attesi dalla mappa e dagli script).
+
+### #299, quarto giro: gli eventi dell'IA e mc_underground fino all'uscita (2026-12-30)
+
+| C++ | Pascal |
+|---|---|
+| `idAI::MoveToCover`, `Event_MoveToCover`, `Event_GetClosestHiddenTarget`, `idAASFindCover`, `idAI::EntityCanSeePos` | `TD3AIMovement.MoveToCover`, `TD3AICoverEvents` (`AI.CoverEvents`), `TD3AICoverPosition` (`AI.CoverPosition`) |
+| `gameLocal.pvs` chiesta dall'IA | `ID3MapPvs` (`MapPvs.Intf`), `TD3MapPvs` (`MapPvs`), `TD3PvsTarget` (`PvsTarget`) |
+| `idAI::SlideToPosition` (`slideTo`), `Event_EntityInAttackCone`, `Event_TestAnimMoveTowardEnemy` | `TD3AIMovement` con `TD3AIEvents`, `TD3AICombatEvents`, `TD3AITravelEvents` |
+| `Event_PreBurn`, `Event_Burn`, `Event_ClearBurn` | `TD3AIBurnEvents` (`AI.BurnEvents`) |
+| `Event_PredictEnemyPos`, `Event_GetJumpVelocity` | `TD3AIJumpEvents` (`AI.JumpEvents`) |
+| `idEntity::Event_GetSize`, `Event_SetLinearVelocity` | `TD3EntityPlaceEvents` (`Entity.PlaceEvents`); `idMoveable` tiene il suo `setLinearVelocity` |
+| `idEntity::FixupLocalizedStrings` | `TD3Entity` (allo spawn) |
+
+Difetti del port trovati percorrendo `mc_underground`:
+
+1. **I valori `#str_` degli `spawnArgs` non erano tradotti**: i pulsanti con `gui_parm` `#str_03078` chiudevano la mappa (`Can't find function '#' for gui...`) e `func_itemremove_1` di `mars_city2` non toglieva la tessera ACO. La lingua viene dalle gui delle entita' (`EntityGuis`): **scostamento**, un gioco composto senza gui tiene gli id.
+2. **Il salto dell'imp partiva da fermo**: `predictEnemyPos` e `getJumpVelocity` non avevano gestore e `setLinearVelocity` rispondeva solo su `idMoveable`. Li usano anche cherub, maggot, trite, vulgar, lost soul e vagary.
+3. `restoreMove` non riprendeva `MOVE_WANDER`.
+
+**Il formato dei salvataggi cambia**: `Duration` nello stato del movimento (corrente e salvato) e `NoShadow` di `idAI`; nessun controllo di versione oltre a `D3_BUILD_NUMBER`, i file di prima non si caricano.
+
+Scostamenti dichiarati:
+
+- la PVS dell'IA e' una seconda, fatta alla prima domanda, separata da quella di `g_dormancy` (nel C++ ce n'e' una, fatta al caricamento); senza mondo di rendering o aree nulla e' coperto e `moveToCover` risponde destinazione irraggiungibile, mentre `EntityCanSeePos` passa alle tracce;
+- `moveToAttackPosition` e l'`InPVSOf` della vista rispondono ancora sempre si';
+- `burn`: il fumo delle particelle non c'e'; `noShadow` e' presentato solo per le IA (la chiave `noshadows` delle altre entita' no);
+- `getSize` guarda solo il primo clip model;
+- `getJumpVelocity` di un'IA con la fisica statica (senza clip) da' zero; `setLinearVelocity` su una fisica statica non fa nulla.
+
+Conservati dal C++: `Restore` di uno scivolamento passa la durata in ms dove vanno secondi; con `MOVETYPE_STATIC` uno `slideTo` non finisce mai.
+
+**`mc_underground`** (`SuMcUndergroundDovrebbeArrivareAMarsCity2SeguendoGliScript`, prima `...ArrivareAllInvasione...`): dopo le vecchie comunicazioni il ritorno per i portelli stagni, il ponte di sicurezza (la sua gui lo rimette), i motori (il PDA dell'ingegnere apre `func_door_34`), la galleria con la cinematica dell'imp, gli uffici, le caverne col carico della gru, il computer della sicurezza (sblocca `func_door_46`) e la gui dell'ascensore: `light_51518` da' `map game/mars_city2` e il fotogramma dopo la mappa nuova gira. Nessun `god` ne' `give`: armi, medikit e armature sono quelli raccolti nella mappa; il giocatore torna a prendere i medikit lasciati a terra quando era sano. La mappa parte con `+map`: nulla di `mc_underground` chiede cio' che `mars_city1` da'.
+
+- **Attese che il test deve rispettare** (non difetti): `trigger_relay_220` parte da un fotogramma dell'animazione della guardia dell'ingresso e **inverte** il blocco di `func_door_46`, quindi va atteso prima di toccare `trigger_once_73`; il ponte si ritira con `trigger_once_110` e va atteso nello stato giusto prima di toccare i trigger dall'altra parte.
+- **Evento senza gestore nel percorso**: solo `restorePosition` (la gru dell'invasione), tollerato dal test; `startSpline` e le schegge di `idBrittleFracture` restano fuori. `mars_city2` non ne ha piu' nessuno.
+- **Non percorso**: gli armadietti con codice (`cabinet_relay`, `trigger_relay_308`, `trigger_locker`), la trappola di `trigger_once_81`, i livelli bassi sotto il ponte.
+- **I combattimenti cambiano tra versioni e piattaforme** (la stessa build da' sempre lo stesso esito): qualche ulp o un'estrazione in piu' cambiano vita e durata; le attese del test sono sull'esito, non sui numeri. **Il margine e' stretto**: `mc_underground` arriva all'ascensore con 15 di vita a Win32 (fotogramma 22256) e 57 a Win64 (20648); una modifica al motore puo' farlo morire senza che ci sia un difetto (il giocatore del test spara fermo).
+- **Verifica** (solo mirata): `mc_underground` passa a Win32 e Win64 col codice finale del motore; le fixture `AIJumpEvents`, `EntityPlaceEvents`, `AIWander`, `AIMovement`, `Moveable`, `PhysicsMonster`, `AICoverEvents`, `MapPvs`, `EntityGuiCommands` 84 su 84 a Win32 e Win64. `Tests.D3Game` e `Doom3` compilati a Win32 e Win64, nessun avviso nuovo. Suite intere non eseguite; `-gamedigest` non rifatto dopo gli eventi del salto (prima: impronte di `mars_city1` invariate).
+- **Parita'**: nessuna col C++ (attesi da `AI.cpp`, `AI_events.cpp`, `AI_pathing.cpp`, `Entity.cpp`, dalle mappe e dagli script).
