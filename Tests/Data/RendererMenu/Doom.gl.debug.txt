@@ -1,0 +1,113 @@
+PAGE|OptionsDisplayVideoModeDef|5|OptionsDisplayOpenGLDef|OptionsDisplayOpenGLDef||30|40|LINEHEIGHT2|true|M_DrawDisplaySetVideoMode
+ITEM|OptionsDisplayVideoModeDef|0|1|!Fullscreen||M_ChangeFullScreen||f
+ITEM|OptionsDisplayVideoModeDef|1|2|||M_ChangeScreenSize||s
+ITEM|OptionsDisplayVideoModeDef|2|-1|||||
+ITEM|OptionsDisplayVideoModeDef|3|-1|||||
+ITEM|OptionsDisplayVideoModeDef|4|1|||M_ApplyScreenSize||a
+PAGE|OptionsDisplayDef|5|OptionsDef|||50|64|LINEHEIGHT|false|M_DrawDisplayOptions
+ITEM|OptionsDisplayDef|0|1|MENU_OPE||M_OptionsDisplayOpenGL||o
+ITEM|OptionsDisplayDef|1|1|MENU_MAP||M_OptionsDisplayAutomap||a
+ITEM|OptionsDisplayDef|2|1|MENU_APP||M_OptionsDisplayAppearance||a
+ITEM|OptionsDisplayDef|3|1|MENU_ADV||M_OptionsDisplayAdvanced||v
+ITEM|OptionsDisplayDef|4|1|MENU_32B||M_OptionsDisplay32bit||3
+PAGE|OptionsDisplayDetailDef|4|OptionsDisplayDef|OptionsDisplay32bitDef|OptionsDisplayAutomapDef|30|40|LINEHEIGHT2|true|M_DrawDisplayDetailOptions
+ITEM|OptionsDisplayDetailDef|0|1|!Set video mode...||M_SetVideoMode||s
+ITEM|OptionsDisplayDetailDef|1|1|||M_ChangeDetail||d
+ITEM|OptionsDisplayDetailDef|2|1|!Allow low details|allowlowdetails|M_BoolCmd|TRendererHires.allowlowdetails|l
+ITEM|OptionsDisplayDetailDef|3|1|!Allow high details|allowhidetails|M_BoolCmd|TRendererHires.allowhidetails|h
+PAGE|OptionsDisplayAutomapDef|7|OptionsDisplayDef|OptionsDisplayOpenGLDef|OptionsDisplayAppearanceDef|30|40|LINEHEIGHT2|true|M_DrawDisplayAutomapOptions
+ITEM|OptionsDisplayAutomapDef|0|1|!Allow automap overlay|allowautomapoverlay|M_BoolCmd|TAutomapRoutines.allowautomapoverlay|o
+ITEM|OptionsDisplayAutomapDef|1|1|!Allow automap rotation|allowautomaprotate|M_BoolCmd|TAutomapRoutines.allowautomaprotate|r
+ITEM|OptionsDisplayAutomapDef|2|1|!Textured Automap|texturedautomap|M_BoolCmd|TAutomapRoutines.texturedautomap|t
+ITEM|OptionsDisplayAutomapDef|3|1|!Automap grid|automapgrid|M_BoolCmd|TAutomapRoutines.automapgrid|g
+ITEM|OptionsDisplayAutomapDef|4|1|!Display statistics|amdrawstats|M_BoolCmd|THudRoutines.amdrawstats|s
+ITEM|OptionsDisplayAutomapDef|5|2|!Player trace distance||M_AutomapTraceSize||p
+ITEM|OptionsDisplayAutomapDef|6|-1|||||
+PAGE|OptionsDisplayAppearanceDef|8|OptionsDisplayDef|OptionsDisplayAutomapDef|OptionsDisplayAdvancedDef|30|40|LINEHEIGHT2|true|M_DrawDisplayAppearanceOptions
+ITEM|OptionsDisplayAppearanceDef|0|1|!Display fps|drawfps|M_BoolCmd|THudRoutines.drawfps|f
+ITEM|OptionsDisplayAppearanceDef|1|1|!Display Crosshair|drawcrosshair|M_BoolCmd|THudRoutines.drawcrosshair|c
+ITEM|OptionsDisplayAppearanceDef|2|1|!Menu background||M_SwitchShadeMode||b
+ITEM|OptionsDisplayAppearanceDef|3|1|!Display disk busy icon|displaydiskbusyicon|M_BoolCmd|TRendererDraw.displaydiskbusyicon|d
+ITEM|OptionsDisplayAppearanceDef|4|1|!Display ENDOOM screen|displayendscreen|M_BoolCmd|TGameDefState.displayendscreen|e
+ITEM|OptionsDisplayAppearanceDef|5|1|!Display demo playback progress|showdemoplaybackprogress|M_BoolCmd|TGameSession.showdemoplaybackprogress|p
+ITEM|OptionsDisplayAppearanceDef|6|1|!Show obituaries|show_obituaries|M_BoolCmd|TObituaryRoutines.show_obituaries|o
+ITEM|OptionsDisplayAppearanceDef|7|1|!Colored blood for vanilla monsters|p_confcoloredblood|M_BoolCmd|TMapRoutines.p_confcoloredblood|c
+PAGE|OptionsDisplayAdvancedDef|7|OptionsDisplayDef|OptionsDisplayAppearanceDef|OptionsDisplay32bitDef|30|40|LINEHEIGHT2|true|M_DrawOptionsDisplayAdvanced
+ITEM|OptionsDisplayAdvancedDef|0|1|!Aspect Ratio...||M_OptionAspectRatio||a
+ITEM|OptionsDisplayAdvancedDef|1|1|!Camera...||M_OptionCameraShift||c
+ITEM|OptionsDisplayAdvancedDef|2|1|!Uncapped framerate...||M_OptionsDisplayUncappedFrameRate||u
+ITEM|OptionsDisplayAdvancedDef|3|1|!Transparent sprites|usetransparentsprites|M_BoolCmd|TRendererHires.usetransparentsprites|s
+ITEM|OptionsDisplayAdvancedDef|4|1|!Auto fix memory stall|fixstallhack|M_BoolCmd|TGlMainRoutines.soft_fixstallhack|s
+ITEM|OptionsDisplayAdvancedDef|5|1|!Hide duplicated barrels|hidedoublicatedbarrels|M_BoolCmd|TSetupBaseRoutines.hidedoublicatedbarrels|b
+ITEM|OptionsDisplayAdvancedDef|6|1|!Auto-adjust missing textures|autoadjustmissingtextures|M_BoolCmd|TTextureAdjustRoutines.autoadjustmissingtextures|a
+PAGE|OptionsDisplayAspectRatioDef|5|OptionsDisplayAdvancedDef|||32|68|LINEHEIGHT2|true|M_DrawOptionsDisplayAspectRatio
+ITEM|OptionsDisplayAspectRatioDef|0|1|!Widescreen support|widescreensupport|M_BoolCmdSetSize|TRendererAspect.widescreensupport|w
+ITEM|OptionsDisplayAspectRatioDef|1|1|!Player Sprites Stretch|excludewidescreenplayersprites|M_BoolCmd|TRendererAspect.excludewidescreenplayersprites|p
+ITEM|OptionsDisplayAspectRatioDef|2|1|!Force Aspect Ratio||M_SwitchForcedAspectRatio||f
+ITEM|OptionsDisplayAspectRatioDef|3|1|!Intermission screens resize|intermissionstretch|M_BoolCmd|TVideoRoutines.intermissionstretch|i
+ITEM|OptionsDisplayAspectRatioDef|4|1|!Statusbar resize|statusbarstretch|M_BoolCmd|TVideoRoutines.statusbarstretch|s
+PAGE|OptionsDisplayCameraDef|8|OptionsDisplayAdvancedDef|||32|68|LINEHEIGHT2|true|M_DrawOptionsDisplayCamera
+ITEM|OptionsDisplayCameraDef|0|1|!Look Up/Down|zaxisshift|M_BoolCmd|TGameDefState.zaxisshift|z
+ITEM|OptionsDisplayCameraDef|1|1|!Chase camera|chasecamera|M_BoolCmd|TRendererCameras.chasecamera|c
+ITEM|OptionsDisplayCameraDef|2|2|!Chase Camera XY position||M_ChangeCameraXY||x
+ITEM|OptionsDisplayCameraDef|3|-1|||||
+ITEM|OptionsDisplayCameraDef|4|-1|||||
+ITEM|OptionsDisplayCameraDef|5|2|!Chase Camera Z position||M_ChangeCameraZ||z
+ITEM|OptionsDisplayCameraDef|6|-1|||||
+ITEM|OptionsDisplayCameraDef|7|-1|||||
+PAGE|OptionsUncappedFrameRateDef|5|OptionsDisplayAdvancedDef|||32|68|LINEHEIGHT2|true|M_DrawOptionsUncappedFrameRate
+ITEM|OptionsUncappedFrameRateDef|0|1|!Uncapped framerate|interpolate|M_BoolCmd|TRendererInterpolation.interpolate|u
+ITEM|OptionsUncappedFrameRateDef|1|1|!Interpolate on capped|interpolateoncapped|M_BoolCmd|TRendererInterpolation.interpolateoncapped|i
+ITEM|OptionsUncappedFrameRateDef|2|1|!Precise timing|interpolateprecise|M_BoolCmd|TRendererInterpolation.interpolateprecise|p
+ITEM|OptionsUncappedFrameRateDef|3|1|!Reduce lag|interpolatereducelag|M_BoolCmd|TRendererInterpolation.interpolatereducelag|r
+ITEM|OptionsUncappedFrameRateDef|4|1|!Interpolate polyobjs|interpolatepolyobjs|M_BoolCmd|TRendererInterpolation.interpolatepolyobjs|o
+PAGE|OptionsDisplay32bitDef|8|OptionsDisplayDef|OptionsDisplayAdvancedDef|OptionsDisplayOpenGLDef|30|40|LINEHEIGHT2|true|M_DrawOptionsDisplay32bit
+ITEM|OptionsDisplay32bitDef|0|1|!Glow light effects|uselightboost|M_BoolCmd|TRendererLights.uselightboost|g
+ITEM|OptionsDisplay32bitDef|1|1|!Glow light in invulnerability|uselightboostgodmode|M_BoolCmd|TRendererLights.uselightboostgodmode|i
+ITEM|OptionsDisplay32bitDef|2|1|!Use 32 bit colormaps|forcecolormaps|M_BoolCmd|TRendererMain.forcecolormaps|c
+ITEM|OptionsDisplay32bitDef|3|1|!32 bit palette effect simulation|32bittexturepaletteeffects|M_BoolCmd|TRendererHires.dc_32bittexturepaletteeffects|p
+ITEM|OptionsDisplay32bitDef|4|1|!Use classic fuzz effect in 32 bit|use32bitfuzzeffect|M_BoolCmd|TRendererMain.use32bitfuzzeffect|f
+ITEM|OptionsDisplay32bitDef|5|1|!Use external textures|useexternaltextures|M_BoolCmd|TRendererHires.useexternaltextures|x
+ITEM|OptionsDisplay32bitDef|6|1|!Search texture paths in PK3|preferetexturesnamesingamedirectory|M_BoolCmd|TEngineTextureSettings.PreferGameDirectory|p
+ITEM|OptionsDisplay32bitDef|7|1|||M_ChangeFlatFiltering||f
+PAGE|OptionsDisplayOpenGLDef|14|OptionsDisplayDef|OptionsDisplay32bitDef|OptionsDisplayAutomapDef|30|40|LINEHEIGHT2|true|M_DrawOptionsDisplayOpenGL
+ITEM|OptionsDisplayOpenGLDef|0|1|!Set video mode...||M_SetVideoMode||s
+ITEM|OptionsDisplayOpenGLDef|1|1|!Models...||M_OptionsDisplayOpenGLModels||m
+ITEM|OptionsDisplayOpenGLDef|2|1|!Voxels...||M_OptionsDisplayOpenGLVoxels||m
+ITEM|OptionsDisplayOpenGLDef|3|1|!Texture filtering...||M_OptionsDisplayOpenGLFilter||f
+ITEM|OptionsDisplayOpenGLDef|4|1|!Fog...||M_OptionsDisplayOpenGLFog||f
+ITEM|OptionsDisplayOpenGLDef|5|1|!Draw Sky|gl_drawsky|M_BoolCmd|TGlDefsState.gl_drawsky|s
+ITEM|OptionsDisplayOpenGLDef|6|1|!Use stencil buffer for sky|gl_stencilsky|M_BoolCmd|TGlDefsState.gl_stencilsky|s
+ITEM|OptionsDisplayOpenGLDef|7|1|!Render wireframe|gl_renderwireframe|M_BoolCmd|TGlDefsState.gl_renderwireframe|w
+ITEM|OptionsDisplayOpenGLDef|8|1|!Use lightmaps|gl_uselightmaps|M_BoolCmd|TGlLightmapRoutines.gl_uselightmaps|l
+ITEM|OptionsDisplayOpenGLDef|9|1|!Draw shadows|gl_drawshadows|M_BoolCmd|TGlShadowRoutines.gl_drawshadows|s
+ITEM|OptionsDisplayOpenGLDef|10|1|!Draw all linedefs|gl_add_all_lines|M_BoolCmd|TGlDefsState.gl_add_all_lines|l
+ITEM|OptionsDisplayOpenGLDef|11|1|!Use GL_NODES if available|useglnodesifavailable|M_BoolCmd|TSetupBaseRoutines.useglnodesifavailable|u
+ITEM|OptionsDisplayOpenGLDef|12|1|!Automatically load GWA files|autoloadgwafiles|M_BoolCmd|TMainRoutines.autoloadgwafiles|g
+ITEM|OptionsDisplayOpenGLDef|13|1|!Limit framerate to screen sync|gl_screensync|M_BoolCmd|TGlDefsState.gl_screensync|y
+PAGE|OptionsDisplayOpenGLModelsDef|3|OptionsDisplayOpenGLDef|OptionsDisplayOpenGLDef||30|40|LINEHEIGHT2|true|M_DrawOptionsDisplayOpenGLModels
+ITEM|OptionsDisplayOpenGLModelsDef|0|1|!Draw models instead of sprites|gl_drawmodels|M_BoolCmd|TGlModelRoutines.gl_drawmodels|d
+ITEM|OptionsDisplayOpenGLModelsDef|1|1|!Smooth md2 model movement|gl_smoothmodelmovement|M_BoolCmd|TGlModelRoutines.gl_smoothmodelmovement|s
+ITEM|OptionsDisplayOpenGLModelsDef|2|1|!Precache model textures|gl_precachemodeltextures|M_BoolCmd|TGlModelRoutines.gl_precachemodeltextures|p
+PAGE|OptionsDisplayOpenGLVoxelsDef|3|OptionsDisplayOpenGLDef|OptionsDisplayOpenGLDef||30|40|LINEHEIGHT2|true|M_DrawOptionsDisplayOpenGLVoxels
+ITEM|OptionsDisplayOpenGLVoxelsDef|0|1|!Draw voxels instead of sprites|gl_drawvoxels|M_BoolCmd|TGlVoxelRoutines.gl_drawvoxels|d
+ITEM|OptionsDisplayOpenGLVoxelsDef|1|1|!Voxel mesh optimization||M_ChangeVoxelOptimization||v
+ITEM|OptionsDisplayOpenGLVoxelsDef|2|1|!Generate sprites from voxels|r_generatespritesfromvoxels|M_BoolCmd|TGlVoxelRoutines.gl_generatespritesfromvoxels|g
+PAGE|OptionsDisplayOpenGLFilterDef|3|OptionsDisplayOpenGLDef|OptionsDisplayOpenGLDef||30|40|LINEHEIGHT2|true|M_DrawOptionsDisplayOpenGLFilter
+ITEM|OptionsDisplayOpenGLFilterDef|0|1|!Filter||M_ChangeTextureFiltering||t
+ITEM|OptionsDisplayOpenGLFilterDef|1|1|!Anisotropic texture filtering|gl_texture_filter_anisotropic|M_BoolCmd|TGlDefsState.gl_texture_filter_anisotropic|a
+ITEM|OptionsDisplayOpenGLFilterDef|2|1|!Linear HUD filtering|gl_linear_hud|M_BoolCmd|TGlDefsState.gl_linear_hud|l
+PAGE|OptionsDisplayOpenGLFogDef|8|OptionsDisplayOpenGLDef|OptionsDisplayOpenGLDef||30|40|LINEHEIGHT2|true|M_DrawOptionsDisplayOpenGLFog
+ITEM|OptionsDisplayOpenGLFogDef|0|1|!Normal fog|use_fog|M_BoolCmd|TGlDefsState.use_fog|n
+ITEM|OptionsDisplayOpenGLFogDef|1|2|!Normal fog density||M_ChangeFogDensity||n
+ITEM|OptionsDisplayOpenGLFogDef|2|-1|||||
+ITEM|OptionsDisplayOpenGLFogDef|3|-1|||||
+ITEM|OptionsDisplayOpenGLFogDef|4|1|!White sector fog|use_white_fog|M_BoolCmd|TGlDefsState.use_white_fog|w
+ITEM|OptionsDisplayOpenGLFogDef|5|2|!White fog density||M_ChangeWhiteFogDensity||w
+ITEM|OptionsDisplayOpenGLFogDef|6|-1|||||
+ITEM|OptionsDisplayOpenGLFogDef|7|-1|||||
+COMMAND|menu_optionsdisplay, menu_displayoptions, menu_display|M_CmdMenuOptionsDisplayDef
+COMMAND|menu_optionsdisplayopengl, menu_optionsopengl, menu_opengl|M_CmdOptionsDisplayOpenGL
+COMMAND|menu_optionsdisplayappearence, menu_displayappearenceoptions, menu_displayappearence|M_CmdMenuOptionsDisplayAppearanceDef
+COMMAND|menu_optionsdisplayadvanced, menu_displayadvancedoptions, menu_displayadvanced|M_CmdMenuOptionsDisplayAdvancedDef
+COMMAND|menu_optionsdisplay32bit, menu_display32bitoptions, menu_display32bit|M_CmdMenuOptionsDisplay32bitDef

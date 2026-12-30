@@ -56,6 +56,8 @@ Un passo per riga, parole separate da spazi, maiuscole indifferenti, `#` apre un
 
 **Menu**: `key 27`, `hold 4`, `shot 1` apre il menu principale e lo fotografa; mettere un `hold` di qualche tic dopo ogni `key` (l'evento e' letto al giro dopo). Esempio: i menu di Radix in `IdTech1\Radix\CLAUDE.md`.
 
+**Menu dello schermo dei quattro giochi e di Speed Haste** (issue #252): `Tools\Verifica\252\Confronta-Menu.ps1` esegue i copioni `Tests\Data\Parity\Menu\<Gioco>.script` a 8 e 32 bit e confronta stato e fotogrammi con i golden accanto (`-RefExe` con un altro eseguibile, `-Noise` due corse, `-Record` li riscrive: solo con un eseguibile del codice di partenza). Chi cambia una voce o una pagina di Display li registra di nuovo.
+
 **Salva in una esecuzione, carica in un'altra**: per avere le stesse righe nelle due esecuzioni dopo il caricamento, nel copione che salva mettere `save 0` e poi `hold 3`, in quello che carica `hold 10`, `load 0`, `hold 2` e poi gli stessi passi (il gioco salvato ha gia' fatto due dei tre tic fermi; il caricato fa il terzo). Esempio: `Tests\Data\Parity\Radix\e1m1_save.script` e `e1m1_load.script`.
 
 **Combattere** (`fight`, `hunt`, `heal`): il motore dice al pilota il mostro vivo piu' vicino entro il raggio che il giocatore vede (`MF_COUNTKILL`, `P_CheckSight`: la ricerca si fa solo se il copione ha un passo che combatte, mai per `-autodemo`); il pilota gira verso di lui, spara quando e' entro 5,6 gradi dal muso, si mette alla sua quota (`jump`/`crouch`), si sposta di lato 16 tic di qua e 16 di la', si avvicina se e' oltre 900 unita' (la mira automatica del gioco arriva a 1024) e arretra sotto 300.

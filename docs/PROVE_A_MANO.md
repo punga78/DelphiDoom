@@ -640,6 +640,10 @@ Nei due programmi (software e OpenGL) di Heretic e Hexen, o di Doom: cambio di g
   - **Riuscita**: HUD, barra, menu e console **sopra** la vista e mai sotto; nessun resto del menu o della console sul bordo dopo la chiusura; il wipe parte una volta sola per cambio di schermo e il menu vi resta sopra; l'automap in sovrapposizione si vede sulla vista; ENDOOM compare e un tasto chiude; il contatore dei fotogrammi segna un valore pari a quello di prima (non doppio). **Fallimento**: schermo nero o vista che copre l'HUD, wipe ripetuto a ogni fotogramma, bordo sporco. **Log**: `bin\<Gioco>\DATA\LOGS\*_stderr.txt`, `crash.txt` accanto all'exe.
   - **Non e' una regressione**: `GLHexen32` disegna la vista (e l'automap in sovrapposizione) due volte per fotogramma, come prima.
   - `-nodraw` (per confronto, facoltativo): il software non mostra niente, OpenGL mostra la vista senza HUD, come prima.
+- [ ] **Pagine del renderer nei menu** (`docs\EXE_UNICO.md` par. 3.18), nei quattro giochi OpenGL (righe di comando del punto sopra) e in `GLSpeedHaste32`: nessuna prova automatica le ha mai disegnate.
+  - **Fare**: Options, Display Options: la prima voce e' OpenGL (non Detail). Girare l'anello con `<<` e `>>` (OpenGL, Automap, Appearance, Advanced, 32 bit e di nuovo OpenGL). Aprire Set video mode, Models, Voxels, Texture filtering e Fog e tornare con backspace e con la freccia sinistra. Cambiare ogni voce e rimetterla; spostare i due cursori della nebbia fino ai limiti; nella console `menu_opengl`. Uscire e rileggere il `.ini`.
+  - **Riuscita**: stesse voci, ordine e valori di `GLDoom32` di prima (13 voci nella pagina OpenGL in Release); valori bianchi accanto al nome in Voxel mesh optimization e Filter; cursori sotto Normal fog density e White fog density; Advanced **senza** Lightmap, True 3d emulation e Optimized; il filtro cambia subito le texture. **Fallimento**: pagina vuota, cursore o valore sulla riga sbagliata, freccia che porta alla pagina Detail, `crash.txt`.
+  - Nel software resta da provare a mano solo Set video mode, `Apply` (il resto lo fa `Tools\Verifica\252\Confronta-Menu.ps1`).
 
 ## S. Misure di tempo sull'ospite (#284)
 

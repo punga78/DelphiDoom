@@ -227,6 +227,9 @@ uses
   DelphiDoom.Engine.Platform.Files,
   DelphiDoom.Engine.Palette.Intf,
   DelphiDoom.Engine.Palette.DefaultPalette,
+  DelphiDoom.Engine.Renderer.MenuPages.Types,
+  DelphiDoom.Engine.Renderer.MenuProfiles,
+  DelphiDoom.Engine.Renderer.MenuTables,
   c_cmds,
   c_utils,
   d_notifications,
@@ -240,6 +243,7 @@ uses
   DelphiDoom.Engine.GlConfiguration.SoftwareOptionReserve,
   DelphiDoom.Engine.GlRendererStartup,
   DelphiDoom.Engine.GlRendererMenu,
+  DelphiDoom.Engine.GlRendererMenuPages,
   DelphiDoom.Engine.GlRendererPalette,
   DelphiDoom.Engine.GlRendererSurface,
   DelphiDoom.Engine.GlRendererLights,
@@ -279,6 +283,7 @@ uses
   DelphiDoom.Engine.Voxel.ItemBuilder,
   DelphiDoom.Engine.Renderer.Startup,
   DelphiDoom.Engine.Renderer.Menu,
+  DelphiDoom.Engine.Renderer.MenuPages,
   DelphiDoom.Engine.Renderer.Palette,
   DelphiDoom.Engine.Renderer.Surface,
   DelphiDoom.Engine.Renderer.Lights,
@@ -713,6 +718,36 @@ begin
   TEngineActorExpressionFunctions.Register(LEvaluator);
 end;
 
+// The display options of the menus that depend on the renderer: full screen, color depth, its pages and items
+procedure ComposeRendererMenu;
+var
+  LProfile: TRendererMenuProfile;
+{$IFDEF OPENGL}
+  LDebugItems: Boolean;
+{$ENDIF}
+begin
+{$IF DEFINED(DOOM)}
+  LProfile := TRendererMenuProfiles.Doom;
+{$ELSEIF DEFINED(HERETIC)}
+  LProfile := TRendererMenuProfiles.Heretic;
+{$ELSEIF DEFINED(HEXEN)}
+  LProfile := TRendererMenuProfiles.Hexen;
+{$ELSE}
+  LProfile := TRendererMenuProfiles.Strife;
+{$ENDIF}
+{$IFDEF OPENGL}
+  LDebugItems := False;
+{$IFDEF DEBUG}
+  LDebugItems := True;
+{$ENDIF}
+  TMenuRoutines.M_ConfigureRendererMenu(TEngineGlRendererMenu.Create,
+    TEngineRendererMenuTables.Create(TEngineGlRendererMenuPages.Create(LProfile, LDebugItems)));
+{$ELSE}
+  TMenuRoutines.M_ConfigureRendererMenu(TEngineRendererMenu.Create,
+    TEngineRendererMenuTables.Create(TEngineRendererMenuPages.Create(LProfile)));
+{$ENDIF}
+end;
+
 procedure ComposeDisplayModes(const ASurface: IEngineRendererSurface; const ARunMode: IEngineRunMode);
 var
   LCatalog: IDisplayModeCatalog;
@@ -749,12 +784,7 @@ begin
   LApplier := TEngineDisplayModeApplier.Create;
 {$ENDIF}
   TMenuRoutines.M_ConfigureDisplayModes(LCatalog);
-  // the display options of the menus that depend on the renderer (full screen, color depth)
-{$IFDEF OPENGL}
-  TMenuRoutines.M_ConfigureRendererMenu(TEngineGlRendererMenu.Create);
-{$ELSE}
-  TMenuRoutines.M_ConfigureRendererMenu(TEngineRendererMenu.Create);
-{$ENDIF}
+  ComposeRendererMenu;
   // the palette of the display as the renderer sets it (status bars, finales, menus, D_Display)
 {$IFDEF OPENGL}
   TVideoRoutines.V_ConfigureRendererPalette(TEngineGlRendererPalette.Create);
