@@ -61,3 +61,21 @@ Non coperto:
 - #292 (`P_TryMove` di Radix): non c'è ancora codice da misurare;
 - #283 punto 3 (`R_CreateZColumnCache`): correzione non approvata, non è nel codice;
 - #208: passo delle unità (nella scena nessuna cammina), `smoothGlobe` e `smoothFlights`.
+
+## Risultati del 2026-12-30 (pacchetto da `46a5442c2`)
+
+Core i7-11800H (8 core), Windows 11, 90 minuti, 0 corse fallite. Giochi a **640x480**, `-timedemo`, 5 coppie, mediane. Un tic vale 28,6 ms: nelle demo corte (Heretic e Strife, circa 47 tic) un solo tic è il 2%, quindi differenze più piccole non si vedono.
+
+| Misura | Doom 8 / 32 | Heretic 8 / 32 | Hexen 8 / 32 | Strife 8 / 32 |
+|---|---|---|---|---|
+| Pascal al posto dell'assembler (#276) | +6,9% / +6,1% | 0% / 0% (r) | +1,6% (r) / 0% | 0% / +1,5% |
+| Vecchio `824b95887` contro nuovo | -0,6% / -0,4% | 0% / 0% | 0% (r) / -3,2% | 0% / 0% |
+| `-renderparallel 2` (#269) | +2,9% / +0,4% | 0% / 0% | +3,2% / +1,1% | +4,3% / +3,0% |
+| `-renderparallel 4` (#269) | +5,3% / +0,9% | 0% / 0% (r) | +6,6% (r) / +1,1% | +8,5% / +6,0% |
+
+Positivo = più lento; (r) = misura rumorosa.
+
+- **#276**: il costo del Pascal si vede solo in Doom: `demo1` passa da 175 a 187 tic per 5026 gametic, cioè circa 0,07 ms per gametic. Supera la regola del 5%.
+- **#266, #275, #277, #279**: nessun rallentamento.
+- **#269**: a 640x480 il parallelo dei pavimenti non è mai più veloce, e con 4 thread va peggio che con 2. **Non misurato a risoluzioni più alte**, dove i pavimenti pesano di più.
+- **Xcom32** (#207, #208, #211, #217): quasi tutte le misure sono rumorose e non mostrano una regressione netta. Il pacchetto HD a 4x in movimento scende da 39,1 a 29,2 ms per fotogramma (la misura nuova è rumorosa); a 4x in movimento la luce costa 5-7 ms e l'HD circa 8 ms per fotogramma.
