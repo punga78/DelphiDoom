@@ -44,12 +44,21 @@ type
     procedure Talk(const AName: AnsiString);
     procedure OpenDoor(const AName: AnsiString);
     procedure WaitFor(const AStep: string; const ACondition: TFunc<Boolean>; const AMaxFrames: Integer);
+    procedure WaitForBridge(const AState: AnsiString);
     procedure LeaveBy(const AEntityName, ANextMap: AnsiString);
     procedure AssertNoUnsupportedEventsBut(const AKnown: array of string);
     procedure WalkMarsCity1;
     procedure WalkUnderground;
+    procedure UseAirlock(const AGui, ADoor: AnsiString);
+    procedure WalkUndergroundAirlocks;
+    procedure WalkUndergroundBridge;
+    procedure WalkUndergroundEngines;
+    procedure WalkUndergroundGallery;
+    procedure WalkUndergroundCaves;
+    procedure WalkUndergroundExit;
     procedure WalkMarsCity2;
     procedure PickUpAll(const ANames: array of AnsiString);
+    procedure HealWith(const AMedkits: array of AnsiString);
     procedure Survive(const AStep: string);
     procedure DefendUntil(const AStep: string; const ACondition: TFunc<Boolean>; const AMaxFrames: Integer);
     procedure WalkMarsCity2KeyCard;
@@ -71,13 +80,15 @@ type
     [Test]
     procedure SuMarsCity1DovrebbeArrivareAllUscitaSeguendoGliScript;
     /// <summary>
-    ///   mc_underground from the elevator to the invasion: the security check gives the weapons back, the way through
-    ///   the people of the level to the old communications, the door that starts the invasion and the zombie of the
-    ///   room killed with the pistol, through the triggers and the scripts of the level (the map is loaded with
-    ///   +map: nothing of mc_underground asks for what mars_city1 gives)
+    ///   mc_underground from the elevator to the old communications (the security check gives the weapons back, the
+    ///   safety bridge comes and goes), the invasion, and the way back among imps, zombies and guards: the airlocks,
+    ///   the bridge, the engines (the PDA of the clearance), the gallery, the caves, the computer of the security
+    ///   office and the gui of the elevator, that ends the level (the next one runs). With only the weapons, the
+    ///   medikits and the armor picked up on the way (the map is loaded with +map: nothing of mc_underground asks
+    ///   for what mars_city1 gives)
     /// </summary>
     [Test]
-    procedure SuMcUndergroundDovrebbeArrivareAllInvasioneSeguendoGliScript;
+    procedure SuMcUndergroundDovrebbeArrivareAMarsCity2SeguendoGliScript;
     /// <summary>
     ///   mars_city2 from the start: the player brings the pistol of mc_underground (given by the test: the map is
     ///   loaded with +map), picks up the weapons of the start and fights his way to the lab; the ACO door wants the
@@ -91,9 +102,9 @@ type
 implementation
 
 uses
-  System.IOUtils, System.StrUtils, System.RegularExpressions, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Elevator,
-  DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.D3Host.Session;
+  System.IOUtils, System.StrUtils, System.RegularExpressions, DelphiDoom.IdLib.Math.Math,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Actor,
+  DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.D3Host.Session;
 
 const
   SPak = 'base\pak000.pk4';
@@ -101,8 +112,8 @@ const
   SUnderground = 'game/mc_underground';
   SMarsCity2 = 'game/mars_city2';
   SAdmin = 'game/admin';
-  // the inv_name of item_keycard_aco_1 and the gui_parm7 of the ACO door
-  ACO_CARD = '#str_03055';
+  // the inv_name of item_keycard_aco_1 and the gui_parm7 of the ACO door (#str_03055)
+  ACO_CARD = 'ACO Keycard';
   // aco_door.gui is gui2 of the frame (the side of the lab, that wants the card); the middle of its button (Btn2,
   // 44 .. 289 of 480)
   ACO_GUI = 2;
@@ -121,7 +132,9 @@ const
   // def_weapon3 of player_doommarine
   MACHINEGUN_SLOT = 3;
   RAISE_FRAMES = 240;
-  FIGHT_FRAMES = 2000;
+  FIGHT_FRAMES = 4000;
+  // a small medkit gives 15
+  HURT_HEALTH = 86;
   // no monster in sight for this long: the fight is over
   QUIET_FRAMES = 90;
   // impfest of marscity2_cin_imp_1
@@ -134,6 +147,22 @@ const
   ELEVATOR_FRAMES = 600;
   ARRIVED_DISTANCE = 64.0;
   TELEPORT_DISTANCE = 1.0;
+  // ButtonBottom of elevator2floor.gui (250 .. 351 of 480); the lower floor of oldcommele is at -200, the upper at 512
+  ELEVATOR_DOWN_Y = 0.626;
+  OLD_COMMUNICATIONS_FLOOR = -150.0;
+  // ButtonActivate of airlock_inner.gui (72 .. 274 of 480); its doors turn by 45 degrees after the locks (the one of
+  // airlock1_break by 38, 14 s later)
+  AIRLOCK_BUTTON_Y = 0.36;
+  AIRLOCK_OPEN_YAW = 25.0;
+  AIRLOCK_FRAMES = 1800;
+  // the arm ends its work before the bridge moves
+  BRIDGE_FRAMES = 6000;
+  BRIDGE_AWAY = '1';
+  BRIDGE_IN_PLACE = '2';
+  // the inv_name of item_pda_4 and the gui_parm7 of the panel of func_door_34 (#str_02874): the security clearance
+  ENGINEER_PDA = 'Maintenance Level 1';
+  // TextButton1 of security.gui (214 .. 300 of 480)
+  SECURITY_BUTTON_Y = 0.535;
   // func_door::locked of the scripts: lock( 2 ) and lock( 0 )
   LOCKED = 2;
   SUnsupported = 'script event ''([^'']+)'' is not supported';
@@ -214,6 +243,21 @@ procedure TTestD3GameLevelWalk.WaitFor(const AStep: string; const ACondition: TF
 begin
   Assert.IsTrue(FWalker.WaitUntil(ACondition, AMaxFrames), AStep);
   Report(AStep);
+end;
+
+procedure TTestD3GameLevelWalk.WaitForBridge(const AState: AnsiString);
+var
+  LWalker: TD3LevelWalker;
+  LState: AnsiString;
+begin
+  LWalker := FWalker;
+  LState := AState;
+  // saftey_bridge_forth and saftey_bridge_away write their end in the gui of the bridge
+  WaitFor('the safety bridge in the state ' + string(AState),
+    function: Boolean
+    begin
+      Result := LWalker.Find('saftey_bridge_gui').SpawnArgs.GetString('gui_parm1') = LState;
+    end, BRIDGE_FRAMES);
 end;
 
 procedure TTestD3GameLevelWalk.LeaveBy(const AEntityName, ANextMap: AnsiString);
@@ -396,6 +440,7 @@ var
   LWalker: TD3LevelWalker;
   LSkipped: Integer;
   LZombie: TD3Entity;
+  LDoor: TD3Door;
   LObjective: AnsiString;
 begin
   LWalker := FWalker;
@@ -414,9 +459,19 @@ begin
       Result := not LWalker.Player.Weapons.HiddenWeapon and LWalker.Player.Inventory.HasWeapon(PISTOL_SLOT);
     end, START_FRAMES);
 
+  // the way out of the check: an animation of the guard triggers trigger_relay_220, that unlocks and opens
+  // func_door_46; trigger_once_73 locks it behind the player (target_lock_1)
+  LDoor := FWalker.Find('func_door_46') as TD3Door;
+  WaitFor('the guard unlocks func_door_46',
+    function: Boolean
+    begin
+      Result := LDoor.IsLocked = 0;
+    end, CHECK_FRAMES);
+
   // to the old communications: Daniel and his crane, Charles, Todd, Ian, Mark Ryan
   Touch('trigger_once_115');
   Touch('trigger_once_73');
+  Assert.AreEqual(LOCKED, LDoor.IsLocked, 'target_lock_1 locks func_door_46 again');
   Touch('trigger_once_109');
   Touch('trigger_once_102');
   Touch('trigger_once_97');
@@ -432,7 +487,11 @@ begin
   Touch('trigger_once_94');
   FWalker.RunFrames(START_FRAMES);
   Talk('ian');
+  // trigger_once_109 (underarm_work_state_off) stops the arm, that brings the safety bridge: the player crosses it,
+  // then trigger_once_110 (underarm_work_state_on) takes it away
+  WaitForBridge(BRIDGE_IN_PLACE);
   Touch('trigger_once_110');
+  WaitForBridge(BRIDGE_AWAY);
   Touch('trigger_once_106');
   Touch('trigger_once_114');
   Touch('trigger_once_76');
@@ -472,7 +531,283 @@ begin
     end, START_FRAMES * 3);
 end;
 
-procedure TTestD3GameLevelWalk.SuMcUndergroundDovrebbeArrivareAllInvasioneSeguendoGliScript;
+procedure TTestD3GameLevelWalk.WalkUndergroundAirlocks;
+var
+  LWalker: TD3LevelWalker;
+  LDoor: TD3Door;
+  LElevator: TD3Elevator;
+begin
+  LWalker := FWalker;
+  // the ammunition of the pistol of the locker is taken on the way back (the room of the old communications has some)
+  PickUpAll(['ammo_bullets_small_17', 'ammo_bullets_small_10', 'item_medkit_small_17']);
+  // out of the old communications to the elevator, that waits below: the panel calls it (changefloor 2)
+  TouchIfThere('trigger_once_120');
+  Touch('trigger_once_121');
+  Survive('the corridor of the old communications');
+  Assert.IsTrue(FWalker.ClickGui('func_static_4778'), 'the panel that calls the elevator');
+  LElevator := FWalker.Find('oldcommele') as TD3Elevator;
+  LDoor := FWalker.Find('func_door_78') as TD3Door;
+  WaitFor('the elevator comes up and its doors open',
+    function: Boolean
+    begin
+      Result := (LElevator.CurrentFloor = 2) and LDoor.IsOpen;
+    end, ELEVATOR_FRAMES * 2);
+  FWalker.RunFrames(START_FRAMES);
+  // down (changefloor 1): the player rides on it
+  Assert.IsTrue(FWalker.ClickGui('oldcommele', 1, ELEVATOR_DOWN_Y), 'the gui inside the elevator');
+  LDoor := FWalker.Find('func_door_68') as TD3Door;
+  WaitFor('the elevator goes down with the player',
+    function: Boolean
+    begin
+      Result := (LElevator.CurrentFloor = 1) and LDoor.IsOpen and
+        (LWalker.Player.GetPhysics.GetOrigin.Z < OLD_COMMUNICATIONS_FLOOR);
+    end, ELEVATOR_FRAMES * 2);
+
+  // the storage: the floor breaks (floor_bust_relay), the first airlock lets the player out
+  Touch('dsftrigger_once_59');
+  Survive('the storage of the old communications');
+  PickUpAll(['item_medkit_small_10', 'item_armor_shard_25', 'item_armor_shard_27', 'item_armor_shard_29',
+    'item_armor_shard_96', 'item_armor_shard_97']);
+  Touch('trigger_once_126');
+  UseAirlock('airlock2_innerguiholder', 'airlock2_door1_left');
+  Touch('trigger_sitreps');
+
+  // over the surface to the other airlock, whose door breaks (airlock1_break)
+  UseAirlock('func_static_52568', 'airlock1_door1_right');
+  Survive('the airlock that breaks');
+  Touch('trigger_once_2');
+  Touch('trigger_once_88');
+  Survive('the garage');
+  PickUpAll(['item_medkit_small_18', 'ammo_shells_small_13']);
+end;
+
+procedure TTestD3GameLevelWalk.UseAirlock(const AGui, ADoor: AnsiString);
+var
+  LDoor: TD3Entity;
+  LYaw: Single;
+begin
+  LDoor := FWalker.Find(ADoor);
+  LYaw := LDoor.GetPhysics.GetAxis.Rows[0].ToYaw;
+  Assert.IsTrue(FWalker.ClickGui(AGui, 1, AIRLOCK_BUTTON_Y), string(AGui) + ': the gui of the airlock');
+  WaitFor('the airlock opens ' + string(ADoor),
+    function: Boolean
+    begin
+      Result := Abs(TIdMath.AngleNormalize180(LDoor.GetPhysics.GetAxis.Rows[0].ToYaw - LYaw)) > AIRLOCK_OPEN_YAW;
+    end, AIRLOCK_FRAMES);
+end;
+
+procedure TTestD3GameLevelWalk.WalkUndergroundBridge;
+var
+  LDoor: TD3Door;
+  LZombie: TD3Entity;
+begin
+  // the stairs broken by the steam (after_invasion), the zombie under them, the way of the crawling imp
+  Touch('trigger_once_61');
+  Survive('the zombie of the stairs');
+  OpenDoor('func_door_61');
+  OpenDoor('func_door_5');
+  Touch('trigger_once_8');
+  Survive('the crawling imp');
+  Touch('trigger_once_130');
+  TouchIfThere('zombiegetuptrigger');
+  Survive('the zombie that gets up');
+
+  // the safety bridge: its gui (saftey_bridge_forth) puts the bridge back and arms trigger_once_145
+  Assert.IsTrue(FWalker.ClickGui('saftey_bridge_gui'), 'the gui of the bridge');
+  WaitForBridge(BRIDGE_IN_PLACE);
+  LZombie := FWalker.Find('zsec_bridge');
+  Assert.IsTrue(LZombie.IsHidden, 'zsec_bridge waits for trigger_once_145');
+  Touch('trigger_once_145');
+  Survive('the guard behind the bridge');
+  LDoor := FWalker.Find('func_door_51') as TD3Door;
+  Assert.AreEqual(LOCKED, LDoor.IsLocked, 'func_door_51 is locked');
+  Touch('trigger_once_63');
+  WaitFor('trigger_once_63 opens func_door_51',
+    function: Boolean
+    begin
+      Result := LDoor.IsOpen;
+    end, DOOR_FRAMES);
+  PickUpAll(['item_medkit_small_8', 'item_medkit_small_19', 'ammo_bullets_small_6', 'item_armor_shard_16',
+    'item_armor_shard_17', 'item_armor_shard_18', 'item_armor_shard_82', 'item_armor_shard_83',
+    'item_armor_shard_84']);
+  Survive('behind the bridge');
+end;
+
+procedure TTestD3GameLevelWalk.WalkUndergroundEngines;
+var
+  LDoor: TD3Door;
+begin
+  // the dark corridors behind func_door_52, the PDA of the engineer opens the door of the engines
+  Touch('trigger_once_118');
+  Touch('trigger_once_117');
+  PickUpAll(['ammo_bullets_small_14', 'ammo_bullets_small_15', 'item_armor_shard_56', 'item_armor_shard_57']);
+  LDoor := FWalker.Find('func_door_34') as TD3Door;
+  Touch('item_pda_4');
+  Assert.IsTrue(FWalker.ClosePda(START_FRAMES), 'the PDA of the engineer closed');
+  Assert.IsTrue(FWalker.Player.Journal.PdaSecurity.Contains(ENGINEER_PDA), 'the clearance of the PDA');
+  Survive('the corridors of the engines');
+  Touch('trigger_once_113');
+  Survive('the zombie of the corridor');
+  PickUpAll(['item_medkit_small_3', 'ammo_bullets_small_3', 'item_armor_shard_30', 'item_armor_shard_31',
+    'item_armor_shard_32']);
+  TouchIfThere('trigger_once_143');
+  Survive('the skulls of the corridor');
+  Assert.IsTrue(FWalker.ClickGui('func_static_52734'), 'the gui of the door of the engines');
+  WaitFor('the PDA opens func_door_34',
+    function: Boolean
+    begin
+      Result := LDoor.IsOpen;
+    end, DOOR_FRAMES);
+  Survive('the door of the engines');
+
+  // the engines: the ground floor, then the gallery with the shotgun
+  PickUpAll(['item_medkit_small_23', 'item_armor_shard_92', 'item_armor_shard_93', 'item_medkit_small_1',
+    'ammo_shells_large_1']);
+  Touch('trigger_once_129');
+  Survive('the hall of the engines');
+  Touch('trigger_once_125');
+  Survive('the zombie of the engines');
+  Touch('trigger_once_142');
+  Touch('trigger_once_136');
+  PickUpAll(['item_armor_shard_60', 'item_medkit_small_21', 'ammo_shells_large_2', 'ammo_shells_small_7',
+    'ammo_shells_small_3', 'item_medkit_small_6', 'item_armor_shard_85', 'item_armor_shard_86',
+    'item_armor_shard_87', 'item_armor_shard_88']);
+  TouchIfThere('trigger_once_64');
+  Survive('the lights that go');
+  Touch('trigger_once_70');
+  Survive('the zombie with the torch');
+  PickUpAll(['ammo_shells_small_9', 'ammo_shells_small_10', 'item_medkit_small_22', 'item_medkit_small_2',
+    'item_armor_shard_35', 'item_armor_shard_36', 'item_armor_shard_37', 'item_armor_shard_38']);
+  Touch('trigger_once_141');
+  Touch('trigger_once_1');
+  Survive('the zombies of the gallery');
+  PickUpAll(['tim_weapon_shotgun_2', 'ammo_bullets_small_5', 'ammo_bullets_small_9', 'ammo_bullets_small_16']);
+end;
+
+procedure TTestD3GameLevelWalk.WalkUndergroundGallery;
+var
+  LWalker: TD3LevelWalker;
+  LDoor: TD3Door;
+  LSkipped: Integer;
+begin
+  LWalker := FWalker;
+  HealWith(['item_medkit_small_21', 'item_medkit_small_6', 'item_medkit_small_1', 'item_medkit_small_23']);
+  // the imp of the gallery: its cinematic (underground_impintro_cam_2), skipped
+  LSkipped := FWalker.CinematicsSkipped;
+  Touch('impintrotrigger');
+  WaitFor('the cinematic of the imp',
+    function: Boolean
+    begin
+      Result := (LWalker.CinematicsSkipped > LSkipped) and not LWalker.InCinematic;
+    end, INTRO_FRAMES);
+  Survive('the imp of the gallery');
+  TouchIfThere('trigger_once_65');
+  TouchIfThere('trigger_once_90');
+  Survive('the zombie behind the pumps');
+  TouchIfThere('trigger_once_124');
+  Survive('the imp of the pumps');
+  HealWith(['item_medkit_small_21', 'item_medkit_small_6', 'item_medkit_small_1', 'item_medkit_small_23']);
+  // the pump (machineopen.gui) opens the way out of the engines
+  LDoor := FWalker.Find('func_door_67') as TD3Door;
+  Assert.IsTrue(FWalker.ClickGui('func_static_5265'), 'the gui of the pump');
+  WaitFor('the pump opens func_door_67',
+    function: Boolean
+    begin
+      Result := LDoor.IsOpen or not LDoor.GetPhysics.IsAtRest;
+    end, DOOR_FRAMES);
+end;
+
+procedure TTestD3GameLevelWalk.WalkUndergroundCaves;
+begin
+  // back over the bridge to the offices
+  HealWith(['item_medkit_small_8', 'item_medkit_small_19']);
+  TouchIfThere('trigger_once_6');
+  Survive('the imp of the back bridge');
+  OpenDoor('func_door_55');
+  PickUpAll(['item_medkit_small_5', 'item_armor_shard_8', 'item_armor_shard_9', 'item_armor_shard_10',
+    'item_armor_shard_89', 'item_armor_shard_90', 'item_armor_shard_91', 'item_armor_shard_41',
+    'ammo_shells_small_2', 'ammo_shells_small_4']);
+  OpenDoor('func_door_244');
+  PickUpAll(['ammo_bullets_small_2', 'ammo_shells_small_14']);
+  Touch('trigger_once_85');
+  TouchIfThere('trigger_once_66');
+  Survive('the zombie with the wrench');
+  Touch('trigger_once_108');
+  Survive('the imp of the offices');
+  Touch('trigger_once_144');
+  Survive('the guard with the shotgun');
+  OpenDoor('func_door_29');
+  OpenDoor('func_door_31');
+  Touch('trigger_once_127');
+  Touch('trigger_once_71');
+  Survive('the second guard with the shotgun');
+  PickUpAll(['item_medkit_small_11', 'item_armor_shard_51', 'item_armor_shard_52', 'item_armor_shard_53',
+    'ammo_shells_small_6', 'ammo_shells_small_11', 'item_armor_shard_61', 'item_armor_shard_62',
+    'item_armor_shard_63']);
+  // it only starts a sound (trigger_relay_259)
+  TouchIfThere('trigger_once_105');
+  Touch('trigger_once_91');
+  Touch('trigger_once_77');
+  Survive('the ventilation room');
+  OpenDoor('func_door_9');
+  TouchIfThere('bctrigger_once_1');
+  Survive('the chamber');
+  OpenDoor('func_door_7');
+  Touch('impstairs_trigger');
+  Survive('the imps of the stairs');
+  PickUpAll(['item_medkit_4', 'item_armor_shard_54', 'item_armor_shard_55']);
+  OpenDoor('func_door_53');
+
+  // the caves: the imps, the load of the crane that falls (crane_drop)
+  TouchIfThere('trigger_once_123');
+  Touch('trigger_once_68');
+  Survive('the imp of the railing');
+  Touch('trigger_pi_loadfall');
+  Survive('the load of the crane');
+  TouchIfThere('trigger_once_87');
+  TouchIfThere('trigger_once_137');
+  Survive('the imp of the caves');
+end;
+
+procedure TTestD3GameLevelWalk.WalkUndergroundExit;
+var
+  LDoor: TD3Door;
+begin
+  // the security office: its computer (security.gui) unlocks the door of the lobby and wakes the guards
+  // (postinvasion_security_relay -> trigger_relay_220)
+  OpenDoor('func_door_48');
+  Survive('the door of the security office');
+  PickUpAll(['item_medkit_small_24', 'ammo_shells_small_5']);
+  LDoor := FWalker.Find('func_door_46') as TD3Door;
+  Assert.AreEqual(LOCKED, LDoor.IsLocked, 'func_door_46 is locked before the computer');
+  Assert.IsTrue(FWalker.ClickGui('secpanel1', 1, SECURITY_BUTTON_Y), 'the computer of the security office');
+  WaitFor('the computer unlocks func_door_46',
+    function: Boolean
+    begin
+      Result := (LDoor.IsLocked = 0) or LDoor.IsOpen;
+    end, START_FRAMES * 2);
+  Survive('the guards of the security office');
+  TouchIfThere('trigger_once_128');
+  Survive('the guard of the caves');
+  if not LDoor.IsOpen then
+    OpenDoor('func_door_46');
+  TouchIfThere('trigger_once_139');
+  TouchIfThere('trigger_once_79');
+  Survive('the imp of the lobby');
+
+  // the elevator of the start: its panel opens the doors, its gui ends the level (target_endlevel_1)
+  Assert.IsTrue(FWalker.ClickGui('func_static_3680'), 'the panel of the elevator');
+  LDoor := FWalker.Find('func_door_237') as TD3Door;
+  WaitFor('the doors of the elevator open',
+    function: Boolean
+    begin
+      Result := LDoor.IsOpen;
+    end, ELEVATOR_FRAMES);
+  Survive('the guard of the elevator');
+  LeaveBy('light_51518', SMarsCity2);
+end;
+
+procedure TTestD3GameLevelWalk.SuMcUndergroundDovrebbeArrivareAMarsCity2SeguendoGliScript;
 begin
   if FBase = '' then
   begin
@@ -480,10 +815,14 @@ begin
     Exit;
   end;
   WalkUnderground;
-  // not ported (docs\PENDING_ISSUES.md, #299): the cover of the zombies (moveToCover, getClosestHiddenTarget: the
-  // AAS search for a hidden place and idAI::EntityCanSeePos) and idEntity::Teleport of restorePosition (the crane
-  // of the invasion); testAnimMove is ported since mars_city2
-  AssertNoUnsupportedEventsBut(['getClosestHiddenTarget', 'moveToCover', 'restorePosition']);
+  WalkUndergroundAirlocks;
+  WalkUndergroundBridge;
+  WalkUndergroundEngines;
+  WalkUndergroundGallery;
+  WalkUndergroundCaves;
+  WalkUndergroundExit;
+  // not ported (docs\PENDING_ISSUES.md, #299): idEntity::Teleport of restorePosition (the crane of the invasion)
+  AssertNoUnsupportedEventsBut(['restorePosition']);
 end;
 
 procedure TTestD3GameLevelWalk.WalkMarsCity2;
@@ -552,6 +891,16 @@ var
 begin
   for LName in ANames do
     FWalker.PickUp(LName);
+end;
+
+procedure TTestD3GameLevelWalk.HealWith(const AMedkits: array of AnsiString);
+var
+  LName: AnsiString;
+begin
+  // the medkits left on the floor by a player in good health: he comes back for them after a fight
+  for LName in AMedkits do
+    if (FWalker.Player.Health < HURT_HEALTH) and Assigned(FWalker.Find(LName)) then
+      FWalker.PickUp(LName);
 end;
 
 procedure TTestD3GameLevelWalk.Survive(const AStep: string);
@@ -637,6 +986,8 @@ begin
     begin
       Result := LDoor.IsLocked = 0;
     end, START_FRAMES);
+  // func_itemremove_1, a target of the same relay: it names the card with its text of the language
+  Assert.IsFalse(FWalker.Player.FindInventoryItem(ACO_CARD), 'the door took the ACO keycard');
   Assert.IsTrue(FWalker.CanWalk('char_sentry_1', 'target_null_1', 'item_armor_shard_31'), 'the way behind the door');
   OpenDoor('func_door_13');
   Survive('behind the ACO door');
@@ -814,12 +1165,9 @@ begin
   WalkMarsCity2Infirmary;
   WalkMarsCity2MarineCommand;
   WalkMarsCity2Exit;
-  // not ported and not in the way (docs\PENDING_ISSUES.md, #299): the size of the monsters on an attack path, the
-  // attack cone of the running guards, the slide to a combat node, the leap test and the burn of the imp, the cover
-  // of the zombies. The warning on mrdr_speaker_shutter1 is not one of these: no .def of the data has the entityDef
+  // the warning on mrdr_speaker_shutter1 is not an event: no .def of the data has the entityDef
   // sound_lightsout_shutter, and idGameLocal::SpawnEntityDef gives the same "Unknown classname"
-  AssertNoUnsupportedEventsBut(['getSize', 'entityInAttackCone', 'slideTo', 'testAnimMoveTowardEnemy', 'preBurn',
-    'burn', 'getClosestHiddenTarget', 'moveToCover']);
+  AssertNoUnsupportedEventsBut([]);
 end;
 
 initialization

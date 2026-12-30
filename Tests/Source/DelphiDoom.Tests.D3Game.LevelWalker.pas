@@ -45,6 +45,8 @@ type
     function FloorUnder(const AStart: TIdVec3; const ADepth: Single; out AFloor: TIdVec3): Boolean;
     function IsFreeFor(const AFeet: TIdVec3): Boolean;
     function PlaceInside(const AEntity: TD3Entity; const AAngles: TIdAngles): Boolean;
+    function TryStandIn(const AName: AnsiString; const AFrames: Integer): Boolean;
+    function WaitGone(const AName: AnsiString; const AMaxFrames: Integer): Boolean;
     procedure MeasureWay(const AFrom: TIdVec3; const ATarget: AnsiString);
     function CanStandAt(const AFeet: TIdVec3): Boolean;
     function Sees(const AEntity: TD3Entity): Boolean;
@@ -110,8 +112,8 @@ type
     /// </summary>
     function FightOff(const AQuietFrames, AMaxFrames: Integer): Boolean;
     /// <summary>
-    ///   Walks over an item of the map: true if the player took it, false if it is not there any more or he does not
-    ///   need it (idPlayer::Give: a medkit at full health stays)
+    ///   Walks over an item of the map: true if the player took it, false if it is not there any more, he does not
+    ///   need it (idPlayer::Give: a medkit at full health stays) or a monster stands on it
     /// </summary>
     function PickUp(const AName: AnsiString): Boolean;
     /// <summary>
@@ -425,6 +427,12 @@ begin
 end;
 
 procedure TD3LevelWalker.StandIn(const AName: AnsiString; const AFrames: Integer);
+begin
+  if not TryStandIn(AName, AFrames) then
+    raise Exception.CreateFmt(SNoPlaceInside, [string(AName), FPlaceReport]);
+end;
+
+function TD3LevelWalker.TryStandIn(const AName: AnsiString; const AFrames: Integer): Boolean;
 var
   LTrigger: TD3Entity;
   LAngles: TIdAngles;
@@ -439,17 +447,23 @@ begin
   if LTrigger.SpawnArgs.GetFloat('angle', '0', LYaw) then
     LAngles := TIdAngles.Create(0, LYaw, 0);
   LFrom := Player.GetPhysics.GetOrigin;
-  if not PlaceInside(LTrigger, LAngles) then
-    raise Exception.CreateFmt(SNoPlaceInside, [string(AName), FPlaceReport]);
+  Result := PlaceInside(LTrigger, LAngles);
+  if not Result then
+    Exit;
   MeasureWay(LFrom, AName);
   RunFrames(AFrames);
 end;
 
 function TD3LevelWalker.TouchTrigger(const AName: AnsiString; const AMaxFrames: Integer): Boolean;
+begin
+  StandIn(AName, 1);
+  Result := WaitGone(AName, AMaxFrames);
+end;
+
+function TD3LevelWalker.WaitGone(const AName: AnsiString; const AMaxFrames: Integer): Boolean;
 var
   LName: AnsiString;
 begin
-  StandIn(AName, 1);
   LName := AName;
   Result := WaitUntil(
     function: Boolean
@@ -644,7 +658,7 @@ function TD3LevelWalker.PickUp(const AName: AnsiString): Boolean;
 begin
   Result := Assigned(Find(AName)) and not Find(AName).IsHidden;
   if Result then
-    Result := TouchTrigger(AName, PICK_UP_FRAMES);
+    Result := TryStandIn(AName, 1) and WaitGone(AName, PICK_UP_FRAMES);
   Log(Format('pick up %s: %s, player %d, armor %d', [string(AName), BoolToStr(Result, True), Player.Health,
     Player.Armor]));
 end;
