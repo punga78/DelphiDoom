@@ -37,7 +37,11 @@ interface
 uses
   DelphiDoom.Video.Intf,
   DelphiDoom.Engine.Screenshot.Intf,
+  DelphiDoom.Engine.Menu.Types,
   DelphiDoom.Engine.Renderer.Menu.Intf,
+  DelphiDoom.Engine.Renderer.MenuPages.Types,
+  DelphiDoom.Engine.Renderer.MenuTables.Intf,
+  DelphiDoom.Engine.Renderer.MenuTables.Types,
   d_delphi,
   d_event,
   m_fixed;
@@ -50,48 +54,16 @@ const
   DEFMENUBACKGROUNDFLAT = 'FLOOR00';
 
 type
-  PmessageRoutine = function(i: integer): pointer;
+  PmessageRoutine = TEngineMenuRoutine;
 
 type
-  menuitem_t = record
-    // 0 = no cursor here, 1 = ok, 2 = arrows ok
-    status: smallint;
+  // the tables of the menus are the same records in the four games (DelphiDoom.Engine.Menu.Types)
+  menuitem_t = TEngineMenuItem;
+  Pmenuitem_t = PEngineMenuItem;
+  Pmenuitem_tArray = PEngineMenuItemArray;
 
-    name: string;
-    cmd: string;
-
-    // choice = menu item #.
-    // if status = 2,
-    //   choice=0:leftarrow,1:rightarrow
-    routine: PmessageRoutine;
-
-    // Yes/No location
-    pBoolVal: PBoolean;
-    // hotkey in menu
-    alphaKey: char;
-    alttext: string[30];
-  end;
-  Pmenuitem_t = ^menuitem_t;
-  menuitem_tArray = packed array[0..$FFFF] of menuitem_t;
-  Pmenuitem_tArray = ^menuitem_tArray;
-
-  Pmenu_t = ^menu_t;
-  menu_t = record
-    numitems: smallint;         // # of menu items
-    prevMenu: Pmenu_t;          // previous menu
-    leftMenu: Pmenu_t;          // left menu
-    lefttext: string[20];
-    rightMenu: Pmenu_t;         // right menu
-    righttext: string[20];
-    menuitems: Pmenuitem_tArray;// menu items
-    drawproc: PProcedure;       // draw routine
-    x: smallint;
-    y: smallint;                // x,y of menu
-    lastOn: smallint;           // last item user was on in menu
-    itemheight: integer;
-    texturebk: boolean;
-    runonselect: boolean;
-  end;
+  Pmenu_t = PEngineMenu;
+  menu_t = TEngineMenu;
 
 type
   /// <summary>
@@ -311,8 +283,12 @@ type
     // M_ConfigureRendererMenu
     //
     //==============================================================================
-    /// <summary>Gives what the display options ask of the renderer of the program (ComposeEngine)</summary>
-    class procedure M_ConfigureRendererMenu(const ARendererMenu: IEngineRendererMenu); static;
+    /// <summary>
+    ///   Gives what the display options ask of the renderer of the program and the pages that only that renderer has
+    ///   (ComposeEngine, before M_InitMenus)
+    /// </summary>
+    class procedure M_ConfigureRendererMenu(const ARendererMenu: IEngineRendererMenu;
+      const ATables: IEngineRendererMenuTables); static;
   end;
 
 
@@ -338,21 +314,6 @@ uses
   i_system,
   i_threads,
   DelphiDoom.Video.Types,
-{$IFDEF OPENGL}
-  gl_main,
-  gl_defs,
-  gl_models,
-  gl_voxels,
-  gl_lightmaps,
-  gl_shadows,
-  p_setup,
-  gl_tex,
-{$ELSE}
-  i_video,
-  r_batchcolumn,
-  r_scale,
-  r_slopes, // JVAL: Slopes
-{$ENDIF}
   p_mobj_h,
   p_adjust,
   p_obituaries,
@@ -365,11 +326,6 @@ uses
   r_hires,
   r_lights,
   r_intrpl,
-{$IFNDEF OPENGL}
-  r_fake3d,
-  r_softlights,
-  r_voxels,
-{$ENDIF}
   r_camera,
   r_draw,
   DelphiDoom.Engine.Texture.Settings,
@@ -399,6 +355,7 @@ type
       m_screenshot_ref: IEngineScreenshot;
       // given by the composition root (M_ConfigureRendererMenu)
       m_renderermenu_ref: IEngineRendererMenu;
+      m_renderertables_ref: IEngineRendererMenuTables;
       // given by the composition root (M_ConfigureDisplayModes)
       menu_displaymodes: IDisplayModeCatalog;
       // ...and here is the message string!
@@ -447,6 +404,7 @@ type
   public
     class function M_Screenshot: IEngineScreenshot; static;
     class function M_RendererMenu: IEngineRendererMenu; static;
+    class function M_RendererTables: IEngineRendererMenuTables; static;
     class function M_DisplayModes: IDisplayModeCatalog; static;
     class procedure M_DrawThermo(AX, AY, AThermWidth, AThermDot: integer; ANumdots: integer = -1); static;
     class procedure M_StartMessage(const AStr: string; ARoutine: PmessageRoutine; const AInput: boolean); static;
@@ -505,15 +463,12 @@ type
     class procedure M_OptionsSystem(AChoice: integer); static;
     class procedure M_OptionsGeneral(AChoice: integer); static;
     class procedure M_OptionsDisplay(AChoice: integer); static;
-    class procedure M_OptionsDisplayDetail(AChoice: integer); static;
+    class procedure M_OptionsDisplayRenderer(AChoice: integer); static;
     class procedure M_SetVideoMode(AChoice: integer); static;
     class procedure M_OptionsDisplayAutomap(AChoice: integer); static;
     class procedure M_OptionsDisplayAppearance(AChoice: integer); static;
     class procedure M_OptionAspectRatio(AChoice: integer); static;
     class procedure M_OptionCameraShift(AChoice: integer); static;
-{$IFNDEF OPENGL}
-    class procedure M_OptionsDisplayLightmap(AChoice: integer); static;
-{$ENDIF}
     class procedure M_OptionsDisplayUncappedFrameRate(AChoice: integer); static;
     class procedure M_ChangeCameraXY(AChoice: integer); static;
     class procedure M_ChangeCameraZ(AChoice: integer); static;
@@ -521,13 +476,6 @@ type
     class function _nearest_aspect_index: integer; static;
     class procedure M_OptionsDisplayAdvanced(AChoice: integer); static;
     class procedure M_OptionsDisplay32bit(AChoice: integer); static;
-{$IFDEF OPENGL}
-    class procedure M_OptionsDisplayOpenGL(AChoice: integer); static;
-    class procedure M_OptionsDisplayOpenGLModels(AChoice: integer); static;
-    class procedure M_OptionsDisplayOpenGLVoxels(AChoice: integer); static;
-    class procedure M_OptionsDisplayOpenGLFilter(AChoice: integer); static;
-    class procedure M_OptionsDisplayOpenGLFog(AChoice: integer); static;
-{$ENDIF}
     class procedure M_SfxVol(AChoice: integer); static;
     class procedure M_MusicVol(AChoice: integer); static;
     class procedure M_DrawMainMenu; static;
@@ -552,29 +500,12 @@ type
     class procedure M_DrawOptionsDisplayAdvanced; static;
     class procedure M_DrawOptionsDisplayAspectRatio; static;
     class procedure M_DrawOptionsDisplayCamera; static;
-{$IFNDEF OPENGL}
-    class procedure M_ChangeLightmapColorIntensity(AChoice: integer); static;
-    class procedure M_ChangeLightmapFadeoutFunc(AChoice: integer); static;
-    class procedure M_ChangeLightmapLightWidthFactor(AChoice: integer); static;
-    class procedure M_ChangeLightmapVoxelAccuracy(AChoice: integer); static;
-    class procedure M_LightmapDefaults(AChoice: integer); static;
-    class procedure M_DrawOptionsLightmap; static;
-{$ENDIF}
     class procedure M_DrawOptionsUncappedFrameRate; static;
     class procedure M_DrawOptionsDisplay32bit; static;
-{$IFDEF OPENGL}
-    class procedure M_DrawOptionsDisplayOpenGL; static;
-    class procedure M_DrawOptionsDisplayOpenGLModels; static;
-    class procedure M_ChangeVoxelOptimization(AChoice: integer); static;
-    class procedure M_DrawOptionsDisplayOpenGLVoxels; static;
-    class procedure M_ChangeTextureFiltering(AChoice: integer); static;
-    class procedure M_DrawOptionsDisplayOpenGLFilter; static;
-    class procedure _ChangeFogDensity(AChoice: integer; var ADensity: integer); static;
-    class procedure M_ChangeFogDensity(AChoice: integer); static;
-    class procedure M_ChangeWhiteFogDensity(AChoice: integer); static;
-    class function _fog_thermo_index(const ADensity: integer): integer; static;
-    class procedure M_DrawOptionsDisplayOpenGLFog; static;
-{$ENDIF}
+    class procedure M_OpenRendererPage(AChoice: integer); static;
+    class procedure M_ChangeRendererItem(AChoice: integer); static;
+    class procedure M_DrawRendererValue(const AX, AY: integer; const AName, AValue: string); static;
+    class procedure M_DrawRendererPage; static;
     class procedure M_Options(AChoice: integer); static;
     class procedure M_GameFiles(AChoice: integer); static;
     class procedure M_ChangeMessages(AChoice: integer); static;
@@ -610,13 +541,10 @@ type
     class procedure M_CmdMenuOptionsDef; static;
     class procedure M_CmdMenuOptionsGeneralDef; static;
     class procedure M_CmdMenuOptionsDisplayDef; static;
-    class procedure M_CmdMenuOptionsDisplayDetailDef; static;
+    class procedure M_CmdMenuOptionsDisplayRendererDef; static;
     class procedure M_CmdMenuOptionsDisplayAppearanceDef; static;
     class procedure M_CmdMenuOptionsDisplayAdvancedDef; static;
     class procedure M_CmdMenuOptionsDisplay32bitDef; static;
-{$IFDEF OPENGL}
-    class procedure M_CmdOptionsDisplayOpenGL; static;
-{$ENDIF}
     class procedure M_CmdMenuSoundDef; static;
     class procedure M_CmdMenuSoundVolDef; static;
     class procedure M_CmdMenuCompatibilityDef; static;
@@ -654,9 +582,11 @@ end;
 // M_ConfigureRendererMenu
 //
 //==============================================================================
-class procedure TMenuRoutines.M_ConfigureRendererMenu(const ARendererMenu: IEngineRendererMenu);
+class procedure TMenuRoutines.M_ConfigureRendererMenu(const ARendererMenu: IEngineRendererMenu;
+  const ATables: IEngineRendererMenuTables);
 begin
   TMenuLocalRoutines.m_renderermenu_ref := ARendererMenu;
+  TMenuLocalRoutines.m_renderertables_ref := ATables;
 end;
 
 //==============================================================================
@@ -669,6 +599,18 @@ begin
   if not Assigned(TMenuLocalRoutines.m_renderermenu_ref) then
     I_Error('M_ConfigureRendererMenu() was not called: the options of the renderer are missing');
   Result := TMenuLocalRoutines.m_renderermenu_ref;
+end;
+
+//==============================================================================
+//
+// M_RendererTables
+//
+//==============================================================================
+class function TMenuLocalRoutines.M_RendererTables: IEngineRendererMenuTables;
+begin
+  if not Assigned(TMenuLocalRoutines.m_renderertables_ref) then
+    I_Error('M_ConfigureRendererMenu() was not called: the pages of the renderer are missing');
+  Result := TMenuLocalRoutines.m_renderertables_ref;
 end;
 
 //==============================================================================
@@ -1219,11 +1161,7 @@ type
 // DISPLAY MENU
 type
   optionsdisplay_e = (
-{$IFDEF OPENGL}
-    od_opengl,
-{$ELSE}
-    od_detail,
-{$ENDIF}
+    od_renderer,
     od_automap,
     od_appearance,
     od_advanced,
@@ -1280,21 +1218,9 @@ type
   optionsdisplayadvanced_e = (
     od_aspect,
     od_camera,
-{$IFNDEF OPENGL}
-    od_lightmap,
-{$ENDIF}
     od_uncapped,
-{$IFNDEF OPENGL}
-    od_usefake3d,
-{$ENDIF}
     od_fixstallhack,
     od_autoadjustmissingtextures,
-{$IFNDEF OPENGL}
-    od_optimizedcolumnrendering,
-    od_optimizedthingsrendering,
-    od_precisescalefromglobalangle,
-    od_preciseslopedrawing, // JVAL: Slopes
-{$ENDIF}
     optdispadvanced_end
   );
 
@@ -1323,26 +1249,6 @@ type
     optdispcamera_end
   );
 
-{$IFNDEF OPENGL}
-type
-  optionslightmap_e = (
-    ol_uselightmaps,
-    ol_lightmaponmasked,
-    ol_lightmaponemitters,
-    ol_lightmapvoxelaccuracy,
-    ol_lightmapfunc,
-    ol_colorintensity,
-    ol_filler1,
-    ol_filler2,
-    ol_lightwidthfactor,
-    ol_filler3,
-    ol_filler4,
-    od_resettodefaults,
-    ol_lightmap_end
-  );
-
-{$ENDIF}
-
 type
   optionsuncappedframerate_e = (
     ou_interpolate,
@@ -1366,74 +1272,6 @@ type
     od_flatfiltering,
     optdisp32bit_end
   );
-
-{$IFDEF OPENGL}
-// DISPLAY OPENGL RENDERING MENU
-type
-  optionsdisplayopengl_e = (
-    od_glsetvideomode,
-    od_glmodels,
-    od_glvoxels,
-    od_filter,
-    od_usefog,
-{$IFDEF DEBUG}
-    od_gl_drawsky,
-{$ENDIF}
-    od_gl_stencilsky,
-    od_gl_renderwireframe,
-    od_gl_uselightmaps,
-    od_gl_drawshadows,
-    od_gl_add_all_lines,
-    od_gl_useglnodesifavailable,
-    od_gl_autoloadgwafiles,
-    od_gl_screensync,
-    optdispopengl_end
-  );
-
-// OpenGL Models
-type
-  optionsopenglmodels_e = (
-    od_glm_drawmodels,
-    od_glm_smoothmodelmovement,
-    od_glm_precachemodeltextures,
-    optglmodels_end
-  );
-
-// OpenGL Voxels
-type
-  optionsopenglvoxels_e = (
-    od_glv_drawvoxels,
-    od_glv_optimize,
-{$IFDEF DEBUG}
-    od_glv_pritesfromvoxels,
-{$ENDIF}
-    optglvoxels_end
-  );
-
-// OpenGL Texture Filtering
-type
-  optionsopenglfilter_e = (
-    od_glf_texture_filter,
-    od_glf_texture_filter_anisotropic,
-    od_glf_linear_hud,
-    optglfilter_end
-  );
-
-// OpenGL Fog Options
-type
-  optionsopenglfog_e = (
-    od_glf_use_fog,
-    od_glf_fog_density,
-    od_glf_filler1,
-    od_glf_filler2,
-    od_glf_use_white_fog,
-    od_glf_white_fog_density,
-    od_glf_filler3,
-    od_glf_filler4,
-    optglfog_end
-  );
-
-{$ENDIF}
 
 type
 //
@@ -1585,11 +1423,6 @@ type
     kb_end
   );
 
-{$IFDEF OPENGL}
-const
-  NUMFOGDENSITIES = 20;
-{$ENDIF}
-
 type
   /// <summary>Global state of the unit (issue #279): the menus and the tables of the options</summary>
   TMenuData = class sealed
@@ -1600,14 +1433,6 @@ type
       extrahelpscreens_idx: integer = -1;
       msgstatus: array[0..1] of string = ('OFF', 'ON');
       colordepths: array[boolean] of string = ('8bit', '32bit');
-{$IFDEF OPENGL}
-      fogdensities: array[0..NUMFOGDENSITIES - 1] of Integer = (
-        25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 325, 350, 375, 400, 425, 450, 475, 500
-      );
-{$ENDIF}
-{$IFNDEF OPENGL}
-      lightmapcolorintensityidx: integer = DEFLMCOLORSENSITIVITY div 8;
-{$ENDIF}
     class var
       MainMenu: array[0..5] of menuitem_t;
       MainDef: menu_t;
@@ -1631,32 +1456,16 @@ type
       OptionsDisplayAppearanceDef: menu_t;
       OptionsDisplayAutomapMenu: array[0..Ord(optdispautomap_end) - 1] of menuitem_t;
       OptionsDisplayAutomapDef: menu_t;
-      OptionsDisplayAdvancedMenu: array[0..Ord(optdispadvanced_end) - 1] of menuitem_t;
+      OptionsDisplayAdvancedMenu: array[0..Ord(optdispadvanced_end) + MAX_RENDERER_ADVANCED_ITEMS - 1] of menuitem_t;
       OptionsDisplayAdvancedDef: menu_t;
       OptionsDisplayAspectRatioMenu: array[0..Ord(optdispaspect_end) - 1] of menuitem_t;
       OptionsDisplayAspectRatioDef: menu_t;
       OptionsDisplayCameraMenu: array[0..Ord(optdispcamera_end) - 1] of menuitem_t;
       OptionsDisplayCameraDef: menu_t;
-{$IFNDEF OPENGL}
-      OptionsLightmapMenu: array[0..Ord(ol_lightmap_end) - 1] of menuitem_t;
-      OptionsLightmapDef: menu_t;
-{$ENDIF}
       OptionsUncappedFrameRateMenu: array[0..Ord(ou_uncapped_end) - 1] of menuitem_t;
       OptionsUncappedFrameRateDef: menu_t;
       OptionsDisplay32bitMenu: array[0..Ord(optdisp32bit_end) - 1] of menuitem_t;
       OptionsDisplay32bitDef: menu_t;
-{$IFDEF OPENGL}
-      OptionsDisplayOpenGLMenu: array[0..Ord(optdispopengl_end) - 1] of menuitem_t;
-      OptionsDisplayOpenGLDef: menu_t;
-      OptionsDisplayOpenGLModelsMenu: array[0..Ord(optglmodels_end) - 1] of menuitem_t;
-      OptionsDisplayOpenGLModelsDef: menu_t;
-      OptionsDisplayOpenGLVoxelsMenu: array[0..Ord(optglvoxels_end) - 1] of menuitem_t;
-      OptionsDisplayOpenGLVoxelsDef: menu_t;
-      OptionsDisplayOpenGLFilterMenu: array[0..Ord(optglfilter_end) - 1] of menuitem_t;
-      OptionsDisplayOpenGLFilterDef: menu_t;
-      OptionsDisplayOpenGLFogMenu: array[0..Ord(optglfog_end) - 1] of menuitem_t;
-      OptionsDisplayOpenGLFogDef: menu_t;
-{$ENDIF}
       ReadMenu1: array[0..0] of menuitem_t;
       ReadDef1: menu_t;
       ReadMenu2: array[0..0] of menuitem_t;
@@ -2737,12 +2546,12 @@ end;
 
 //==============================================================================
 //
-// M_OptionsDisplayDetail
+// M_OptionsDisplayRenderer
 //
 //==============================================================================
-class procedure TMenuLocalRoutines.M_OptionsDisplayDetail(AChoice: integer);
+class procedure TMenuLocalRoutines.M_OptionsDisplayRenderer(AChoice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@TMenuData.OptionsDisplayDetailDef);
+  TMenuRoutines.M_SetupNextMenu(TMenuLocalRoutines.M_RendererTables.MainMenu);
 end;
 
 //==============================================================================
@@ -2801,19 +2610,6 @@ class procedure TMenuLocalRoutines.M_OptionCameraShift(AChoice: integer);
 begin
   TMenuRoutines.M_SetupNextMenu(@TMenuData.OptionsDisplayCameraDef);
 end;
-
-{$IFNDEF OPENGL}
-
-//==============================================================================
-//
-// M_OptionsDisplayLightmap
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_OptionsDisplayLightmap(AChoice: integer);
-begin
-  TMenuRoutines.M_SetupNextMenu(@TMenuData.OptionsLightmapDef);
-end;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -2936,59 +2732,6 @@ class procedure TMenuLocalRoutines.M_OptionsDisplay32bit(AChoice: integer);
 begin
   TMenuRoutines.M_SetupNextMenu(@TMenuData.OptionsDisplay32bitDef);
 end;
-
-{$IFDEF OPENGL}
-
-//==============================================================================
-//
-// M_OptionsDisplayOpenGL
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_OptionsDisplayOpenGL(AChoice: integer);
-begin
-  TMenuRoutines.M_SetupNextMenu(@TMenuData.OptionsDisplayOpenGLDef);
-end;
-
-//==============================================================================
-//
-// M_OptionsDisplayOpenGLModels
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_OptionsDisplayOpenGLModels(AChoice: integer);
-begin
-  TMenuRoutines.M_SetupNextMenu(@TMenuData.OptionsDisplayOpenGLModelsDef);
-end;
-
-//==============================================================================
-//
-// M_OptionsDisplayOpenGLVoxels
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_OptionsDisplayOpenGLVoxels(AChoice: integer);
-begin
-  TMenuRoutines.M_SetupNextMenu(@TMenuData.OptionsDisplayOpenGLVoxelsDef);
-end;
-
-//==============================================================================
-//
-// M_OptionsDisplayOpenGLFilter
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_OptionsDisplayOpenGLFilter(AChoice: integer);
-begin
-  TMenuRoutines.M_SetupNextMenu(@TMenuData.OptionsDisplayOpenGLFilterDef);
-end;
-
-//==============================================================================
-//
-// M_OptionsDisplayOpenGLFog
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_OptionsDisplayOpenGLFog(AChoice: integer);
-begin
-  TMenuRoutines.M_SetupNextMenu(@TMenuData.OptionsDisplayOpenGLFogDef);
-end;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -3436,120 +3179,6 @@ begin
     TMenuData.OptionsDisplayCameraDef.x, TMenuData.OptionsDisplayCameraDef.y + TMenuData.OptionsDisplayCameraDef.itemheight * (Ord(odc_chasecameraz) + 1), 21, (TRendererCameras.chasecamera_viewz - CHASECAMERA_Z_MIN) div 4, (CHASECAMERA_Z_MAX - CHASECAMERA_Z_MIN) div 4 + 1);
 end;
 
-{$IFNDEF OPENGL}
-
-//==============================================================================
-//
-// M_ChangeLightmapColorIntensity
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_ChangeLightmapColorIntensity(AChoice: integer);
-begin
-  case AChoice of
-    0: if TMenuData.lightmapcolorintensityidx > 0 then
-         dec(TMenuData.lightmapcolorintensityidx);
-    1: if TMenuData.lightmapcolorintensityidx < (MAXLMCOLORSENSITIVITY - MINLMCOLORSENSITIVITY) div 8 then
-         inc(TMenuData.lightmapcolorintensityidx);
-  end;
-  TRendererSoftLights.lightmapcolorintensity := MINLMCOLORSENSITIVITY + TMenuData.lightmapcolorintensityidx * 8;
-end;
-
-//==============================================================================
-//
-// M_ChangeLightmapFadeoutFunc
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_ChangeLightmapFadeoutFunc(AChoice: integer);
-begin
-  TRendererSoftLights.r_lightmapfadeoutfunc :=  (TRendererSoftLights.r_lightmapfadeoutfunc + 1) mod NUMLIGHTMAPFADEOUTFUNCS;
-end;
-
-//==============================================================================
-//
-// M_ChangeLightmapLightWidthFactor
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_ChangeLightmapLightWidthFactor(AChoice: integer);
-begin
-  case AChoice of
-    0: if TRendererSoftLights.lightwidthfactor > MINLIGHTWIDTHFACTOR then
-         dec(TRendererSoftLights.lightwidthfactor);
-    1: if TRendererSoftLights.lightwidthfactor < MAXLIGHTWIDTHFACTOR then
-         inc(TRendererSoftLights.lightwidthfactor);
-  end;
-end;
-
-//==============================================================================
-//
-// M_ChangeLightmapVoxelAccuracy
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_ChangeLightmapVoxelAccuracy(AChoice: integer);
-begin
-  TRendererVoxels.r_voxellightmapaccuracy := TRendererVoxels.r_voxellightmapaccuracy + 1;
-  if TRendererVoxels.r_voxellightmapaccuracy < 0 then
-    TRendererVoxels.r_voxellightmapaccuracy := 2
-  else if TRendererVoxels.r_voxellightmapaccuracy > 2 then
-    TRendererVoxels.r_voxellightmapaccuracy := 0;
-end;
-
-//==============================================================================
-//
-// M_LightmapDefaults
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_LightmapDefaults(AChoice: integer);
-begin
-  TRendererSoftLights.lightmapcolorintensity := DEFLMCOLORSENSITIVITY;
-  TRendererSoftLights.lightwidthfactor := DEFLIGHTWIDTHFACTOR;
-  TRendererSoftLights.r_lightmaponmasked := true;
-  TRendererVoxels.r_voxellightmapaccuracy := 1;
-  TRendererSoftLights.r_lightmaponemitters := false;
-  TRendererSoftLights.r_lightmapfadeoutfunc := 0;
-end;
-
-const
-  strlightmapvoxelaccuracy: array[0..2] of string =
-    ('LOW', 'NORMAL', 'HIGH');
-
-const
-  strlightmapfadefunc: array[0..NUMLIGHTMAPFADEOUTFUNCS - 1] of string =
-    ('LINEAR', 'CURVED', 'PERSIST', 'COSINE', 'SIGMOID');
-
-//==============================================================================
-//
-// M_DrawOptionsLightmap
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_DrawOptionsLightmap;
-var
-  LPpos: menupos_t;
-begin
-  M_DrawDisplayOptions;
-
-  TRendererVoxels.r_voxellightmapaccuracy := TDelphiRoutines.ibetween(TRendererVoxels.r_voxellightmapaccuracy, 0, 2);
-
-  LPpos := M_WriteText4(TMenuData.OptionsLightmapDef.x, TMenuData.OptionsLightmapDef.y + TMenuData.OptionsLightmapDef.itemheight * Ord(ol_lightmapvoxelaccuracy), 'Voxel illumination accuracy: ');
-  M_WriteWhiteText4(LPpos.x, LPpos.y, strlightmapvoxelaccuracy[TRendererVoxels.r_voxellightmapaccuracy]);
-
-  TRendererSoftLights.r_lightmapfadeoutfunc := TDelphiRoutines.ibetween(TRendererSoftLights.r_lightmapfadeoutfunc, 0, NUMLIGHTMAPFADEOUTFUNCS - 1);
-  TMenuData.lightmapcolorintensityidx := (TRendererSoftLights.lightmapcolorintensity - 32) div 8;
-
-  LPpos := M_WriteText4(TMenuData.OptionsLightmapDef.x, TMenuData.OptionsLightmapDef.y + TMenuData.OptionsLightmapDef.itemheight * Ord(ol_lightmapfunc), 'Fadeout function: ');
-  M_WriteWhiteText4(LPpos.x, LPpos.y, strlightmapfadefunc[TRendererSoftLights.r_lightmapfadeoutfunc]);
-
-  LPpos := M_WriteText4(TMenuData.OptionsLightmapDef.x, TMenuData.OptionsLightmapDef.y + TMenuData.OptionsLightmapDef.itemheight * Ord(ol_colorintensity), 'Color intensity: ');
-  M_WriteWhiteText4(LPpos.x, LPpos.y, TDelphiRoutines.itoa((TRendererSoftLights.lightmapcolorintensity * 100) div DEFLMCOLORSENSITIVITY) + '%');
-  M_DrawThermo(
-    TMenuData.OptionsLightmapDef.x, TMenuData.OptionsLightmapDef.y + TMenuData.OptionsLightmapDef.itemheight * (Ord(ol_colorintensity) + 1), 21, TMenuData.lightmapcolorintensityidx, (MAXLMCOLORSENSITIVITY - MINLMCOLORSENSITIVITY) div 8 + 1);
-
-  LPpos := M_WriteText4(TMenuData.OptionsLightmapDef.x, TMenuData.OptionsLightmapDef.y + TMenuData.OptionsLightmapDef.itemheight * Ord(ol_lightwidthfactor), 'Distance from source: ');
-  M_WriteWhiteText4(LPpos.x, LPpos.y, TDelphiRoutines.itoa((TRendererSoftLights.lightwidthfactor * 100) div DEFLIGHTWIDTHFACTOR) + '%');
-  M_DrawThermo(
-    TMenuData.OptionsLightmapDef.x, TMenuData.OptionsLightmapDef.y + TMenuData.OptionsLightmapDef.itemheight * (Ord(ol_lightwidthfactor) + 1), 21, TRendererSoftLights.lightwidthfactor, MAXLIGHTWIDTHFACTOR + 1);
-end;
-{$ENDIF}
-
 //==============================================================================
 //
 // M_DrawOptionsUncappedFrameRate
@@ -3576,167 +3205,57 @@ begin
   M_WriteWhiteText4(LPpos.x, LPpos.y, flatfilteringstrings[TRendererHires.extremeflatfiltering]);
 end;
 
-{$IFDEF OPENGL}
-
 //==============================================================================
 //
-// M_DrawOptionsDisplayOpenGL
+// M_OpenRendererPage
+// The page of the item under the cursor
 //
 //==============================================================================
-class procedure TMenuLocalRoutines.M_DrawOptionsDisplayOpenGL;
+class procedure TMenuLocalRoutines.M_OpenRendererPage(AChoice: integer);
 begin
-  M_DrawDisplayOptions;
+  TMenuRoutines.M_SetupNextMenu(
+    TMenuLocalRoutines.M_RendererTables.TargetOf(@TMenuRoutines.currentMenu.menuitems[TMenuLocalRoutines.itemOn]));
 end;
 
 //==============================================================================
 //
-// M_DrawOptionsDisplayOpenGLModels
+// M_ChangeRendererItem
+// AChoice is the arrow in the items with a slider, so the item is the one under the cursor
 //
 //==============================================================================
-class procedure TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLModels;
+class procedure TMenuLocalRoutines.M_ChangeRendererItem(AChoice: integer);
 begin
-  M_DrawDisplayOptions;
+  TMenuLocalRoutines.M_RendererTables.Change(@TMenuRoutines.currentMenu.menuitems[TMenuLocalRoutines.itemOn], AChoice);
 end;
 
 //==============================================================================
 //
-// M_ChangeVoxelOptimization
+// M_DrawRendererValue
 //
 //==============================================================================
-class procedure TMenuLocalRoutines.M_ChangeVoxelOptimization(AChoice: integer);
-begin
-  TGlVoxelRoutines.vx_maxoptimizerpasscount := TDelphiRoutines.GetIntegerInRange(TGlVoxelRoutines.vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
-  if TGlVoxelRoutines.vx_maxoptimizerpasscount = MAX_VX_OPTIMIZE then
-    TGlVoxelRoutines.vx_maxoptimizerpasscount := 0
-  else
-    TGlVoxelRoutines.vx_maxoptimizerpasscount := TGlVoxelRoutines.vx_maxoptimizerpasscount + 1;
-end;
-
-const
-  str_voxeloptimizemethod: array[0..MAX_VX_OPTIMIZE] of string = (
-    'FAST', 'GOOD', 'BETTER', 'BEST'
-  );
-
-//==============================================================================
-//
-// M_DrawOptionsDisplayOpenGLVoxels
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLVoxels;
+class procedure TMenuLocalRoutines.M_DrawRendererValue(const AX, AY: integer; const AName, AValue: string);
 var
-  LPpos: menupos_t;
+  LPosition: menupos_t;
 begin
-  M_DrawDisplayOptions;
-
-  TGlVoxelRoutines.vx_maxoptimizerpasscount := TDelphiRoutines.GetIntegerInRange(TGlVoxelRoutines.vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
-  LPpos := M_WriteText4(TMenuData.OptionsDisplayOpenGLVoxelsDef.x, TMenuData.OptionsDisplayOpenGLVoxelsDef.y + TMenuData.OptionsDisplayOpenGLVoxelsDef.itemheight * Ord(od_glv_optimize), 'Voxel mesh optimization: ');
-  M_WriteWhiteText4(LPpos.x, LPpos.y, str_voxeloptimizemethod[TGlVoxelRoutines.vx_maxoptimizerpasscount]);
+  LPosition := M_WriteText4(AX, AY, AName);
+  M_WriteWhiteText4(LPosition.x, LPosition.y, AValue);
 end;
 
 //==============================================================================
 //
-// M_ChangeTextureFiltering
+// M_DrawRendererPage
 //
 //==============================================================================
-class procedure TMenuLocalRoutines.M_ChangeTextureFiltering(AChoice: integer);
-begin
-  TGlTextureRoutines.gld_SetCurrTexFiltering(gl_filter_t((Ord(TGlTextureRoutines.gld_GetCurrTexFiltering) + 1) mod Ord(NUM_GL_FILTERS)));
-  TGlTextureRoutines.gld_ClearTextureMemory;
-end;
-
-//==============================================================================
-//
-// M_DrawOptionsDisplayOpenGLFilter
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLFilter;
+class procedure TMenuLocalRoutines.M_DrawRendererPage;
 var
-  LPpos: menupos_t;
+  LPaint: TRendererMenuPaint;
 begin
-  M_DrawDisplayOptions;
-
-  LPpos := M_WriteText4(TMenuData.OptionsDisplayOpenGLFilterDef.x, TMenuData.OptionsDisplayOpenGLFilterDef.y + TMenuData.OptionsDisplayOpenGLFilterDef.itemheight * Ord(od_glf_texture_filter), 'Filter: ');
-  M_WriteWhiteText4(LPpos.x, LPpos.y, TGlDefsState.gl_tex_filter_string);
+  LPaint := Default(TRendererMenuPaint);
+  LPaint.Title := M_DrawDisplayOptions;
+  LPaint.Value := M_DrawRendererValue;
+  LPaint.Slider := M_DrawThermo;
+  TMenuLocalRoutines.M_RendererTables.Draw(TMenuRoutines.currentMenu, LPaint);
 end;
-
-
-
-//==============================================================================
-//
-// _ChangeFogDensity
-//
-//==============================================================================
-class procedure TMenuLocalRoutines._ChangeFogDensity(AChoice: integer; var ADensity: integer);
-begin
-  ADensity := TDelphiRoutines.GetIntegerInRange(ADensity, TMenuData.fogdensities[0], TMenuData.fogdensities[NUMFOGDENSITIES - 1]);
-  if AChoice = 0 then
-    ADensity := ADensity - 25
-  else
-    ADensity := ADensity + 25;
-  ADensity := TDelphiRoutines.GetIntegerInRange(ADensity, TMenuData.fogdensities[0], TMenuData.fogdensities[NUMFOGDENSITIES - 1]);
-end;
-
-//==============================================================================
-//
-// M_ChangeFogDensity
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_ChangeFogDensity(AChoice: integer);
-begin
-  _ChangeFogDensity(AChoice, TGlDefsState.fog_density);
-end;
-
-//==============================================================================
-//
-// M_ChangeWhiteFogDensity
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_ChangeWhiteFogDensity(AChoice: integer);
-begin
-  _ChangeFogDensity(AChoice, TGlDefsState.white_fog_density);
-end;
-
-//==============================================================================
-//
-// _fog_thermo_index
-//
-//==============================================================================
-class function TMenuLocalRoutines._fog_thermo_index(const ADensity: integer): integer;
-var
-  LI: integer;
-  LDist: integer;
-  LMx: integer;
-begin
-  LMx := MAXINT;
-  result := 0;
-  for LI := 0 to NUMFOGDENSITIES - 1 do
-  begin
-    LDist := abs(ADensity - TMenuData.fogdensities[LI]);
-    if LDist < LMx then
-    begin
-      result := LI;
-      LMx := LDist;
-    end;
-  end;
-end;
-
-//==============================================================================
-//
-// M_DrawOptionsDisplayOpenGLFog
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLFog;
-begin
-  M_DrawDisplayOptions;
-
-  M_DrawThermo(
-    TMenuData.OptionsDisplayOpenGLFogDef.x, TMenuData.OptionsDisplayOpenGLFogDef.y + TMenuData.OptionsDisplayOpenGLFogDef.itemheight * (Ord(od_glf_fog_density) + 1),
-    25, _fog_thermo_index(TGlDefsState.fog_density), NUMFOGDENSITIES);
-  M_DrawThermo(
-    TMenuData.OptionsDisplayOpenGLFogDef.x, TMenuData.OptionsDisplayOpenGLFogDef.y + TMenuData.OptionsDisplayOpenGLFogDef.itemheight * (Ord(od_glf_white_fog_density) + 1),
-    25, _fog_thermo_index(TGlDefsState.white_fog_density), NUMFOGDENSITIES);
-end;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -5059,12 +4578,12 @@ end;
 
 //==============================================================================
 //
-// M_CmdMenuOptionsDisplayDetailDef
+// M_CmdMenuOptionsDisplayRendererDef
 //
 //==============================================================================
-class procedure TMenuLocalRoutines.M_CmdMenuOptionsDisplayDetailDef;
+class procedure TMenuLocalRoutines.M_CmdMenuOptionsDisplayRendererDef;
 begin
-  M_CmdSetupNextMenu(@TMenuData.OptionsDisplayDetailDef);
+  M_CmdSetupNextMenu(TMenuLocalRoutines.M_RendererTables.MainMenu);
 end;
 
 //==============================================================================
@@ -5096,19 +4615,6 @@ class procedure TMenuLocalRoutines.M_CmdMenuOptionsDisplay32bitDef;
 begin
   M_CmdSetupNextMenu(@TMenuData.OptionsDisplay32bitDef);
 end;
-
-{$IFDEF OPENGL}
-
-//==============================================================================
-//
-// M_CmdOptionsDisplayOpenGL
-//
-//==============================================================================
-class procedure TMenuLocalRoutines.M_CmdOptionsDisplayOpenGL;
-begin
-  M_CmdSetupNextMenu(@TMenuData.OptionsDisplayOpenGLDef);
-end;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -5247,11 +4753,7 @@ begin
   TConsoleCommandRoutines.C_AddCmd('menu_options', @TMenuLocalRoutines.M_CmdMenuOptionsDef);
   TConsoleCommandRoutines.C_AddCmd('menu_optionsgeneral, menu_generaloptions', @TMenuLocalRoutines.M_CmdMenuOptionsGeneralDef);
   TConsoleCommandRoutines.C_AddCmd('menu_optionsdisplay, menu_displayoptions, menu_display', @TMenuLocalRoutines.M_CmdMenuOptionsDisplayDef);
-{$IFDEF OPENGL}
-  TConsoleCommandRoutines.C_AddCmd('menu_optionsdisplayopengl, menu_optionsopengl, menu_opengl', @TMenuLocalRoutines.M_CmdOptionsDisplayOpenGL);
-{$ELSE}
-  TConsoleCommandRoutines.C_AddCmd('menu_optionsdisplaydetail, menu_displaydetailoptions', @TMenuLocalRoutines.M_CmdMenuOptionsDisplayDetailDef);
-{$ENDIF}
+  TConsoleCommandRoutines.C_AddCmd(TMenuLocalRoutines.M_RendererTables.MainMenuCommands, @TMenuLocalRoutines.M_CmdMenuOptionsDisplayRendererDef);
   TConsoleCommandRoutines.C_AddCmd('menu_optionsdisplayappearence, menu_displayappearenceoptions, menu_displayappearence', @TMenuLocalRoutines.M_CmdMenuOptionsDisplayAppearanceDef);
   TConsoleCommandRoutines.C_AddCmd('menu_optionsdisplayadvanced, menu_displayadvancedoptions, menu_displayadvanced', @TMenuLocalRoutines.M_CmdMenuOptionsDisplayAdvancedDef);
   TConsoleCommandRoutines.C_AddCmd('menu_optionsdisplay32bit, menu_display32bitoptions, menu_display32bit', @TMenuLocalRoutines.M_CmdMenuOptionsDisplay32bitDef);
@@ -5285,7 +4787,18 @@ class procedure TMenuRoutines.M_InitMenus;
 var
   LI: integer;
   LPmi: Pmenuitem_t;
+  LRoutines: TRendererMenuRoutines;
+  LLinks: TRendererMenuLinks;
 begin
+  // the pages that only the renderer of the program has
+  LRoutines.Switch := @TMenuLocalRoutines.M_BoolCmd;
+  LRoutines.VideoMode := @TMenuLocalRoutines.M_SetVideoMode;
+  LRoutines.OpenPage := @TMenuLocalRoutines.M_OpenRendererPage;
+  LRoutines.Change := @TMenuLocalRoutines.M_ChangeRendererItem;
+  LRoutines.Draw := @TMenuLocalRoutines.M_DrawRendererPage;
+  LRoutines.RowHeight := LINEHEIGHT2;
+  TMenuLocalRoutines.M_RendererTables.Build(LRoutines);
+
   TMenuLocalRoutines.threadmenushader := TDThread.Create(TMenuLocalRoutines.M_Thr_ShadeScreen);
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -5642,20 +5155,7 @@ begin
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayMenu
   LPmi := @TMenuData.OptionsDisplayMenu[0];
-  LPmi.status := 1;
-{$IFDEF OPENGL}
-  LPmi.name := '/OpenGL';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_OptionsDisplayOpenGL;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'o';
-{$ELSE}
-  LPmi.name := '/Detail';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_OptionsDisplayDetail;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'd';
-{$ENDIF}
+  TMenuLocalRoutines.M_RendererTables.WriteMainItem(LPmi, @TMenuLocalRoutines.M_OptionsDisplayRenderer);
 
   inc(LPmi);
   LPmi.status := 1;
@@ -5794,14 +5294,6 @@ begin
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayVideoModeDef
   TMenuData.OptionsDisplayVideoModeDef.numitems := Ord(optdispvideomode_end); // # of menu items
-  TMenuData.OptionsDisplayVideoModeDef.prevMenu :=
-{$IFDEF OPENGL}@TMenuData.OptionsDisplayOpenGLDef
-{$ELSE}@TMenuData.OptionsDisplayDetailDef
-{$ENDIF}; // previous menu
-  TMenuData.OptionsDisplayVideoModeDef.leftMenu :=
-{$IFDEF OPENGL}@TMenuData.OptionsDisplayOpenGLDef
-{$ELSE}@TMenuData.OptionsDisplayDetailDef
-{$ENDIF}; // left menu
   TMenuData.OptionsDisplayVideoModeDef.menuitems := Pmenuitem_tArray(@TMenuData.OptionsDisplayVideoModeMenu);  // menu items
   TMenuData.OptionsDisplayVideoModeDef.drawproc := @TMenuLocalRoutines.M_DrawDisplaySetVideoMode;  // draw routine
   TMenuData.OptionsDisplayVideoModeDef.x := 30;
@@ -5864,10 +5356,6 @@ begin
 //OptionsDisplayAutomapDef
   TMenuData.OptionsDisplayAutomapDef.numitems := Ord(optdispautomap_end); // # of menu items
   TMenuData.OptionsDisplayAutomapDef.prevMenu := @TMenuData.OptionsDisplayDef; // previous menu
-  TMenuData.OptionsDisplayAutomapDef.leftMenu :=
-{$IFDEF OPENGL}@TMenuData.OptionsDisplayOpenGLDef
-{$ELSE}@TMenuData.OptionsDisplayDetailDef
-{$ENDIF}; // left menu
   TMenuData.OptionsDisplayAutomapDef.rightMenu := @TMenuData.OptionsDisplayAppearanceDef; // right menu
   TMenuData.OptionsDisplayAutomapDef.menuitems := Pmenuitem_tArray(@TMenuData.OptionsDisplayAutomapMenu);  // menu items
   TMenuData.OptionsDisplayAutomapDef.drawproc := @TMenuLocalRoutines.M_DrawDisplayAutomapOptions;  // draw routine
@@ -5959,15 +5447,7 @@ begin
   LPmi.pBoolVal := nil;
   LPmi.alphaKey := 'c';
 
-{$IFNDEF OPENGL}
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Lightmap...';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_OptionsDisplayLightmap;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'l';
-{$ENDIF}
+  LPmi := TMenuLocalRoutines.M_RendererTables.AddAdvancedItems(LPmi, rmgAfterCamera);
 
   inc(LPmi);
   LPmi.status := 1;
@@ -5977,26 +5457,14 @@ begin
   LPmi.pBoolVal := nil;
   LPmi.alphaKey := 'u';
 
-{$IFNDEF OPENGL}
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!True 3d emulation';
-  LPmi.cmd := 'usefake3d';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TRendererFake3D.usefake3d;
-  LPmi.alphaKey := 'f';
-{$ENDIF}
+  LPmi := TMenuLocalRoutines.M_RendererTables.AddAdvancedItems(LPmi, rmgBeforeCommon);
 
   inc(LPmi);
   LPmi.status := 1;
   LPmi.name := '!Auto fix memory stall';
   LPmi.cmd := 'fixstallhack';
   LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-{$IFDEF OPENGL}
-  LPmi.pBoolVal := @TGlMainRoutines.soft_fixstallhack;
-{$ELSE}
-  LPmi.pBoolVal := @TVideoOutputRoutines.fixstallhack;
-{$ENDIF}
+  LPmi.pBoolVal := TMenuLocalRoutines.M_RendererTables.FixStallHack;
   LPmi.alphaKey := 's';
 
   inc(LPmi);
@@ -6007,45 +5475,13 @@ begin
   LPmi.pBoolVal := @TTextureAdjustRoutines.autoadjustmissingtextures;
   LPmi.alphaKey := 'a';
 
-{$IFNDEF OPENGL}
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Optimized column rendering';
-  LPmi.cmd := 'optimizedcolumnrendering';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TRendererHires.optimizedcolumnrendering;
-  LPmi.alphaKey := 'c';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Optimized things rendering';
-  LPmi.cmd := 'optimizedthingsrendering';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TRendererBatchColumnDrawers.optimizedthingsrendering;
-  LPmi.alphaKey := 't';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Precise R_ScaleFromGlobalAngle';
-  LPmi.cmd := 'precisescalefromglobalangle';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TRendererScales.precisescalefromglobalangle;
-  LPmi.alphaKey := 'p';
-
-  // JVAL: Slopes
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Precise but slow slope drawing';
-  LPmi.cmd := 'preciseslopedrawing';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TRendererSlopes.preciseslopedrawing;
-  LPmi.alphaKey := 's';
-
-{$ENDIF}
+  LPmi := TMenuLocalRoutines.M_RendererTables.AddAdvancedItems(LPmi, rmgLast);
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayAdvancedDef
-  TMenuData.OptionsDisplayAdvancedDef.numitems := Ord(optdispadvanced_end); // # of menu items
+  // the items of the menu and those of the renderer: LPmi is the last one
+  TMenuData.OptionsDisplayAdvancedDef.numitems :=
+    (NativeUInt(LPmi) - NativeUInt(@TMenuData.OptionsDisplayAdvancedMenu[0])) div SizeOf(menuitem_t) + 1; // # of menu items
   TMenuData.OptionsDisplayAdvancedDef.prevMenu := @TMenuData.OptionsDisplayDef; // previous menu
   TMenuData.OptionsDisplayAdvancedDef.leftMenu := @TMenuData.OptionsDisplayAppearanceDef; // left menu
   TMenuData.OptionsDisplayAdvancedDef.rightMenu := @TMenuData.OptionsDisplay32bitDef; // right menu
@@ -6181,118 +5617,6 @@ begin
   TMenuData.OptionsDisplayCameraDef.itemheight := LINEHEIGHT2;
   TMenuData.OptionsDisplayCameraDef.texturebk := true;
 
-{$IFNDEF OPENGL}
-////////////////////////////////////////////////////////////////////////////////
-//OptionsLightmapMenu
-  LPmi := @TMenuData.OptionsLightmapMenu[0];
-
-  LPmi.status := 1;
-  LPmi.name := '!Light effects';
-  LPmi.cmd := 'r_uselightmaps';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TRendererSoftLights.r_uselightmaps;
-  LPmi.alphaKey := 'l';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Lightmap on masked';
-  LPmi.cmd := 'r_lightmaponmasked';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TRendererSoftLights.r_lightmaponmasked;
-  LPmi.alphaKey := 'm';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Always cast light to its emitter';
-  LPmi.cmd := 'r_lightmaponemitters';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TRendererSoftLights.r_lightmaponemitters;
-  LPmi.alphaKey := 'e';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Voxel illumination accuracy';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_ChangeLightmapVoxelAccuracy;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'v';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Fadeout function';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_ChangeLightmapFadeoutFunc;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'f';
-
-  inc(LPmi);
-  LPmi.status := 2;
-  LPmi.name := '!Color intensity';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_ChangeLightmapColorIntensity;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'c';
-
-  inc(LPmi);
-  LPmi.status := -1;
-  LPmi.name := '';
-  LPmi.cmd := '';
-  LPmi.routine := nil;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := #0;
-
-  inc(LPmi);
-  LPmi.status := -1;
-  LPmi.name := '';
-  LPmi.cmd := '';
-  LPmi.routine := nil;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := #0;
-
-  inc(LPmi);
-  LPmi.status := 2;
-  LPmi.name := '!Distance from source';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_ChangeLightmapLightWidthFactor;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'd';
-
-  inc(LPmi);
-  LPmi.status := -1;
-  LPmi.name := '';
-  LPmi.cmd := '';
-  LPmi.routine := nil;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := #0;
-
-  inc(LPmi);
-  LPmi.status := -1;
-  LPmi.name := '';
-  LPmi.cmd := '';
-  LPmi.routine := nil;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := #0;
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Reset to default...';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_LightmapDefaults;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'r';
-
-////////////////////////////////////////////////////////////////////////////////
-//OptionsLightmapDef
-  TMenuData.OptionsLightmapDef.numitems := Ord(ol_lightmap_end); // # of menu items
-  TMenuData.OptionsLightmapDef.prevMenu := @TMenuData.OptionsDisplayAdvancedDef; // previous menu
-  TMenuData.OptionsLightmapDef.menuitems := Pmenuitem_tArray(@TMenuData.OptionsLightmapMenu);  // menu items
-  TMenuData.OptionsLightmapDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsLightmap;  // draw routine
-  TMenuData.OptionsLightmapDef.x := 32;
-  TMenuData.OptionsLightmapDef.y := 68; // x,y of menu
-  TMenuData.OptionsLightmapDef.lastOn := 0; // last item user was on in menu
-  TMenuData.OptionsLightmapDef.itemheight := LINEHEIGHT2;
-  TMenuData.OptionsLightmapDef.texturebk := true;
-{$ENDIF}
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsUncappedFrameRateMenu
   LPmi := @TMenuData.OptionsUncappedFrameRateMenu[0];
@@ -6417,10 +5741,6 @@ begin
   TMenuData.OptionsDisplay32bitDef.numitems := Ord(optdisp32bit_end); // # of menu items
   TMenuData.OptionsDisplay32bitDef.prevMenu := @TMenuData.OptionsDisplayDef; // previous menu
   TMenuData.OptionsDisplay32bitDef.leftMenu := @TMenuData.OptionsDisplayAdvancedDef; // left menu
-  TMenuData.OptionsDisplay32bitDef.rightMenu :=
-{$IFDEF OPENGL}@TMenuData.OptionsDisplayOpenGLDef
-{$ELSE}@TMenuData.OptionsDisplayDetailDef
-{$ENDIF}; // right menu
   TMenuData.OptionsDisplay32bitDef.menuitems := Pmenuitem_tArray(@TMenuData.OptionsDisplay32bitMenu);  // menu items
   TMenuData.OptionsDisplay32bitDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplay32bit;  // draw routine
   TMenuData.OptionsDisplay32bitDef.x := 30;
@@ -6429,335 +5749,15 @@ begin
   TMenuData.OptionsDisplay32bitDef.itemheight := LINEHEIGHT2;
   TMenuData.OptionsDisplay32bitDef.texturebk := true;
 
-{$IFDEF OPENGL}
 ////////////////////////////////////////////////////////////////////////////////
-//OptionsDisplayOpenGLMenu
-  LPmi := @TMenuData.OptionsDisplayOpenGLMenu[0];
-  LPmi.status := 1;
-  LPmi.name := '!Set video mode...';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_SetVideoMode;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 's';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Models...';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_OptionsDisplayOpenGLModels;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'm';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Voxels...';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_OptionsDisplayOpenGLVoxels;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'm';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Texture filtering...';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_OptionsDisplayOpenGLFilter;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'f';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Fog...';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_OptionsDisplayOpenGLFog;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'f';
-
-{$IFDEF DEBUG}
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Draw Sky';
-  LPmi.cmd := 'gl_drawsky';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlDefsState.gl_drawsky;
-  LPmi.alphaKey := 's';
-{$ENDIF}
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Use stencil buffer for sky';
-  LPmi.cmd := 'gl_stencilsky';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlDefsState.gl_stencilsky;
-  LPmi.alphaKey := 's';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Render wireframe';
-  LPmi.cmd := 'gl_renderwireframe';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlDefsState.gl_renderwireframe;
-  LPmi.alphaKey := 'w';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Use lightmaps';
-  LPmi.cmd := 'gl_uselightmaps';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlLightmapRoutines.gl_uselightmaps;
-  LPmi.alphaKey := 'l';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Draw shadows';
-  LPmi.cmd := 'gl_drawshadows';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlShadowRoutines.gl_drawshadows;
-  LPmi.alphaKey := 's';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Draw all linedefs';
-  LPmi.cmd := 'gl_add_all_lines';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlDefsState.gl_add_all_lines;
-  LPmi.alphaKey := 'l';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Use GL_NODES if available';
-  LPmi.cmd := 'useglnodesifavailable';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TSetupBaseRoutines.useglnodesifavailable;
-  LPmi.alphaKey := 'u';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Automatically load GWA files';
-  LPmi.cmd := 'autoloadgwafiles';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TMainRoutines.autoloadgwafiles;
-  LPmi.alphaKey := 'g';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Limit framerate to screen sync';
-  LPmi.cmd := 'gl_screensync';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlDefsState.gl_screensync;
-  LPmi.alphaKey := 'y';
-
-////////////////////////////////////////////////////////////////////////////////
-//OptionsDisplayOpenGLDef
-  TMenuData.OptionsDisplayOpenGLDef.numitems := Ord(optdispopengl_end); // # of menu items
-  TMenuData.OptionsDisplayOpenGLDef.prevMenu := @TMenuData.OptionsDisplayDef; // previous menu
-  TMenuData.OptionsDisplayOpenGLDef.leftMenu := @TMenuData.OptionsDisplay32bitDef; // left menu
-  TMenuData.OptionsDisplayOpenGLDef.rightMenu := @TMenuData.OptionsDisplayAutomapDef; // right menu
-  TMenuData.OptionsDisplayOpenGLDef.menuitems := Pmenuitem_tArray(@TMenuData.OptionsDisplayOpenGLMenu);  // menu items
-  TMenuData.OptionsDisplayOpenGLDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGL;  // draw routine
-  TMenuData.OptionsDisplayOpenGLDef.x := 30;
-  TMenuData.OptionsDisplayOpenGLDef.y := 40; // x,y of menu
-  TMenuData.OptionsDisplayOpenGLDef.lastOn := 0; // last item user was on in menu
-  TMenuData.OptionsDisplayOpenGLDef.itemheight := LINEHEIGHT2;
-  TMenuData.OptionsDisplayOpenGLDef.texturebk := true;
-
-////////////////////////////////////////////////////////////////////////////////
-//OptionsDisplayOpenGLModelsMenu
-  LPmi := @TMenuData.OptionsDisplayOpenGLModelsMenu[0];
-  LPmi.status := 1;
-  LPmi.name := '!Draw models instead of sprites';
-  LPmi.cmd := 'gl_drawmodels';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlModelRoutines.gl_drawmodels;
-  LPmi.alphaKey := 'd';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Smooth md2 model movement';
-  LPmi.cmd := 'gl_smoothmodelmovement';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlModelRoutines.gl_smoothmodelmovement;
-  LPmi.alphaKey := 's';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Precache model textures';
-  LPmi.cmd := 'gl_precachemodeltextures';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlModelRoutines.gl_precachemodeltextures;
-  LPmi.alphaKey := 'p';
-
-////////////////////////////////////////////////////////////////////////////////
-//OptionsDisplayOpenGLModelsDef
-  TMenuData.OptionsDisplayOpenGLModelsDef.numitems := Ord(optglmodels_end); // # of menu items
-  TMenuData.OptionsDisplayOpenGLModelsDef.prevMenu := @TMenuData.OptionsDisplayOpenGLDef; // previous menu
-  TMenuData.OptionsDisplayOpenGLModelsDef.leftMenu := @TMenuData.OptionsDisplayOpenGLDef; // left menu
-  TMenuData.OptionsDisplayOpenGLModelsDef.menuitems := Pmenuitem_tArray(@TMenuData.OptionsDisplayOpenGLModelsMenu);  // menu items
-  TMenuData.OptionsDisplayOpenGLModelsDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLModels;  // draw routine
-  TMenuData.OptionsDisplayOpenGLModelsDef.x := 30;
-  TMenuData.OptionsDisplayOpenGLModelsDef.y := 40; // x,y of menu
-  TMenuData.OptionsDisplayOpenGLModelsDef.lastOn := 0; // last item user was on in menu
-  TMenuData.OptionsDisplayOpenGLModelsDef.itemheight := LINEHEIGHT2;
-  TMenuData.OptionsDisplayOpenGLModelsDef.texturebk := true;
-
-////////////////////////////////////////////////////////////////////////////////
-//OptionsDisplayOpenGLVoxelsMenu
-  LPmi := @TMenuData.OptionsDisplayOpenGLVoxelsMenu[0];
-  LPmi.status := 1;
-  LPmi.name := '!Draw voxels instead of sprites';
-  LPmi.cmd := 'gl_drawvoxels';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlVoxelRoutines.gl_drawvoxels;
-  LPmi.alphaKey := 'd';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Voxel mesh optimization';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_ChangeVoxelOptimization;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'v';
-
-{$IFDEF DEBUG}
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Generate sprites from voxels';
-  LPmi.cmd := 'r_generatespritesfromvoxels';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlVoxelRoutines.gl_generatespritesfromvoxels;
-  LPmi.alphaKey := 'g';
-{$ENDIF}
-
-////////////////////////////////////////////////////////////////////////////////
-//OptionsDisplayOpenGLVoxelsDef
-  TMenuData.OptionsDisplayOpenGLVoxelsDef.numitems := Ord(optglvoxels_end); // # of menu items
-  TMenuData.OptionsDisplayOpenGLVoxelsDef.prevMenu := @TMenuData.OptionsDisplayOpenGLDef; // previous menu
-  TMenuData.OptionsDisplayOpenGLVoxelsDef.leftMenu := @TMenuData.OptionsDisplayOpenGLDef; // left menu
-  TMenuData.OptionsDisplayOpenGLVoxelsDef.menuitems := Pmenuitem_tArray(@TMenuData.OptionsDisplayOpenGLVoxelsMenu);  // menu items
-  TMenuData.OptionsDisplayOpenGLVoxelsDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLVoxels;  // draw routine
-  TMenuData.OptionsDisplayOpenGLVoxelsDef.x := 30;
-  TMenuData.OptionsDisplayOpenGLVoxelsDef.y := 40; // x,y of menu
-  TMenuData.OptionsDisplayOpenGLVoxelsDef.lastOn := 0; // last item user was on in menu
-  TMenuData.OptionsDisplayOpenGLVoxelsDef.itemheight := LINEHEIGHT2;
-  TMenuData.OptionsDisplayOpenGLVoxelsDef.texturebk := true;
-
-////////////////////////////////////////////////////////////////////////////////
-//OptionsDisplayOpenGLFilterMenu
-  LPmi := @TMenuData.OptionsDisplayOpenGLFilterMenu[0];
-  LPmi.status := 1;
-  LPmi.name := '!Filter';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_ChangeTextureFiltering;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 't';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Anisotropic texture filtering';
-  LPmi.cmd := 'gl_texture_filter_anisotropic';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlDefsState.gl_texture_filter_anisotropic;
-  LPmi.alphaKey := 'a';
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!Linear HUD filtering';
-  LPmi.cmd := 'gl_linear_hud';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlDefsState.gl_linear_hud;
-  LPmi.alphaKey := 'l';
-
-////////////////////////////////////////////////////////////////////////////////
-//OptionsDisplayOpenGLFilterDef
-  TMenuData.OptionsDisplayOpenGLFilterDef.numitems := Ord(optglfilter_end); // # of menu items
-  TMenuData.OptionsDisplayOpenGLFilterDef.prevMenu := @TMenuData.OptionsDisplayOpenGLDef; // previous menu
-  TMenuData.OptionsDisplayOpenGLFilterDef.leftMenu := @TMenuData.OptionsDisplayOpenGLDef; // left menu
-  TMenuData.OptionsDisplayOpenGLFilterDef.menuitems := Pmenuitem_tArray(@TMenuData.OptionsDisplayOpenGLFilterMenu);  // menu items
-  TMenuData.OptionsDisplayOpenGLFilterDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLFilter;  // draw routine
-  TMenuData.OptionsDisplayOpenGLFilterDef.x := 30;
-  TMenuData.OptionsDisplayOpenGLFilterDef.y := 40; // x,y of menu
-  TMenuData.OptionsDisplayOpenGLFilterDef.lastOn := 0; // last item user was on in menu
-  TMenuData.OptionsDisplayOpenGLFilterDef.itemheight := LINEHEIGHT2;
-  TMenuData.OptionsDisplayOpenGLFilterDef.texturebk := true;
-
-////////////////////////////////////////////////////////////////////////////////
-//OptionsDisplayOpenGLFogMenu
-  LPmi := @TMenuData.OptionsDisplayOpenGLFogMenu[0];
-  LPmi.status := 1;
-  LPmi.name := '!Normal fog';
-  LPmi.cmd := 'use_fog';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlDefsState.use_fog;
-  LPmi.alphaKey := 'n';
-
-  inc(LPmi);
-  LPmi.status := 2;
-  LPmi.name := '!Normal fog density';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_ChangeFogDensity;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'n';
-
-  inc(LPmi);
-  LPmi.status := -1;
-  LPmi.name := '';
-  LPmi.cmd := '';
-  LPmi.routine := nil;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := #0;
-
-  inc(LPmi);
-  LPmi.status := -1;
-  LPmi.name := '';
-  LPmi.cmd := '';
-  LPmi.routine := nil;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := #0;
-
-  inc(LPmi);
-  LPmi.status := 1;
-  LPmi.name := '!White sector fog';
-  LPmi.cmd := 'use_white_fog';
-  LPmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  LPmi.pBoolVal := @TGlDefsState.use_white_fog;
-  LPmi.alphaKey := 'w';
-
-  inc(LPmi);
-  LPmi.status := 2;
-  LPmi.name := '!White fog density';
-  LPmi.cmd := '';
-  LPmi.routine := @TMenuLocalRoutines.M_ChangeWhiteFogDensity;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := 'w';
-
-  inc(LPmi);
-  LPmi.status := -1;
-  LPmi.name := '';
-  LPmi.cmd := '';
-  LPmi.routine := nil;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := #0;
-
-  inc(LPmi);
-  LPmi.status := -1;
-  LPmi.name := '';
-  LPmi.cmd := '';
-  LPmi.routine := nil;
-  LPmi.pBoolVal := nil;
-  LPmi.alphaKey := #0;
-
-////////////////////////////////////////////////////////////////////////////////
-//OptionsDisplayOpenGLFogDef
-  TMenuData.OptionsDisplayOpenGLFogDef.numitems := Ord(optglfog_end); // # of menu items
-  TMenuData.OptionsDisplayOpenGLFogDef.prevMenu := @TMenuData.OptionsDisplayOpenGLDef; // previous menu
-  TMenuData.OptionsDisplayOpenGLFogDef.leftMenu := @TMenuData.OptionsDisplayOpenGLDef; // left menu
-  TMenuData.OptionsDisplayOpenGLFogDef.menuitems := Pmenuitem_tArray(@TMenuData.OptionsDisplayOpenGLFogMenu);  // menu items
-  TMenuData.OptionsDisplayOpenGLFogDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLFog;  // draw routine
-  TMenuData.OptionsDisplayOpenGLFogDef.x := 30;
-  TMenuData.OptionsDisplayOpenGLFogDef.y := 40;
-  TMenuData.OptionsDisplayOpenGLFogDef.lastOn := 0; // last item user was on in menu
-  TMenuData.OptionsDisplayOpenGLFogDef.itemheight := LINEHEIGHT2;
-  TMenuData.OptionsDisplayOpenGLFogDef.texturebk := true;
-{$ENDIF}
+// The pages of the renderer and their places among the display options
+  LLinks.Display := @TMenuData.OptionsDisplayDef;
+  LLinks.Detail := @TMenuData.OptionsDisplayDetailDef;
+  LLinks.VideoMode := @TMenuData.OptionsDisplayVideoModeDef;
+  LLinks.Automap := @TMenuData.OptionsDisplayAutomapDef;
+  LLinks.Advanced := @TMenuData.OptionsDisplayAdvancedDef;
+  LLinks.TrueColor := @TMenuData.OptionsDisplay32bitDef;
+  TMenuLocalRoutines.M_RendererTables.Link(LLinks);
 
 ////////////////////////////////////////////////////////////////////////////////
 //ReadMenu1

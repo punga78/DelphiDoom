@@ -92,7 +92,7 @@ type
     class procedure RX_MenuApplyGameplay; static;
     class function RX_MenuToggleGameplay(AChoice: integer): pointer; static;
     class procedure RX_MenuSetItem(const APmi: Pmenuitem_t; const AName: string; const ARoutine: PmessageRoutine;
-      const APb: PBoolean; const AKey: char); static;
+      const APb: System.PBoolean; const AKey: char); static;
     class procedure RX_MenuSetDef(const ADef: Pmenu_t; const ANumitems: integer; const APrev: Pmenu_t;
       const AItems: Pmenuitem_tArray; const ADrawproc: PProcedure; const AX, AY, AItemheight: integer;
       const ATexturebk: boolean); static;
@@ -849,7 +849,7 @@ end;
 //==============================================================================
 class function TRadixMenuRoutines.RX_MenuToggleGameplay(AChoice: integer): pointer;
 var
-  LPb: PBoolean;
+  LPb: System.PBoolean;
 begin
   result := nil;
   if (AChoice < 0) or (AChoice >= TRadixMenuData.GameplayDef.numitems) then
@@ -871,7 +871,7 @@ end;
 //
 //==============================================================================
 class procedure TRadixMenuRoutines.RX_MenuSetItem(const APmi: Pmenuitem_t; const AName: string; const ARoutine: PmessageRoutine;
-  const APb: PBoolean; const AKey: char);
+  const APb: System.PBoolean; const AKey: char);
 begin
   APmi.status := 1;
   APmi.name := AName;
