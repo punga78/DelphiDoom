@@ -32,7 +32,8 @@ uses
   DelphiDoom.D3Game.Push.Intf, DelphiDoom.IdLib.Text.Lexer,
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf,
   DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf,
-  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.EntityGuiSet;
+  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.EntityGuiSet,
+  DelphiDoom.D3Game.HudGuis.Intf;
 
 type
   TD3Entity = class;
@@ -260,6 +261,8 @@ type
     FGuis: TD3EntityGuiSet;
     procedure ReadShaderParms;
     procedure SpawnGuis;
+    function FindEntityGuis: ID3HudGuis;
+    procedure FixupLocalizedStrings;
     procedure EventCacheSoundShader(const ASoundName: AnsiString);
     procedure EventStartSoundShader(const ASoundName: AnsiString; const AChannel: Integer);
     procedure EventStartSound(const AKey: AnsiString; const AChannel: Integer);
@@ -805,9 +808,11 @@ implementation
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.TraceModel, DelphiDoom.D3Game.PhysicsStatic,
   DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Push,
-  DelphiDoom.D3Game.GamePush.Intf, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.D3Game.EntityGuis.Intf;
+  DelphiDoom.D3Game.GamePush.Intf, DelphiDoom.D3Game.EntityGuis.Intf;
 
 const
+  // STRTABLE_ID
+  SStringTableId = '#str_';
   SSelfTarget = 'Entity ''%s'' is targeting itself';
   SNoSkeletalModels = 'idEntity::BindToJoint: entity ''%s'' cannot support skeletal models.';
   SJointNotFound = 'idEntity::BindToJoint: joint ''%s'' not found on entity ''%s''.';
@@ -1045,15 +1050,38 @@ begin
   FThinkFlags := AFlags;
 end;
 
-procedure TD3Entity.SpawnGuis;
+function TD3Entity.FindEntityGuis: ID3HudGuis;
 var
   LSource: ID3EntityGuiSource;
+begin
+  Result := nil;
+  if Assigned(FGame) and Supports(FGame, ID3EntityGuiSource, LSource) then
+    Result := LSource.GetEntityGuis;
+end;
+
+// idEntity::FixupLocalizedStrings: the values that are ids of the language become their text (the names of the items,
+// the parameters of the guis, the scripts they start). A game without guis has no language: the ids stay
+procedure TD3Entity.FixupLocalizedStrings;
+var
+  LLanguage: ID3HudGuis;
+  LKeyValue: TIdKeyValue;
+  LIndex: Integer;
+begin
+  LLanguage := FindEntityGuis;
+  if not Assigned(LLanguage) then
+    Exit;
+  for LIndex := 0 to FSpawnArgs.GetNumKeyVals - 1 do
+    if FSpawnArgs.TryGetKeyVal(LIndex, LKeyValue) and
+      (Copy(LKeyValue.Value, 1, Length(SStringTableId)) = SStringTableId) then
+      FSpawnArgs.SetValue(LKeyValue.Key, LLanguage.GetLanguageString(LKeyValue.Value));
+end;
+
+procedure TD3Entity.SpawnGuis;
+var
   LGuis: ID3HudGuis;
 begin
   FreeAndNil(FGuis);
-  if (not Assigned(FGame)) or not Supports(FGame, ID3EntityGuiSource, LSource) then
-    Exit;
-  LGuis := LSource.GetEntityGuis;
+  LGuis := FindEntityGuis;
   if Assigned(LGuis) then
     FGuis := TD3EntityGuiSet.CreateFromSpawnArgs(LGuis, FSpawnArgs, FGame.GetTime);
 end;
@@ -1073,6 +1101,8 @@ begin
   LDef := FWorld.FindEntityDef(LClassname);
   if Assigned(LDef) then
     FEntityDefNumber := LDef.GetIndex;
+
+  FixupLocalizedStrings;
 
   // idGameEdit::ParseSpawnArgsToRenderEntity: the origin and the axis ("rotation", or the "angle" of the yaw)
   FSpawnArgs.GetVector('origin', '0 0 0', LOrigin);

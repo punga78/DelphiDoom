@@ -45,6 +45,8 @@ type
     GoalEntityOrigin: TIdVec3;
     ToAreaNum: Integer;
     StartTime: Integer;
+    /// <summary>idMoveState::duration: how long the slide of MOVE_SLIDE_TO_POSITION takes, in milliseconds</summary>
+    Duration: Integer;
     Speed: Single;
     BlockTime: Integer;
     MoveType: TD3MoveType;

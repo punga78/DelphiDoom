@@ -4,10 +4,11 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.cpp (StopMove, ReachedPos,         }
 {  PointReachableAreaNum, TravelDistance, PathToGoal, MoveToEntity,            }
-{  MoveToPosition,                                                             }
-{  MoveToEnemy, MoveToAttackPosition, the destination of MOVE_TO_ENEMY of      }
+{  MoveToPosition, MoveToEnemy, MoveToAttackPosition, the destination of        }
+{  MOVE_TO_ENEMY of                                                            }
 {  SetEnemyPosition, GetMovePos, WanderAround, the move state of FaceEnemy and  }
-{  FaceEntity) and AI_events.cpp (SaveMove, RestoreMove). The wandering is in   }
+{  FaceEntity, MoveToCover, SlideToPosition, the slide of AnimMove) and         }
+{  AI_events.cpp (SaveMove, RestoreMove). The wandering is in                   }
 {  AI.Wander; the other commands are not ported.                               }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -73,6 +74,9 @@ type
     procedure StartMove(const AEntity: TD3Entity; const APosition: TIdVec3);
     function FindPath(var APosition: TIdVec3): Boolean;
     function GoalOf(const AEntity: TObject): TD3EntityPtr;
+    function FindGoal(const AEntity: TObject; const AEntityBounds: TGeoBounds; const ATargetPosition: TIdVec3;
+      const AFinder: IAasAreaCallback; out AGoal: TAasGoal): Boolean;
+    procedure StartGoalMove(const ACommand: TD3MoveCommand; const AEntity: TObject; const AGoal: TAasGoal);
   public
     /// <summary>A state with no command</summary>
     /// <param name="AGame">the game; nil for an AI that is not in one</param>
@@ -104,6 +108,13 @@ type
     ///   AI); true if nothing stopped it
     /// </summary>
     function PredictMove(const AOrigin, AMove: TIdVec3): Boolean;
+    /// <summary>
+    ///   The prediction of idAI::Event_PredictEnemyPos: where idAI::PredictPath brings another entity from the
+    ///   origin with the velocity in the milliseconds (one frame), on the navigation of this AI; stopped by a block
+    ///   or a ledge (only a block for a flying AI)
+    /// </summary>
+    function PredictPosition(const AEntity: TD3Entity; const AOrigin, AVelocity: TIdVec3;
+      const AMilliseconds: Integer): TIdVec3;
     /// <summary>idAI::PathToGoal</summary>
     function PathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
       const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3): Boolean;
@@ -134,6 +145,27 @@ type
     /// <param name="AFinder">idAASFindAttackPosition</param>
     function MoveToAttackPosition(const AEntity: TObject; const AEntityBounds: TGeoBounds; const AAnim: Integer;
       const ATargetPosition: TIdVec3; const AFinder: IAasAreaCallback): Boolean;
+    /// <summary>
+    ///   idAI::MoveToCover: the nearest area, by the navigation, that the finder accepts, with the entity as an
+    ///   obstacle; the move is done at once if the AI is there already. False (and the destination is unreachable)
+    ///   without navigation, entity or such an area
+    /// </summary>
+    /// <param name="AEntity">the entity to hide from (the goal entity of the move)</param>
+    /// <param name="AEntityBounds">its absolute bounds</param>
+    /// <param name="AHideFromPosition">where it sees from</param>
+    /// <param name="AFinder">idAASFindCover</param>
+    function MoveToCover(const AEntity: TObject; const AEntityBounds: TGeoBounds; const AHideFromPosition: TIdVec3;
+      const AFinder: IAasAreaCallback): Boolean;
+    /// <summary>
+    ///   idAI::SlideToPosition: in that time (in seconds, on whole frames of the physics) the AI is at the position,
+    ///   whatever its animation does and even if its movement is not allowed; only a flying one changes its height
+    /// </summary>
+    procedure SlideToPosition(const APosition: TIdVec3; const ASeconds: Single);
+    /// <summary>
+    ///   The move of this frame of an AI that slides to a position (the slide of idAI::AnimMove, never vertical);
+    ///   when the time is over it goes the rest of the way and the move is done
+    /// </summary>
+    function SlideDelta(const AOrigin: TIdVec3): TIdVec3;
     /// <summary>The end of idAI::SetEnemyPosition while moving to the enemy without navigation: the destination</summary>
     procedure SetEnemyDestination(const ADestination: TIdVec3); overload;
     /// <summary>The end of idAI::SetEnemyPosition while moving to the enemy: the destination and its area</summary>
@@ -150,7 +182,8 @@ type
     procedure SaveMove;
     /// <summary>
     ///   idAI::Event_RestoreMove: asks again for the saved command. Only the ported commands (none, to an entity,
-    ///   to a position) come back
+    ///   to a position, the slide) come back; those that need the enemy are asked by the AI. As in the original the
+    ///   duration of a slide, kept in milliseconds, is given as seconds: the restored slide hardly moves
     /// </summary>
     procedure RestoreMove;
     /// <summary>idAI::WanderAround</summary>
@@ -165,7 +198,8 @@ type
     property SavedState: TD3MoveState read FSavedState;
     /// <summary>
     ///   The part of idAI::Save of the movement (T33): move and savedMove (idMoveState::Save: command, status,
-    ///   destination, goal entity and its origin, area, times, speed, type, obstacle, the wandering and the anim).
+    ///   destination, goal entity and its origin, area, times and duration, speed, type, obstacle, the wandering and
+    ///   the anim).
     ///   The navigation, the predictor and the wandering are those of the spawn.
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
@@ -177,7 +211,7 @@ implementation
 
 uses
   DelphiDoom.MapFile.Aas.Types, DelphiDoom.MapFile.Aas.Reachability, DelphiDoom.IdLib.Math.Math,
-  DelphiDoom.IdLib.Math.Vec2;
+  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.PhysicsTime;
 
 const
   // PredictPath( ..., 1000, 1000, ... ) of idAI::Event_TestAnimMove
@@ -271,6 +305,10 @@ begin
       MoveToEntity(FSavedState.GoalEntity.GetEntity(FGame));
     TD3MoveCommand.ToPosition:
       MoveToPosition(FSavedState.Destination);
+    TD3MoveCommand.SlideToPosition:
+      SlideToPosition(FSavedState.Destination, FSavedState.Duration);
+    TD3MoveCommand.Wander:
+      WanderAround;
   end;
 end;
 
@@ -359,6 +397,20 @@ begin
   FPredictor.PredictPath(LEntity, FAas, AOrigin, AMove, D3_PREDICT_MOVE_TIME, D3_PREDICT_MOVE_TIME,
     LStopEvents, LPath);
   Result := LPath.EndEvent = 0;
+end;
+
+function TD3AIMovement.PredictPosition(const AEntity: TD3Entity; const AOrigin, AVelocity: TIdVec3;
+  const AMilliseconds: Integer): TIdVec3;
+var
+  LStopEvents: Integer;
+  LPath: TD3PredictedPath;
+begin
+  if FState.MoveType = TD3MoveType.Fly then
+    LStopEvents := D3_SE_BLOCKED
+  else
+    LStopEvents := D3_SE_BLOCKED or D3_SE_ENTER_LEDGE_AREA;
+  FPredictor.PredictPath(AEntity, FAas, AOrigin, AVelocity, AMilliseconds, AMilliseconds, LStopEvents, LPath);
+  Result := LPath.EndPos;
 end;
 
 function TD3AIMovement.TravelDistance(const AStart, AEnd: TIdVec3): Single;
@@ -614,47 +666,104 @@ begin
   Result := True;
 end;
 
-function TD3AIMovement.MoveToAttackPosition(const AEntity: TObject; const AEntityBounds: TGeoBounds;
-  const AAnim: Integer; const ATargetPosition: TIdVec3; const AFinder: IAasAreaCallback): Boolean;
+// the nearest area the finder accepts; without one the move stops there
+function TD3AIMovement.FindGoal(const AEntity: TObject; const AEntityBounds: TGeoBounds;
+  const ATargetPosition: TIdVec3; const AFinder: IAasAreaCallback; out AGoal: TAasGoal): Boolean;
 var
   LOrigin: TIdVec3;
-  LAreaNum: Integer;
   LObstacles: array[0..0] of TAasObstacle;
-  LGoal: TAasGoal;
 begin
-  if (not Assigned(FAas)) or (not Assigned(AEntity)) then
+  Result := False;
+  if Assigned(FAas) and Assigned(AEntity) then
+  begin
+    LOrigin := FBody.GetPhysics().GetOrigin;
+    // consider the entity the monster is getting close to, or hides from, as an obstacle (FindNearestGoal may not
+    // fill the expanded bounds: they start at zero)
+    LObstacles[0] := Default(TAasObstacle);
+    LObstacles[0].AbsBounds := AEntityBounds;
+    Result := FAas.FindNearestGoal(AGoal, PointReachableAreaNum(LOrigin), LOrigin, ATargetPosition, TravelFlags,
+      LObstacles, AFinder);
+  end;
+  if not Result then
   begin
     StopMove(TD3MoveStatus.DestinationUnreachable);
     FBody.SetFlag(SDestinationUnreachable, True);
-    Exit(False);
   end;
+end;
 
-  LOrigin := FBody.GetPhysics().GetOrigin;
-  LAreaNum := PointReachableAreaNum(LOrigin);
-  // consider the entity the monster is getting close to as an obstacle (FindNearestGoal may not fill the
-  // expanded bounds: they start at zero)
-  LObstacles[0] := Default(TAasObstacle);
-  LObstacles[0].AbsBounds := AEntityBounds;
-  if not FAas.FindNearestGoal(LGoal, LAreaNum, LOrigin, ATargetPosition,
-    TravelFlags, LObstacles, AFinder) then
-  begin
-    StopMove(TD3MoveStatus.DestinationUnreachable);
-    FBody.SetFlag(SDestinationUnreachable, True);
-    Exit(False);
-  end;
-
-  FState.Destination := LGoal.Origin;
-  FState.ToAreaNum := LGoal.AreaNum;
+procedure TD3AIMovement.StartGoalMove(const ACommand: TD3MoveCommand; const AEntity: TObject; const AGoal: TAasGoal);
+begin
+  FState.Destination := AGoal.Origin;
+  FState.ToAreaNum := AGoal.AreaNum;
   FState.GoalEntity := GoalOf(AEntity);
-  FState.Command := TD3MoveCommand.ToAttackPosition;
+  FState.Command := ACommand;
   FState.Status := TD3MoveStatus.Moving;
-  FState.Speed := D3_DEFAULT_FLY_SPEED;
   FState.StartTime := CurrentTime;
-  FState.Anim := AAnim;
+  FState.Speed := D3_DEFAULT_FLY_SPEED;
   FBody.SetFlag(SMoveDone, False);
   FBody.SetFlag(SDestinationUnreachable, False);
   FBody.SetFlag(SForward, True);
+end;
+
+function TD3AIMovement.MoveToAttackPosition(const AEntity: TObject; const AEntityBounds: TGeoBounds;
+  const AAnim: Integer; const ATargetPosition: TIdVec3; const AFinder: IAasAreaCallback): Boolean;
+var
+  LGoal: TAasGoal;
+begin
+  if not FindGoal(AEntity, AEntityBounds, ATargetPosition, AFinder, LGoal) then
+    Exit(False);
+  StartGoalMove(TD3MoveCommand.ToAttackPosition, AEntity, LGoal);
+  FState.Anim := AAnim;
   Result := True;
+end;
+
+function TD3AIMovement.MoveToCover(const AEntity: TObject; const AEntityBounds: TGeoBounds;
+  const AHideFromPosition: TIdVec3; const AFinder: IAasAreaCallback): Boolean;
+var
+  LGoal: TAasGoal;
+begin
+  if not FindGoal(AEntity, AEntityBounds, AHideFromPosition, AFinder, LGoal) then
+    Exit(False);
+  if ReachedPos(LGoal.Origin, FState.Command) then
+    // already in the best hiding place
+    StopMove(TD3MoveStatus.Done)
+  else
+    StartGoalMove(TD3MoveCommand.ToCover, AEntity, LGoal);
+  Result := True;
+end;
+
+procedure TD3AIMovement.SlideToPosition(const APosition: TIdVec3; const ASeconds: Single);
+begin
+  StopMove(TD3MoveStatus.Done);
+  FState.Destination := APosition;
+  FState.GoalEntity := GoalOf(nil);
+  FState.Command := TD3MoveCommand.SlideToPosition;
+  FState.Status := TD3MoveStatus.Moving;
+  FState.StartTime := CurrentTime;
+  // SEC2MS: idMath::FtoiFast rounds to the nearest
+  FState.Duration := TD3PhysicsTime.SnapToFrame(Round(ASeconds * D3_SEC2MS));
+  FBody.SetFlag(SMoveDone, False);
+  FBody.SetFlag(SDestinationUnreachable, False);
+  FBody.SetFlag(SForward, False);
+  if FState.Duration <= 0 then
+    Exit;
+  FState.MoveDir := (APosition - FBody.GetPhysics().GetOrigin) * (1.0 / (FState.Duration * D3_MS2SEC));
+  if FState.MoveType <> TD3MoveType.Fly then
+    FState.MoveDir.Z := 0;
+  FState.Speed := FState.MoveDir.LengthFast;
+end;
+
+function TD3AIMovement.SlideDelta(const AOrigin: TIdVec3): TIdVec3;
+var
+  LTimeLeft: Integer;
+begin
+  LTimeLeft := FState.StartTime + FState.Duration - CurrentTime;
+  Result := FState.Destination - AOrigin;
+  if LTimeLeft > 0 then
+    Result := Result - FState.MoveDir * (LTimeLeft * D3_MS2SEC)
+  else
+    StopMove(TD3MoveStatus.Done);
+  Result.Z := 0;
 end;
 
 procedure TD3AIMovement.SetEnemyDestination(const ADestination: TIdVec3);
@@ -785,6 +894,7 @@ procedure TD3AIMovement.SaveTo(const ASave: ID3SaveGame);
     ASave.WriteVec3(AState.GoalEntityOrigin);
     ASave.WriteInt(AState.ToAreaNum);
     ASave.WriteInt(AState.StartTime);
+    ASave.WriteInt(AState.Duration);
     ASave.WriteFloat(AState.Speed);
     ASave.WriteInt(AState.BlockTime);
     ASave.WriteInt(Ord(AState.MoveType));
@@ -818,6 +928,7 @@ procedure TD3AIMovement.RestoreFrom(const ARestore: ID3RestoreGame);
     AState.GoalEntityOrigin := ARestore.ReadVec3;
     AState.ToAreaNum := ARestore.ReadInt;
     AState.StartTime := ARestore.ReadInt;
+    AState.Duration := ARestore.ReadInt;
     AState.Speed := ARestore.ReadFloat;
     AState.BlockTime := ARestore.ReadInt;
     AState.MoveType := TD3MoveType(ReadEnum(Ord(Low(TD3MoveType)), Ord(High(TD3MoveType))));

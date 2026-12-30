@@ -42,7 +42,8 @@ uses
   DelphiDoom.D3Game.EnemyList.Intf, DelphiDoom.D3Game.GamePush.Intf, DelphiDoom.D3Game.HudGuis.Intf,
   DelphiDoom.D3Game.HudCVars.Intf, DelphiDoom.D3Game.SaveGame.Types, DelphiDoom.D3Game.GibTime.Intf,
   DelphiDoom.D3Game.EntityGuis.Intf, DelphiDoom.D3Render.GuiTrace.Intf, DelphiDoom.D3Game.EntityGuiTrace.Intf,
-  DelphiDoom.D3Game.ViewScreen.Intf, DelphiDoom.D3Game.ViewScreenSource.Intf, DelphiDoom.D3Game.PlayerPda.Intf;
+  DelphiDoom.D3Game.ViewScreen.Intf, DelphiDoom.D3Game.ViewScreenSource.Intf, DelphiDoom.D3Game.PlayerPda.Intf,
+  DelphiDoom.D3Game.MapPvs.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -104,6 +105,8 @@ type
     ///   dormant)
     /// </summary>
     Dormancy: ID3DormancyControl;
+    /// <summary>gameLocal.pvs as the AIs ask it (their cover); may be nil (nothing hides from anything)</summary>
+    MapPvs: ID3MapPvs;
     /// <summary>gameLocal.userInfo of the clients; may be nil (the defaults of the cvars)</summary>
     UserInfo: ID3UserInfo;
   end;
@@ -124,7 +127,7 @@ type
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
     ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame, ID3PlayerAnimationSource,
     ID3PersistentPlayerInfo, ID3PlayerDamageSource, ID3AIAlerts, ID3EnemyLists, ID3GamePush, ID3PlayerHudSource,
-    ID3GibTime, ID3EntityGuiSource, ID3EntityGuiTrace, ID3ViewScreenSource, ID3PlayerPdaSource)
+    ID3GibTime, ID3EntityGuiSource, ID3EntityGuiTrace, ID3ViewScreenSource, ID3PlayerPdaSource, ID3MapPvs)
   strict private
     // idGameLocal::nextGibTime
     FNextGibTime: Integer;
@@ -402,6 +405,8 @@ type
     property EnemyLists: ID3EnemyLists read FEnemyLists implements ID3EnemyLists;
     /// <summary>gameLocal.push (idPush) on the entities of the game</summary>
     property GamePush: ID3GamePush read FGamePush implements ID3GamePush;
+    /// <summary>gameLocal.pvs as the AIs ask it: that of the services; nil (the interface is not given) without</summary>
+    property MapPvs: ID3MapPvs read FServices.MapPvs implements ID3MapPvs;
     { ID3GibTime }
     /// <summary>idGameLocal::GetGibTime</summary>
     function GetGibTime: Integer;
@@ -1194,6 +1199,9 @@ procedure TD3GameLocal.InitDormancy;
 begin
   if Assigned(FServices.Dormancy) then
     FServices.Dormancy.InitMap;
+  // the PVS that the AIs ask is made again at the first question
+  if Assigned(FServices.MapPvs) then
+    FServices.MapPvs.Reset;
 end;
 
 procedure TD3GameLocal.SetupPlayerPVS;
@@ -1418,6 +1426,8 @@ begin
   // idPVS::Shutdown (MapShutdown)
   if Assigned(FServices.Dormancy) then
     FServices.Dormancy.Shutdown;
+  if Assigned(FServices.MapPvs) then
+    FServices.MapPvs.Reset;
   // clear the sound system (idGameLocal::LoadMap and MapShutdown)
   if Assigned(FServices.SoundWorld) then
     FServices.SoundWorld.ClearAllSoundEmitters;

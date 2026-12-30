@@ -78,8 +78,8 @@ type
     /// <summary>idMoveable::Spawn (the spawn of idEntity runs first)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>
-    ///   The <c>EVENT</c> lines, with <c>setOwner</c>, <c>setLinearVelocity</c> and <c>setAngularVelocity</c> of
-    ///   idEntity, which only this class answers to here
+    ///   The <c>EVENT</c> lines, with <c>setOwner</c> and <c>setAngularVelocity</c> of idEntity, which only this class
+    ///   answers to here, and its own <c>setLinearVelocity</c>
     /// </summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents;
       const ARegistry: TDoomScriptEventRegistry); static;

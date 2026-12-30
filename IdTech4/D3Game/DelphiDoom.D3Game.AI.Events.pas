@@ -227,6 +227,11 @@ begin
     begin
       TD3AI(ATarget).RestoreMove;
     end);
+  AType.AddEvent(ARegistry.Define('slideTo', 'vf'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).Movement.SlideToPosition(AArgs[0].VectorValue, AArgs[1].FloatValue);
+    end);
 end;
 
 class procedure TD3AIEvents.DeclareMoveQueries(const AType: TD3TypeInfo;

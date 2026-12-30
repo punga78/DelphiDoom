@@ -6,7 +6,7 @@
 {  Port of Doom 3 (id Software): game\ai\AI_events.cpp                         }
 {  (Event_TravelDistanceToPoint, Event_TravelDistanceToEntity,                 }
 {  Event_TravelDistanceBetweenPoints, Event_TravelDistanceBetweenEntities,     }
-{  Event_TestAnimMove).                                                        }
+{  Event_TestAnimMove, Event_TestAnimMoveTowardEnemy).                         }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -35,13 +35,15 @@ type
   ///   <c>travelDistanceBetweenPoints</c> and <c>travelDistanceBetweenEntities</c>; the sentries of the scripts wait
   ///   for the player with them. A null entity is an error of the game (the original asserts and dereferences it).
   ///   Then <c>testAnimMove</c> (idAI::Event_TestAnimMove): whether the move of an animation of the legs, turned to
-  ///   the ideal yaw, goes a second along the navigation without a block, a ledge or an obstacle.
+  ///   the ideal yaw, goes a second along the navigation without a block, a ledge or an obstacle; and
+  ///   <c>testAnimMoveTowardEnemy</c>, the same turned to the enemy (false without one).
   /// </summary>
   TD3AITravelEvents = class sealed
   strict private
     class function OriginOf(const AAI: TD3AI; const AArg: TDoomScriptEventArg;
       const AEvent: TDoomScriptEventDef): TIdVec3; static;
-    class function TestAnimMove(const AAI: TD3AI; const AAnimName: AnsiString): Boolean; static;
+    class function TestAnimMove(const AAI: TD3AI; const AAnimName: AnsiString; const AYaw: Single): Boolean; static;
+    class function TestAnimMoveTowardEnemy(const AAI: TD3AI; const AAnimName: AnsiString): Boolean; static;
   public
     /// <summary>The handlers on the type <c>idAI</c>; call it before <c>TD3ClassSystem.Init</c></summary>
     class procedure Declare(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
@@ -124,11 +126,31 @@ begin
     begin
       LThreads := LGame.GetScriptThreads;
       if Assigned(LThreads) then
-        LThreads.ReturnInteger(Ord(TestAnimMove(TD3AI(ATarget), AArgs[0].StringValue)));
+        LThreads.ReturnInteger(Ord(TestAnimMove(TD3AI(ATarget), AArgs[0].StringValue,
+          TD3AI(ATarget).Turning.IdealYaw)));
+    end);
+  AType.AddEvent(ARegistry.Define('testAnimMoveTowardEnemy', 's', 'd'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+    begin
+      LThreads := LGame.GetScriptThreads;
+      if Assigned(LThreads) then
+        LThreads.ReturnInteger(Ord(TestAnimMoveTowardEnemy(TD3AI(ATarget), AArgs[0].StringValue)));
     end);
 end;
 
-class function TD3AITravelEvents.TestAnimMove(const AAI: TD3AI; const AAnimName: AnsiString): Boolean;
+class function TD3AITravelEvents.TestAnimMoveTowardEnemy(const AAI: TD3AI; const AAnimName: AnsiString): Boolean;
+var
+  LEnemy: TD3Entity;
+begin
+  LEnemy := AAI.EnemyOf;
+  Result := Assigned(LEnemy) and
+    TestAnimMove(AAI, AAnimName, (LEnemy.GetPhysics.GetOrigin - AAI.GetPhysics.GetOrigin).ToYaw);
+end;
+
+class function TD3AITravelEvents.TestAnimMove(const AAI: TD3AI; const AAnimName: AnsiString;
+  const AYaw: Single): Boolean;
 var
   LAnim: Integer;
   LMove: TIdVec3;
@@ -138,7 +160,7 @@ begin
   if (LAnim = 0) or not Assigned(AAI.Animator) then
     Exit(False);
   LMove := AAI.Animator.TotalMovementDelta(LAnim) *
-    TIdRotationConversions.AnglesToMat(TIdAngles.Create(0.0, AAI.Turning.IdealYaw, 0.0));
+    TIdRotationConversions.AnglesToMat(TIdAngles.Create(0.0, AYaw, 0.0));
   Result := AAI.Movement.PredictMove(AAI.GetPhysics.GetOrigin, LMove);
 end;
 
