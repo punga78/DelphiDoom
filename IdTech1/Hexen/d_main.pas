@@ -90,12 +90,6 @@ type
       advancedemo: boolean;
       hexdd_pack: boolean; // Death Kings of the Dark Citadel pack
   public
-{$IFDEF OPENGL}
-  strict private
-    /// <summary>The part of D_Display that draws the screen with the HUD (OpenGL only)</summary>
-    class procedure D_DisplayHU; static;
-{$ENDIF}
-  public
     //==============================================================================
     //
     // D_ProcessEvents
@@ -396,9 +390,7 @@ type
       wads_autoload: string = '';
       paks_autoload: string = '';
       showmessageboxonmodified: boolean = false;
-{$IFNDEF OPENGL}
-      showfullhdlogo: boolean = false;
-{$ENDIF}
+      showfullhdlogo: boolean = false; // read by the software renderer only
   end;
 
 implementation
@@ -421,9 +413,7 @@ uses
   d_notifications,
   c_con,
   c_cmds,
-{$IFNDEF OPENGL}
   f_wipe,
-{$ENDIF}
   f_finale,
   m_argv,
   m_base,
@@ -439,14 +429,7 @@ uses
   i_io,
   i_startup,
   DelphiDoom.Iwad.Types,
-{$IFDEF OPENGL}
-  gl_main,
-{$ELSE}
   r_defs,
-  r_fake3d,
-  i_video,
-  DelphiDoom.Video.Types,
-{$ENDIF}
   g_game,
   g_demo,
   sb_bar,
@@ -558,6 +541,8 @@ type
     class function D_Screenshot: IEngineScreenshot; static;
     class procedure D_FinishUpdate; static;
     class procedure D_RenderPlayerView(APlayer: Pplayer_t); static;
+    class procedure D_DrawViewFirst; static;
+    class procedure D_RunWipe; static;
     class procedure D_DoomLoop; static;
     class function D_RendererStartup: IEngineRendererStartup; static;
     class procedure D_WadsAutoLoad(const AFnames: string); static;
@@ -865,14 +850,67 @@ end;
 
 //==============================================================================
 //
+// D_DrawViewFirst
+// The view of the renderer that draws it before the screens and the HUD (OpenGL)
+//
+//==============================================================================
+class procedure TMainLocalRoutines.D_DrawViewFirst;
+begin
+  if TGameSession.GameState <> GS_LEVEL then
+    exit;
+
+  if (TAutomapRoutines.amstate <> am_only) and (TGameSession.GameTic <> 0) then
+  begin
+    TRendererDraw.R_FillBackScreen; // draw the pattern into the back screen
+    D_RenderPlayerView(@TGameSession.Players[TGameSession.displayplayer]);
+  end;
+  if TAutomapRoutines.amstate = am_overlay then
+    TAutomapRoutines.AM_Drawer;
+end;
+
+//==============================================================================
+//
+// D_RunWipe
+// The wipe from the screen saved by wipe_StartScreen to the one just drawn
+//
+//==============================================================================
+class procedure TMainLocalRoutines.D_RunWipe;
+var
+  LNowtime: integer;
+  LTics: integer;
+  LWipestart: integer;
+  LDone: boolean;
+  LOldvideomode: videomode_t;
+begin
+  TWipeRoutines.wipe_EndScreen;
+
+  TMainRoutines.wipedisplay := true;
+  LWipestart := TSystemRoutines.I_GetTime - 1;
+
+  LOldvideomode := TRendererHires.videomode;
+  TRendererHires.videomode := vm32bit;
+  repeat
+    repeat
+      LNowtime := TSystemRoutines.I_GetTime;
+      LTics := LNowtime - LWipestart;
+    until LTics <> 0;
+    LWipestart := LNowtime;
+    LDone := TWipeRoutines.wipe_Ticker(LTics);
+    TMenuRoutines.M_Drawer;         // Menu is drawn even on top of wipes
+    D_Console.Draw;         // Console draw on top of wipes and menus
+    D_FinishUpdate;   // page flip or blit buffer
+    THudRoutines.HU_DoFPSStuff;
+  until LDone;
+  TRendererHires.videomode := LOldvideomode;
+  TMainRoutines.wipedisplay := false;
+end;
+
+//==============================================================================
+//
 // D_Display
 //
 //==============================================================================
-{$IFNDEF OPENGL}
 class procedure TMainRoutines.D_Display;
-{$ELSE}
-class procedure TMainRoutines.D_DisplayHU;
-{$ENDIF}
 var
   LY: integer;
   LRedrawsbar: boolean;
@@ -880,20 +918,24 @@ var
   LPalette: PByteArray;
   LDrawhu: boolean;
   LNowtime: integer;
-{$IFNDEF OPENGL}
-  LTics: integer;
   LWipe: boolean;
-  LWipestart: integer;
-  LDone: boolean;
-  LOldvideomode: videomode_t;
-{$ENDIF}
+  LViewFirst: boolean; // OpenGL: the view goes under the screens and the HUD
 begin
-{$IFNDEF OPENGL}
-  THudRoutines.HU_DoFPSStuff;
-{$ENDIF}
+  LViewFirst := TMainLocalRoutines.D_RendererDisplay.DrawsViewFirst;
 
-  if TMainLocalRoutines.nodrawers then
-    exit; // for comparative timing / profiling
+  TMainLocalRoutines.D_RendererDisplay.StartFrame;
+  if LViewFirst then
+    TMainLocalRoutines.D_DrawViewFirst;
+
+  if not LViewFirst then
+    THudRoutines.HU_DoFPSStuff; // otherwise StartFrame did it
+
+  if TMainLocalRoutines.nodrawers then // for comparative timing / profiling
+  begin
+    if LViewFirst then
+      TMainLocalRoutines.D_FinishUpdate; // the view is already drawn
+    exit;
+  end;
 
   LRedrawsbar := false;
   LRedrawbkscn := false;
@@ -911,16 +953,12 @@ begin
   end;
   TMainLocalRoutines.D_RendererDisplay.BeforeFrame;
 
-{$IFNDEF OPENGL}
-  // save the current screen if about to wipe
-  if (Ord(TGameSession.GameState) <> TMainRoutines.wipegamestate) and ((TGameSession.GameState = GS_DEMOSCREEN) or (TMainRoutines.wipegamestate = Ord(GS_DEMOSCREEN))) then
-  begin
-    LWipe := true;
+  // save the current screen if about to wipe (OpenGL: the wipe is in StartFrame and FinishUpdate)
+  LWipe := not TMainLocalRoutines.D_RendererDisplay.WipesInUpdate and
+    (Ord(TGameSession.GameState) <> TMainRoutines.wipegamestate) and
+    ((TGameSession.GameState = GS_DEMOSCREEN) or (TMainRoutines.wipegamestate = Ord(GS_DEMOSCREEN)));
+  if LWipe then
     TWipeRoutines.wipe_StartScreen;
-  end
-  else
-    LWipe := false;
-{$ENDIF}
 
   if (TGameSession.GameState = GS_LEVEL) and (TGameSession.GameTic <> 0) then
     THudRoutines.HU_Erase;
@@ -957,6 +995,7 @@ begin
   // draw the view directly
   if TGameSession.GameState = GS_LEVEL then
   begin
+    // OpenGL too, unlike the other games: Hexen draws the view after D_DrawViewFirst once more
     if (TAutomapRoutines.amstate <> am_only) and (TGameSession.GameTic <> 0) then
     begin
       TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[TGameSession.displayplayer]);
@@ -969,13 +1008,11 @@ begin
       LDrawhu := true;
 
   // see if the border needs to be initially drawn
-{$IFNDEF OPENGL}
-    if TRendererDefsState.needsbackscreen or (TGameSession.OldGameState <> Ord(GS_LEVEL)) then
+    if not LViewFirst and (TRendererDefsState.needsbackscreen or (TGameSession.OldGameState <> Ord(GS_LEVEL))) then
     begin
       TMainLocalRoutines.viewactivestate := false; // view was not active
       TRendererDraw.R_FillBackScreen;         // draw the pattern into the back screen
     end;
-{$ENDIF}
   // see if the border needs to be updated to the screen
     if TAutomapRoutines.amstate <> am_only then
     begin
@@ -1071,61 +1108,11 @@ begin
 
   TMainLocalRoutines.D_NetGame.Update; // send out any new accumulation
 
-{$IFNDEF OPENGL}
-  // normal update
-  if not LWipe then
-  begin
-    TMainLocalRoutines.D_FinishUpdate; // page flip or blit buffer
-    exit;
-  end;
-
-  // wipe update
-  TWipeRoutines.wipe_EndScreen;
-
-  wipedisplay := true;
-  LWipestart := TSystemRoutines.I_GetTime - 1;
-
-  LOldvideomode := TRendererHires.videomode;
-  TRendererHires.videomode := vm32bit;
-  repeat
-    repeat
-      LNowtime := TSystemRoutines.I_GetTime;
-      LTics := LNowtime - LWipestart;
-    until LTics <> 0;
-    LWipestart := LNowtime;
-    LDone := TWipeRoutines.wipe_Ticker(LTics);
-    TMenuRoutines.M_Drawer;         // Menu is drawn even on top of wipes
-    TMainLocalRoutines.D_Console.Draw;         // Console draw on top of wipes and menus
-    TMainLocalRoutines.D_FinishUpdate;   // page flip or blit buffer
-    THudRoutines.HU_DoFPSStuff;
-  until LDone;
-  TRendererHires.videomode := LOldvideomode;
-  wipedisplay := false;
-{$ENDIF}
+  if LWipe then
+    TMainLocalRoutines.D_RunWipe // wipe update
+  else
+    TMainLocalRoutines.D_FinishUpdate; // page flip or blit buffer, normal update
 end;
-{$IFDEF OPENGL}
-
-class procedure TMainRoutines.D_Display;
-begin
-  TGlMainRoutines.I_StartUpdate;
-  THudRoutines.HU_DoFPSStuff;
-  if TNetLoopState.firstinterpolation then
-    TWorkerRoutines.MT_ZeroMemory(TVideoDataRoutines.screen32, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) * 4);
-  if TGameSession.GameState = GS_LEVEL then
-  begin
-    if (TAutomapRoutines.amstate <> am_only) and (TGameSession.GameTic <> 0) then
-    begin
-      TRendererDraw.R_FillBackScreen; // draw the pattern into the back screen
-      TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[TGameSession.displayplayer]);
-    end;
-  end;
-  if TGameSession.GameState = GS_LEVEL then
-    if TAutomapRoutines.amstate = am_overlay then
-      TAutomapRoutines.AM_Drawer;
-  D_DisplayHU;
-  TMainLocalRoutines.D_FinishUpdate; // page flip or blit buffer
-end;
-{$ENDIF}
 
 //
 //  D_DoomLoop

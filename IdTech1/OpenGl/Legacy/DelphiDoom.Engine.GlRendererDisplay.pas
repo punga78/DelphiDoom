@@ -30,6 +30,15 @@ type
     ///   Strife only); nil for the games that have none
     /// </summary>
     constructor Create(const AHideDiskBusy: TProc);
+    /// <summary>
+    ///   I_StartUpdate (reads the screen when a wipe starts), HU_DoFPSStuff, then clears screen32,
+    ///   the overlay of the HUD, in the first frame of a tic
+    /// </summary>
+    procedure StartFrame;
+    /// <summary>True: the 3D view first, the overlay with the screens and the HUD over it</summary>
+    function DrawsViewFirst: Boolean;
+    /// <summary>True: I_StartUpdate and I_FinishUpdate of gl_main make the wipe</summary>
+    function WipesInUpdate: Boolean;
     /// <summary>TGlMainRoutines.I_FinishUpdate</summary>
     procedure FinishUpdate;
     /// <summary>Nothing: OpenGL has no drawing routines of the software renderer</summary>
@@ -41,7 +50,12 @@ type
 implementation
 
 uses
-  gl_main;
+  d_net,
+  gl_main,
+  hu_stuff,
+  mt_utils,
+  v_data,
+  v_video;
 
 { TEngineGlRendererDisplay }
 
@@ -49,6 +63,25 @@ constructor TEngineGlRendererDisplay.Create(const AHideDiskBusy: TProc);
 begin
   inherited Create;
   FHideDiskBusy := AHideDiskBusy;
+end;
+
+procedure TEngineGlRendererDisplay.StartFrame;
+begin
+  TGlMainRoutines.I_StartUpdate;
+  THudRoutines.HU_DoFPSStuff;
+  if TNetLoopState.firstinterpolation then
+    TWorkerRoutines.MT_ZeroMemory(TVideoDataRoutines.screen32,
+      TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) * 4);
+end;
+
+function TEngineGlRendererDisplay.DrawsViewFirst: Boolean;
+begin
+  Result := True;
+end;
+
+function TEngineGlRendererDisplay.WipesInUpdate: Boolean;
+begin
+  Result := True;
 end;
 
 procedure TEngineGlRendererDisplay.FinishUpdate;
