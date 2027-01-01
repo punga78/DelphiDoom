@@ -23,7 +23,7 @@ unit DelphiDoom.Tests.D3Game.LevelWalk;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Tests.D3Game.LevelWalker;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Tests.D3Game.LevelWalkFixture;
 
 type
   /// <summary>
@@ -33,20 +33,9 @@ type
   [TestFixture]
   [Category('D3Game')]
   [Category('RealData')]
-  TTestD3GameLevelWalk = class
+  TTestD3GameLevelWalk = class(TD3LevelWalkFixture)
   strict private
-    FBase: string;
-    FWalker: TD3LevelWalker;
-    class function Base: string; static;
-    procedure Report(const AStep: string);
-    procedure Touch(const AName: AnsiString; const AMaxFrames: Integer = 150);
-    procedure TouchIfThere(const AName: AnsiString);
-    procedure Talk(const AName: AnsiString);
-    procedure OpenDoor(const AName: AnsiString);
-    procedure WaitFor(const AStep: string; const ACondition: TFunc<Boolean>; const AMaxFrames: Integer);
     procedure WaitForBridge(const AState: AnsiString);
-    procedure LeaveBy(const AEntityName, ANextMap: AnsiString);
-    procedure AssertNoUnsupportedEventsBut(const AKnown: array of string);
     procedure WalkMarsCity1;
     procedure WalkUnderground;
     procedure UseAirlock(const AGui, ADoor: AnsiString);
@@ -57,19 +46,11 @@ type
     procedure WalkUndergroundCaves;
     procedure WalkUndergroundExit;
     procedure WalkMarsCity2;
-    procedure PickUpAll(const ANames: array of AnsiString);
-    procedure HealWith(const AMedkits: array of AnsiString);
-    procedure Survive(const AStep: string);
-    procedure DefendUntil(const AStep: string; const ACondition: TFunc<Boolean>; const AMaxFrames: Integer);
     procedure WalkMarsCity2KeyCard;
     procedure WalkMarsCity2Infirmary;
     procedure WalkMarsCity2MarineCommand;
     procedure WalkMarsCity2Exit;
   public
-    [Setup]
-    procedure Setup;
-    [TearDown]
-    procedure TearDown;
     /// <summary>
     ///   mars_city1 from the end of the intro to the elevator of the exit: the guards of the hangar, the checkpoint
     ///   of the bioscanner (the guard of its window follows his conversation, the bioscanner runs, the door opens and
@@ -102,12 +83,11 @@ type
 implementation
 
 uses
-  System.IOUtils, System.StrUtils, System.RegularExpressions, DelphiDoom.IdLib.Math.Math,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Actor,
-  DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.D3Host.Session;
+  DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Door,
+  DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Trigger.Multi,
+  DelphiDoom.Tests.D3Game.LevelWalker;
 
 const
-  SPak = 'base\pak000.pk4';
   SMarsCity = 'game/mars_city1';
   SUnderground = 'game/mc_underground';
   SMarsCity2 = 'game/mars_city2';
@@ -125,7 +105,6 @@ const
   // the guard of the window of the checkpoint talks through his path before he enables the footprints
   CHECKPOINT_FRAMES = 1500;
   SENTRY_FRAMES = 6000;
-  LEAVE_FRAMES = 120;
   // the guard of the security check of mc_underground talks before he enables trigger_once_96
   CHECK_FRAMES = 4000;
   PISTOL_SLOT = 1;
@@ -133,14 +112,8 @@ const
   MACHINEGUN_SLOT = 3;
   RAISE_FRAMES = 240;
   FIGHT_FRAMES = 4000;
-  // a small medkit gives 15
-  HURT_HEALTH = 86;
-  // no monster in sight for this long: the fight is over
-  QUIET_FRAMES = 90;
   // impfest of marscity2_cin_imp_1
   IMP_FRAMES = 600;
-  // a look around while waiting: longer than the reload of FightOff
-  DEFEND_FRAMES = 30;
   // trigger_relay_111 (32 s)
   ORDERS_FRAMES = 2400;
   // trigger_relay_203 (4.25 s) and the way of the elevator (4 s)
@@ -165,85 +138,6 @@ const
   SECURITY_BUTTON_Y = 0.535;
   // func_door::locked of the scripts: lock( 2 ) and lock( 0 )
   LOCKED = 2;
-  SUnsupported = 'script event ''([^'']+)'' is not supported';
-
-class function TTestD3GameLevelWalk.Base: string;
-var
-  LCurrent, LParent: string;
-begin
-  Result := GetEnvironmentVariable('DELPHIDOOM_DOOM3_BASE');
-  if (Result <> '') and TFile.Exists(TPath.Combine(Result, SPak)) then
-    Exit;
-  Result := '';
-  LCurrent := ExtractFilePath(ParamStr(0));
-  while LCurrent <> '' do
-  begin
-    if TFile.Exists(TPath.Combine(LCurrent, 'Reference\_dati\doom3\' + SPak)) then
-      Exit(TPath.Combine(LCurrent, 'Reference\_dati\doom3'));
-    LParent := ExtractFileDir(ExcludeTrailingPathDelimiter(LCurrent));
-    if (LParent = '') or (LParent = ExcludeTrailingPathDelimiter(LCurrent)) then
-      Break;
-    LCurrent := IncludeTrailingPathDelimiter(LParent);
-  end;
-end;
-
-procedure TTestD3GameLevelWalk.Setup;
-begin
-  FBase := Base;
-  FWalker := nil;
-  if FBase <> '' then
-    FWalker := TD3LevelWalker.Create(FBase);
-end;
-
-procedure TTestD3GameLevelWalk.TearDown;
-begin
-  FreeAndNil(FWalker);
-end;
-
-procedure TTestD3GameLevelWalk.Report(const AStep: string);
-var
-  LLine: string;
-begin
-  FWalker.Log(AStep);
-  for LLine in FWalker.NewProblems do
-    FWalker.Log('    ' + LLine);
-end;
-
-procedure TTestD3GameLevelWalk.Touch(const AName: AnsiString; const AMaxFrames: Integer);
-begin
-  Assert.IsNotNull(FWalker.Find(AName), string(AName) + ' is there');
-  Assert.IsTrue(FWalker.TouchTrigger(AName, AMaxFrames), string(AName) + ' touched (gone)');
-  Report('touch ' + string(AName));
-end;
-
-procedure TTestD3GameLevelWalk.TouchIfThere(const AName: AnsiString);
-begin
-  // a trigger next to the one before may have been touched on the way
-  if Assigned(FWalker.Find(AName)) then
-    Touch(AName)
-  else
-    Report(string(AName) + ' touched on the way');
-end;
-
-procedure TTestD3GameLevelWalk.Talk(const AName: AnsiString);
-begin
-  Assert.IsTrue(FWalker.Talk(AName), string(AName) + ': the focus on the character');
-  FWalker.RunFrames(TALK_FRAMES);
-  Report('talk to ' + string(AName));
-end;
-
-procedure TTestD3GameLevelWalk.OpenDoor(const AName: AnsiString);
-begin
-  Assert.IsTrue(FWalker.OpenDoor(AName, DOOR_FRAMES), string(AName) + ' opened by its trigger');
-  Report('open ' + string(AName));
-end;
-
-procedure TTestD3GameLevelWalk.WaitFor(const AStep: string; const ACondition: TFunc<Boolean>;
-  const AMaxFrames: Integer);
-begin
-  Assert.IsTrue(FWalker.WaitUntil(ACondition, AMaxFrames), AStep);
-  Report(AStep);
-end;
 
 procedure TTestD3GameLevelWalk.WaitForBridge(const AState: AnsiString);
 var
@@ -258,39 +152,6 @@ begin
     begin
       Result := LWalker.Find('saftey_bridge_gui').SpawnArgs.GetString('gui_parm1') = LState;
     end, BRIDGE_FRAMES);
-end;
-
-procedure TTestD3GameLevelWalk.LeaveBy(const AEntityName, ANextMap: AnsiString);
-var
-  LWalker: TD3LevelWalker;
-  LNextMap: string;
-begin
-  Assert.IsTrue(FWalker.ClickGui(AEntityName), string(AEntityName) + ': the focus on its gui');
-  LWalker := FWalker;
-  LNextMap := 'maps/' + string(ANextMap);
-  Assert.IsTrue(FWalker.WaitUntil(
-    function: Boolean
-    begin
-      Result := string(LWalker.Engine.Session.MapName) = LNextMap;
-    end, LEAVE_FRAMES), string(AEntityName) + ': the session command ''' +
-    string(FWalker.Engine.Session.GameCommand) + '''');
-  Assert.AreEqual(Ord(ssInGame), Ord(FWalker.Engine.Session.Status), 'the next map runs');
-  Report('left by ' + string(AEntityName));
-end;
-
-procedure TTestD3GameLevelWalk.AssertNoUnsupportedEventsBut(const AKnown: array of string);
-var
-  LMatch: TMatch;
-  LKnown: string;
-  LFound: Boolean;
-begin
-  for LMatch in TRegEx.Matches(FWalker.Output, SUnsupported) do
-  begin
-    LFound := False;
-    for LKnown in AKnown do
-      LFound := LFound or (LMatch.Groups[1].Value = LKnown);
-    Assert.IsTrue(LFound, 'an event of the scripts without a handler: ' + LMatch.Groups[1].Value);
-  end;
 end;
 
 procedure TTestD3GameLevelWalk.WalkMarsCity1;
@@ -425,11 +286,8 @@ end;
 
 procedure TTestD3GameLevelWalk.SuMarsCity1DovrebbeArrivareAllUscitaSeguendoGliScript;
 begin
-  if FBase = '' then
-  begin
-    Assert.Pass('Doom 3 data not found (base\pak000.pk4): test skipped');
+  if not HasData then
     Exit;
-  end;
   WalkMarsCity1;
   // the mouse of trigger_once_14 runs on a spline (func_splinemover): the splines of the movers are not ported
   AssertNoUnsupportedEventsBut(['startSpline', 'removeInitialSplineAngles']);
@@ -809,11 +667,8 @@ end;
 
 procedure TTestD3GameLevelWalk.SuMcUndergroundDovrebbeArrivareAMarsCity2SeguendoGliScript;
 begin
-  if FBase = '' then
-  begin
-    Assert.Pass('Doom 3 data not found (base\pak000.pk4): test skipped');
+  if not HasData then
     Exit;
-  end;
   WalkUnderground;
   WalkUndergroundAirlocks;
   WalkUndergroundBridge;
@@ -883,43 +738,6 @@ begin
   Assert.IsTrue(FWalker.Fight('monster_zombie_labcoat_limb_1', FIGHT_FRAMES), 'the zombie behind the door killed');
   Assert.IsTrue(FWalker.Player.Health > 0, 'the player survives the zombies');
   Report('the zombies of the lab');
-end;
-
-procedure TTestD3GameLevelWalk.PickUpAll(const ANames: array of AnsiString);
-var
-  LName: AnsiString;
-begin
-  for LName in ANames do
-    FWalker.PickUp(LName);
-end;
-
-procedure TTestD3GameLevelWalk.HealWith(const AMedkits: array of AnsiString);
-var
-  LName: AnsiString;
-begin
-  // the medkits left on the floor by a player in good health: he comes back for them after a fight
-  for LName in AMedkits do
-    if (FWalker.Player.Health < HURT_HEALTH) and Assigned(FWalker.Find(LName)) then
-      FWalker.PickUp(LName);
-end;
-
-procedure TTestD3GameLevelWalk.Survive(const AStep: string);
-begin
-  Assert.IsTrue(FWalker.FightOff(QUIET_FRAMES, FIGHT_FRAMES), AStep + ': the fight is over and the player survives');
-  Report(AStep);
-end;
-
-procedure TTestD3GameLevelWalk.DefendUntil(const AStep: string; const ACondition: TFunc<Boolean>;
-  const AMaxFrames: Integer);
-var
-  LEnd: Integer;
-begin
-  // a long wait where monsters come: a player shoots them
-  LEnd := FWalker.Frames + AMaxFrames;
-  while not ACondition() and (FWalker.Frames < LEnd) do
-    Assert.IsTrue(FWalker.FightOff(DEFEND_FRAMES, FIGHT_FRAMES), AStep + ': the player survives the wait');
-  Assert.IsTrue(ACondition(), AStep);
-  Report(AStep);
 end;
 
 procedure TTestD3GameLevelWalk.WalkMarsCity2KeyCard;
@@ -1154,11 +972,8 @@ end;
 
 procedure TTestD3GameLevelWalk.SuMarsCity2DovrebbeArrivareAllUscitaSeguendoGliScript;
 begin
-  if FBase = '' then
-  begin
-    Assert.Pass('Doom 3 data not found (base\pak000.pk4): test skipped');
+  if not HasData then
     Exit;
-  end;
   WalkMarsCity2;
   WalkMarsCity2KeyCard;
   AssertNoUnsupportedEventsBut([]);

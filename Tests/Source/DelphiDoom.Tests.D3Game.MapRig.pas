@@ -112,7 +112,7 @@ uses
   DelphiDoom.D3Render.Factory, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Target.SetInfluence,
   DelphiDoom.D3Game.FuncRadioChatter, DelphiDoom.D3Game.Player.TeleportEvents, DelphiDoom.D3Game.PlayerStart,
   DelphiDoom.D3Game.Misc.Classes, DelphiDoom.D3Game.ForceField, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.Barrel,
-  DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Entity.GuiEvents;
+  DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Entity.GuiEvents, DelphiDoom.D3Game.Entity.FxEvents;
 
 const
   SDefaultScriptName = 'script/doom_main.script';
@@ -185,6 +185,8 @@ const
     'entityDef target_setkeyval { "spawnclass" "idTarget_SetKeyVal" }'#10 +
     'entityDef func_explosion { "spawnclass" "idExplodable" "def_damage" "damage_splash_test" }'#10 +
     'entityDef func_fracture { "spawnclass" "idBrittleFracture" }'#10 +
+    'entityDef func_earthquake { "spawnclass" "idEarthQuake" }'#10 +
+    'entityDef func_phantom_objects { "spawnclass" "idPhantomObjects" }'#10 +
     'entityDef target_enableweapons { "spawnclass" "idTarget_EnableLevelWeapons" }'#10 +
     'entityDef ai_attackcone { "spawnclass" "idCombatNode" }'#10 +
     'entityDef ai_lostcombat { "spawnclass" "idSpawnableEntity" }'#10 +
@@ -355,6 +357,7 @@ begin
   TD3ExplodingBarrel.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels,
     FRenderWorld);
   TD3EntityGuiEvents.Declare(FClasses.GetClass('idEntity'), FScripts.Machine.Events, FGame);
+  TD3EntityFxEvents.Declare(FClasses.GetClass('idEntity'), FScripts.Machine.Events, FGame);
   FClasses.Init;
   FBridge.BindClasses(FClasses);
   FScripts.Files.SetFile(SDefaultScriptName, SDefaultScript);

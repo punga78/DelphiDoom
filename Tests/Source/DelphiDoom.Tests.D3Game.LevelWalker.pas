@@ -41,6 +41,7 @@ type
     FPlaceReport: string;
     FBlocker: AnsiString;
     FGuide: AnsiString;
+    FShootingRange: Single;
     FMovesWithoutWay: TArray<string>;
     function FloorUnder(const AStart: TIdVec3; const ADepth: Single; out AFloor: TIdVec3): Boolean;
     function IsFreeFor(const AFeet: TIdVec3): Boolean;
@@ -51,10 +52,10 @@ type
     function CanStandAt(const AFeet: TIdVec3): Boolean;
     function Sees(const AEntity: TD3Entity): Boolean;
     function NearestMonster: TD3Entity;
-    function FindGuiPlace(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetY: Single;
+    function FindGuiPlace(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetX, ATargetY: Single;
       out AFeet: TIdVec3; out AAngles: TIdAngles): Boolean;
-    function AimAtGui(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetY: Single; const AEye: TIdVec3;
-      var AAngles: TIdAngles): Boolean;
+    function AimAtGui(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetX, ATargetY: Single;
+      const AEye: TIdVec3; var AAngles: TIdAngles): Boolean;
     class function PlaceOffset(const AStep: Integer): Single; static;
   public
     /// <summary>The walker on the data in ABase (the folder with base\pak000.pk4)</summary>
@@ -117,6 +118,11 @@ type
     /// </summary>
     function PickUp(const AName: AnsiString): Boolean;
     /// <summary>
+    ///   Walks over what the dead monsters left near the player (the items with something for the inventory that
+    ///   idMoveableItem::DropItems spawned)
+    /// </summary>
+    procedure PickUpDropped;
+    /// <summary>
     ///   There is a way on foot between two entities of the map for the navigation of the character (his AAS, where a
     ///   locked door closes its areas): idAI::TravelDistance is not -1
     /// </summary>
@@ -138,9 +144,11 @@ type
     /// <summary>
     ///   Moves the player in front of the gui of the entity (AGuiId as the material says it: 1 for <c>gui</c>, 2 for
     ///   <c>gui2</c>), looks at its middle and clicks it (idPlayer::Weapon_GUI); false if no place gives the focus on
-    ///   the gui. ATargetY is the height of the button on the gui (0 the top, 1 the bottom)
+    ///   the gui. ATargetY is the height of the button on the gui (0 the top, 1 the bottom), ATargetX its place from
+    ///   the left (0) to the right (1)
     /// </summary>
-    function ClickGui(const AName: AnsiString; const AGuiId: Integer = 1; const ATargetY: Single = 0.5): Boolean;
+    function ClickGui(const AName: AnsiString; const AGuiId: Integer = 1; const ATargetY: Single = 0.5;
+      const ATargetX: Single = 0.5): Boolean;
     /// <summary>
     ///   Walks behind a character that leads the player: every few frames the player is put where the character was
     ///   a moment before; he walks to it when it stands and shoots the monsters he sees, until AArrived is true
@@ -157,6 +165,11 @@ type
     ///   The character whose navigation (AAS) measures the way on foot of every move of the player; empty: no measure
     /// </summary>
     property Guide: AnsiString read FGuide write FGuide;
+    /// <summary>
+    ///   The player shoots only the monsters nearer than this (no limit at the start): where a shot into the
+    ///   distance would hit something of the level
+    /// </summary>
+    property ShootingRange: Single read FShootingRange write FShootingRange;
     /// <summary>The moves with no way on foot for the guide, each with its two ends</summary>
     property MovesWithoutWay: TArray<string> read FMovesWithoutWay;
     /// <summary>The engine</summary>
@@ -174,7 +187,7 @@ uses
   DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk, DelphiDoom.Wad.Fs.DiskWriter, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Collision.Types, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.D3Host.Types, DelphiDoom.D3Host.Input.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.AI, DelphiDoom.D3Game.ClipModel,
-  DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Composition, DelphiDoom.D3Game.EntityGuiTrace.Intf,
+  DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Composition, DelphiDoom.D3Game.EntityGuiTrace.Intf,
   DelphiDoom.D3Render.GuiTrace.Intf, DelphiDoom.Doom3.Types;
 
 const
@@ -200,6 +213,7 @@ const
   IMPULSE_RELOAD = 13;
   RELOAD_FRAMES = 20;
   PICK_UP_FRAMES = 30;
+  LOOT_DISTANCE = 1024;
   // the key team of player_doommarine and of the characters (the monsters are of team 1)
   PLAYER_TEAM = 0;
   GIVE_FRAMES = 2;
@@ -235,6 +249,7 @@ constructor TD3LevelWalker.Create(const ABase: string);
 begin
   inherited Create;
   FBase := ABase;
+  FShootingRange := MaxSingle;
   FOutput := TStringBuilder.Create;
 end;
 
@@ -602,7 +617,7 @@ var
   LDistance, LBest: Single;
 begin
   Result := nil;
-  LBest := MaxSingle;
+  LBest := FShootingRange;
   for LIndex := 0 to Game.NumEntities - 1 do
   begin
     LEntity := Game.GetEntityByNumber(LIndex);
@@ -661,6 +676,27 @@ begin
     Result := TryStandIn(AName, 1) and WaitGone(AName, PICK_UP_FRAMES);
   Log(Format('pick up %s: %s, player %d, armor %d', [string(AName), BoolToStr(Result, True), Player.Health,
     Player.Armor]));
+end;
+
+procedure TD3LevelWalker.PickUpDropped;
+var
+  LIndex: Integer;
+  LEntity: TD3Entity;
+  LNames: TArray<AnsiString>;
+  LName: AnsiString;
+begin
+  LNames := nil;
+  for LIndex := 0 to Game.NumEntities - 1 do
+  begin
+    LEntity := Game.GetEntityByNumber(LIndex);
+    // the gibs are idMoveableItem too, with nothing to give
+    if (LEntity is TD3MoveableItem) and not LEntity.IsHidden and
+      (LEntity.SpawnArgs.MatchPrefix('inv_ammo') >= 0) and
+      ((Center(LEntity) - Player.View.FirstPersonViewOrigin).Length < LOOT_DISTANCE) then
+      LNames := LNames + [LEntity.GetName];
+  end;
+  for LName in LNames do
+    PickUp(LName);
 end;
 
 function TD3LevelWalker.CanWalk(const ACharacter, AFrom, ATo: AnsiString): Boolean;
@@ -773,7 +809,7 @@ begin
   RunFrames(1);
 end;
 
-function TD3LevelWalker.AimAtGui(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetY: Single;
+function TD3LevelWalker.AimAtGui(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetX, ATargetY: Single;
   const AEye: TIdVec3; var AAngles: TIdAngles): Boolean;
 var
   LTrace: ID3EntityGuiTrace;
@@ -800,7 +836,7 @@ begin
       LPoint := LTrace.GuiTrace(AEntity.EntityNumber, AEye, AEye + LAngles.ToForward * GUI_DISTANCE);
       if not LPoint.IsHit or (LPoint.GuiId <> AGuiId) then
         Continue;
-      LMiss := Max(Abs(LPoint.X - 0.5), Abs(LPoint.Y - ATargetY));
+      LMiss := Max(Abs(LPoint.X - ATargetX), Abs(LPoint.Y - ATargetY));
       if LMiss < LBest then
       begin
         LBest := LMiss;
@@ -814,8 +850,8 @@ begin
   Result := LBest < GUI_TOLERANCE;
 end;
 
-function TD3LevelWalker.FindGuiPlace(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetY: Single;
-  out AFeet: TIdVec3; out AAngles: TIdAngles): Boolean;
+function TD3LevelWalker.FindGuiPlace(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetX,
+  ATargetY: Single; out AFeet: TIdVec3; out AAngles: TIdAngles): Boolean;
 var
   LMin, LMax, LEye, LFloor, LForward: TIdVec3;
   LX, LY, LYaw, LPitch: Integer;
@@ -836,13 +872,13 @@ begin
         LForward := Center(AEntity) - LEye;
         LForward.Normalize;
         AAngles := TIdAngles.Create(-LForward.ToPitch, LForward.ToYaw, 0);
-        if AimAtGui(AEntity, AGuiId, ATargetY, LEye, AAngles) and CanStandAt(AFeet) then
+        if AimAtGui(AEntity, AGuiId, ATargetX, ATargetY, LEye, AAngles) and CanStandAt(AFeet) then
           Exit(True);
         for LYaw := 0 to GRID_YAWS - 1 do
           for LPitch := -1 to 1 do
           begin
             AAngles := TIdAngles.Create(LPitch * GRID_PITCH, LYaw * 360.0 / GRID_YAWS, 0);
-            if AimAtGui(AEntity, AGuiId, ATargetY, LEye, AAngles) and CanStandAt(AFeet) then
+            if AimAtGui(AEntity, AGuiId, ATargetX, ATargetY, LEye, AAngles) and CanStandAt(AFeet) then
               Exit(True);
           end;
       end;
@@ -853,7 +889,8 @@ begin
   Result := False;
 end;
 
-function TD3LevelWalker.ClickGui(const AName: AnsiString; const AGuiId: Integer; const ATargetY: Single): Boolean;
+function TD3LevelWalker.ClickGui(const AName: AnsiString; const AGuiId: Integer;
+  const ATargetY, ATargetX: Single): Boolean;
 var
   LEntity: TD3Entity;
   LFeet, LFrom: TIdVec3;
@@ -862,7 +899,7 @@ begin
   LEntity := Find(AName);
   if not Assigned(LEntity) then
     raise Exception.CreateFmt(SNoSuchEntity, [string(AName)]);
-  Result := FindGuiPlace(LEntity, AGuiId, ATargetY, LFeet, LAngles);
+  Result := FindGuiPlace(LEntity, AGuiId, ATargetX, ATargetY, LFeet, LAngles);
   if not Result then
     Exit;
   LFrom := Player.GetPhysics.GetOrigin;

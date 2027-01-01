@@ -91,6 +91,8 @@ type
       const AGame: TD3GameLocal; const ADecls: ID3FxDecls; const ARenderModels: ID3FxRenderModels = nil); static;
     /// <summary>idEntityFx::Think: the actions, then the physics (it does not run idEntity::Think)</summary>
     procedure Think; override;
+    /// <summary>idEntityFx::Joint: the joint the declaration asks for; empty for none</summary>
+    function Joint: AnsiString;
     /// <summary>The time the effect started; -1 when it is not set up, 0 when it is set up and not started</summary>
     property Started: Integer read FStarted;
     /// <summary>
@@ -286,6 +288,13 @@ begin
     if LEnd > Result then
       Result := LEnd;
   end;
+end;
+
+function TD3EntityFx.Joint: AnsiString;
+begin
+  Result := '';
+  if Assigned(FEffect) then
+    Result := FEffect.GetJoint;
 end;
 
 procedure TD3EntityFx.Think;

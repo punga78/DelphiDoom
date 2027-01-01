@@ -48,7 +48,8 @@ uses
   DelphiDoom.D3Game.AFEntity.Base, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Animated,
   DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AI,
   DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.FuncPortal, DelphiDoom.D3Game.FuncAasObstacle,
-  DelphiDoom.D3Game.BrittleFracture, DelphiDoom.D3Game.Shaking, DelphiDoom.D3Game.FuncSmoke,
+  DelphiDoom.D3Game.BrittleFracture, DelphiDoom.D3Game.EarthQuake, DelphiDoom.D3Game.PhantomObjects,
+  DelphiDoom.D3Game.Shaking, DelphiDoom.D3Game.FuncSmoke,
   DelphiDoom.D3Game.CombatNode, DelphiDoom.D3Game.Item.Powerup,
   DelphiDoom.D3Game.AFEntity.WithAttachedHead, DelphiDoom.D3Game.ForceField, DelphiDoom.D3Game.Barrel,
   DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.Projectile,
@@ -156,6 +157,8 @@ begin
   RegisterIfDeclared('idTarget_SetKeyVal', nil, nil);
   RegisterIfDeclared('idExplodable', nil, nil);
   RegisterIfDeclared('idBrittleFracture', TD3BrittleFracture.SaveClass, TD3BrittleFracture.RestoreClass);
+  RegisterIfDeclared('idEarthQuake', TD3EarthQuake.SaveClass, TD3EarthQuake.RestoreClass);
+  RegisterIfDeclared('idPhantomObjects', TD3PhantomObjects.SaveClass, TD3PhantomObjects.RestoreClass);
   RegisterIfDeclared('idTarget_EnableLevelWeapons', nil, nil);
   RegisterIfDeclared('idCombatNode', TD3CombatNode.SaveClass, TD3CombatNode.RestoreClass);
   RegisterIfDeclared('idItemPowerup', TD3ItemPowerup.SaveClass, TD3ItemPowerup.RestoreClass);
