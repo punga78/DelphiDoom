@@ -136,7 +136,6 @@ procedure TD3Animated.SpawnAnimated;
 var
   LJoint, LAnimName, LFigure: AnsiString;
   LWait: Single;
-  LArgs: TDoomScriptEventArgs;
 begin
   LJoint := SpawnArgs.GetString('sound_bone', 'origin');
   FSoundJoint := Animator.GetJointHandle(LJoint);
@@ -179,11 +178,7 @@ begin
 
   LWait := SpawnArgs.GetFloat('wait', '-1');
   if LWait >= 0 then
-  begin
-    LArgs := Default(TDoomScriptEventArgs);
-    LArgs[0] := EntityArg(Self);
-    PostEventSec(Game.GetEvents.Activate, LWait, LArgs);
-  end;
+    PostEventSec(Game.GetEvents.Activate, LWait, [EntityArg(Self)]);
 end;
 
 procedure TD3Animated.PostAnimDone(const AIndex: Integer);
