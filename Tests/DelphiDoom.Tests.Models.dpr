@@ -259,6 +259,7 @@ uses
   DelphiDoom.Tests.Models.DeformParity in 'Source\DelphiDoom.Tests.Models.DeformParity.pas',
   DelphiDoom.Tests.Models.AnimSupport in 'Source\DelphiDoom.Tests.Models.AnimSupport.pas',
   DelphiDoom.Tests.Models.Anim in 'Source\DelphiDoom.Tests.Models.Anim.pas',
+  DelphiDoom.Tests.Models.AnimFrameNumber in 'Source\DelphiDoom.Tests.Models.AnimFrameNumber.pas',
   DelphiDoom.Tests.Models.Manager in 'Source\DelphiDoom.Tests.Models.Manager.pas',
   DelphiDoom.Tests.Models.StaticMa in 'Source\DelphiDoom.Tests.Models.StaticMa.pas',
   DelphiDoom.Tests.Models.Md5Surface in 'Source\DelphiDoom.Tests.Models.Md5Surface.pas',

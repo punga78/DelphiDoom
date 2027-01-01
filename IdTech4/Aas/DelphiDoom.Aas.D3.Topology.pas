@@ -147,7 +147,9 @@ begin
   begin
     LArea := FAreas[LIndex];
     LCluster := LArea.Cluster;
-    if (LCluster = 0) or (LCluster >= FFile.NumClusters) or ((LCluster < 0) and (-LCluster >= FFile.NumPortals)) then
+    // the areas without reachabilities that no cluster takes stay in the dummy cluster 0, that reads the dummy
+    // portal 0 (maps/game/admin.aas96 has 101 of them): no route goes through them
+    if (LCluster >= FFile.NumClusters) or ((LCluster <= 0) and (-LCluster >= FFile.NumPortals)) then
       raise EAasRoutingException.Create(Format(SAreaClusterOutOfRange, [LIndex, LCluster]));
     if LArea.ClusterAreaNum < 0 then
       raise EAasRoutingException.Create(Format(SAreaClusterAreaNum, [LIndex, LArea.ClusterAreaNum]));
