@@ -546,5 +546,6 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 
 - Fatto: `D3Game.AlphaLabs2Walk` percorre la mappa e carica `game/alphalabs3` (`IdTech4\D3Game\CLAUDE.md`, "#299, sesto giro, parte A"). `idDamagable` e `idSecurityCamera` ci sono; gli avvisi `af_pose` dei marine sono del dato.
 - **Salvataggio di `alphalabs2`**: serve anche `idVacuumSeparatorEntity` (fatto in un altro ramo della #299): senza, la mappa e' ancora rifiutata.
-- **Non provato**: la strada a piedi tra i trigger, la gui della telecamera di sorveglianza (`func_static_1335`), i bagni (`trigger_once_96`), la parita' col C++. Il giocatore e' rifornito dal test.
+- **`g_dormancy` 0 blocca chi guida il giocatore**: senza dormienza un mostro vivo e lontano resta nella lista dei nemici (`hasEnemies`) e lo scienziato di `alphalabs2` non riparte; nel C++ il mostro esce dalla lista (`idAI::DormantBegin`). Il test lo aggira con `TD3LevelWalker.Hunt`. Da decidere: `g_dormancy` 1 di default, rifacendo impronte e percorsi.
+- **Non provato**: il fuoco della mitragliatrice pesante, la strada a piedi tra i trigger, la gui della telecamera di sorveglianza (`func_static_1335`), i bagni (`trigger_once_96`), la parita' col C++. Il giocatore e' rifornito dal test.
 - **Per `alphalabs3`**: `idTrigger_Touch` e `idAFEntity_ClawFourFingers` (la gru) mancano al caricamento.

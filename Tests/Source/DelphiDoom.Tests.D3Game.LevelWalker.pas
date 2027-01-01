@@ -117,9 +117,10 @@ type
     /// </summary>
     function FightOff(const AQuietFrames, AMaxFrames: Integer): Boolean;
     /// <summary>
-    ///   Goes to every living monster that still has the player as its enemy (idActor::HasEnemies: a character that
-    ///   leads does not go on while there is one, wherever it is), shoots it and comes back; false if one is left
-    ///   after AMaxFrames frames
+    ///   Teleports the player next to every living monster that still has him as its enemy, shoots it and brings him
+    ///   back; false if one is left after AMaxFrames frames. A character that leads does not go on while there is
+    ///   one (idActor::HasEnemies): in the original a far monster goes dormant and leaves the list, here it does not
+    ///   with <c>g_dormancy 0</c>
     /// </summary>
     function Hunt(const AMaxFrames: Integer): Boolean;
     /// <summary>

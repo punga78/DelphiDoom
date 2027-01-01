@@ -310,7 +310,7 @@ begin
   OpenDoor('func_door_183');
   TouchIfThere('trigger_once_29');
   Clear('the door of the dark');
-  // he cowers while the player has an enemy anywhere in the map: none is left behind
+  // he cowers while the player has an enemy: without the dormancy (g_dormancy 0) also one left far behind counts
   Assert.IsTrue(Walker.Hunt(FIGHT_FRAMES), 'no enemy left behind');
   Resupply;
   // he talks, then he leads the player with his lamp to the other end
