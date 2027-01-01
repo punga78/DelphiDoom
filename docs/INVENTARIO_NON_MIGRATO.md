@@ -51,7 +51,7 @@ Verificato sul codice a `7c9e07586`, sulla storia git e sullo stato delle issue 
 | ID | Riscontro | Dove |
 |---|---|---|
 | E18 | `{$IF...OPENGL}` ancora presenti (conteggio sopra) | #252 aperta |
-| E19 | flat in parallelo dietro `-renderparallel`, spento; muri non fatti | #269 aperta |
+| E19 | flat in parallelo dietro `-renderparallel`, spento; muri non fatti per scelta (2027-01-01) | #269 chiusa |
 | A8, A9 | `asm` di `m_fixed`, `r_softlights`, `d_delphi` | tolto da `m_fixed` e `r_softlights` il 2026-12-30 (#276 chiusa); restano i 22 blocchi di `d_delphi`, fuori dalla #276 |
 | A34 | #270 chiusa, ma `docs\COPERTURA_TEST.md` non misura le regole di `IdTech1` (`Base` 0%): la copertura al 90% delle regole non risulta | nessuna issue aperta |
 | D8 | terzo copione dell'automap aggiunto (#271); restano teletrasporto, colori degli altri giocatori, `am_overlay`, `am_textured` | #271 chiusa |
@@ -92,7 +92,7 @@ Questa sezione **prevale** sulle colonne "Stato" e sulle proposte dei par. 1, 3 
 | E10, `r_main` | vedi sotto | - | - | **chiudere CM** |
 | E14 | `{$IF}` di gioco: **fatte** quelle nei corpi di `r_data`, `r_main`, `r_hires` salvo `R_GetColormap32`, calda (#266, 2026-12-13; golden non eseguiti); restano quelle di dichiarazione (`r_defs`, `r_sky`, variabili e metodi di un solo gioco) | L | G, build dei giochi | **chiudere CM** (nomi che esistono per un solo gioco) |
 | E18 | `{$IF...OPENGL}` in 34 unit di `Base` (censimento rifatto il 2026-12-15: 86 file, 893 aperture, 36 file in `Base`; inventario e fette in `docs\EXE_UNICO.md`) | XL | G, H | **R2** (#252) |
-| E19 | renderer in parallelo (#269): **flat fatti** dietro `-renderparallel N`, spento di default (`TEngineRendererParallel`, span per righe con `MT_Iterate`); **muri non fatti** (la coda dei batch non ne conserva l'ordine, serve un numero d'ordine nelle routine per colonna); accensione di default da decidere con la misura `parallelo` del pacchetto | L | M | **R2** (#269) |
+| E19 | renderer in parallelo (#269): **flat fatti** dietro `-renderparallel N`, spento di default (`TEngineRendererParallel`, span per righe con `MT_Iterate`); **muri non fatti** (la coda dei batch non ne conserva l'ordine, serve un numero d'ordine nelle routine per colonna); misurato sull'ospite: a 1920x1080 con 4 thread da +0,7% a -6,7%, a 640x480 fino a +8,5% piu' lento; l'utente (2027-01-01) lo lascia spento e senza muri | L | M | **chiusa** (#269) |
 | A1 | `i_main` (3 libere), `i_startup` (13), `gl_main` (727 righe) | L | H | **R2** (#252) |
 | A7 | `w_wad`, `w_pak` fatte; restano `z_zone` (20 libere), `i_startup`, `v_data` (1) | M | G, P | **chiudere CM** |
 | A8 | `m_fixed` ha ancora l'`asm`; patch `Fetta-1c-m_fixed-pascal.patch` presente | S | G, M | resta **MC**: solo dopo M |
@@ -254,7 +254,7 @@ Gia' fatti (non sono voci): `TRendererSpriteDefs`, `TRendererSubsectorGridBuilde
 | E16 | I 76 `.inc` che generano i corpi dei cicli (circa 28.500 righe) | 2.2, 13.5 | "Restano il modo di generare le varianti dei cicli; ridurli e' un obiettivo secondario" | C | XL | 0 | **CM** | - |
 | E17 | `TColumnContext` (stato di colonna/span `dc_*`/`ds_*` in un record per riferimento) | 3f, 13.6 | **Annullato**: +3 istruzioni ogni 3 pixel (+16%) su Win32; il metodo statico nella stessa unit costa zero | C | L | +16% su Win32 | **CM** | - |
 | E18 | `{$IFDEF OPENGL}` nei `r_*` e nelle unit di `Base` (44 unit, 419 direttive: `r_main` 60, `r_things` 42, `v_video` 32, `r_plane` 30, `Composition` 25...) | #252 | Il define decide le unit e le strutture dati dei due eseguibili | F/C | XL | 0 | **R2** | - |
-| E19 | Lavori paralleli del renderer sopra `Framework\Base\Threading` | 3i | #269: span dei flat in parallelo per righe dietro `-renderparallel N` (spento di default, golden: vedi `IdTech1\Renderer\CLAUDE.md`); muri non fatti: in coda danno pixel diversi (`a_f2_map02`) perche' la coda tiene l'ordine di apertura dei batch | C | L | misura `parallelo` del pacchetto, sull'ospite | **R2** | #269 |
+| E19 | Lavori paralleli del renderer sopra `Framework\Base\Threading` | 3i | #269: span dei flat in parallelo per righe dietro `-renderparallel N` (spento di default, golden: vedi `IdTech1\Renderer\CLAUDE.md`); muri non fatti: in coda danno pixel diversi (`a_f2_map02`) perche' la coda tiene l'ordine di apertura dei batch | C | L | misurato, vedi `MISURE_OSPITE.md` | **chiusa** | #269 |
 
 ### 3.5 #185 senza figlia: fase 1 residua, fase 2 residua, fase 5
 
@@ -333,7 +333,7 @@ La #185 e' chiusa (2026-12-10, per la Release 1) e il suo residuo, #266, pure (2
 | 0. Strumenti di parita' | fatta | - |
 | 1. Freddo | fatta a meno delle voci del par. 0ter | A1, D8 |
 | 2. Logica di gioco in un mondo solo | routine a metodi di classe | B1, B2, C11 (stato non in `TEngineWorld`), A31, A32 |
-| 3. Renderer software | routine a metodi di classe | E15-E17; #269 (parallelo) |
+| 3. Renderer software | routine a metodi di classe | E15-E17 |
 | 4. Renderer OpenGL | #177, #248, #249, #250 chiuse | eseguibile unico: #252; prove a mano: #239 |
 | 5. Chiusura | #273 e #275 chiuse | A35 |
 

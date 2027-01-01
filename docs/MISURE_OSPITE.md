@@ -64,7 +64,7 @@ La cartella `lavoro\` si può cancellare. Una riga "rumorosa" va ripetuta prima 
 
 Non coperto:
 
-- #269, muri in parallelo: non c'è codice (decisione del 2026-12-24: aspetta la misura sui pavimenti);
+- #269, muri in parallelo: non c'è codice e non si farà (deciso il 2027-01-01, issue chiusa: l'opzione `-renderparallel` resta, spenta di default);
 - #292 (`P_TryMove` di Radix): non c'è ancora codice da misurare;
 - #283 punto 3 (`R_CreateZColumnCache`): correzione non approvata, non è nel codice;
 - #208: passo delle unità (nella scena nessuna cammina), `smoothGlobe` e `smoothFlights`.
