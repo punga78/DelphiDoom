@@ -58,6 +58,6 @@ Win32, difficolta' di default, codice di `4b27d2e95` (le cinque classi che resta
 ## Altro visto nei primi fotogrammi
 
 - **Corretto**: `idAnimated` con la chiave `wait` passava un numero sbagliato di argomenti ad `activate` e il caricamento di `delta2b` e `delta3` finiva con `idEvent::Alloc : Wrong number of args`.
-- Eventi di script senza gestore: `time` (`caverns1`, `commoutside`), `setSmokeVisibility` (`commoutside`, `delta4`), `setOwner` su un'IA (`hell1`), `onSignal` (`commoutside`), `sys.setShaderParm` (`delta1`, `mp/d3dm1`), `sys.setcvar` (`hellhole`).
+- Eventi di script senza gestore: `time` (`caverns1`, `commoutside`), ~~`setSmokeVisibility` (`commoutside`, `delta4`)~~ (portato lo stesso giorno, con le particelle delle IA), `setOwner` su un'IA (`hell1`), `onSignal` (`commoutside`), `sys.setShaderParm` (`delta1`, `mp/d3dm1`), `sys.setcvar` (`hellhole`).
 - `ragdoll` di `idAnimated` non portato: `enpro` (2), `delta4` (2); `smoke_trail` `gibwound.prt` degli `idMoveableItem`: `delta1`.
 - Non indagati: `af_pose` mancante dei tre marine di `alphalabs2`; `monster_boss_sabaoth_1` di `cpuboss` che non raggiunge i `path_corner`; `monster_turret_1` (`monorail`) e `guardian_spawn` (`hell1`) senza AAS; `map_delta4::d4_fadesounds` che manca.
