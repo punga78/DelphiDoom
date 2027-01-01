@@ -150,6 +150,10 @@ type
     function ClickGui(const AName: AnsiString; const AGuiId: Integer = 1; const ATargetY: Single = 0.5;
       const ATargetX: Single = 0.5): Boolean;
     /// <summary>
+    ///   ClickGui for a small button (a key): the player lands and his view stops before he aims at it
+    /// </summary>
+    function PressKey(const AName: AnsiString; const AGuiId: Integer; const ATargetY, ATargetX: Single): Boolean;
+    /// <summary>
     ///   Walks behind a character that leads the player: every few frames the player is put where the character was
     ///   a moment before; he walks to it when it stands and shoots the monsters he sees, until AArrived is true
     ///   (true), or one of the two is dead or AMaxFrames frames have run (false)
@@ -237,6 +241,7 @@ const
   // idPlayer::UpdateFocus, with a margin)
   GUI_DISTANCE = 60.0;
   GUI_TOLERANCE = 0.15;
+  SETTLE_FRAMES = 30;
   AIM_STEPS = 16;
   AIM_STEP = 1.0;
   SNoPlaceInside = '%s: no place inside it for the player (%s)';
@@ -909,6 +914,34 @@ begin
   Result := Player.Focus.GuiEntity = LEntity;
   Log(Format('gui of %s from (%.0f %.0f %.0f): focus %s, active %s', [string(AName), LFeet.X, LFeet.Y, LFeet.Z,
     BoolToStr(Result, True), BoolToStr(Player.Focus.GuiActive, True)]));
+  if not Result then
+    Exit;
+  FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, True);
+  RunFrames(1);
+  FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, False);
+  RunFrames(1);
+end;
+
+function TD3LevelWalker.PressKey(const AName: AnsiString; const AGuiId: Integer;
+  const ATargetY, ATargetX: Single): Boolean;
+var
+  LEntity: TD3Entity;
+  LFeet: TIdVec3;
+  LAngles: TIdAngles;
+begin
+  LEntity := Find(AName);
+  if not Assigned(LEntity) then
+    raise Exception.CreateFmt(SNoSuchEntity, [string(AName)]);
+  if not FindGuiPlace(LEntity, AGuiId, ATargetX, ATargetY, LFeet, LAngles) then
+    Exit(False);
+  Player.Teleport(LFeet, LAngles, nil);
+  RunFrames(SETTLE_FRAMES);
+  LAngles := Player.ViewAngles;
+  if not AimAtGui(LEntity, AGuiId, ATargetX, ATargetY, Player.View.FirstPersonViewOrigin, LAngles) then
+    Exit(False);
+  Player.ViewAngles := LAngles;
+  RunFrames(2);
+  Result := Player.Focus.GuiEntity = LEntity;
   if not Result then
     Exit;
   FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, True);

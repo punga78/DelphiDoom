@@ -36,10 +36,12 @@ type
     procedure ClickGui(const AName: AnsiString; const AButtonY: Single = 0.5; const AButtonX: Single = 0.5);
     procedure RaiseBestWeapon;
     procedure Clear(const AStep: string);
+    procedure ClearAndRecover(const AStep: string);
     procedure WaitForDoorUnlocked(const ADoor: AnsiString; const AMaxFrames: Integer);
     procedure WaitForDoorOpen(const ADoor: AnsiString; const AMaxFrames: Integer);
     procedure StartLevel;
     procedure WalkEntrance;
+    procedure OpenCabinet;
     procedure WalkEnergyPlasma;
     procedure WalkGasLine;
     procedure WalkMaggotRoom;
@@ -59,7 +61,7 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Door, DelphiDoom.Tests.D3Game.LevelWalker;
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Item, DelphiDoom.Tests.D3Game.LevelWalker;
 
 const
   SAlphaLabs1 = 'game/alphalabs1';
@@ -114,6 +116,15 @@ begin
   Survive(AStep);
   FWalker.PickUpDropped;
   RaiseBestWeapon;
+end;
+
+procedure TTestD3GameAlphaLabs1Walk.ClearAndRecover(const AStep: string);
+begin
+  Clear(AStep);
+  // what he left behind, the nearest first
+  HealWith(['item_medkit_15', 'item_medkit_6', 'item_medkit_small_8', 'item_medkit_small_9', 'item_medkit_small_3',
+    'item_medkit_9', 'item_medkit_small_10', 'item_medkit_2', 'item_medkit_14', 'item_medkit_small_5', 'item_medkit_5',
+    'item_medkit_8', 'item_medkit_16', 'item_medkit_small_1', 'item_medkit_small_4', 'item_medkit_12']);
 end;
 
 procedure TTestD3GameAlphaLabs1Walk.WaitForDoorUnlocked(const ADoor: AnsiString; const AMaxFrames: Integer);
@@ -193,6 +204,21 @@ begin
   Clear('the door of the security station');
 end;
 
+procedure TTestD3GameAlphaLabs1Walk.OpenCabinet;
+var
+  LItem: TD3Item;
+begin
+  Assert.IsTrue(FWalker.PressKey('func_static_2027', 1, CABINET_ROW_2_Y, CABINET_7_2_X), 'the key 7');
+  Assert.IsTrue(FWalker.PressKey('func_static_2027', 1, CABINET_ROW_2_Y, CABINET_5_X), 'the key 5');
+  Assert.IsTrue(FWalker.PressKey('func_static_2027', 1, CABINET_ROW_1_Y, CABINET_7_2_X), 'the key 2');
+  LItem := FWalker.Find('item_medkit_11') as TD3Item;
+  WaitFor('the cabinet gives its items',
+    function: Boolean
+    begin
+      Result := LItem.CanPickUp;
+    end, CABINET_FRAMES);
+end;
+
 procedure TTestD3GameAlphaLabs1Walk.WalkEnergyPlasma;
 var
   LStatus: Integer;
@@ -229,10 +255,7 @@ begin
   TouchIfThere('trigger_once_30');
   Clear('the corridor of the control room');
   // the storage cabinet (code 752): cabinet.gui -> cabinet_trigger_relay_146 gives its items 1.5 seconds later
-  ClickGui('func_static_2027', CABINET_ROW_2_Y, CABINET_7_2_X);
-  ClickGui('func_static_2027', CABINET_ROW_2_Y, CABINET_5_X);
-  ClickGui('func_static_2027', CABINET_ROW_1_Y, CABINET_7_2_X);
-  FWalker.RunFrames(CABINET_FRAMES);
+  OpenCabinet;
   PickUpAll(['ammo_clip_large_13']);
   HealWith(['item_medkit_small_2', 'item_medkit_10', 'item_medkit_13']);
   OpenDoor('mal_func_static_abc');
@@ -393,15 +416,18 @@ begin
   Touch('trigger_once_40');
   Assert.AreEqual(LOCKED, (FWalker.Find('func_door_158') as TD3Door).IsLocked, 'target_lock_2 locks func_door_158');
   WaitForDoorUnlocked('func_door_160', EARTHQUAKE_FRAMES);
-  Clear('the imps of the earthquake');
+  ClearAndRecover('the imps of the earthquake');
   HealWith(['item_medkit_2', 'item_medkit_small_10', 'item_medkit_14']);
 end;
 
 procedure TTestD3GameAlphaLabs1Walk.WalkHydrocon;
 begin
+  PickUpAll(['weapon_machinegun_2', 'weapon_machinegun_4', 'ammo_clip_small_13', 'ammo_shells_small_6',
+    'ammo_clip_small_7']);
   OpenDoor('func_door_160');
   TouchIfThere('trigger_once_23');
-  Clear('the zombie of trigger_once_23');
+  ClearAndRecover('the zombie of trigger_once_23');
+  PickUpAll(['ammo_clip_large_3']);
   // upstairs: Kreitman and the PDA of Lipsitz, whose clearance opens tim_func_door_183
   TouchIfThere('trigger_once_77');
   Touch('item_pda_1');
@@ -414,7 +440,7 @@ begin
   // the office in front of the hydrocon
   OpenDoor('tim_func_door_185');
   TouchIfThere('trigger_once_2');
-  Clear('the office of trigger_once_2');
+  ClearAndRecover('the office of trigger_once_2');
   PickUpAll(['item_armor_security_2']);
   HealWith(['item_medkit_6']);
 
@@ -423,18 +449,18 @@ begin
   ClickGui('tim_func_static_2388', PDA_BUTTON_Y);
   WaitForDoorUnlocked('tim_func_door_183', DOOR_FRAMES);
   OpenDoor('tim_func_door_183');
-  Clear('the door of the clearance');
+  ClearAndRecover('the door of the clearance');
   TouchIfThere('trigger_once_29');
-  Clear('the corridor of trigger_once_29');
+  ClearAndRecover('the corridor of trigger_once_29');
 
   // the hydrocon: the maggots (trigger_count_6) unlock tim_func_door_190
   OpenDoor('tim_func_door_187');
   TouchIfThere('trigger_once_24');
   TouchIfThere('trigger_once_25');
   WaitForDoorUnlocked('tim_func_door_190', FIGHT_FRAMES);
-  Clear('the maggots of the hydrocon');
+  ClearAndRecover('the maggots of the hydrocon');
   OpenDoor('tim_func_door_190');
-  Clear('behind the hydrocon');
+  ClearAndRecover('behind the hydrocon');
 end;
 
 procedure TTestD3GameAlphaLabs1Walk.WalkExit;
@@ -444,12 +470,13 @@ var
 begin
   OpenDoor('tim_func_door_188');
   OpenDoor('tim_func_door_180');
-  Clear('the door of the viewing room');
+  ClearAndRecover('the door of the viewing room');
+  PickUpAll(['weapon_machinegun_3', 'ammo_clip_large_14']);
   TouchIfThere('trigger_once_52');
   // the second time that the door opens trigger_count_3 arms trigger_once_57, behind a player who comes back: not
   // on the way
   OpenDoor('tim_func_door_192');
-  Clear('the corridor of the last hydrocon');
+  ClearAndRecover('the corridor of the last hydrocon');
   PickUpAll(['ammo_clip_small_8', 'ammo_clip_small_9', 'ammo_shells_small_7']);
 
   // the lobby of the exit: tim_trigger_once_24 locks it, the six maggots (trigger_count_7) unlock it
@@ -459,7 +486,7 @@ begin
   LDoor := FWalker.Find('mal_func_static_1629') as TD3Door;
   Assert.AreEqual(LOCKED, LDoor.IsLocked, 'target_lock_4 locks the lobby');
   WaitForDoorUnlocked('mal_func_static_1629', FIGHT_FRAMES);
-  Clear('the maggots of the lobby');
+  ClearAndRecover('the maggots of the lobby');
   PickUpAll(['item_armor_security_10']);
 
   // the panel opens the elevator and ends the objective (trigger_relay_201), the gui inside ends the level
