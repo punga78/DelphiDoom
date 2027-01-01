@@ -548,4 +548,4 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Classi ancora mancanti nelle mappe, mappa per mappa**: `docs\DOOM3_CLASSI_MANCANTI.md` (fuori da `idDamagable` e `idSecurityCamera`, in lavorazione: `idAFEntity_ClawFourFingers`, `idTrigger_Touch`, `idAI_Vagary`, `idActivator`, `idTarget_RemoveWeapons`, `idTarget_LevelTrigger`, `idTeleporter`, `idTarget_EnableStamina`).
 - **Salvataggi rifiutati**: entita' nate da script dopo la mappa (`idLight`, `idTarget`, `idStaticEntity`, `idBeam`, `idMover` in `alphalabs2`, `enpro`, `hell1`, `hellhole`) ed effetti di `startFx` finche' durano: servono altre classi con `RespawnsForRestore`.
 - **Eventi senza gestore visti nei primi fotogrammi**: `time`, `setOwner` su un'IA, `onSignal`, `sys.setShaderParm`, `sys.setcvar`.
-- **Non provato**: `applyForce` di `recycling1`, il censimento a Win64 e a difficolta' diverse, le particelle disegnate.
+- **Non provato**: la spinta di `applyForce` su un corpo in `recycling1` (caricata per 120 fotogrammi senza avvisi), il censimento a Win64 e a difficolta' diverse, le particelle disegnate.
