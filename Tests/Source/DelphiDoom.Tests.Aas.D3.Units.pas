@@ -58,6 +58,9 @@ type
     procedure DovrebbeRifiutareUnClusterConPortaliFuoriDallIndice;
     [Test]
     procedure DovrebbeAccettareUnClusterSenzaPortaliConUnPrimoPortaleQualunque;
+    /// <summary>An area in the dummy cluster 0 (admin.aas96) is accepted, and has no route to or from it</summary>
+    [Test]
+    procedure DovrebbeAccettareUnAreaNelCluster0SenzaPercorsi;
     [Test]
     procedure DovrebbeRifiutareTroppeRaggiungibilitaInUnArea;
   end;
@@ -252,6 +255,25 @@ begin
     begin
       TAasNavigationFactory.CreateNavigatorForFile(FFile, False);
     end);
+end;
+
+procedure TTestAasD3Files.DovrebbeAccettareUnAreaNelCluster0SenzaPercorsi;
+const
+  LONELY_AREA = 2;
+var
+  LNavigator: IAasMapNavigator;
+  LOrigin: TIdVec3;
+  LTime: Integer;
+  LReach: TAasReachability;
+begin
+  Load;
+  FFile.Areas[LONELY_AREA].Cluster := 0;
+  FFile.Areas[LONELY_AREA].ClusterAreaNum := 0;
+  LNavigator := TAasNavigationFactory.CreateNavigatorForFile(FFile, False);
+  LOrigin := LNavigator.AreaCenter(1);
+  Assert.IsFalse(LNavigator.RouteToGoalArea(1, LOrigin, LONELY_AREA, EVERYTHING, LTime, LReach), 'towards the area');
+  LOrigin := LNavigator.AreaCenter(LONELY_AREA);
+  Assert.IsFalse(LNavigator.RouteToGoalArea(LONELY_AREA, LOrigin, 1, EVERYTHING, LTime, LReach), 'from the area');
 end;
 
 procedure TTestAasD3Files.DovrebbeRifiutareTroppeRaggiungibilitaInUnArea;

@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Anim.ModelDefParser;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
@@ -281,7 +283,9 @@ begin
           ALexer.Warning('Invalid frame # after ''frame''', []);
           Exit;
         end
-        else if (LToken.TokenType <> TT_NUMBER) or ((LToken.SubType and TT_FLOAT) <> 0) then
+        // the original compares the whole subtype with TT_FLOAT: a number with decimals (TT_DECIMAL or TT_FLOAT ...)
+        // passes, and is truncated ("frame 79.1" of admin_railing_pinkyattack)
+        else if (LToken.TokenType <> TT_NUMBER) or (LToken.SubType = TT_FLOAT) then
           ALexer.Error('expected integer value, found ''%s''', [string(LToken.Text)]);
         LFrame := LToken.GetIntValue;
         // frame numbers are 1 based in .def files, but 0 based internally

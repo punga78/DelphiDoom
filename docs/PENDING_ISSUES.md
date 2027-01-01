@@ -529,3 +529,9 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **`restorePosition`, `Teleport` di entita' e attori, `getLinearVelocity`** di parametrica e corpo rigido: portati, nessun cambio al salvataggio. Resta zero la velocita' di una figura articolata (`idPhysics_AF`).
 - **Schegge di `idBrittleFracture`**: portate con decalcomanie, dissolvenza e salvataggio (**il formato cambia**). Restano: `fx` (`idEntityFx::StartFx`), `AddForce`, la rete; senza modelli di rendering il vetro non si taglia. Mai viste disegnate in una finestra.
 - **`idTrigger_EntityName` non si salva**: `saveGame` in `mars_city2` e `admin` e' rifiutato ("these classes cannot be saved"), anche l'autosalvataggio.
+
+### #299 - quinto giro, `game/admin`: cosa resta aperto (2027-01-01)
+
+- Fatto: `D3Game.LevelWalkAdmin` percorre `game/admin` dalla partenza all'uscita e a `game/alphalabs1` (`IdTech4\D3Game\CLAUDE.md`, "#299, quinto giro, admin"). Gli avvisi "has no AAS file" e `79.1` erano difetti del port, corretti; resta `tim_admin_wounded_marine_1`, che e' del dato (`use_aas` vuota).
+- **Senza gestore**: `startFx` (`idEntityFx::StartFx`: l'effetto degli imp che si teletrasportano, non ferma nulla). **Classi non portate** nella mappa: `idPhantomObjects` (`func_phantom_objects_1`) e `idEarthQuake` (`func_earthquake_1`).
+- **Non provato**: la strada a piedi tra i trigger e verso gli oggetti (tra cui `item_medkit_3` e `item_medkit_4`, nella sala degli archivi), le cinematiche giocate, la parita' col C++. Il giocatore spara fermo e il margine di vita puo' cambiare con ogni modifica al motore.
