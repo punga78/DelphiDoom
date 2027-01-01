@@ -112,7 +112,7 @@ uses
   DelphiDoom.D3Game.Light, DelphiDoom.D3Game.RenderLight, DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Models.Anim.Animator, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PlayerBodyModel.Intf,
-  DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.AI;
+  DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.BrittleFracture, DelphiDoom.D3Game.AI;
 
 const
   SPrelightPrefix = '_prelight_';
@@ -337,6 +337,16 @@ begin
       AParms.Bounds := LBounds;
       AParms.HasCallback := True;
     end;
+  end
+  else if (AEntity is TD3BrittleFracture) and (TD3BrittleFracture(AEntity).Shards.Count > 0) then
+  begin
+    // idBrittleFracture::Present: the shards where they are, in the space of the world
+    AFound := True;
+    AParms.Model := TD3BrittleFracture(AEntity).ShardModel;
+    AParms.Axis := TIdMat3.Identity;
+    for LElement := 0 to D3_MAX_ENTITY_SHADER_PARMS - 1 do
+      AParms.ShaderParms[LElement] := AEntity.GetShaderParm(LElement);
+    Exit;
   end
   else if Supports(FGame.RenderWorld, ID3RenderScenes, LScenes) then
   begin

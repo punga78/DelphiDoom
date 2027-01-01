@@ -57,6 +57,8 @@ type
     procedure Survive(const AStep: string);
     /// <summary>The player defends himself until the condition is true</summary>
     procedure DefendUntil(const AStep: string; const ACondition: TFunc<Boolean>; const AMaxFrames: Integer);
+    /// <summary>The journal of the player has the objective of this title</summary>
+    function HasObjective(const ATitle: AnsiString): Boolean;
   public
     /// <summary>A walker on the data, if they are there</summary>
     [Setup]
@@ -69,7 +71,7 @@ type
 implementation
 
 uses
-  System.IOUtils, System.RegularExpressions, DelphiDoom.D3Host.Session;
+  System.IOUtils, System.RegularExpressions, DelphiDoom.D3Game.PlayerJournal.Types, DelphiDoom.D3Host.Session;
 
 const
   SPak = 'base\pak000.pk4';
@@ -240,6 +242,16 @@ begin
     Assert.IsTrue(FWalker.FightOff(DEFEND_FRAMES, FIGHT_FRAMES), AStep + ': the player survives the wait');
   Assert.IsTrue(ACondition(), AStep);
   Report(AStep);
+end;
+
+function TD3LevelWalkFixture.HasObjective(const ATitle: AnsiString): Boolean;
+var
+  LObjective: TD3ObjectiveInfo;
+begin
+  for LObjective in FWalker.Player.Journal.Objectives do
+    if LObjective.Title = ATitle then
+      Exit(True);
+  Result := False;
 end;
 
 end.

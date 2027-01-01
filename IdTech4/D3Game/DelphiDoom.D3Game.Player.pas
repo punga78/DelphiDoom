@@ -228,7 +228,7 @@ type
     ///   straight, and in single player what it lands on is named in a warning (KillBox catching the teleport).
     ///   <c>ADestination</c> (may be nil) is where <c>exitTeleporter</c> sends it. The IK of the feet is not ported.
     /// </summary>
-    procedure Teleport(const AOrigin: TIdVec3; const AAngles: TIdAngles; const ADestination: TD3Entity);
+    procedure Teleport(const AOrigin: TIdVec3; const AAngles: TIdAngles; const ADestination: TD3Entity); override;
     /// <summary>
     ///   idPlayer::Event_ExitTeleporter: the player shows again at the destination of the last teleport, looks along
     ///   its axis and is pushed along it (<c>push</c>, 300); the telefrag of a player killed in the teleport, else

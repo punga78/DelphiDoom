@@ -88,7 +88,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.Core.Intf, DelphiDoom.D3Game.Fracture.Services,
   DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Types, DelphiDoom.Decl.Source.Memory, DelphiDoom.Decl.Factory,
   DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory, DelphiDoom.Collision.Factory,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.Settings,
@@ -244,6 +244,7 @@ var
   LClock: ID3ScriptClock;
   LTeleportStage: TDoomScriptEventDef;
   LExitTeleporter: TDoomScriptEventDef;
+  LFractureServices: TD3FractureServices;
 begin
   inherited Create;
   FScripts := TDoomScriptTestRig.Create;
@@ -349,7 +350,10 @@ begin
       Result := TD3PlayerStart.Create(LGame, LGame, LTeleportStage, LExitTeleporter);
     end, TD3PlayerStart.SpawnClass), FEvents, LTeleportStage);
   // the classes that warned on mc_underground (#255), last; no smoke of the game in the rig
-  TD3MiscClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil);
+  LFractureServices := Default(TD3FractureServices);
+  LFractureServices.RenderModels := AFxRenderModels;
+  LFractureServices.Materials := FCatalog;
+  TD3MiscClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil, LFractureServices);
   TD3ForceField.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   // the barrels and their debris (#255), last; the collision models of the clip
   TD3Debris.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels, nil);

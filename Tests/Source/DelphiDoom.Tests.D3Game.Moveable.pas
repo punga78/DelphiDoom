@@ -82,7 +82,7 @@ uses
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Entity,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder,
   DelphiDoom.Collision.Factory, DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map,
-  DelphiDoom.MapFile.Factory, DelphiDoom.Tests.D3Game.AseCube;
+  DelphiDoom.MapFile.Factory, DelphiDoom.Tests.D3Game.AseCube, DelphiDoom.D3Game.Physics.Intf;
 
 const
   SMapName = 'mv';
@@ -254,16 +254,22 @@ procedure TTestD3GameMoveable.DovrebbeSalireConLEventoSetLinearVelocity;
 var
   LStart: Single;
   LArgs: TDoomScriptEventArgs;
+  LMoving: ID3LinearVelocity;
 begin
   Load(MoveableText(HIGH_ORIGIN, ''));
   FRig.Frames(FRAMES_TO_DROP);
+  // idPhysics_RigidBody::GetLinearVelocity, that the event getLinearVelocity answers
+  Assert.IsTrue(Supports(Moveable.GetPhysics, ID3LinearVelocity, LMoving), 'it has a velocity');
+  Assert.IsTrue(LMoving.GetLinearVelocity.Length < 1, 'it lies on the floor');
   LStart := Moveable.GetPhysics.GetOrigin.Z;
   LArgs := Default(TDoomScriptEventArgs);
   LArgs[0].Kind := DS_EVENT_VECTOR;
   LArgs[0].VectorValue := TIdVec3.Create(0, 0, 200);
   Assert.IsTrue(Moveable.ProcessEvent(FRig.Scripts.Machine.Events.FindEvent('setLinearVelocity'), LArgs));
+  Assert.IsTrue(LMoving.GetLinearVelocity.Compare(TIdVec3.Create(0, 0, 200), 0.01), 'the velocity of the event');
   FRig.Frames(3);
   Assert.IsTrue(Moveable.GetPhysics.GetOrigin.Z > LStart + 1, 'the box goes up');
+  Assert.IsTrue(LMoving.GetLinearVelocity.Z < 199, 'the gravity slows it');
 end;
 
 procedure TTestD3GameMoveable.DovrebbeAvereUnProprietarioConLEventoSetOwner;

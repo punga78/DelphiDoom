@@ -166,17 +166,17 @@ end;
 
 procedure TTestD3GameAlphaLabs1Walk.WalkEntrance;
 var
-  LObjectives: Integer;
+  LTitle: AnsiString;
 begin
   // the big door (enter_alphalabs1.gui): open, it triggers trigger_once_79, that gives the objective
   TouchIfThere('trigger_once_73');
-  LObjectives := FWalker.Player.Journal.Objectives.Count;
+  LTitle := FWalker.Find('mal_item_objective_3').SpawnArgs.GetString('objectivetitle');
   ClickGui('func_static_5380');
   WaitForDoorOpen('func_static_4214', DOOR_FRAMES);
   WaitFor('mal_item_objective_3 given',
     function: Boolean
     begin
-      Result := FWalker.Player.Journal.Objectives.Count = LObjectives + 1;
+      Result := HasObjective(LTitle);
     end, DOOR_FRAMES * 2);
 
   // the security station: trigger_once_14 wakes the zombies (trigger_relay_49), its computer (securitystation.gui)
@@ -440,6 +440,7 @@ end;
 procedure TTestD3GameAlphaLabs1Walk.WalkExit;
 var
   LDoor: TD3Door;
+  LTitle: AnsiString;
 begin
   OpenDoor('tim_func_door_188');
   OpenDoor('tim_func_door_180');
@@ -463,10 +464,12 @@ begin
 
   // the panel opens the elevator and ends the objective (trigger_relay_201), the gui inside ends the level
   // (tim_target_endlevel_1)
+  LTitle := FWalker.Find('item_objectivecomplete_1').SpawnArgs.GetString('objectivetitle');
+  Assert.IsTrue(HasObjective(LTitle), 'the objective of the level is still open');
   ClickGui('func_static_5528');
   WaitForDoorOpen('lobby1right', DOOR_FRAMES);
   FWalker.RunFrames(START_FRAMES);
-  Assert.AreEqual(0, FWalker.Player.Journal.Objectives.Count, 'item_objectivecomplete_1 ends the objective');
+  Assert.IsFalse(HasObjective(LTitle), 'item_objectivecomplete_1 ends the objective');
   LeaveBy('mal_func_static_1877', SAlphaLabs2);
 end;
 
@@ -482,8 +485,7 @@ begin
   WalkStorage;
   WalkHydrocon;
   WalkExit;
-  // the loop of the hydrocell (hc_loop) asks restorePosition (idEntity::Teleport), not ported
-  AssertNoUnsupportedEventsBut(['restorePosition']);
+  AssertNoUnsupportedEventsBut([]);
 end;
 
 initialization

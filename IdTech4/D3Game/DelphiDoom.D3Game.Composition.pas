@@ -25,7 +25,8 @@ interface
 uses
   DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Console.CVar.Intf, DelphiDoom.Decl.Intf,
-  DelphiDoom.Collision.Intf, DelphiDoom.DoomScript.Intf, DelphiDoom.DoomScript.Machine,
+  DelphiDoom.Collision.Intf, DelphiDoom.Models.Static.MaterialInfo.Intf, DelphiDoom.DoomScript.Intf,
+  DelphiDoom.DoomScript.Machine,
   DelphiDoom.D3Host.Session.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassSystem,
   DelphiDoom.D3Game.Local, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.ScriptBridge, DelphiDoom.D3Game.ScriptHost, DelphiDoom.D3Game.ScriptWorld,
@@ -50,6 +51,7 @@ type
   TD3GameComposition = class
   strict private
     FCatalog: ICollisionMaterialCatalog;
+    FMaterialInfo: IStaticMaterialInfo;
     FCollision: ICollisionModelManager;
     // the class references are for Attach, the interfaces keep the objects alive
     FScriptHost: TD3ScriptHost;
@@ -160,6 +162,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.Decl.Types, DelphiDoom.Decl.Base, DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory,
+  DelphiDoom.D3Game.Fracture.Services,
   DelphiDoom.Collision.Factory, DelphiDoom.DoomScript.Factory, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf,
   DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.UserInfoCVars, DelphiDoom.D3Game.PlayerAnimations,
@@ -236,8 +239,9 @@ begin
   FCatalog := TD3MaterialCatalog.Create(AManager);
   FCollision := TCollisionFactory.CreateManager(FCatalog, ACollisionLog);
 
+  FMaterialInfo := TD3StaticMaterialInfo.Create(AManager);
   FCollisionModels := TD3CollisionModels.Create(FCollision, AFiles,
-    TD3RenderModelCollision.Create(AFiles, FCatalog, TD3StaticMaterialInfo.Create(AManager), ALog, ACollisionLog));
+    TD3RenderModelCollision.Create(AFiles, FCatalog, FMaterialInfo, ALog, ACollisionLog));
   BuildGame(AFiles, LPrinter, ALog, AManager, ACVars);
   DeclareClasses(AFiles);
   // what the program has now is what a restart after a map goes back to
@@ -290,6 +294,7 @@ begin
   // the models point to the materials of the catalog: the manager goes first (the loader of the models holds it too)
   FCollisionModels := nil;
   FCollision := nil;
+  FMaterialInfo := nil;
   FCatalog := nil;
   FMachine.Free;
   FScriptWorldRef := nil;
@@ -466,6 +471,7 @@ procedure TD3GameComposition.DeclareClasses(const AFiles: IIdLibFileSystem);
 var
   LGame: TD3GameLocal;
   LFxRenderModels: ID3FxRenderModels;
+  LFractureServices: TD3FractureServices;
   LTeleportStage: TDoomScriptEventDef;
   LExitTeleporter: TDoomScriptEventDef;
 begin
@@ -538,7 +544,11 @@ begin
   // the fade of the sound classes (#255), last for the same reason
   TD3TargetFadeSoundClass.Declare(FClasses, FEvents, FMachine.Events, FGame);
   // the classes that warned on mc_underground (#255), last for the same reason
-  TD3MiscClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FSmokeEmitter);
+  LFractureServices.Gravity := FGravity;
+  LFractureServices.RenderModels := LFxRenderModels;
+  LFractureServices.Materials := FCatalog;
+  LFractureServices.MaterialInfo := FMaterialInfo;
+  TD3MiscClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FSmokeEmitter, LFractureServices);
   TD3AFEntityWithAttachedHead.Declare(FClasses, FEvents, FGame, FAnimation, FFigures, FGravity);
   TD3ForceField.Declare(FClasses, FEvents, FMachine.Events, FGame);
   // the barrels of mc_underground and their debris (#255), last for the same reason

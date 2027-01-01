@@ -41,8 +41,8 @@ type
     // idTrigger
     Enable, Disable, TriggerAction, Timer,
     // idMover, idMover_Binary, idDoor
-    ReachedPos, ReachedAng, ReturnToPos1, MatchTeam, StartOpen, SpawnDoorTrigger, SpawnSoundTrigger, PostSpawn, DoorOpen, DoorClose, DoorLock,
-    DoorIsOpen, DoorIsLocked, StopMoving, Speed, Time, AccelTime, DecelTime, MoveTo, MoveToPos, Move,
+    ReachedPos, ReachedAng, ReturnToPos1, MatchTeam, StartOpen, SpawnDoorTrigger, SpawnSoundTrigger, PostSpawn,
+    DoorOpen, DoorClose, DoorLock, DoorIsOpen, DoorIsLocked, StopMoving, Speed, Time, AccelTime, DecelTime, MoveTo, MoveToPos, Move,
     IsMoving, SetCallback,
     // idEntity (binding) and idMover (rotation)
     Bind, BindPosition, Unbind, RemoveBinds, SpawnBind, StopRotating, RotateDownTo, RotateUpTo, RotateTo, Rotate,
@@ -66,7 +66,10 @@ type
     // idEntity (the skin of the render entity)
     SetSkin,
     // idMover and idMover_Binary (the guis that show the state of the mover)
-    FindGuiTargets, InitGuiTargets: TDoomScriptEventDef;
+    FindGuiTargets, InitGuiTargets,
+    // idMover (the spline and its restore)
+    PostRestore, EnableSplineAngles, DisableSplineAngles, RemoveInitialSplineAngles, StartSpline,
+    StopSpline: TDoomScriptEventDef;
     /// <summary>Defines the events in the registry (or shares the ones that are there)</summary>
     constructor Create(const AEvents: TDoomScriptEventRegistry);
   end;
@@ -157,6 +160,12 @@ begin
   SetSkin := AEvents.Define('setSkin', 's');
   FindGuiTargets := AEvents.Define('<FindGuiTargets>');
   InitGuiTargets := AEvents.Define('<initguitargets>');
+  PostRestore := AEvents.Define('<postrestore>', 'ddddd');
+  EnableSplineAngles := AEvents.Define('enableSplineAngles');
+  DisableSplineAngles := AEvents.Define('disableSplineAngles');
+  RemoveInitialSplineAngles := AEvents.Define('removeInitialSplineAngles');
+  StartSpline := AEvents.Define('startSpline', 'e');
+  StopSpline := AEvents.Define('stopSpline');
 end;
 
 end.
