@@ -22,7 +22,8 @@ interface
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Rotation,
-  DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.AF.Constraint, DelphiDoom.D3Game.AF.Constraint.Host.Intf;
+  DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.AF.Constraint, DelphiDoom.D3Game.AF.Constraint.Host.Intf,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -60,6 +61,10 @@ type
     procedure Translate(const ATranslation: TIdVec3); override;
     /// <inheritdoc/>
     procedure Rotate(const ARotation: TIdRotation); override;
+    /// <inheritdoc/>
+    procedure SaveTo(const ASave: ID3SaveGame); override;
+    /// <inheritdoc/>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame); override;
   end;
 
 implementation
@@ -243,6 +248,22 @@ begin
     FPyramidBasis.Rows[1] := FPyramidBasis.Rows[1] * LMatrix;
     FPyramidBasis.Rows[2] := FPyramidBasis.Rows[2] * LMatrix;
   end;
+end;
+
+procedure TD3AFConstraintPyramidLimit.SaveTo(const ASave: ID3SaveGame);
+begin
+  if Assigned(FBody2) then
+    Exit;
+  ASave.WriteVec3(FPyramidAnchor);
+  ASave.WriteMat3(FPyramidBasis);
+end;
+
+procedure TD3AFConstraintPyramidLimit.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  if Assigned(FBody2) then
+    Exit;
+  FPyramidAnchor := ARestore.ReadVec3;
+  FPyramidBasis := ARestore.ReadMat3;
 end;
 
 end.

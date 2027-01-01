@@ -112,7 +112,8 @@ uses
   DelphiDoom.D3Render.Factory, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Target.SetInfluence,
   DelphiDoom.D3Game.FuncRadioChatter, DelphiDoom.D3Game.Player.TeleportEvents, DelphiDoom.D3Game.PlayerStart,
   DelphiDoom.D3Game.Misc.Classes, DelphiDoom.D3Game.ForceField, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.Barrel,
-  DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Entity.GuiEvents, DelphiDoom.D3Game.Entity.FxEvents;
+  DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Entity.GuiEvents, DelphiDoom.D3Game.Entity.FxEvents,
+  DelphiDoom.D3Game.Trigger.Touch;
 
 const
   SDefaultScriptName = 'script/doom_main.script';
@@ -197,6 +198,7 @@ const
     'entityDef debris_test { "spawnclass" "idDebris" "mins" "-3 -3 -3" "maxs" "3 3 3" "mass" "40" ' +
     '"velocity" "0 0 300" "fuse" "1" "detonate_on_fuse" "1" "contact_friction" "0.9" "bounce" "0.1" ' +
     '"gravity" "1066" "linear_friction" "0.8" "angular_friction" "1.1" "smoke_fly" "trail.prt" }'#10 +
+    'entityDef trigger_touch { "spawnclass" "idTrigger_Touch" }'#10 +
     'entityDef debris_wrong { "spawnclass" "idStaticEntity" }'#10 +
     'entityDef damage_barrel_splash { "damage" "300" "radius" "140" "push" "0" }'#10 +
     'entityDef ammo_types { "ammo_bullets" "1" }'#10;
@@ -360,6 +362,8 @@ begin
   TD3Barrel.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels);
   TD3ExplodingBarrel.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels,
     FRenderWorld);
+  // the trigger that looks for what is in it (#299), last
+  TD3TriggerTouch.Declare(FClasses, FEvents, FGame);
   TD3EntityGuiEvents.Declare(FClasses.GetClass('idEntity'), FScripts.Machine.Events, FGame);
   TD3EntityFxEvents.Declare(FClasses.GetClass('idEntity'), FScripts.Machine.Events, FGame);
   FClasses.Init;

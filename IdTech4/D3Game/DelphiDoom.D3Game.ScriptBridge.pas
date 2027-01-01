@@ -20,7 +20,7 @@ uses
   DelphiDoom.DoomScript.EventDef,
   DelphiDoom.DoomScript.ClassInfo, DelphiDoom.DoomScript.EventTarget, DelphiDoom.DoomScript.Machine,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local,
-  DelphiDoom.IdLib.Math.Vec3;
+  DelphiDoom.D3Game.EntityFunctions.Intf, DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>
@@ -53,7 +53,8 @@ type
   /// </summary>
   // stile-ok: S05 il contenitore dei gestori serve solo a questa classe
   TD3ScriptBridge = class(TObject, IInterface, ID3ScriptNames, ID3EntityObserver, ID3SpawnFunctions, ID3MapSteps,
-    ID3EventCanceller, ID3EventPoster, ID3EventQueue, ID3ScriptObjects, ID3ScriptFunctions, ID3ScriptThreads)
+    ID3EventCanceller, ID3EventPoster, ID3EventQueue, ID3ScriptObjects, ID3ScriptFunctions, ID3ScriptThreads,
+    ID3EntityFunctions)
   strict private
     FMachine: TDoomScriptMachine;
     FGame: TD3GameLocal;
@@ -101,6 +102,9 @@ type
     { ID3SpawnFunctions }
     /// <summary>A thread on the function of a <c>spawnfunc</c>; false if there is none</summary>
     function StartSpawnFunction(const AName: AnsiString): Boolean;
+    { ID3EntityFunctions }
+    /// <summary>A thread on a global function whose parameter is the entity; false if there is none</summary>
+    function StartEntityFunction(const AEntityNumber: Integer; const AName: AnsiString): Boolean;
     { ID3MapSteps: only the service of the events is done; the others are not ported }
     /// <summary>Not ported</summary>
     procedure SetSkill(const ASkill: Integer);
@@ -344,6 +348,20 @@ begin
   if Result then
     // idThread *thread = new idThread( func ); thread->DelayedStart( 0 );
     FMachine.CreateThread(LFunction).DelayedStart(0);
+end;
+
+function TD3ScriptBridge.StartEntityFunction(const AEntityNumber: Integer; const AName: AnsiString): Boolean;
+var
+  LFunction: TDoomScriptFunction;
+  LThread: TDoomScriptThread;
+begin
+  LFunction := FMachine.ScriptProgram.FindFunction(AName);
+  Result := Assigned(LFunction);
+  if not Result then
+    Exit;
+  LThread := FMachine.CreateThread;
+  LThread.CallFunction(AEntityNumber, LFunction, False);
+  LThread.DelayedStart(0);
 end;
 
 procedure TD3ScriptBridge.SetSkill(const ASkill: Integer);

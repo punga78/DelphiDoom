@@ -549,3 +549,10 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Salvataggi rifiutati**: entita' nate da script dopo la mappa (`idLight`, `idTarget`, `idStaticEntity`, `idBeam`, `idMover` in `alphalabs2`, `enpro`, `hell1`, `hellhole`) ed effetti di `startFx` finche' durano: servono altre classi con `RespawnsForRestore`.
 - **Eventi senza gestore visti nei primi fotogrammi**: `time`, `setOwner` su un'IA, `onSignal`, `sys.setShaderParm`, `sys.setcvar`.
 - **Non provato**: la spinta di `applyForce` su un corpo in `recycling1` (caricata per 120 fotogrammi senza avvisi), il censimento a Win64 e a difficolta' diverse, le particelle disegnate.
+
+### #299 - sesto giro, `game/alphalabs3`: cosa resta aperto (2027-01-01)
+
+- Fatto: `D3Game.AlphaLabs3Walk` arriva a `game/alphalabs4` (`IdTech4\D3Game\CLAUDE.md`, "#299, sesto giro, parte B"). I test di `Tests.D3Host` senza dati veri sono ora 1366.
+- **Da portare per `alphalabs4`**: `idAI_Vagary` (`Class ... not found` su `monster_boss_vagary_1` e `vagaryaftercin`).
+- **Da rifare**: i percorsi delle altre mappe, perche' ogni figura articolata legata ha ora il corpo padrone. I salvataggi scritti prima non si caricano.
+- **Non portati**: il modello di combattimento delle figure (`SetCombatModel`), `AddBindConstraints`, `setConstraintPosition`.

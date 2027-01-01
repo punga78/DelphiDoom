@@ -187,6 +187,10 @@ begin
   // nothing of their own in the original: the rise is in the physics of idMover_Periodic, the splat in the events
   RegisterIfDeclared('idRiser', nil, nil);
   RegisterIfDeclared('idFuncSplat', nil, nil);
+  // alphalabs3 (#299): the crane, whose fingers are constraints of the figure of idAFEntity_Base, and the trigger of
+  // the barrels, whose clip model is the one of the spawn
+  RegisterIfDeclared('idAFEntity_ClawFourFingers', nil, nil);
+  RegisterIfDeclared('idTrigger_Touch', nil, nil);
 end;
 
 end.

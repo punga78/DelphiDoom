@@ -16,10 +16,10 @@
 {  what idPush asks of a pushed figure: SaveState, RestoreState, SetPushed,    }
 {  the push velocity of Evaluate (AddPushVelocity), ClipTranslation,           }
 {  ClipRotation, IsGroundEntity and IsGroundClipModel of idPhysics_Base; Save  }
-{  and Restore of the changing part (T33).                                     }
-{  Not ported: binding to a master (SetMaster, masterBody, forcePushable),     }
-{  ApplyContactForces, DeleteBody/DeleteConstraint, DebugDraw, the timings     }
-{  and the snapshots.                                                          }
+{  and Restore of the changing part (T33); binding to a master (SetMaster,     }
+{  masterBody, forcePushable).                                                 }
+{  Not ported: ApplyContactForces, DeleteBody/DeleteConstraint, DebugDraw,     }
+{  the timings and the snapshots.                                              }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -128,6 +128,9 @@ type
       FLinearTime: Boolean;
       FNoImpact: Boolean;
       FWorldConstraintsLocked: Boolean;
+      FForcePushable: Boolean;
+      // where the master of the bind is: the constraints with no body 2 are in its space; nil with no master
+      FMasterBody: TD3AFBody;
       // AFPState_t
       FAtRest: Integer;
       FNoMoveTimeElapsed: Single;
@@ -175,6 +178,8 @@ type
     procedure AddContactEntitiesForContacts;
     procedure ActivateContactEntities;
     function IsOutsideWorld: Boolean;
+    // the master block of Evaluate: the master moved, a figure at rest wakes
+    procedure FollowMaster;
     procedure LinkBody(const ABody: TD3AFBody; const AState: PD3AFBodyState);
     function DentScale(const ADent, AStart, AEnd, ATime: Single): Single;
     procedure AddPushVelocity(const AVelocity: TIdVec6);
@@ -222,6 +227,8 @@ type
     procedure SetComeToRest(const AEnable: Boolean);
     /// <summary>idPhysics_AF::LockWorldConstraints</summary>
     procedure LockWorldConstraints(const ALock: Boolean);
+    /// <summary>idPhysics_AF::SetForcePushable: a pusher moves the figure also when it is bound to a master</summary>
+    procedure SetForcePushable(const AEnable: Boolean);
     /// <summary>idPhysics_AF::SetMass with no id: the total mass the bodies are scaled to (not positive: their own)</summary>
     procedure SetMass(const ATotalMass: Single);
     /// <summary>idPhysics_AF::GetMass with no id: the total mass</summary>
@@ -386,7 +393,7 @@ type
     { ID3AFConstraintHost }
     /// <summary>idPhysics_AF::AddFrameConstraint</summary>
     procedure AddFrameConstraint(const AConstraint: TObject);
-    /// <summary>idPhysics_AF::GetMasterBody: nil (no master)</summary>
+    /// <summary>idPhysics_AF::GetMasterBody: nil with no master</summary>
     function GetMasterBody: TD3AFBody;
     /// <summary>idPhysics_AF::GetJointFrictionScale</summary>
     function GetJointFrictionScale: Single;
@@ -403,7 +410,8 @@ type
     ///   that the joint friction of the next step reads) and the parameters of the figure (frictions, masses, the
     ///   rest and move thresholds, the time and friction scales, the flags). The structure (bodies, constraints,
     ///   trees) is the one of the figure loaded again with the map; the contacts and collisions are made again by the
-    ///   next step. The master body and the pushed velocity are not ported.
+    ///   next step. Of a constraint also the steering and what is fixed to the world (or to the master); last the
+    ///   place of the master body.
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
     /// <summary>idPhysics_AF::Restore over the figure of the same declaration; the clip models are linked again</summary>
@@ -519,6 +527,7 @@ begin
   FContactConstraints.Free;
   FConstraints.Free;
   FBodies.Free;
+  FMasterBody.Free;
   inherited Destroy;
 end;
 
@@ -634,6 +643,11 @@ begin
   FWorldConstraintsLocked := ALock;
 end;
 
+procedure TD3PhysicsAF.SetForcePushable(const AEnable: Boolean);
+begin
+  FForcePushable := AEnable;
+end;
+
 procedure TD3PhysicsAF.SetMass(const ATotalMass: Single);
 begin
   FForceTotalMass := ATotalMass;
@@ -654,7 +668,7 @@ end;
 
 function TD3PhysicsAF.GetMasterBody: TD3AFBody;
 begin
-  Result := nil;
+  Result := FMasterBody;
 end;
 
 function TD3PhysicsAF.GetJointFrictionScale: Single;
@@ -1933,6 +1947,22 @@ begin
   Result := not LWorld.IntersectsBounds(GetAbsBounds);
 end;
 
+procedure TD3PhysicsAF.FollowMaster;
+var
+  LMasterOrigin: TIdVec3;
+  LMasterAxis: TIdMat3;
+begin
+  if not Assigned(FMasterBody) or not Assigned(FHost.GetMasterPosition) then
+    Exit;
+  // get the new master position
+  FHost.GetMasterPosition(LMasterOrigin, LMasterAxis);
+  if (FAtRest >= 0) and
+    ((FMasterBody.WorldOrigin <> LMasterOrigin) or (FMasterBody.WorldAxis <> LMasterAxis)) then
+    Activate;
+  FMasterBody.WorldOrigin := LMasterOrigin;
+  FMasterBody.WorldAxis := LMasterAxis;
+end;
+
 function TD3PhysicsAF.Evaluate(const ATimeStepMSec, AEndTimeMSec: Integer): Boolean;
 var
   LTimeStep: Single;
@@ -1955,6 +1985,8 @@ begin
     FChangedAF := False;
     FLinearTime := FSettings.UseLinearTime;
   end;
+
+  FollowMaster;
 
   // if the simulation is suspended because the figure is at rest
   if (FAtRest >= 0) or (LTimeStep <= 0.0) or (FBodies.Count = 0) then
@@ -2130,7 +2162,11 @@ end;
 
 procedure TD3PhysicsAF.SetOrigin(const AOrigin: TIdVec3);
 begin
-  if FBodies.Count > 0 then
+  if FBodies.Count = 0 then
+    Exit;
+  if Assigned(FMasterBody) then
+    Translate(FMasterBody.WorldOrigin + FMasterBody.WorldAxis * AOrigin - FBodies[0].WorldOrigin)
+  else
     Translate(AOrigin - FBodies[0].WorldOrigin);
 end;
 
@@ -2141,7 +2177,10 @@ var
 begin
   if FBodies.Count = 0 then
     Exit;
-  LRelative := FBodies[0].WorldAxis.Transpose * AAxis;
+  if Assigned(FMasterBody) then
+    LRelative := FBodies[0].WorldAxis.Transpose * (AAxis * FMasterBody.WorldAxis)
+  else
+    LRelative := FBodies[0].WorldAxis.Transpose * AAxis;
   LRotation := TIdRotationConversions.MatToRotation(LRelative);
   LRotation.SetOrigin(FBodies[0].WorldOrigin);
   Rotate(LRotation);
@@ -2198,7 +2237,7 @@ end;
 
 function TD3PhysicsAF.IsPushable: Boolean;
 begin
-  Result := not FNoImpact;
+  Result := (not FNoImpact) and ((not Assigned(FMasterBody)) or FForcePushable);
 end;
 
 function TD3PhysicsAF.GetAbsBounds: TGeoBounds;
@@ -2307,7 +2346,46 @@ begin
 end;
 
 procedure TD3PhysicsAF.SetMaster(const AHasMaster, AOrientated: Boolean);
+var
+  LMasterOrigin: TIdVec3;
+  LMasterAxis: TIdMat3;
+  LRotation: TIdRotation;
+  LConstraint: TD3AFConstraint;
 begin
+  if AHasMaster then
+  begin
+    if not Assigned(FHost.GetMasterPosition) then
+      Exit;
+    FHost.GetMasterPosition(LMasterOrigin, LMasterAxis);
+    if not Assigned(FMasterBody) then
+    begin
+      FMasterBody := TD3AFBody.Create('', nil, 0.0);
+      // translate and rotate all the constraints with no body 2 from world space to master space
+      LRotation := TIdRotationConversions.MatToRotation(LMasterAxis.Transpose);
+      for LConstraint in FConstraints do
+        if not Assigned(LConstraint.Body2) then
+        begin
+          LConstraint.Translate(-LMasterOrigin);
+          LConstraint.Rotate(LRotation);
+        end;
+      Activate;
+    end;
+    FMasterBody.WorldOrigin := LMasterOrigin;
+    FMasterBody.WorldAxis := LMasterAxis;
+  end
+  else if Assigned(FMasterBody) then
+  begin
+    // translate and rotate all the constraints with no body 2 from master space to world space
+    LRotation := TIdRotationConversions.MatToRotation(FMasterBody.WorldAxis);
+    for LConstraint in FConstraints do
+      if not Assigned(LConstraint.Body2) then
+      begin
+        LConstraint.Rotate(LRotation);
+        LConstraint.Translate(FMasterBody.WorldOrigin);
+      end;
+    FreeAndNil(FMasterBody);
+    Activate;
+  end;
 end;
 
 function TD3PhysicsAF.IsParametric: Boolean;
@@ -2420,6 +2498,7 @@ begin
     ASave.WriteInt(LConstraint.Multipliers.Size);
     for LIndex := 0 to LConstraint.Multipliers.Size - 1 do
       ASave.WriteFloat(LConstraint.Multipliers[LIndex]);
+    LConstraint.SaveTo(ASave);
   end;
   ASave.WriteBool(FChangedAF);
   ASave.WriteVec3(FGravity);
@@ -2458,6 +2537,14 @@ begin
   ASave.WriteBool(FNoImpact);
   ASave.WriteBool(FWorldConstraintsLocked);
   ASave.WriteBool(FMovedOutside);
+  ASave.WriteBool(FForcePushable);
+  // of masterBody only the place is ever used
+  ASave.WriteBool(Assigned(FMasterBody));
+  if Assigned(FMasterBody) then
+  begin
+    ASave.WriteVec3(FMasterBody.WorldOrigin);
+    ASave.WriteMat3(FMasterBody.WorldAxis);
+  end;
 end;
 
 procedure TD3PhysicsAF.RestoreFrom(const ARestore: ID3RestoreGame);
@@ -2505,6 +2592,7 @@ begin
     LConstraint.Multipliers.SetSize(LCount);
     for LIndex := 0 to LCount - 1 do
       LConstraint.Multipliers[LIndex] := ARestore.ReadFloat;
+    LConstraint.RestoreFrom(ARestore);
   end;
   FChangedAF := ARestore.ReadBool;
   FGravity := ARestore.ReadVec3;
@@ -2543,6 +2631,15 @@ begin
   FNoImpact := ARestore.ReadBool;
   FWorldConstraintsLocked := ARestore.ReadBool;
   FMovedOutside := ARestore.ReadBool;
+  FForcePushable := ARestore.ReadBool;
+  // the constraints were read in the space they were saved in: no SetMaster
+  FreeAndNil(FMasterBody);
+  if ARestore.ReadBool then
+  begin
+    FMasterBody := TD3AFBody.Create('', nil, 0.0);
+    FMasterBody.WorldOrigin := ARestore.ReadVec3;
+    FMasterBody.WorldAxis := ARestore.ReadMat3;
+  end;
   // the clip models where the bodies are now (ReadClipModel links them where they were saved)
   for LBody in FBodies do
     if Assigned(LBody.ClipModel) then

@@ -180,6 +180,7 @@ uses
   DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.VacuumSeparator, DelphiDoom.D3Game.VacuumEntity,
   DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.Item.Classes,
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls, DelphiDoom.D3Game.DeclFigures,
+  DelphiDoom.D3Game.SysTraceEvents, DelphiDoom.D3Game.AFEntity.ClawFourFingers, DelphiDoom.D3Game.Trigger.Touch,
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders, DelphiDoom.D3Game.ScriptActors,
   DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter,
   DelphiDoom.D3Game.Target.FadeSoundClass, DelphiDoom.D3Game.Misc.Classes, DelphiDoom.D3Game.AFEntity.WithAttachedHead,
@@ -442,6 +443,7 @@ begin
   CreateSmoke(APrinter, AManager);
   // the handlers that act on the game first: the neutral ones go to what is left
   TD3SysGameEvents.Declare(FMachine, FGame);
+  TD3SysTraceEvents.Declare(FMachine, FGame);
   TD3SysWorldEvents.Declare(FMachine);
 end;
 
@@ -556,6 +558,9 @@ begin
   TD3Debris.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels, FSmokeEmitter);
   TD3Barrel.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels);
   TD3ExplodingBarrel.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity, FCollisionModels, FGame.RenderWorld);
+  // the crane of alphalabs3 and the trigger of its barrels (#299), last for the same reason
+  TD3AFEntityClawFourFingers.Declare(FClasses, FMachine.Events, FGame, FAnimation, FFigures, FGravity);
+  TD3TriggerTouch.Declare(FClasses, FEvents, FGame);
   // the thread events of idEntity, which every class of the entities inherits
   TD3EntityThreadEvents.Declare(FClasses.GetClass(SEntityClass), FMachine);
   TD3EntityKeyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);

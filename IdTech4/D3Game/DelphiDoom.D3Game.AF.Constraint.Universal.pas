@@ -26,7 +26,7 @@ uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.D3Game.AF.Body,
   DelphiDoom.D3Game.AF.Constraint, DelphiDoom.D3Game.AF.Constraint.ConeLimit,
   DelphiDoom.D3Game.AF.Constraint.PyramidLimit, DelphiDoom.D3Game.AF.Constraint.UniversalFriction,
-  DelphiDoom.D3Game.AF.Constraint.Host.Intf;
+  DelphiDoom.D3Game.AF.Constraint.Host.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -85,6 +85,10 @@ type
     procedure Translate(const ATranslation: TIdVec3); override;
     /// <inheritdoc/>
     procedure Rotate(const ARotation: TIdRotation); override;
+    /// <inheritdoc/>
+    procedure SaveTo(const ASave: ID3SaveGame); override;
+    /// <inheritdoc/>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame); override;
   end;
 
 implementation
@@ -381,6 +385,32 @@ begin
     FConeLimit.Rotate(ARotation)
   else if Assigned(FPyramidLimit) then
     FPyramidLimit.Rotate(ARotation);
+end;
+
+procedure TD3AFConstraintUniversal.SaveTo(const ASave: ID3SaveGame);
+begin
+  if Assigned(FBody2) then
+    Exit;
+  ASave.WriteVec3(FAnchor2);
+  ASave.WriteVec3(FShaft2);
+  ASave.WriteVec3(FAxis2);
+  if Assigned(FConeLimit) then
+    FConeLimit.SaveTo(ASave);
+  if Assigned(FPyramidLimit) then
+    FPyramidLimit.SaveTo(ASave);
+end;
+
+procedure TD3AFConstraintUniversal.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  if Assigned(FBody2) then
+    Exit;
+  FAnchor2 := ARestore.ReadVec3;
+  FShaft2 := ARestore.ReadVec3;
+  FAxis2 := ARestore.ReadVec3;
+  if Assigned(FConeLimit) then
+    FConeLimit.RestoreFrom(ARestore);
+  if Assigned(FPyramidLimit) then
+    FPyramidLimit.RestoreFrom(ARestore);
 end;
 
 end.

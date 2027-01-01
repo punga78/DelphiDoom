@@ -27,7 +27,7 @@ interface
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.MathCore.Float.Vec6,
   DelphiDoom.MathCore.Float.VecX, DelphiDoom.MathCore.Float.MatX, DelphiDoom.D3Game.AF.Types,
-  DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.AF.Constraint.Host.Intf;
+  DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.AF.Constraint.Host.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -115,6 +115,13 @@ type
     procedure Rotate(const ARotation: TIdRotation); virtual;
     /// <summary>idAFConstraint::GetMultiplier: the force of the last step</summary>
     function GetMultiplier: TIdVecX;
+    /// <summary>
+    ///   The part of idAFConstraint::Save that the figure loaded again does not know: what Translate, Rotate and the
+    ///   steering change. What is fixed to the world is written only without a body 2; the base has nothing.
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame); virtual;
+    /// <summary>Reads what <c>SaveTo</c> wrote, over the constraint of the same declaration</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame); virtual;
     /// <summary>The kind of the constraint</summary>
     property Kind: TD3AFConstraintKind read FKind;
     /// <summary>The name given by the declaration</summary>
@@ -269,6 +276,14 @@ end;
 function TD3AFConstraint.GetMultiplier: TIdVecX;
 begin
   Result := Multipliers;
+end;
+
+procedure TD3AFConstraint.SaveTo(const ASave: ID3SaveGame);
+begin
+end;
+
+procedure TD3AFConstraint.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
 end;
 
 end.

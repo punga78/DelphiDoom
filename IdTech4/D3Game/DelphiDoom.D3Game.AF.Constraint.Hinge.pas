@@ -4,9 +4,9 @@
 {                                                                              }
 {  Port of idAFConstraint_Hinge of Doom 3 (id Software):                       }
 {  game\physics\Physics_AF.cpp (anchors, axis, cone limit, friction, GetAngle, }
-{  Evaluate, ApplyFriction, Translate, Rotate). Not ported: the steering       }
-{  (idAFConstraint_HingeSteering, SetSteerAngle, SetSteerSpeed: vehicles),     }
-{  GetForce, GetCenter, DebugDraw, Save, Restore.                              }
+{  Evaluate, ApplyFriction, Translate, Rotate, SetSteerAngle, SetSteerSpeed;   }
+{  of Save and Restore what the declaration does not give again). Not ported:  }
+{  GetForce, GetCenter, DebugDraw.                                             }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -26,7 +26,8 @@ interface
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Rotation,
   DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.AF.Constraint, DelphiDoom.D3Game.AF.Constraint.ConeLimit,
-  DelphiDoom.D3Game.AF.Constraint.HingeFriction, DelphiDoom.D3Game.AF.Constraint.Host.Intf;
+  DelphiDoom.D3Game.AF.Constraint.HingeFriction, DelphiDoom.D3Game.AF.Constraint.HingeSteering,
+  DelphiDoom.D3Game.AF.Constraint.Host.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -47,7 +48,10 @@ type
     FInitialAxis: TIdMat3;
     FFriction: Single;
     FConeLimit: TD3AFConstraintConeLimit;
+    FSteering: TD3AFConstraintHingeSteering;
     FFrictionConstraint: TD3AFConstraintHingeFriction;
+    // the steering takes the place of the limit
+    procedure NeedSteering;
   public
     /// <summary>idAFConstraint_Hinge::idAFConstraint_Hinge</summary>
     constructor Create(const AName: AnsiString; const ABody1, ABody2: TD3AFBody);
@@ -74,6 +78,10 @@ type
     procedure SetFriction(const AFriction: Single);
     /// <summary>idAFConstraint_Hinge::GetFriction</summary>
     function GetFriction: Single;
+    /// <summary>idAFConstraint_Hinge::SetSteerAngle: turns the hinge to an angle (degrees); the limit goes</summary>
+    procedure SetSteerAngle(const ADegrees: Single);
+    /// <summary>idAFConstraint_Hinge::SetSteerSpeed: degrees a step, only once the hinge has a steer angle</summary>
+    procedure SetSteerSpeed(const ASpeed: Single);
     /// <inheritdoc/>
     procedure Evaluate(const AInvTimeStep: Single); override;
     /// <inheritdoc/>
@@ -82,8 +90,14 @@ type
     procedure Translate(const ATranslation: TIdVec3); override;
     /// <inheritdoc/>
     procedure Rotate(const ARotation: TIdRotation); override;
+    /// <inheritdoc/>
+    procedure SaveTo(const ASave: ID3SaveGame); override;
+    /// <inheritdoc/>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame); override;
     /// <summary>The cone limit, nil without one</summary>
     property ConeLimit: TD3AFConstraintConeLimit read FConeLimit;
+    /// <summary>The steering, nil until <c>SetSteerAngle</c></summary>
+    property Steering: TD3AFConstraintHingeSteering read FSteering;
   end;
 
 implementation
@@ -106,6 +120,7 @@ end;
 destructor TD3AFConstraintHinge.Destroy;
 begin
   FreeAndNil(FFrictionConstraint);
+  FreeAndNil(FSteering);
   FreeAndNil(FConeLimit);
   inherited Destroy;
 end;
@@ -274,8 +289,32 @@ begin
 
   C1.Clamp(-D3_AF_ERROR_REDUCTION_MAX, D3_AF_ERROR_REDUCTION_MAX);
 
-  if Assigned(FConeLimit) then
+  if Assigned(FSteering) then
+    FSteering.Add(FPhysics, AInvTimeStep, GetAngle, FAxis1, FAxis2)
+  else if Assigned(FConeLimit) then
     FConeLimit.Add(FPhysics, AInvTimeStep);
+end;
+
+procedure TD3AFConstraintHinge.NeedSteering;
+begin
+  FreeAndNil(FConeLimit);
+  if not Assigned(FSteering) then
+  begin
+    FSteering := TD3AFConstraintHingeSteering.Create;
+    FSteering.Setup(Self);
+  end;
+end;
+
+procedure TD3AFConstraintHinge.SetSteerAngle(const ADegrees: Single);
+begin
+  NeedSteering;
+  FSteering.SteerAngle := ADegrees;
+end;
+
+procedure TD3AFConstraintHinge.SetSteerSpeed(const ASpeed: Single);
+begin
+  if Assigned(FSteering) then
+    FSteering.SteerSpeed := ASpeed;
 end;
 
 procedure TD3AFConstraintHinge.ApplyFriction(const AInvTimeStep: Single);
@@ -337,6 +376,36 @@ begin
   end;
   if Assigned(FConeLimit) then
     FConeLimit.Rotate(ARotation);
+end;
+
+procedure TD3AFConstraintHinge.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteBool(Assigned(FSteering));
+  if Assigned(FSteering) then
+    FSteering.SaveTo(ASave);
+  if Assigned(FBody2) then
+    Exit;
+  ASave.WriteVec3(FAnchor2);
+  ASave.WriteVec3(FAxis2);
+  if Assigned(FConeLimit) then
+    FConeLimit.SaveTo(ASave);
+end;
+
+procedure TD3AFConstraintHinge.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  if ARestore.ReadBool then
+  begin
+    NeedSteering;
+    FSteering.RestoreFrom(ARestore);
+  end
+  else
+    FreeAndNil(FSteering);
+  if Assigned(FBody2) then
+    Exit;
+  FAnchor2 := ARestore.ReadVec3;
+  FAxis2 := ARestore.ReadVec3;
+  if Assigned(FConeLimit) then
+    FConeLimit.RestoreFrom(ARestore);
 end;
 
 end.
