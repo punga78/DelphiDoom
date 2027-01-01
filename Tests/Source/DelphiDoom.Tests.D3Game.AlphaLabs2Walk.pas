@@ -310,6 +310,9 @@ begin
   OpenDoor('func_door_183');
   TouchIfThere('trigger_once_29');
   Clear('the door of the dark');
+  // he cowers while the player has an enemy anywhere in the map: none is left behind
+  Assert.IsTrue(Walker.Hunt(FIGHT_FRAMES), 'no enemy left behind');
+  Resupply;
   // he talks, then he leads the player with his lamp to the other end
   TouchIfThere('scientist_trigger_1');
   TouchIfThere('scientist_trigger_2');

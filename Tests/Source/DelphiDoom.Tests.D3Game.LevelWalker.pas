@@ -53,6 +53,8 @@ type
     function CanStandAt(const AFeet: TIdVec3): Boolean;
     function Sees(const AEntity: TD3Entity): Boolean;
     function NearestMonster: TD3Entity;
+    function EnemyOfPlayer: TD3Entity;
+    function StandInSightOf(const AEntity: TD3Entity): Boolean;
     function FindGuiPlace(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetX, ATargetY: Single;
       out AFeet: TIdVec3; out AAngles: TIdAngles): Boolean;
     function AimAtGui(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetX, ATargetY: Single;
@@ -114,6 +116,12 @@ type
     ///   frames have run (false)
     /// </summary>
     function FightOff(const AQuietFrames, AMaxFrames: Integer): Boolean;
+    /// <summary>
+    ///   Goes to every living monster that still has the player as its enemy (idActor::HasEnemies: a character that
+    ///   leads does not go on while there is one, wherever it is), shoots it and comes back; false if one is left
+    ///   after AMaxFrames frames
+    /// </summary>
+    function Hunt(const AMaxFrames: Integer): Boolean;
     /// <summary>
     ///   Walks over an item of the map: true if the player took it, false if it is not there any more, he does not
     ///   need it (idPlayer::Give: a medkit at full health stays) or a monster stands on it
@@ -202,6 +210,9 @@ const
   FOCUS_DISTANCE = 80.0;
   TALK_DISTANCE = 56.0;
   TALK_YAWS = 16;
+  // where the player stands to shoot a monster that he hunts
+  HUNT_DISTANCES: array[0..3] of Single = (160.0, 224.0, 112.0, 80.0);
+  HUNT_ROUND_FRAMES = 300;
   FOCUS_FRAMES = 4;
   FLOOR_DEPTH = 512.0;
   // the bounds of player_doommarine (pm_bboxwidth, pm_normalheight), the places tried inside a trigger
@@ -676,6 +687,71 @@ begin
     Exit;
   Log(Format('fight off: %d frames, player %d, armor %d, weapon %s, clip %d', [LFrame, Player.Health, Player.Armor,
     string(Player.Weapons.CurrentWeaponName), Player.Weapons.GetWeapon.AmmoInClip]));
+end;
+
+function TD3LevelWalker.EnemyOfPlayer: TD3Entity;
+var
+  LIndex: Integer;
+  LEntity: TD3Entity;
+begin
+  Result := nil;
+  for LIndex := 0 to Game.NumEntities - 1 do
+  begin
+    LEntity := Game.GetEntityByNumber(LIndex);
+    if (LEntity is TD3AI) and (not LEntity.IsHidden) and (LEntity.Health > 0) and
+      Assigned(TD3AI(LEntity).Enemy) and (TD3AI(LEntity).Enemy.GetEnemy = Player) then
+      Exit(LEntity);
+  end;
+end;
+
+function TD3LevelWalker.StandInSightOf(const AEntity: TD3Entity): Boolean;
+var
+  LYaw: Integer;
+  LDistance: Single;
+  LSpot, LFloor, LFeet: TIdVec3;
+  LTrace: TCollisionTrace;
+begin
+  for LDistance in HUNT_DISTANCES do
+    for LYaw := 0 to TALK_YAWS - 1 do
+    begin
+      LSpot := Center(AEntity) + TIdAngles.Create(0, LYaw * 360.0 / TALK_YAWS, 0).ToForward * LDistance;
+      if not FloorUnder(LSpot, EYE_HEIGHT * 2, LFloor) then
+        Continue;
+      LFeet := LFloor + TIdVec3.Create(0, 0, 1);
+      if not CanStandAt(LFeet) then
+        Continue;
+      LTrace := Default(TCollisionTrace);
+      Game.GetClip.TracePoint(LTrace, LFeet + TIdVec3.Create(0, 0, EYE_HEIGHT), Center(AEntity), CONTENTS_SOLID,
+        Player);
+      if LTrace.Fraction < 1 then
+        Continue;
+      Player.Teleport(LFeet, Player.ViewAngles, nil);
+      Exit(True);
+    end;
+  Result := False;
+end;
+
+function TD3LevelWalker.Hunt(const AMaxFrames: Integer): Boolean;
+var
+  LMonster: TD3Entity;
+  LFrom: TIdVec3;
+  LStart: Integer;
+  LPlaced: Boolean;
+begin
+  LFrom := Player.GetPhysics.GetOrigin;
+  LStart := Frames;
+  LMonster := EnemyOfPlayer;
+  while Assigned(LMonster) and (Player.Health > 0) and (Frames - LStart < AMaxFrames) do
+  begin
+    LPlaced := StandInSightOf(LMonster);
+    Log(Format('hunt %s, health %d, at %s: %s', [string(LMonster.GetName), LMonster.Health,
+      string(LMonster.GetPhysics.GetOrigin.ToString(0)), IfThen(LPlaced, 'in sight', 'no place')]));
+    FightOff(RELOAD_FRAMES, HUNT_ROUND_FRAMES);
+    LMonster := EnemyOfPlayer;
+  end;
+  Result := not Assigned(LMonster) and (Player.Health > 0);
+  if Frames > LStart then
+    Player.Teleport(LFrom + TIdVec3.Create(0, 0, 1), Player.ViewAngles, nil);
 end;
 
 function TD3LevelWalker.PickUp(const AName: AnsiString): Boolean;
