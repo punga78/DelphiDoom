@@ -86,3 +86,15 @@ Positivo = più lento; (r) = misura rumorosa.
 - **#266, #275, #277, #279**: nessun rallentamento.
 - **#269**: a 640x480 il parallelo dei pavimenti non è mai più veloce, e con 4 thread va peggio che con 2. **Non misurato a risoluzioni più alte**, dove i pavimenti pesano di più.
 - **Xcom32** (#207, #208, #211, #217): quasi tutte le misure sono rumorose e non mostrano una regressione netta. Il pacchetto HD a 4x in movimento scende da 39,1 a 29,2 ms per fotogramma (la misura nuova è rumorosa); a 4x in movimento la luce costa 5-7 ms e l'HD circa 8 ms per fotogramma.
+
+## Risultati del 2026-12-31: parallelo a 1920x1080 (#269, pacchetto da `0142de44f`)
+
+Stessa macchina, 69 minuti, `-timedemo`, 5 coppie, mediane, tutte le misure riuscite con etichetta "affidabile". Negativo = il parallelo è più veloce.
+
+| Misura | Doom 8 / 32 | Heretic 8 / 32 | Hexen 8 / 32 | Strife 8 / 32 |
+|---|---|---|---|---|
+| `-renderparallel 2` | non misurato / -4,6% | 0% / 0% | +0,4% / -3,1% | 0% / -2,3% |
+| `-renderparallel 4` | -2,9% / -6,7% | -1,6% / -2,8% | 0% / -3,9% | +0,7% / -3,5% |
+
+- A 1920x1080 con 4 thread il parallelo dei pavimenti guadagna dal 3% al 7% a 32 bit e quasi nulla a 8 bit; a 640x480 con 4 thread invece rallentava fino all'8,5%. In Doom a 32 bit sono 76 tic su 1133 per 5026 gametic, circa 0,4 ms per gametic.
+- **Doom a 8 bit con 2 thread non è misurato**: la prima corsa, quella senza l'opzione, non è finita in 900 secondi. La cartella di lavoro contiene i nodi di E1M1, creati 3 secondi dopo quelli di E1M5 (la mappa di `demo1`): due corse normali da cartella vuota non caricano mai E1M1. È quindi partita una partita nuova, probabilmente per tasti premuti nella finestra del gioco. Dopo aver lanciato le misure non toccare la tastiera.
