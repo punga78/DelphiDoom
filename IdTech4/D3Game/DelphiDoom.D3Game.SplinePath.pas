@@ -25,8 +25,8 @@ uses
 
 type
   /// <summary>
-  ///   idSplinePath (<c>func_splinemover</c>): holds a spline for a mover. It has nothing of its own at the spawn;
-  ///   the splines of the movers are not ported.
+  ///   idSplinePath (<c>func_splinemover</c>): holds a spline for a mover (<c>TD3Mover.StartSpline</c>). It has nothing
+  ///   of its own at the spawn.
   /// </summary>
   TD3SplinePath = class(TD3Entity)
   public

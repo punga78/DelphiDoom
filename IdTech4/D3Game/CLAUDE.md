@@ -2033,3 +2033,18 @@ Conservati dal C++: `Restore` di uno scivolamento passa la durata in ms dove van
 - **I combattimenti cambiano tra versioni e piattaforme** (la stessa build da' sempre lo stesso esito): qualche ulp o un'estrazione in piu' cambiano vita e durata; le attese del test sono sull'esito, non sui numeri. **Il margine e' stretto**: `mc_underground` arriva all'ascensore con 15 di vita a Win32 (fotogramma 22256) e 57 a Win64 (20648); una modifica al motore puo' farlo morire senza che ci sia un difetto (il giocatore del test spara fermo).
 - **Verifica** (solo mirata): col codice finale del motore `mc_underground` e `mars_city2` (16035 fotogrammi) passano a Win32 e Win64, `mars_city1` (6903) a Win32 (a Win64 solo prima degli eventi del salto); in `mc_underground` la strada a piedi tra i trigger e verso i medikit non e' misurata (nessuna guida con AAS, a differenza di `mars_city2`); `AIMoveParity` 4 su 4 a Win32 e Win64; le fixture `AIJumpEvents`, `EntityPlaceEvents`, `AIWander`, `AIMovement`, `Moveable`, `PhysicsMonster`, `AICoverEvents`, `MapPvs`, `EntityGuiCommands` 84 su 84 a Win32 e Win64. `Tests.D3Game` e `Doom3` compilati a Win32 e Win64, nessun avviso nuovo. Suite intere non eseguite; `-gamedigest` non rifatto dopo gli eventi del salto (prima: impronte di `mars_city1` invariate).
 - **Parita'**: nessuna col C++ (attesi da `AI.cpp`, `AI_events.cpp`, `AI_pathing.cpp`, `Entity.cpp`, dalle mappe e dagli script).
+
+### #299, quinto giro, parte C: pezzi di motore dichiarati mancanti (2027-01-01)
+
+**1. Le spline dei mover.**
+
+| C++ | Pascal |
+|---|---|
+| `idEntity::GetSpline` | `TD3EntitySpline.CreateFrom` (`EntitySpline`, GPL v3): la prima chiave `curve_*` da' il tipo (`CatmullRomSpline`, `nubs`, `nurbs`, altrimenti B-spline; maiuscole indifferenti), un nodo ogni 100 ms, bordi bloccati |
+| `idPhysics_Parametric::SetSpline`, `GetSpline`, `GetSplineAcceleration/Deceleration`, `UsingSplineAngles`, il ramo della spline di `Evaluate`, `UpdateTime`, `TestIfAtRest`, `GetLinearEndTime`, `Save`/`Restore`, `IsPusher` | `TD3PhysicsParametric` (possiede la curva) |
+| `idMover::Event_StartSpline`, `Event_StopSpline`, `Event_Activate`, `Event_EnableSplineAngles`, `Event_DisableSplineAngles`, `Event_RemoveInitialSplineAngles`, `Event_PostRestore`, il ramo `MOVER_SPLINE` di `DoneMoving` | `TD3Mover`; eventi **in coda** a `TD3EntityEvents` |
+
+- **Conservato dal C++**: `stopSpline` riporta il mover alla sua destinazione di prima (la posizione lineare non segue la curva); la curva si rifa' dopo un caricamento con l'evento `<postrestore>`, servito dopo il pensiero: **nel primo fotogramma dopo il caricamento il mover e' alla sua destinazione**, dal secondo sulla curva.
+- **Scostamento**: il salvataggio scrive sempre l'entita' della curva, e "c'e' una curva" e' quello della fisica: il C++ dereferenzia la spline della fisica se `splineEnt` e' valido, e cadrebbe salvando prima di `<postrestore>` o dopo `stopSpline`.
+- **Il formato del salvataggio cambia** (`idMover` e la fisica parametrica): i file scritti prima non si caricano.
+- Test `D3Game.MoverSpline` (`Tests.D3Host`, 13). Caso reale: in `mars_city1` il topo di `Startmouse1` corre; il test del percorso non tollera piu' eventi senza gestore in quella mappa.

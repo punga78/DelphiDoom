@@ -105,6 +105,7 @@ uses
   DelphiDoom.Tests.D3Game.Dormancy in 'Source\DelphiDoom.Tests.D3Game.Dormancy.pas',
   DelphiDoom.Tests.D3Game.Vacuum in 'Source\DelphiDoom.Tests.D3Game.Vacuum.pas',
   DelphiDoom.Tests.D3Game.Beam in 'Source\DelphiDoom.Tests.D3Game.Beam.pas',
+  DelphiDoom.Tests.D3Game.MoverSpline in 'Source\DelphiDoom.Tests.D3Game.MoverSpline.pas',
   DelphiDoom.Tests.D3Game.MapCollision in 'Source\DelphiDoom.Tests.D3Game.MapCollision.pas',
   DelphiDoom.Tests.D3Game.ClipModelKeys in 'Source\DelphiDoom.Tests.D3Game.ClipModelKeys.pas',
   DelphiDoom.Tests.D3Game.StaticEntity in 'Source\DelphiDoom.Tests.D3Game.StaticEntity.pas',
