@@ -17,11 +17,14 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Trigger.Timer;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.ClassBase,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Trigger;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Trigger,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -42,6 +45,10 @@ type
   public
     /// <summary>idTrigger_Timer::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>idTrigger_Timer::Save; the next firing is in the queue of the events</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idTrigger_Timer::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>Registers the Timer and Activate handlers of the class in its event table.</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     procedure Enable; override;
@@ -54,6 +61,10 @@ type
     property Wait: Single read FWait;
     /// <summary>Seconds before the first firing when the timer is switched on.</summary>
     property Delay: Single read FDelay;
+    /// <summary>Name of the only entity that can switch the timer on (onName key), empty for any</summary>
+    property OnName: AnsiString read FOnName;
+    /// <summary>Name of the only entity that can switch the timer off (offName key), empty for any</summary>
+    property OffName: AnsiString read FOffName;
   end;
 
 implementation
@@ -82,6 +93,32 @@ begin
 
   if LSelf.FOn then
     LSelf.PostEventSec(LSelf.Game.GetEvents.Timer, LSelf.FDelay);
+end;
+
+class procedure TD3TriggerTimer.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LSelf: TD3TriggerTimer;
+begin
+  LSelf := TD3TriggerTimer(AInstance);
+  ASave.WriteFloat(LSelf.FRandom);
+  ASave.WriteFloat(LSelf.FWait);
+  ASave.WriteBool(LSelf.FOn);
+  ASave.WriteFloat(LSelf.FDelay);
+  ASave.WriteString(LSelf.FOnName);
+  ASave.WriteString(LSelf.FOffName);
+end;
+
+class procedure TD3TriggerTimer.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LSelf: TD3TriggerTimer;
+begin
+  LSelf := TD3TriggerTimer(AInstance);
+  LSelf.FRandom := ARestore.ReadFloat;
+  LSelf.FWait := ARestore.ReadFloat;
+  LSelf.FOn := ARestore.ReadBool;
+  LSelf.FDelay := ARestore.ReadFloat;
+  LSelf.FOnName := ARestore.ReadString;
+  LSelf.FOffName := ARestore.ReadString;
 end;
 
 class procedure TD3TriggerTimer.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);

@@ -23,6 +23,11 @@ type
   strict private
     class function CreateRig: TD3MapRig; static;
     class function CreateClasses(const ARig: TD3MapRig): ID3SaveClasses; static;
+    /// <summary>
+    ///   The table with every class of the game but these, none with members of its own: every class of the game can be
+    ///   saved (#299), the refusal is seen only with a table that lacks some
+    /// </summary>
+    class function CreateClassesWithout(const ARig: TD3MapRig; const ANames: TArray<AnsiString>): ID3SaveClasses; static;
     class function Digest(const ARig: TD3MapRig): string; static;
     class procedure SaveTo(const ARig: TD3MapRig; const AStream: TStream); static;
     class procedure RestoreFrom(const ARig: TD3MapRig; const AStream: TStream); static;
@@ -43,7 +48,7 @@ type
     [Test]
     procedure DovrebbeRifiutareUnSalvataggioDiUnAltraMappa;
     [Test]
-    procedure DovrebbeElencareLeClassiDelGiocoCheNonSiPossonoSalvare;
+    procedure DovrebbePoterSalvareOgniClasseDichiarataDelGioco;
     [Test]
     procedure ConIlGiocatoreDovrebbePoterSalvareLaMappa;
     [Test]
@@ -151,6 +156,28 @@ begin
   TD3WorldSaveClasses.RegisterClasses(LTable);
   // the point where the player starts in the rig: an idEntity with nothing of its own
   LTable.RegisterClass('idPlainStart', nil, nil);
+end;
+
+class function TTestD3GameGameSaveGame.CreateClassesWithout(const ARig: TD3MapRig;
+  const ANames: TArray<AnsiString>): ID3SaveClasses;
+var
+  LTable: TD3SaveClassTable;
+  LIndex: Integer;
+  LType: TD3TypeInfo;
+  LName: AnsiString;
+  LLeftOut: Boolean;
+begin
+  LTable := TD3SaveClassTable.Create(ARig.Classes);
+  Result := LTable;
+  for LIndex := 0 to ARig.Classes.DeclaredCount - 1 do
+  begin
+    LType := ARig.Classes.DeclaredClass(LIndex);
+    LLeftOut := False;
+    for LName in ANames do
+      LLeftOut := LLeftOut or (LType.Name = LName);
+    if not LLeftOut then
+      LTable.RegisterClass(LType.Name, nil, nil);
+  end;
 end;
 
 class function TTestD3GameGameSaveGame.PlayerDigest(const ARig: TD3MapRig): string;
@@ -312,23 +339,27 @@ procedure TTestD3GameGameSaveGame.DovrebbeRifiutareDiSalvareUnaMappaConUnaClasse
 var
   LRig: TD3MapRig;
   LStream: TMemoryStream;
+  LSaver: TD3GameSaveGame;
 begin
   LStream := TMemoryStream.Create;
   LRig := TD3MapRig.Create;
+  LSaver := nil;
   try
-    // a func_plat: idPlat has no Save yet (idDoor has one since T33)
     LRig.Scripts.Files.SetFile('maps/plat.map', SMapMovers +
       '{'#10'"classname" "func_plat"'#10'"name" "plat1"'#10'"origin" "0 -100 64"'#10'"size" "32 32 8"'#10'}'#10);
     LRig.Scripts.Files.SetFile('maps/plat.script', 'void main() { }'#10);
     LRig.Runner.LoadMap('maps/plat.map');
     LRig.Frames(3);
+    LSaver := TD3GameSaveGame.Create(LRig.Game, CreateClassesWithout(LRig, TArray<AnsiString>.Create('idPlat')),
+      LRig.Scripts.Machine);
     Assert.WillRaiseWithMessage(
       procedure
       begin
-        SaveTo(LRig, LStream);
+        LSaver.Save(LStream);
       end, ED3GameException, 'idGameLocal::SaveGame: these classes cannot be saved: idPlat');
     Assert.AreEqual<Int64>(0, LStream.Size, 'nothing written');
   finally
+    LSaver.Free;
     LRig.Free;
     LStream.Free;
   end;
@@ -364,7 +395,7 @@ begin
   end;
 end;
 
-procedure TTestD3GameGameSaveGame.DovrebbeElencareLeClassiDelGiocoCheNonSiPossonoSalvare;
+procedure TTestD3GameGameSaveGame.DovrebbePoterSalvareOgniClasseDichiarataDelGioco;
 var
   LRig: TD3MapRig;
   LTable: TD3SaveClassTable;
@@ -385,10 +416,8 @@ begin
       if not LTable.IsSaveable(LType) then
         LUnsaved.Add(string(LType.Name));
     end;
-    TDUnitX.CurrentRunner.Log(TLogLevel.Information, 'classes with no save: ' + LUnsaved.CommaText);
-    Assert.IsTrue(LTable.IsSaveable(LRig.Classes.GetClass('idBobber')), 'idBobber');
-    Assert.IsTrue(LTable.IsSaveable(LRig.Classes.GetClass('idStaticEntity')), 'idStaticEntity');
-    Assert.IsTrue(LUnsaved.IndexOf('idPlat') >= 0, 'idPlat');
+    // the class of the rig for the point where the player starts is not of the game
+    Assert.AreEqual('idPlainStart', LUnsaved.CommaText, 'classes with no save');
   finally
     LClasses := nil;
     LRig.Free;
@@ -610,15 +639,15 @@ var
 begin
   LRig := TD3MapRig.Create;
   try
-    // two plats and a riser: the most frequent first (movers and doors are saved since T33, the elevators since
-    // the save of mc_underground)
+    // two plats and a riser, left out of the table: the most frequent first
     LRig.Scripts.Files.SetFile('maps/count.map', SMapMovers +
       '{'#10'"classname" "func_riser"'#10'"name" "riser1"'#10'"origin" "0 0 64"'#10'"size" "8 8 8"'#10'}'#10 +
       '{'#10'"classname" "func_plat"'#10'"name" "plat1"'#10'"origin" "64 0 64"'#10'"size" "32 32 8"'#10'}'#10 +
       '{'#10'"classname" "func_plat"'#10'"name" "plat2"'#10'"origin" "-64 0 64"'#10'"size" "32 32 8"'#10'}'#10);
     LRig.Scripts.Files.SetFile('maps/count.script', 'void main() { }'#10);
     LRig.Runner.LoadMap('maps/count.map');
-    LSaver := TD3GameSaveGame.Create(LRig.Game, CreateClasses(LRig), LRig.Scripts.Machine);
+    LSaver := TD3GameSaveGame.Create(LRig.Game, CreateClassesWithout(LRig, TArray<AnsiString>.Create('idPlat',
+      'idRiser')), LRig.Scripts.Machine);
     try
       LCounts := LSaver.UnsavedClassCounts;
     finally

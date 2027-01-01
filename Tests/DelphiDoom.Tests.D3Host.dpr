@@ -533,6 +533,7 @@ uses
   DelphiDoom.Tests.D3Game.SavePlayerRig in 'Source\DelphiDoom.Tests.D3Game.SavePlayerRig.pas',
   DelphiDoom.Tests.D3Game.GameSaveGame in 'Source\DelphiDoom.Tests.D3Game.GameSaveGame.pas',
   DelphiDoom.Tests.D3Game.SaveWorldClasses in 'Source\DelphiDoom.Tests.D3Game.SaveWorldClasses.pas',
+  DelphiDoom.Tests.D3Game.SavePlatClasses in 'Source\DelphiDoom.Tests.D3Game.SavePlatClasses.pas',
   DelphiDoom.Tests.D3Game.SaveMiscClasses in 'Source\DelphiDoom.Tests.D3Game.SaveMiscClasses.pas',
   DelphiDoom.Tests.D3Game.FuncPortal in 'Source\DelphiDoom.Tests.D3Game.FuncPortal.pas',
   DelphiDoom.Tests.D3Game.FuncAasObstacle in 'Source\DelphiDoom.Tests.D3Game.FuncAasObstacle.pas',

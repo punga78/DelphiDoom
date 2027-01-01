@@ -54,7 +54,8 @@ uses
   DelphiDoom.D3Game.AFEntity.WithAttachedHead, DelphiDoom.D3Game.ForceField, DelphiDoom.D3Game.Barrel,
   DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.Projectile,
   DelphiDoom.D3Game.Projectile.Guided, DelphiDoom.D3Game.Projectile.SoulCube, DelphiDoom.D3Game.Projectile.Bfg,
-  DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.Trigger.EntityName;
+  DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.Trigger.EntityName, DelphiDoom.D3Game.Trigger.Timer,
+  DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.VacuumSeparator;
 
 class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
 
@@ -179,6 +180,13 @@ begin
   RegisterIfDeclared('idBFGProjectile', TD3BFGProjectile.SaveClass, TD3BFGProjectile.RestoreClass);
   // func_beam (#296): its target and master
   RegisterIfDeclared('idBeam', TD3Beam.SaveClass, TD3Beam.RestoreClass);
+  // the last declared classes that refused the save (#299)
+  RegisterIfDeclared('idPlat', TD3Plat.SaveClass, TD3Plat.RestoreClass);
+  RegisterIfDeclared('idTrigger_Timer', TD3TriggerTimer.SaveClass, TD3TriggerTimer.RestoreClass);
+  RegisterIfDeclared('idVacuumSeparatorEntity', TD3VacuumSeparator.SaveClass, TD3VacuumSeparator.RestoreClass);
+  // nothing of their own in the original: the rise is in the physics of idMover_Periodic, the splat in the events
+  RegisterIfDeclared('idRiser', nil, nil);
+  RegisterIfDeclared('idFuncSplat', nil, nil);
 end;
 
 end.

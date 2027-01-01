@@ -63,8 +63,12 @@ type
     procedure SuUnaMacchinaLentaLaSchedaNonDovrebbeRestareSenzaSuono;
     [Test]
     procedure DovrebbeRifiutareSoundRecordSenzaFile;
+    /// <summary>
+    ///   A save that cannot be made is told and the run goes on. Every class of the game can be saved (#299): the disk
+    ///   refuses it (the count of the classes that prevent a save is in the tests of TD3GameSaveGame)
+    /// </summary>
     [Test]
-    procedure DovrebbeRifiutareIlSalvataggioContandoLeClassiCheLoImpediscono;
+    procedure DovrebbeDireCheIlSalvataggioEStatoRifiutatoEProseguire;
     [Test]
     procedure DovrebbeProseguireDopoIlCaricamentoComeLaCorsaSenzaInterruzione;
     [Test]
@@ -309,22 +313,22 @@ begin
   Assert.IsTrue(LUnderruns <= 1, LDeviceLine);
 end;
 
-procedure TTestDoom3Application.DovrebbeRifiutareIlSalvataggioContandoLeClassiCheLoImpediscono;
+procedure TTestDoom3Application.DovrebbeDireCheIlSalvataggioEStatoRifiutatoEProseguire;
 const
   SFile = 'c:\save\a.sav';
 var
   LStream: TStream;
 begin
-  // the map of the tests with a plat, which cannot be saved yet (the door and the empty weapon of the player can, T33;
-  // the keys of the map win over the entityDef of func_door)
+  // the map of the tests with a plat (the keys of the map win over the entityDef of func_door)
   FDisk.AddText(SGameFolder + 'maps\p.map', string(TD3MapRig.MapText(True) +
     '{'#10'"classname" "func_door"'#10'"spawnclass" "idPlat"'#10'"name" "plat1"'#10'"origin" "0 200 64"'#10 +
     '"size" "32 32 8"'#10'}'#10));
   FDisk.AddText(SGameFolder + 'maps\p.script', string(TD3MapRig.DoorScript('P')));
+  FDisk.Refuse := True;
   Assert.AreEqual(D3_EXIT_FAILURE, Run(['-headless', '-frames', '10', '-savegame', '5', SFile, '+map', 'p']), Output);
-  Assert.IsTrue(Output.Contains('savegame: frame 5, refused: idGameLocal::SaveGame: these classes cannot be saved: ' +
-    'idPlat' + sLineBreak), Output);
-  Assert.IsTrue(Output.Contains('savegame: cannot be saved: idPlat 1' + sLineBreak), Output);
+  Assert.IsTrue(Output.Contains('savegame: frame 5, refused: the save file ''' + SFile + ''' cannot be written' +
+    sLineBreak), Output);
+  Assert.IsFalse(Output.Contains('savegame: cannot be saved: '), 'no class prevents the save: ' + Output);
   // the run goes on to the summary; nothing is written
   Assert.IsTrue(Output.Contains('frames: 10' + sLineBreak), Output);
   LStream := FDisk.OpenRead(SFile);
@@ -333,6 +337,11 @@ begin
   finally
     LStream.Free;
   end;
+  // the same map with a disk that can be written
+  FDisk.Refuse := False;
+  FOutput.Clear;
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-frames', '10', '-savegame', '5', SFile, '+map', 'p']), Output);
+  Assert.IsTrue(Output.Contains('savegame: frame 5, '), Output);
 end;
 
 procedure TTestDoom3Application.AddSaveMap;

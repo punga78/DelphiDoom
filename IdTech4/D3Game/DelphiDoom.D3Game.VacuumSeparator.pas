@@ -22,7 +22,7 @@ interface
 
 uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.EntityEvents,
-  DelphiDoom.D3Game.Local;
+  DelphiDoom.D3Game.Local, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -38,6 +38,12 @@ type
   public
     /// <summary>idVacuumSeparatorEntity::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>
+    ///   idVacuumSeparatorEntity::Save: the portal and its state (0 in a game with no render world)
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idVacuumSeparatorEntity::Restore: the state goes back to the render world</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>
     ///   Declares <c>idVacuumSeparatorEntity</c> (superclass <c>idEntity</c>) with its <c>activate</c> event; call it
     ///   before <c>TD3ClassSystem.Init</c>.
@@ -96,6 +102,34 @@ begin
     Exit;
   end;
   LPortals.SetPortalState(LSelf.FPortal, D3_PS_BLOCK_AIR or D3_PS_BLOCK_LOCATION);
+end;
+
+class procedure TD3VacuumSeparator.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LSelf: TD3VacuumSeparator;
+  LPortals: ID3GamePortals;
+  LState: Integer;
+begin
+  LSelf := TD3VacuumSeparator(AInstance);
+  LState := 0;
+  if (LSelf.FPortal <> 0) and Supports(LSelf.Game, ID3GamePortals, LPortals) then
+    LState := LPortals.GetPortalState(LSelf.FPortal);
+  ASave.WriteInt(LSelf.FPortal);
+  ASave.WriteInt(LState);
+end;
+
+class procedure TD3VacuumSeparator.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LSelf: TD3VacuumSeparator;
+  LPortals: ID3GamePortals;
+  LState: Integer;
+begin
+  LSelf := TD3VacuumSeparator(AInstance);
+  LSelf.FPortal := ARestore.ReadInt;
+  LState := ARestore.ReadInt;
+  // the portal 0 is none
+  if (LSelf.FPortal <> 0) and Supports(LSelf.Game, ID3GamePortals, LPortals) then
+    LPortals.SetPortalState(LSelf.FPortal, LState);
 end;
 
 procedure TD3VacuumSeparator.EventActivate;
