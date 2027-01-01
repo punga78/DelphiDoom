@@ -43,7 +43,7 @@ type
   ///   (<c>ID3PushBlocking</c>). With a spline (<c>SetSpline</c>) the position, and if asked the angles, are those of
   ///   the curve; the curves of the angles are added to them.
   /// </summary>
-  TD3PhysicsParametric = class(TInterfacedObject, ID3Physics, ID3PushBlocking, ID3PhysicsState)
+  TD3PhysicsParametric = class(TInterfacedObject, ID3Physics, ID3PushBlocking, ID3PhysicsState, ID3LinearVelocity)
   strict private
   type
     // the part of parametricPState_t that Evaluate changes (the curves are only read: they need no copy)
@@ -122,7 +122,10 @@ type
       const AStartPos, AEndPos: TIdVec3);
     /// <summary>The ID_EXTRAPOLATION_ type of the position</summary>
     function GetLinearExtrapolationType: Integer;
-    /// <summary>idPhysics_Parametric::GetLinearVelocity: that of the linear extrapolation now, in local space</summary>
+    /// <summary>
+    ///   idPhysics_Parametric::GetLinearVelocity: that of the linear extrapolation now, in local space (zero along an
+    ///   interpolation or a spline, as the original)
+    /// </summary>
     function GetLinearVelocity: TIdVec3;
     /// <summary>idPhysics_Parametric::SetAngularExtrapolation</summary>
     procedure SetAngularExtrapolation(const AType, ATime, ADuration: Integer; const ABase, ASpeed,

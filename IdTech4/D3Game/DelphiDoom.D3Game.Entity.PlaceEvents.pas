@@ -5,7 +5,7 @@
 {  Port of Doom 3 (id Software): game\Entity.cpp (idEntity::Event_GetAngles,   }
 {  Event_SetAngles, Event_GetOrigin, Event_SetOrigin, Event_GetWorldOrigin,    }
 {  Event_SetWorldOrigin, Event_GetLinearVelocity, Event_SetLinearVelocity,     }
-{  Event_GetSize, Event_Touches,                                               }
+{  Event_GetSize, Event_Touches, Event_RestorePosition,                        }
 {  Event_DistanceTo, Event_DistanceToPoint).                                   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -35,7 +35,8 @@ type
   ///   <c>getWorldOrigin</c> and <c>setWorldOrigin</c>, <c>getLinearVelocity</c> and <c>setLinearVelocity</c> (zero
   ///   for a physics that does not move by itself, that ignores it), <c>touches</c> (the absolute bounds),
   ///   <c>distanceTo</c> (MAX_WORLD_SIZE for no entity) and <c>distanceToPoint</c>; the distances are
-  ///   <c>idVec3::LengthFast</c> of the origins; <c>getSize</c> is the box
+  ///   <c>idVec3::LengthFast</c> of the origins; <c>getSize</c> is the box; <c>restorePosition</c> teleports the
+  ///   entity where the map has it
   /// </summary>
   TD3EntityPlaceEvents = class sealed
   strict private
@@ -53,16 +54,24 @@ type
     ///   without one
     /// </summary>
     class function GetSize(const AEntity: TD3Entity): TIdVec3; static;
+    /// <summary>
+    ///   idEntity::Event_RestorePosition: <c>Teleport</c> to the <c>origin</c> and the <c>rotation</c> (or the
+    ///   <c>angle</c>) of the spawn arguments; what is bound to the entity and would push or be dragged (a pushing
+    ///   mover, an articulated figure) is named in a warning
+    /// </summary>
+    class procedure RestorePosition(const AEntity: TD3Entity; const AGame: ID3EntityGame); static;
   end;
 
 implementation
 
 uses
-  DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Conversions,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Conversions,
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf,
-  DelphiDoom.D3Game.Physics.Intf;
+  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.AF, DelphiDoom.D3Game.PhysicsParametric;
 
 const
+  SPushingMover = 'teleported ''%s'' which has the pushing mover ''%s'' bound to it';
+  SArticulatedFigure = 'teleported ''%s'' which has the articulated figure ''%s'' bound to it';
   // MAX_WORLD_SIZE of Lib.h: MAX_WORLD_COORD - MIN_WORLD_COORD
   MAX_WORLD_SIZE: Single = 262144.0;
 
@@ -132,6 +141,40 @@ begin
   Result := LPhysics.GetClipModel.Bounds.Maxs - LPhysics.GetClipModel.Bounds.Mins;
 end;
 
+class procedure TD3EntityPlaceEvents.RestorePosition(const AEntity: TD3Entity; const AGame: ID3EntityGame);
+var
+  LAxis: TIdMat3;
+  LAngles: TIdAngles;
+  LOrigin: TIdVec3;
+  LPart: TD3Entity;
+  LPhysics: TObject;
+begin
+  // the rotation matrix in either full form, or single angle form
+  if AEntity.SpawnArgs.GetMatrix('rotation', '1 0 0 0 1 0 0 0 1', LAxis) then
+    LAngles := TIdRotationConversions.MatToAngles(LAxis)
+  else
+    LAngles := TIdAngles.Create(0, AEntity.SpawnArgs.GetFloat('angle'), 0);
+  AEntity.SpawnArgs.GetVector('origin', '0 0 0', LOrigin);
+  AEntity.Teleport(LOrigin, LAngles, nil);
+
+  LPart := AEntity.GetNextTeamEntity;
+  while Assigned(LPart) do
+  begin
+    if LPart.GetBindMaster = AEntity then
+    begin
+      LPhysics := LPart.GetPhysics as TObject;
+      if LPhysics is TD3PhysicsParametric then
+      begin
+        if TD3PhysicsParametric(LPhysics).IsPusher then
+          AGame.Warning(AnsiString(Format(SPushingMover, [string(AEntity.GetName), string(LPart.GetName)])));
+      end
+      else if LPhysics is TD3PhysicsAF then
+        AGame.Warning(AnsiString(Format(SArticulatedFigure, [string(AEntity.GetName), string(LPart.GetName)])));
+    end;
+    LPart := LPart.GetNextTeamEntity;
+  end;
+end;
+
 class procedure TD3EntityPlaceEvents.DeclarePosition(const AType: TD3TypeInfo;
   const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal);
 var
@@ -179,6 +222,11 @@ begin
     begin
       LAngles := AArgs[0].VectorValue;
       TD3Entity(ATarget).SetAngles(TIdAngles.Create(LAngles.X, LAngles.Y, LAngles.Z));
+    end);
+  AType.AddEvent(ARegistry.Define('restorePosition', '', #0),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      RestorePosition(TD3Entity(ATarget), LGame);
     end);
 end;
 

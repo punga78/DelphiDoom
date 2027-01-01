@@ -829,8 +829,7 @@ begin
   WalkUndergroundGallery;
   WalkUndergroundCaves;
   WalkUndergroundExit;
-  // not ported (docs\PENDING_ISSUES.md, #299): idEntity::Teleport of restorePosition (the crane of the invasion)
-  AssertNoUnsupportedEventsBut(['restorePosition']);
+  AssertNoUnsupportedEventsBut([]);
 end;
 
 procedure TTestD3GameLevelWalk.WalkMarsCity2;

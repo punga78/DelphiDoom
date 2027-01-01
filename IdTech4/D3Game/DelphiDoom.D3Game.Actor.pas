@@ -104,6 +104,11 @@ type
     property VisualFollowsView: Boolean read FVisualFollowsView write FVisualFollowsView;
     /// <summary>The view axis of an upright actor facing that yaw, in degrees</summary>
     procedure SetViewYaw(const AYaw: Single);
+    /// <summary>
+    ///   idActor::Teleport: a clip epsilon above the point, still, looking along the angles (the axis of the physics
+    ///   stays); what is there is telefragged unless the actor is hidden
+    /// </summary>
+    procedure Teleport(const AOrigin: TIdVec3; const AAngles: TIdAngles; const ADestination: TD3Entity); override;
     /// <summary>idActor::UpdateScript: the state function of the script</summary>
     procedure UpdateScript;
     /// <summary>idActor::UpdateAnimState: the functions of the animation states</summary>
@@ -263,7 +268,9 @@ uses
   DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Animator,
   DelphiDoom.Models.Anim.Types, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatedEntity,
   DelphiDoom.D3Game.AnimState, DelphiDoom.D3Game.Light, DelphiDoom.Models.Anim.Blend.Types,
-  DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.DeathDrops, DelphiDoom.D3Game.DamageZoneStats.Intf;
+  DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.DeathDrops, DelphiDoom.D3Game.DamageZoneStats.Intf,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.KillBox, DelphiDoom.D3Game.Physics.Intf,
+  DelphiDoom.D3Game.Push.Intf;
 
 const
   SDeathDrops = 'death';
@@ -1034,6 +1041,21 @@ end;
 procedure TD3Actor.SetViewYaw(const AYaw: Single);
 begin
   FViewAxis := TIdRotationConversions.AnglesToMat(TIdAngles.Create(0, AYaw, 0));
+end;
+
+procedure TD3Actor.Teleport(const AOrigin: TIdVec3; const AAngles: TIdAngles; const ADestination: TD3Entity);
+var
+  LMoving: ID3BodyVelocity;
+  LBody: ID3PushBody;
+begin
+  GetPhysics.SetOrigin(AOrigin + TIdVec3.Create(0, 0, CM_CLIP_EPSILON));
+  if Supports(GetPhysics, ID3BodyVelocity, LMoving) then
+    LMoving.SetBodyLinearVelocity(TIdVec3.Create(0, 0, 0), 0);
+  FViewAxis := TIdRotationConversions.AnglesToMat(AAngles);
+  UpdateModelTransform;
+  // kill anything at the new position (a static physics has no clip mask: it touches nothing)
+  if (not IsHidden) and Supports(GetPhysics, ID3PushBody, LBody) then
+    TD3KillBox.Run(Game, Self, LBody.GetClipMask, False);
 end;
 
 function TD3Actor.GetDeltaViewAngles: TIdAngles;

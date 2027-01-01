@@ -1946,7 +1946,7 @@ Prova senza finestra `D3Game.LevelWalk` (progetto `Tests.D3Host`, categoria `Rea
 Blocchi trovati e tolti, nell'ordine (ognuno con un test DUnitX su dati sintetici che prima falliva):
 
 1. **`idTarget_CallObjectFunction` non chiamava nulla** ("Script objects are not ported"): `target_ai_followalternatepath1` non faceva seguire alla guardia del bioscanner il percorso alternativo e la porta non si apriva mai. Ora `activate` avvia la funzione `call` sull'oggetto di script di ogni bersaglio su un thread nuovo (`CallFunction( ent, func, true ); Start()`), con gli errori del C++ (funzione mancante, parametri diversi da self, tipo sbagliato); i bersagli senza oggetto sono saltati. Contratto `ID3ObjectFunctions` (`ObjectFunctions.Intf`), implementato da `TD3ScriptActors`. Test `D3Game.TargetCallObjectFunction` (3).
-2. **Gli eventi di posizione di `idEntity` non avevano gestore**: `getOrigin`, `setOrigin`, `getWorldOrigin`, `setWorldOrigin`, `setAngles`, `getLinearVelocity`, `touches` rispondevano neutro (la sentinella non sapeva dov'erano lei e il giocatore). Portati in `TD3EntityPlaceEvents` (accanto a `getAngles`, `distanceTo`, `distanceToPoint`). **Scostamento**: `getLinearVelocity` di una fisica che non risponde a `ID3LinearVelocity` (statica, parametrica, corpo rigido, figura) e' zero; il C++ da' la velocita' della parametrica e del corpo rigido.
+2. **Gli eventi di posizione di `idEntity` non avevano gestore**: `getOrigin`, `setOrigin`, `getWorldOrigin`, `setWorldOrigin`, `setAngles`, `getLinearVelocity`, `touches` rispondevano neutro (la sentinella non sapeva dov'erano lei e il giocatore). Portati in `TD3EntityPlaceEvents` (accanto a `getAngles`, `distanceTo`, `distanceToPoint`). **Scostamento**: `getLinearVelocity` di una fisica che non risponde a `ID3LinearVelocity` (statica, parametrica, corpo rigido, figura) e' zero (la parametrica e il corpo rigido hanno la loro dal 2027-01-01, quinto giro, parte C; resta la figura articolata).
 3. **Le distanze di viaggio di `idAI`** (`travelDistanceToPoint`, `travelDistanceToEntity`, `travelDistanceBetweenPoints`, `travelDistanceBetweenEntities`): `TD3AIMovement.TravelDistance` (`idAI::TravelDistance`: AAS, stessa area o nessuna navigazione con `idVec2::LengthFast`, -1 senza area o senza strada), eventi in `TD3AITravelEvents` (`AI.TravelEvents`). Test `D3Game.EntityPlaceEvents` (6 con il successivo; 5 fallivano prima, `getLinearVelocity` zero passava gia').
 4. **`setHealth` di `idAI`** (lo zombie pazzo dell'invasione): salute (float troncato), `fl.takedamage`, `AI_DEAD` dal segno. `TD3AI.SetHealth`, evento in `TD3AIEvents`. Test in `D3Game.EntityPlaceEvents`.
 5. **`idTarget_GiveSecurity`** (trovata su mars_city2: l'entita' non nasceva): `activate` da' `text_security` al PDA del giocatore (`idPlayer::GiveSecurity`, `securityPickup` sull'hud). `Target.GiveSecurity`, dichiarata da `TD3TargetClasses`, nel salvataggio senza stato. Test `D3Game.PlayerPdaGame.IlBersaglioDellAutorizzazioneDovrebbeDarlaAlPda`.
@@ -2048,3 +2048,15 @@ Conservati dal C++: `Restore` di uno scivolamento passa la durata in ms dove van
 - **Scostamento**: il salvataggio scrive sempre l'entita' della curva, e "c'e' una curva" e' quello della fisica: il C++ dereferenzia la spline della fisica se `splineEnt` e' valido, e cadrebbe salvando prima di `<postrestore>` o dopo `stopSpline`.
 - **Il formato del salvataggio cambia** (`idMover` e la fisica parametrica): i file scritti prima non si caricano.
 - Test `D3Game.MoverSpline` (`Tests.D3Host`, 13). Caso reale: in `mars_city1` il topo di `Startmouse1` corre; il test del percorso non tollera piu' eventi senza gestore in quella mappa.
+
+**2. `restorePosition` e `getLinearVelocity`.**
+
+| C++ | Pascal |
+|---|---|
+| `idEntity::Teleport`, `idActor::Teleport` | `TD3Entity.Teleport` (virtuale), `TD3Actor.Teleport` (un corpo al nuovo posto muore: `TD3KillBox`); `TD3Player.Teleport` ora e' un `override` |
+| `idEntity::Event_RestorePosition` | `TD3EntityPlaceEvents.RestorePosition`: `rotation` o `angle` e `origin` dello spawn, poi l'avviso per chi e' legato e spinge (`idPhysics_Parametric`) o e' una figura articolata |
+| `GetLinearVelocity` di `idPhysics_Parametric` e `idPhysics_RigidBody` | `ID3LinearVelocity` anche su `TD3PhysicsParametric` e `TD3PhysicsRigidBody`: `getLinearVelocity` e chi predice il moto le leggono |
+
+- Conservato dal C++: la velocita' della parametrica e' quella dell'estrapolazione lineare (un mover che va con l'interpolazione o sulla spline risponde zero), nello spazio del padre.
+- **Scostamento**: `getLinearVelocity` di una figura articolata (`idPhysics_AF`) resta zero.
+- Il formato del salvataggio non cambia. Test `D3Game.EntityPlaceEvents` (14) e `D3Game.Moveable` (14). Caso reale: in `mc_underground` la gru dell'invasione torna al suo posto (fotogramma 4807), con l'avviso del C++ per `crane_carrier` che le e' legato e spinge.
