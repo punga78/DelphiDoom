@@ -268,7 +268,8 @@ type
     /// <summary>
     ///   idAI::Event_MoveToAttackPosition: the move stops, the legs must have the animation (looking for it draws a
     ///   random number; an unknown one is an error of the game), then idAI::MoveToAttackPosition: the nearest area
-    ///   from which a projectile of that animation reaches the entity (where the enemy was seen, for the enemy)
+    ///   in the PVS of the entity from which a projectile of that animation reaches it (where the enemy was seen,
+    ///   for the enemy)
     /// </summary>
     procedure MoveToAttackPosition(const AEntity: TD3Entity; const AAnimName: AnsiString);
     /// <summary>
@@ -339,7 +340,7 @@ uses
   DelphiDoom.D3Game.AI.AttackOffsets, DelphiDoom.D3Game.AI.AttackPosition, DelphiDoom.D3Game.AI.MeleeOwner,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.ProjectileHandle, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.Projectile.SoulCube, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.MapPvs.Intf,
-  DelphiDoom.D3Game.AI.CoverPosition, DelphiDoom.D3Game.Entity.PlaceEvents;
+  DelphiDoom.D3Game.AI.AttackPosition.Intf, DelphiDoom.D3Game.AI.CoverPosition, DelphiDoom.D3Game.Entity.PlaceEvents;
 
 const
   SNoShadowsKey = 'noshadows';
@@ -980,6 +981,8 @@ var
   LMissile: TD3AIMissile;
   LEntity: TD3Entity;
   LSelf: TObject;
+  LPvs: ID3MapPvs;
+  LTargetPvs: ID3AttackPositionPvs;
 begin
   // without navigation or entity (or outside a game) the movement stops before it needs the search
   if not (Assigned(FMovement.Aas) and Assigned(AEntity) and Assigned(FEnemy) and Assigned(FMissile)) then
@@ -993,7 +996,10 @@ begin
   LMissile := FMissile;
   LEntity := AEntity;
   LSelf := Self;
-  // the PVS of the target is not given: the port makes the PVS of the map only for the dormancy
+  // a game without the PVS of the map: every area is in that of the target
+  LTargetPvs := nil;
+  if Supports(Game, ID3MapPvs, LPvs) then
+    LTargetPvs := LPvs.CreateTarget;
   LFinder := TD3AIAttackPosition.Create(GetPhysics.GetOrigin, FMissile.Shooter.GetGravityAxis, LTarget,
     AttackOffset(AAnim),
     function(const AFromPosition: TIdVec3): Boolean
@@ -1001,7 +1007,7 @@ begin
       LDir: TIdVec3;
     begin
       Result := LMissile.GetAimDir(AFromPosition, LEntity, LSelf, LDir);
-    end, nil);
+    end, LTargetPvs);
   try
     Result := FMovement.MoveToAttackPosition(AEntity, LBounds, AAnim, LTarget, LFinder);
   finally

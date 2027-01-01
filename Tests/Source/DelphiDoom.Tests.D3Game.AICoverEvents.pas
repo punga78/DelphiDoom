@@ -39,7 +39,7 @@ type
     FConsole: TIdTech4Console;
     FComposition: TD3GameComposition;
     procedure SetDataFile(const AName, AFile: string);
-    procedure Compose(const ATargets, AInit: AnsiString; const AWithAreas: Boolean);
+    procedure Compose(const ATargets, AInit: AnsiString; const AWithAreas: Boolean; const AEntities: AnsiString = '');
     function Entity(const AName: AnsiString): TD3Entity;
     function Watcher: TD3AI;
     procedure SeeThePlayer;
@@ -64,6 +64,12 @@ type
     /// <summary>In a map without areas nothing hides: the destination is unreachable; without an enemy not found</summary>
     [Test]
     procedure MoveToCoverSenzaAreeNonDovrebbeTrovareNulla;
+    /// <summary>findEnemyAI: an actor whose areas the AI does not see is not an enemy, whatever the trace</summary>
+    [Test]
+    procedure FindEnemyAIDovrebbeChiedereAllaPvs;
+    /// <summary>moveToAttackPosition: the first area with a free line of fire that is in the PVS of the target</summary>
+    [Test]
+    procedure MoveToAttackPositionDovrebbeScartareLeAreeFuoriDallaPvs;
     /// <summary>Within attack_cone (70 degrees: 35 for each side) of the ideal yaw, at any height</summary>
     [Test]
     procedure EntityInAttackConeDovrebbeGuardareAttornoAlloYawIdeale;
@@ -104,6 +110,9 @@ const
     '  anim idle models/test/cube.md5anim'#10 +
     '}'#10 +
     'entityDef ai_thing { "spawnclass" "idAI" "model" "test_cube" "size" "16 16 64" "health" "20" "team" "1" }'#10 +
+    'entityDef ai_shooter { "inherit" "ai_thing" "def_projectile" "projectile_cover_test" "attack_accuracy" "0" }'#10 +
+    'entityDef projectile_cover_test { "spawnclass" "idProjectile" "size" "2 2 2" "mass" "1" ' +
+    '"velocity" "400 0 0" "gravity" "0" }'#10 +
     'entityDef ai_lostcombat { "spawnclass" "idPathCorner" }'#10 +
     'entityDef corner { "spawnclass" "idPathCorner" }'#10 +
     'entityDef pillar { "spawnclass" "idStaticEntity" "size" "8 64 200" "solid" "1" }'#10;
@@ -130,6 +139,11 @@ const
     '// entity 9'#10'{'#10'"classname" "pillar"'#10'"name" "pillar1"'#10'"origin" "40 0 0"'#10'}'#10;
   SAllTargets = '"target" "open2"'#10'"target1" "behind2"'#10'"target2" "corner1"'#10'"target3" "behind1"'#10 +
     '"target4" "open1"'#10;
+  // an AI of the third team in the area of the player, on a free line from the watcher
+  SFoe = '// entity 10'#10'{'#10'"classname" "ai_thing"'#10'"name" "foe1"'#10'"origin" "200 400 40"'#10 +
+    '"team" "2"'#10'}'#10;
+  SShooter = '// entity 10'#10'{'#10'"classname" "ai_shooter"'#10'"name" "shooter1"'#10'"origin" "-400 -400 40"'#10 +
+    '}'#10;
   STargetType = 'ai_lostcombat';
   SHADERPARM_TIME_OF_DEATH = 7;
 
@@ -165,7 +179,8 @@ begin
   FFiles.SetFile(AnsiString(AName), LData);
 end;
 
-procedure TTestD3GameAICoverEvents.Compose(const ATargets, AInit: AnsiString; const AWithAreas: Boolean);
+procedure TTestD3GameAICoverEvents.Compose(const ATargets, AInit: AnsiString; const AWithAreas: Boolean;
+  const AEntities: AnsiString);
 var
   LSource: TDeclMemorySource;
   LSourceRef: IInterface;
@@ -174,7 +189,7 @@ begin
     AnsiString(Format(string(SScript), [string(AInit)])));
   FFiles.SetFile('maps/a.map', TD3MapRig.MapText(True) +
     '// entity 3'#10'{'#10'"classname" "ai_thing"'#10'"name" "watcher1"'#10'"origin" "-400 400 40"'#10 +
-    '"angle" "-38.66"'#10'"scriptobject" "watcher"'#10 + ATargets + '}'#10 + SNodes);
+    '"angle" "-38.66"'#10'"scriptobject" "watcher"'#10 + ATargets + '}'#10 + SNodes + AEntities);
   if AWithAreas then
     FFiles.SetFile('maps/a.proc', SProc);
   LSource := TDeclMemorySource.Create;
@@ -294,6 +309,52 @@ begin
   SeeThePlayer;
   Watcher.MoveToCover;
   Assert.AreEqual(Ord(TD3MoveStatus.DestinationUnreachable), Ord(Watcher.Movement.State.Status));
+end;
+
+procedure TTestD3GameAICoverEvents.FindEnemyAIDovrebbeChiedereAllaPvs;
+begin
+  // no areas: the trace decides (the player is behind the pillar)
+  Compose('', '', False, SFoe);
+  Assert.AreEqual<TObject>(Entity('foe1'), Watcher.Enemy.FindEnemyAI(False), FLog.Entries.Text);
+  TearDown;
+  Setup;
+  Compose('', '', True, SFoe);
+  Assert.IsNull(Watcher.Enemy.FindEnemyAI(False), 'the areas do not see each other');
+  // in the next area, seen through the portal
+  Entity('foe1').SetOrigin(TIdVec3.Create(-250, 400, 40));
+  Assert.AreEqual<TObject>(Entity('foe1'), Watcher.Enemy.FindEnemyAI(False), 'the next area');
+end;
+
+procedure TTestD3GameAICoverEvents.MoveToAttackPositionDovrebbeScartareLeAreeFuoriDallaPvs;
+const
+  // both with a free line of fire to the player: in the first area, in that of the player
+  FAR_CENTER: TIdVec3 = (X: -450; Y: -500; Z: 0);
+  NEAR_CENTER: TIdVec3 = (X: 100; Y: 300; Z: 0);
+
+  function AreaFound(const AWithAreas: Boolean): Integer;
+  var
+    LNavigator: TD3FakeNavigator;
+    LNavigatorRef: IAasNavigator;
+    LShooter: TD3AI;
+  begin
+    Compose('', '', AWithAreas, SShooter);
+    LNavigator := TD3FakeNavigator.Create;
+    LNavigatorRef := LNavigator;
+    LNavigator.Centers := [FAR_CENTER, NEAR_CENTER];
+    LShooter := Entity('shooter1') as TD3AI;
+    LShooter.Movement.Aas := LNavigatorRef;
+    // twenty searches do not use up the eight sets of the PVS
+    for var LIndex := 1 to 20 do
+      LShooter.MoveToAttackPosition(FComposition.Game.GetLocalPlayer, 'idle');
+    Assert.AreEqual(Ord(TD3MoveCommand.ToAttackPosition), Ord(LShooter.Movement.State.Command), FLog.Entries.Text);
+    Result := LShooter.Movement.State.ToAreaNum;
+  end;
+
+begin
+  Assert.AreEqual(1, AreaFound(False), 'without areas the first one that reaches the player');
+  TearDown;
+  Setup;
+  Assert.AreEqual(2, AreaFound(True), 'the first one is not in the PVS of the player');
 end;
 
 procedure TTestD3GameAICoverEvents.EntityInAttackConeDovrebbeGuardareAttornoAlloYawIdeale;
