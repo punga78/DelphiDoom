@@ -533,10 +533,10 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 ### #299 - quinto giro, `game/admin`: cosa resta aperto (2027-01-01)
 
 - Fatto: `D3Game.LevelWalkAdmin` percorre `game/admin` dalla partenza all'uscita e a `game/alphalabs1` (`IdTech4\D3Game\CLAUDE.md`, "#299, quinto giro, admin"). Gli avvisi "has no AAS file" e `79.1` erano difetti del port, corretti; resta `tim_admin_wounded_marine_1`, che e' del dato (`use_aas` vuota).
-- **Senza gestore**: `startFx` (`idEntityFx::StartFx`: l'effetto degli imp che si teletrasportano, non ferma nulla). **Classi non portate** nella mappa: `idPhantomObjects` (`func_phantom_objects_1`) e `idEarthQuake` (`func_earthquake_1`).
+- `startFx`, `idPhantomObjects` e `idEarthQuake` mancavano quando `admin` e' stata percorsa: portati con `alphalabs1`, e il test non li tollera piu'.
 - **Non provato**: la strada a piedi tra i trigger e verso gli oggetti (tra cui `item_medkit_3` e `item_medkit_4`, nella sala degli archivi), le cinematiche giocate, la parita' col C++. Il giocatore spara fermo e il margine di vita puo' cambiare con ogni modifica al motore.
 
 - **alphalabs1** (2027-01-01, `IdTech4\D3Game\CLAUDE.md`, "#299, quinto giro, parte B: alphalabs1 fino all'uscita"): percorsa dalla partenza all'ascensore che carica `game/alphalabs2`, con le armi dell'entita' `devmap` e una scorta di munizioni e armature data dal test. Portati `idEarthQuake`, `idPhantomObjects` e l'evento `startFx`. Nessun evento senza gestore nel percorso.
 - **Da portare per `alphalabs2`**: `idDamagable` e `idSecurityCamera` (al caricamento: `Class ... not found`); non indagati: `no modified animation 'af_pose'` dei marine `char_marine_helmet_p90_1..3`, il teschio `moveable_item_skull_pork` fuori dai limiti del mondo sotto l'EPD di `alphalabs1`.
 - **Scostamenti di alphalabs1**: la spinta di `shakeTime` di `idEarthQuake` (nessuna mappa la usa), `g_skipFX`.
-- **Percorso di alphalabs1 da rifare**: l'ultima versione del test (medikit lasciati indietro e altre munizioni dall'hydrocon in poi) e' compilata ma non eseguita fino in fondo; la precedente passa a Win64 e muore nell'hydrocon a Win32.
+- **Percorsi rifatti dopo l'unione delle quattro parti** (2027-01-01, `03a9d8f72`): `mars_city1`, `mc_underground`, `mars_city2`, `admin` e `alphalabs1` arrivano all'uscita a Win32 e Win64. Una corsa precedente di `alphalabs1` moriva nell'hydrocon a Win32: il margine resta stretto.
