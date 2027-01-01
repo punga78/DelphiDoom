@@ -519,7 +519,8 @@ begin
   TD3Sound.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3CameraClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, AFiles);
   TD3AnimatedClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FAnimation, FFigures, FGravity);
-  TD3AIClasses.Declare(FClasses, FEvents, FGame, FMachine.Events, FAnimation, FGravity, FFigures);
+  TD3AIClasses.Declare(FClasses, FEvents, FGame, FMachine.Events, FAnimation, FGravity, FFigures,
+    FSmokeEmitter);
   // idWeapon, under idAnimatedEntity, and the weapon events of idPlayer
   TD3WeaponClasses.Declare(FClasses, FMachine.Events, FGame, FAnimation, FSmokeEmitter);
   // the animation events of idActor that the script of the player calls on itself

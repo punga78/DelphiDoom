@@ -24,7 +24,8 @@ interface
 uses
   DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.D3Game.Local,
-  DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Figures.Intf;
+  DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Figures.Intf,
+  DelphiDoom.D3Game.SmokeEmitter.Intf;
 
 type
   /// <summary>
@@ -36,9 +37,11 @@ type
     /// <summary>The three classes with their events, spawn functions and factories</summary>
     /// <param name="AGravity">g_gravity; nil for the default value</param>
     /// <param name="AFigures">the declarations of the figures (<c>ragdoll</c>); nil: no actor has a ragdoll</param>
+    /// <param name="ASmokeEmitter">the smoke of the game for the particles of the AIs; nil without it</param>
     class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents; const AGame: TD3GameLocal;
       const ADefinitions: TDoomScriptEventRegistry; const AAnimation: ID3Animation;
-      const AGravity: ID3GravityCVar = nil; const AFigures: ID3ArticulatedFigures = nil); static;
+      const AGravity: ID3GravityCVar = nil; const AFigures: ID3ArticulatedFigures = nil;
+      const ASmokeEmitter: ID3SmokeEmitter = nil); static;
   end;
 
 implementation
@@ -60,12 +63,13 @@ const
 
 class procedure TD3AIClasses.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
   const AGame: TD3GameLocal; const ADefinitions: TDoomScriptEventRegistry; const AAnimation: ID3Animation;
-  const AGravity: ID3GravityCVar; const AFigures: ID3ArticulatedFigures);
+  const AGravity: ID3GravityCVar; const AFigures: ID3ArticulatedFigures; const ASmokeEmitter: ID3SmokeEmitter);
 var
   LGame: TD3GameLocal;
   LAnimation: ID3Animation;
   LGravity: ID3GravityCVar;
   LFigures: ID3ArticulatedFigures;
+  LSmokeEmitter: ID3SmokeEmitter;
   LType: TD3TypeInfo;
   LActorType: TD3TypeInfo;
 begin
@@ -73,6 +77,7 @@ begin
   LAnimation := AAnimation;
   LGravity := AGravity;
   LFigures := AFigures;
+  LSmokeEmitter := ASmokeEmitter;
   AClasses.Declare(SAttachmentClass, SAnimatedEntityClass,
     function: TD3Class
     begin
@@ -95,7 +100,7 @@ begin
     var
       LAI: TD3AI;
     begin
-      LAI := TD3AI.Create(LGame, LGame, LAnimation, LGravity);
+      LAI := TD3AI.Create(LGame, LGame, LAnimation, LGravity, LSmokeEmitter);
       if Assigned(LFigures) then
         LAI.SetFigureServices(LFigures, LGravity);
       Result := LAI;
