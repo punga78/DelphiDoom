@@ -8,7 +8,7 @@
 {  defaults of the base class). The figure is the one of DelphiDoom.D3Game.AF; }
 {  LoadFigure is the af.Load that idActor::LoadAF also uses.                   }
 {  Save and Restore since T33. Not ported: SaveState, LoadState,              }
-{  AddBindConstraints, GetImpactInfo/ApplyImpulse/AddForce of the entity (the  }
+{  AddBindConstraints, GetImpactInfo and ApplyImpulse of the entity (the       }
 {  physics answers them), the combat model (SetCombatModel, LinkCombat), the   }
 {  bouncing sounds, the skin of DropAFs, ShowEditingDialog,                    }
 {  setConstraintPosition.                                                      }
@@ -77,6 +77,11 @@ type
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>idAFEntity_Base::Think: physics, animation, presentation if there is something to present</summary>
     procedure Think; override;
+    /// <summary>
+    ///   idAFEntity_Base::AddForce: the force goes to the body of the clip model, in the pose of the animation if the
+    ///   figure is not started; the physics of the entity takes it too until the figure is active
+    /// </summary>
+    procedure AddForce(const AId: Integer; const APoint, AForce: TIdVec3); override;
     /// <summary>True when the composition root gave the declarations of the figures</summary>
     function HasFigureServices: Boolean;
     /// <summary>idAFEntity_Base::BodyForClipModelId</summary>
@@ -208,6 +213,18 @@ begin
   UpdateAnimation;
   // Present checks TH_UPDATEVISUALS itself; the combat model that would be linked here is not ported
   Present;
+end;
+
+procedure TD3AFEntityBase.AddForce(const AId: Integer; const APoint, AForce: TIdVec3);
+begin
+  if Assigned(FAF) and FAF.IsLoaded then
+  begin
+    // idAF::AddForce
+    FAF.SetupPose(Game.GetTime);
+    FAF.Physics.AddForce(BodyForClipModelId(AId), APoint, AForce);
+  end;
+  if not IsActiveAF then
+    inherited AddForce(AId, APoint, AForce);
 end;
 
 function TD3AFEntityBase.HasFigureServices: Boolean;

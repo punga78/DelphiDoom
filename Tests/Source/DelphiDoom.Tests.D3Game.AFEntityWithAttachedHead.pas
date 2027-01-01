@@ -64,6 +64,12 @@ type
     /// <summary>The head goes through the save (idAFEntity_WithAttachedHead::Save)</summary>
     [Test]
     procedure LaTestaDovrebbePassareDalSalvataggio;
+    /// <summary>idAFEntity_Base::AddForce: the body of the clip model takes the force for the next step</summary>
+    [Test]
+    procedure LaForzaDovrebbeMuovereIlCorpoDellaFigura;
+    /// <summary>idAFAttachment::AddForce: a force on the head goes to the body it is on, at the joint of the head</summary>
+    [Test]
+    procedure LaForzaSullaTestaDovrebbeMuovereIlBraccio;
   end;
 
 implementation
@@ -72,9 +78,11 @@ uses
   System.Classes, System.IOUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory,
   DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.GameSaveGame, DelphiDoom.Tests.Shared.Files,
-  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
+  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.D3Game.Physics.AF,
+  DelphiDoom.D3Game.JointClipIds;
 
 const
+  FORCE: Single = 1000000;
   SModels =
     'model test_cube {'#10 +
     '  mesh models/test/cube.md5mesh'#10 +
@@ -229,6 +237,37 @@ begin
   Assert.IsNotNull(FComposition.Game.FindEntity('rag1_head'), 'until the next frame (EV_Remove)');
   Frames(FComposition, 2);
   Assert.IsNull(FComposition.Game.FindEntity('rag1_head'));
+end;
+
+procedure TTestD3GameAFEntityWithAttachedHead.LaForzaDovrebbeMuovereIlCorpoDellaFigura;
+var
+  LPhysics: TD3PhysicsAF;
+begin
+  Frames(FComposition, 1);
+  LPhysics := Ragdoll(FComposition, 'rag2').GetAFPhysics;
+  Assert.AreEqual(Single(0), LPhysics.GetBody(0).LinearVelocity.Y, Single(1), 'still');
+  Ragdoll(FComposition, 'rag2').AddForce(0, LPhysics.GetBody(0).WorldOrigin, TIdVec3.Create(0, FORCE, 0));
+  Frames(FComposition, 1);
+  Assert.IsTrue(LPhysics.GetBody(0).LinearVelocity.Y > 1, 'pushed: ' +
+    FloatToStr(LPhysics.GetBody(0).LinearVelocity.Y));
+end;
+
+procedure TTestD3GameAFEntityWithAttachedHead.LaForzaSullaTestaDovrebbeMuovereIlBraccio;
+var
+  LPhysics: TD3PhysicsAF;
+  LRagdoll: TD3AFEntityWithAttachedHead;
+  LArm: Integer;
+begin
+  Frames(FComposition, 1);
+  LRagdoll := Ragdoll(FComposition, 'rag1');
+  LPhysics := LRagdoll.GetAFPhysics;
+  LArm := LRagdoll.BodyForClipModelId(TD3JointClipIds.ToClipModelId(LRagdoll.GetHead.AttachJoint));
+  Assert.AreEqual(1, LArm, 'the body of the joint of the head');
+  LRagdoll.GetHead.AddForce(0, LPhysics.GetBody(LArm).WorldOrigin, TIdVec3.Create(0, FORCE, 0));
+  Frames(FComposition, 1);
+  Assert.IsTrue(LPhysics.GetBody(LArm).LinearVelocity.Y > 1, 'the arm is pushed');
+  Assert.IsTrue(LPhysics.GetBody(LArm).LinearVelocity.Y > LPhysics.GetBody(0).LinearVelocity.Y,
+    'more than the base that it pulls');
 end;
 
 procedure TTestD3GameAFEntityWithAttachedHead.LaTestaDovrebbePassareDalSalvataggio;

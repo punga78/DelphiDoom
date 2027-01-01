@@ -42,7 +42,7 @@ uses
   DelphiDoom.MathCore.Float.Rotation, DelphiDoom.MathCore.Float.Vec6, DelphiDoom.MathCore.Float.VecX,
   DelphiDoom.MathCore.Float.MatX, DelphiDoom.MathCore.Float.Lcp.Intf, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf,
-  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Push.Intf,
+  DelphiDoom.D3Game.Physics.Force.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Push.Intf,
   DelphiDoom.D3Game.AF.Types, DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.AF.Constraint,
   DelphiDoom.D3Game.AF.Constraint.Host.Intf, DelphiDoom.D3Game.AF.Constraint.Contact, DelphiDoom.D3Game.AF.Tree,
   DelphiDoom.D3Game.AF.PushSweep.Intf, DelphiDoom.D3Game.SaveGame.Intf;
@@ -54,7 +54,7 @@ type
   ///   the pool of the contact constraints. idPush moves it as an <c>ID3PushBody</c>.
   /// </summary>
   TD3PhysicsAF = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3AFConstraintHost, ID3PushBody,
-    ID3BodyVelocity)
+    ID3BodyVelocity, ID3ForcePhysics)
   strict private
     type
       // AFCollision_t

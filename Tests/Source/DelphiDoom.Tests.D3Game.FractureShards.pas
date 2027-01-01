@@ -16,7 +16,7 @@ interface
 
 uses
   System.Classes, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Types,
-  DelphiDoom.D3Game.FxRenderModels.Intf, DelphiDoom.D3Game.BrittleFracture, DelphiDoom.D3Game.SaveGame.Intf,
+  DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.FxRenderModels.Intf, DelphiDoom.D3Game.BrittleFracture, DelphiDoom.D3Game.SaveGame.Intf,
   DelphiDoom.Tests.D3Game.MapRig;
 
 type
@@ -34,6 +34,7 @@ type
     function Pane: TD3BrittleFracture;
     procedure HitMiddle(const AImpulse: TIdVec3);
     function DroppedCount: Integer;
+    function CountFx(out AFx: TD3EntityFx): Integer;
     class function CreateClasses(const ARig: TD3MapRig): ID3SaveClasses; static;
     class procedure SaveTo(const ARig: TD3MapRig; const AStream: TStream); static;
     class procedure RestoreFrom(const ARig: TD3MapRig; const AStream: TStream); static;
@@ -75,6 +76,15 @@ type
     /// <summary>The save holds the shards as they were cut, those that fall with their bodies</summary>
     [Test]
     procedure IlSalvataggioDovrebbeConservareLeSchegge;
+    /// <summary>The effect of the key fx starts where the pane was hit, bound to it; at every shatter</summary>
+    [Test]
+    procedure ColpitaDovrebbeFarPartireLEffetto;
+    /// <summary>A force on a shard of a dead pane shatters it; on a dropped one it pushes the shard</summary>
+    [Test]
+    procedure LaForzaDovrebbeRomperlaEPoiSpingereLeScheggeCadute;
+    /// <summary>A force on a pane that is alive, or with an id that is not of a shard, does nothing</summary>
+    [Test]
+    procedure LaForzaSuUnaLastraIntegraNonDovrebbeFareNulla;
   end;
 
 implementation
@@ -182,6 +192,68 @@ begin
   for LShard in Pane.Shards do
     if LShard.IsDropped then
       Inc(Result);
+end;
+
+function TTestD3GameFractureShards.CountFx(out AFx: TD3EntityFx): Integer;
+var
+  LIndex: Integer;
+begin
+  Result := 0;
+  AFx := nil;
+  for LIndex := 0 to FRig.Game.NumEntities - 1 do
+    if FRig.Game.GetEntityByNumber(LIndex) is TD3EntityFx then
+    begin
+      AFx := TD3EntityFx(FRig.Game.GetEntityByNumber(LIndex));
+      Inc(Result);
+    end;
+end;
+
+procedure TTestD3GameFractureShards.ColpitaDovrebbeFarPartireLEffetto;
+var
+  LFx: TD3EntityFx;
+  LPoint: TIdVec3;
+begin
+  Load('"health" "0"'#10'"maxShatterRadius" "12"'#10'"minShatterRadius" "2"'#10'"fx" "rig_shot_fx"'#10);
+  Assert.AreEqual(0, CountFx(LFx), 'not before the hit');
+  LPoint := TIdVec3.Create(0, 5, PANE_HEIGHT);
+  Pane.ApplyImpulse(0, LPoint, TIdVec3.Create(1000, 0, 0));
+  Assert.AreEqual(1, CountFx(LFx), 'one effect');
+  Assert.IsTrue(LFx.GetPhysics.GetOrigin.Compare(LPoint, TOLERANCE), 'at the point of the hit');
+  Assert.AreEqual<TObject>(Pane, LFx.GetBindMaster, 'bound to the pane');
+  Pane.TouchedBy(nil, Default(TCollisionTrace));
+  Assert.AreEqual(2, CountFx(LFx), 'another shatter, another effect');
+end;
+
+procedure TTestD3GameFractureShards.LaForzaDovrebbeRomperlaEPoiSpingereLeScheggeCadute;
+var
+  LIndex, LDropped: Integer;
+  LBefore: TIdVec3;
+begin
+  Load('"health" "0"'#10'"maxShatterRadius" "12"'#10'"minShatterRadius" "2"'#10'"shardMass" "20"'#10);
+  Pane.AddForce(0, TIdVec3.Create(0, 0, PANE_HEIGHT), TIdVec3.Create(1000, 0, 0));
+  Assert.IsTrue(DroppedCount > 0, 'shattered');
+  Assert.IsTrue(DroppedCount < Pane.Shards.Count, 'not all');
+  LDropped := -1;
+  for LIndex := 0 to Pane.Shards.Count - 1 do
+    if Pane.Shards[LIndex].IsDropped then
+      LDropped := LIndex;
+  LBefore := Pane.Shards[LDropped].Body.GetLinearVelocity;
+  Pane.AddForce(LDropped, Pane.Shards[LDropped].Origin, TIdVec3.Create(0, 20000, 0));
+  Assert.AreEqual(LBefore.Y, Pane.Shards[LDropped].Body.GetLinearVelocity.Y, TOLERANCE, 'not before the step');
+  FRig.Frames(1);
+  // 20000 / 20 for 16 ms
+  Assert.AreEqual(Single(16), Pane.Shards[LDropped].Body.GetLinearVelocity.Y - LBefore.Y, Single(0.5), 'pushed');
+end;
+
+procedure TTestD3GameFractureShards.LaForzaSuUnaLastraIntegraNonDovrebbeFareNulla;
+begin
+  Load('"health" "5"'#10);
+  Pane.AddForce(0, TIdVec3.Create(0, 0, PANE_HEIGHT), TIdVec3.Create(1000, 0, 0));
+  Assert.IsFalse(Pane.IsBroken, 'alive');
+  Pane.Damage('damage_generic', 1.0);
+  Pane.AddForce(-1, TIdVec3.Create(0, 0, PANE_HEIGHT), TIdVec3.Create(1000, 0, 0));
+  Pane.AddForce(Pane.Shards.Count, TIdVec3.Create(0, 0, PANE_HEIGHT), TIdVec3.Create(1000, 0, 0));
+  Assert.AreEqual(0, DroppedCount, 'no shard has that id');
 end;
 
 procedure TTestD3GameFractureShards.DovrebbeNascereTagliataInSchegge;

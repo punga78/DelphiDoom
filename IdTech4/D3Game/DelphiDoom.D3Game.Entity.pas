@@ -28,7 +28,8 @@ uses
   DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.RefSound, DelphiDoom.D3Game.SoundEmitter, DelphiDoom.D3Game.SoundShaders.Intf,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Physics.Intf,
-  DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
+  DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Physics.Force.Intf, DelphiDoom.D3Game.Clip,
+  DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
   DelphiDoom.D3Game.Push.Intf, DelphiDoom.IdLib.Text.Lexer,
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf,
   DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf,
@@ -405,6 +406,8 @@ type
     function GetImpactInfo(const AId: Integer; const APoint: TIdVec3): TD3ImpactInfo;
     /// <summary>idEntity::ApplyImpulse: nothing for a physics that takes no impacts (virtual, as in the original)</summary>
     procedure ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3); virtual;
+    /// <summary>idEntity::AddForce: nothing for a physics that takes no forces</summary>
+    procedure AddForce(const AId: Integer; const APoint, AForce: TIdVec3); virtual;
     /// <summary>idEntity::ActivatePhysics</summary>
     procedure ActivatePhysics;
     /// <summary>
@@ -1650,6 +1653,14 @@ var
 begin
   if Supports(FPhysics, ID3ImpactPhysics, LImpact) then
     LImpact.ApplyImpulse(AId, APoint, AImpulse);
+end;
+
+procedure TD3Entity.AddForce(const AId: Integer; const APoint, AForce: TIdVec3);
+var
+  LForced: ID3ForcePhysics;
+begin
+  if Supports(FPhysics, ID3ForcePhysics, LForced) then
+    LForced.AddForce(AId, APoint, AForce);
 end;
 
 procedure TD3Entity.ActivatePhysics;

@@ -4,9 +4,7 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Misc.h, Misc.cpp (idForceField) and      }
 {  game\physics\Force_Field.h, Force_Field.cpp (idForce_Field, held by the     }
-{  entity). The force applied as a force (applyForce) is not ported: the       }
-{  rigid body of the port has no external force; a field with applyForce       }
-{  warns at the spawn and does nothing.                                        }
+{  entity).                                                                    }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -38,10 +36,10 @@ type
 
   /// <summary>
   ///   idForceField (<c>func_forcefield</c>): while it thinks (<c>start_on</c>, or toggled by <c>activate</c> and
-  ///   switched back after <c>wait</c> seconds), the bodies of trace models inside its brush get a velocity (or an
-  ///   impulse) along <c>uniform</c>, away from its center (<c>explosion</c>) or toward it (<c>implosion</c>); only the
-  ///   player (<c>playerOnly</c>) or the monsters (<c>monsterOnly</c>) if asked. The brush is taken from the physics:
-  ///   the entity itself is not solid.
+  ///   switched back after <c>wait</c> seconds), the bodies of trace models inside its brush get a velocity (a force
+  ///   with <c>applyForce</c>, an impulse with <c>applyImpulse</c>) along <c>uniform</c>, away from its center
+  ///   (<c>explosion</c>) or toward it (<c>implosion</c>); only the player (<c>playerOnly</c>) or the monsters
+  ///   (<c>monsterOnly</c>) if asked. The brush is taken from the physics: the entity itself is not solid.
   /// </summary>
   TD3ForceField = class(TD3Entity)
   strict private
@@ -72,8 +70,8 @@ type
     procedure Think; override;
     /// <summary>
     ///   idForce_Field::Evaluate: every body of a trace model touching the bounds of the field and inside its clip
-    ///   model is given the velocity or the impulse of the field (the random torque draws three numbers of the game
-    ///   for each body)
+    ///   model is given the velocity, the force or the impulse of the field (the random torque draws three numbers of
+    ///   the game for each body)
     /// </summary>
     procedure Evaluate;
     /// <summary>
@@ -110,7 +108,6 @@ uses
 const
   SForceFieldClass = 'idForceField';
   SToggleEvent = 'Toggle';
-  SApplyForceNotPorted = 'idForceField ''%s'': applyForce is not ported, the field does nothing';
   SSaveType = 'idForceField::Restore: invalid type (%d)';
 
 class procedure TD3ForceField.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
@@ -196,11 +193,7 @@ begin
     FRandomTorque := LValue;
 
   if SpawnArgs.GetBool('applyForce', '0') then
-  begin
-    FApplyType := faForce;
-    if Assigned(Game) then
-      Game.Warning(AnsiString(Format(SApplyForceNotPorted, [string(GetName)])));
-  end
+    FApplyType := faForce
   else if SpawnArgs.GetBool('applyImpulse', '0') then
     FApplyType := faImpulse
   else
@@ -338,6 +331,11 @@ begin
               LVelocity.SetBodyAngularVelocity((LAngular + LTorque * FRandomTorque) * 0.5, LModel.Id);
             end;
           end;
+        faForce:
+          if FRandomTorque <> 0 then
+            LEntity.AddForce(LModel.Id, LModelOrigin + LTorque.Cross(FDir) * FRandomTorque, FDir * FMagnitude)
+          else
+            LEntity.AddForce(LModel.Id, LModelOrigin, LForce * FMagnitude);
         faImpulse:
           if FRandomTorque <> 0 then
             LEntity.ApplyImpulse(LModel.Id, LModelOrigin + LTorque.Cross(FDir) * FRandomTorque, FDir * FMagnitude)

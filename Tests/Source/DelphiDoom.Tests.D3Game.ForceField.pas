@@ -43,6 +43,12 @@ type
     /// </summary>
     [Test]
     procedure IlGiocatoreNelCampoDovrebbeAvereLaVelocitaDelCampo;
+    /// <summary>
+    ///   <c>applyForce</c>: a body in the field takes the force at its next step (magnitude / mass * time), the player,
+    ///   whose physics takes no forces, does not
+    /// </summary>
+    [Test]
+    procedure IlCampoConApplyForceDovrebbeDareUnaForza;
     /// <summary>A field of monsters (monsterOnly) does not touch the player</summary>
     [Test]
     procedure UnCampoDeiMostriNonDovrebbeToccareIlGiocatore;
@@ -61,7 +67,7 @@ uses
   DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.SaveClassTable,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.GameSaveGame,
-  DelphiDoom.Tests.D3Game.MapRig;
+  DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.AseCube;
 
 const
   SRoom = 'Version 2'#10 +
@@ -167,6 +173,40 @@ begin
   Assert.AreEqual(Single(-400), LVelocity.GetLinearVelocity.Y, 0.001);
   Assert.AreEqual(Single(10), LVelocity.GetLinearVelocity.Z, 0.001);
   Assert.AreEqual(Single(0), LVelocity.GetLinearVelocity.X, 0.001);
+end;
+
+procedure TTestD3GameForceField.IlCampoConApplyForceDovrebbeDareUnaForza;
+const
+  FORCE = 50000;
+var
+  LRig: TD3SavePlayerRig;
+  LBox: TD3Entity;
+  LBody, LPlayer: ID3LinearVelocity;
+  LInvMass: Single;
+begin
+  LRig := TD3SavePlayerRig.Create(SRoom +
+    '{'#10'"classname" "moveable_box"'#10'"name" "box"'#10'"model" "models/cube.ase"'#10 +
+    '"origin" "-300 -300 60"'#10'"density" "0.5"'#10'"nodrop" "1"'#10'}'#10 +
+    FieldText('push', '-300 -300 60', '"uniform" "0 50000 0"'#10'"applyForce" "1"'#10) +
+    FieldText('here', '100 0 40', '"uniform" "0 50000 0"'#10'"applyForce" "1"'#10'"start_on" "1"'#10), SScript,
+    TArray<AnsiString>.Create('models/cube.ase'), TArray<AnsiString>.Create(TD3AseCube.Text));
+  try
+    Assert.AreEqual(Ord(faForce), Ord(Field(LRig, 'push').ApplyType));
+    LBox := LRig.Rig.Game.FindEntity('box');
+    Assert.IsTrue(Supports(LBox.GetPhysics, ID3LinearVelocity, LBody), 'a rigid body');
+    LInvMass := LBox.GetImpactInfo(0, LBox.GetPhysics.GetOrigin).InvMass;
+    Assert.IsTrue(LInvMass > 0, 'with a mass');
+    Field(LRig, 'push').Evaluate;
+    Assert.AreEqual(Single(0), LBody.GetLinearVelocity.Y, 0.001, 'not before the step');
+    LRig.Frames(1);
+    Assert.AreEqual(Single(FORCE * LInvMass * 0.016), LBody.GetLinearVelocity.Y, FORCE * LInvMass * 0.016 * 0.05,
+      'the force of one step');
+    Assert.IsTrue(Supports(LRig.Rig.Game.GetLocalPlayer.GetPhysics, ID3LinearVelocity, LPlayer));
+    Assert.AreEqual(Single(0), LPlayer.GetLinearVelocity.Y, 0.001, 'the player takes no forces');
+    Assert.IsFalse(LRig.Rig.Scripts.Log.Entries.Text.Contains('applyForce'), 'no warning');
+  finally
+    LRig.Free;
+  end;
 end;
 
 procedure TTestD3GameForceField.UnCampoDeiMostriNonDovrebbeToccareIlGiocatore;
