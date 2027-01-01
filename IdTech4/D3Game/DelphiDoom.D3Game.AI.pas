@@ -93,6 +93,11 @@ type
     procedure SetAas;
     function CreateMoveBody: TD3MoveBody;
     function GetFloorPosOf(const AEntity: TD3Entity): TIdVec3;
+    /// <summary>
+    ///   The attack that lasts while the AI moves (attackBegin: the leap of the imp, the charge): near enough to the
+    ///   enemy it does its damage and ends, and nothing is kicked
+    /// </summary>
+    function HitWithAttack: Boolean;
     procedure AnimMove;
     procedure DeadMove;
     function GetMoveDelta(const AOldAxis, AAxis: TIdMat3): TIdVec3;
@@ -188,6 +193,8 @@ type
     procedure WanderAround;
     /// <summary>idAI::Event_KickObstacles: the entity given, else the one in the way, else what is ahead</summary>
     procedure KickObstacles(const AEntity: TD3Entity; const AForce: Single);
+    /// <summary>idAI::kickForce: the force on a moveable that stops the AI while it walks (<c>kick_force</c>)</summary>
+    function KickForce: Single;
     /// <summary>The move state and the navigation</summary>
     property Movement: TD3AIMovement read FMovement;
     /// <summary>idAI::TurnToward( pos ): the ideal yaw toward a point of the world</summary>
@@ -361,7 +368,10 @@ const
   SCannotUseAas = '%s cannot use use_aas %s';
   D3_DEFAULT_GRAVITY = 1066.0;
   D3_FLOOR_DISTANCE = 64.0;
-  D3_KICK_FORCE = 2048.0;
+  SKickForce = 'kick_force';
+  // the default of idAI::Spawn: monster_default and npcs.def have 60
+  SDefaultKickForce = '4096';
+  SAfPushMoveables = 'af_push_moveables';
   SInvalidTalkState = 'Invalid talk state (%d)';
   SInvalidMoveType = 'Invalid movetype %d';
   SUnknownJoint = 'Unknown joint ''%s'' on %s';
@@ -1279,7 +1289,20 @@ begin
   FBody.ForceDeltaMove(True);
   RunPhysics;
   SetFlag(SOnGround, False);
+  HitWithAttack;
   UpdateModelTransform;
+end;
+
+function TD3AI.KickForce: Single;
+begin
+  Result := SpawnArgs.GetFloat(SKickForce, SDefaultKickForce);
+end;
+
+function TD3AI.HitWithAttack: Boolean;
+begin
+  Result := Assigned(FMissile) and (FMissile.Attack <> '') and not SpawnArgs.GetBool(SAfPushMoveables) and TestMelee;
+  if Result then
+    DirectDamage(FMissile.Attack, EnemyOf);
 end;
 
 // idAI::AnimMove
@@ -1329,9 +1352,12 @@ begin
   FBody.SetDelta(LDelta);
   FBody.ForceDeltaMove(FDisableGravity);
   RunPhysics;
-  LBlocking := FBody.GetSlideMoveEntity;
-  if Assigned(LBlocking) and Assigned(FKick) and TD3AIKick.IsPushable(LBlocking) then
-    FKick.KickObstacles(ViewAxis.Rows[0], D3_KICK_FORCE, LBlocking);
+  if not HitWithAttack then
+  begin
+    LBlocking := FBody.GetSlideMoveEntity;
+    if Assigned(LBlocking) and Assigned(FKick) and TD3AIKick.IsPushable(LBlocking) then
+      FKick.KickObstacles(ViewAxis.Rows[0], KickForce, LBlocking);
+  end;
 
   SetFlag(SOnGround, FBody.OnGround);
   LOrigin := FBody.GetOrigin;

@@ -454,6 +454,7 @@ uses
   DelphiDoom.Tests.D3Game.SysCmds in 'Source\DelphiDoom.Tests.D3Game.SysCmds.pas',
   DelphiDoom.Tests.D3Game.Ragdoll in 'Source\DelphiDoom.Tests.D3Game.Ragdoll.pas',
   DelphiDoom.Tests.D3Game.AIMissile in 'Source\DelphiDoom.Tests.D3Game.AIMissile.pas',
+  DelphiDoom.Tests.D3Game.AIMoveAttack in 'Source\DelphiDoom.Tests.D3Game.AIMoveAttack.pas',
   DelphiDoom.Tests.D3Game.RadiusScenario in 'Source\DelphiDoom.Tests.D3Game.RadiusScenario.pas',
   DelphiDoom.Tests.D3Game.RadiusParity in 'Source\DelphiDoom.Tests.D3Game.RadiusParity.pas',
   DelphiDoom.Tests.D3Game.ActorPain in 'Source\DelphiDoom.Tests.D3Game.ActorPain.pas',
