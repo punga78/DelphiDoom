@@ -21,7 +21,8 @@ unit DelphiDoom.Tests.D3Game.LevelWalker;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles,
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3,
+  DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Doom3.Engine, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.Player;
 
 type
@@ -52,10 +53,13 @@ type
     function CanStandAt(const AFeet: TIdVec3): Boolean;
     function Sees(const AEntity: TD3Entity): Boolean;
     function NearestMonster: TD3Entity;
+    function EnemyOfPlayer: TD3Entity;
+    function StandInSightOf(const AEntity: TD3Entity): Boolean;
     function FindGuiPlace(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetX, ATargetY: Single;
       out AFeet: TIdVec3; out AAngles: TIdAngles): Boolean;
     function AimAtGui(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetX, ATargetY: Single;
       const AEye: TIdVec3; var AAngles: TIdAngles): Boolean;
+    function SpotBehind(const ATrail: TList<TIdVec3>): TIdVec3;
     class function PlaceOffset(const AStep: Integer): Single; static;
     function FocusOnKey(const AName: AnsiString; const AGuiId: Integer; const ATargetY, ATargetX: Single): Boolean;
   public
@@ -113,6 +117,13 @@ type
     ///   frames have run (false)
     /// </summary>
     function FightOff(const AQuietFrames, AMaxFrames: Integer): Boolean;
+    /// <summary>
+    ///   Teleports the player next to every living monster that still has him as its enemy, shoots it and brings him
+    ///   back; false if one is left after AMaxFrames frames. A character that leads does not go on while there is
+    ///   one (idActor::HasEnemies): in the original a far monster goes dormant and leaves the list, here it does not
+    ///   with <c>g_dormancy 0</c>
+    /// </summary>
+    function Hunt(const AMaxFrames: Integer): Boolean;
     /// <summary>
     ///   Walks over an item of the map: true if the player took it, false if it is not there any more, he does not
     ///   need it (idPlayer::Give: a medkit at full health stays) or a monster stands on it
@@ -194,7 +205,7 @@ type
 implementation
 
 uses
-  System.IOUtils, System.StrUtils, System.Math, System.Generics.Collections, DelphiDoom.Geometry.Bounds,
+  System.IOUtils, System.StrUtils, System.Math, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk, DelphiDoom.Wad.Fs.DiskWriter, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Collision.Types, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.D3Host.Types, DelphiDoom.D3Host.Input.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.AI, DelphiDoom.D3Game.ClipModel,
@@ -207,6 +218,9 @@ const
   FOCUS_DISTANCE = 80.0;
   TALK_DISTANCE = 56.0;
   TALK_YAWS = 16;
+  // where the player stands to shoot a monster that he hunts
+  HUNT_DISTANCES: array[0..3] of Single = (160.0, 224.0, 112.0, 80.0);
+  HUNT_ROUND_FRAMES = 300;
   FOCUS_FRAMES = 4;
   FLOOR_DEPTH = 512.0;
   // the bounds of player_doommarine (pm_bboxwidth, pm_normalheight), the places tried inside a trigger
@@ -238,6 +252,8 @@ const
   STILL_DISTANCE = 1.0;
   // nearer than this the player does not walk to it: he would stand in its way
   APPROACH_DISTANCE = 128.0;
+  // farther than this the player has lost the character
+  LEFT_BEHIND_DISTANCE = 160.0;
   WALK_MOVE = 127;
   // the grid of the places looked for in front of a gui
   GRID_STEP = 16;
@@ -681,6 +697,71 @@ begin
     string(Player.Weapons.CurrentWeaponName), Player.Weapons.GetWeapon.AmmoInClip]));
 end;
 
+function TD3LevelWalker.EnemyOfPlayer: TD3Entity;
+var
+  LIndex: Integer;
+  LEntity: TD3Entity;
+begin
+  Result := nil;
+  for LIndex := 0 to Game.NumEntities - 1 do
+  begin
+    LEntity := Game.GetEntityByNumber(LIndex);
+    if (LEntity is TD3AI) and (not LEntity.IsHidden) and (LEntity.Health > 0) and
+      Assigned(TD3AI(LEntity).Enemy) and (TD3AI(LEntity).Enemy.GetEnemy = Player) then
+      Exit(LEntity);
+  end;
+end;
+
+function TD3LevelWalker.StandInSightOf(const AEntity: TD3Entity): Boolean;
+var
+  LYaw: Integer;
+  LDistance: Single;
+  LSpot, LFloor, LFeet: TIdVec3;
+  LTrace: TCollisionTrace;
+begin
+  for LDistance in HUNT_DISTANCES do
+    for LYaw := 0 to TALK_YAWS - 1 do
+    begin
+      LSpot := Center(AEntity) + TIdAngles.Create(0, LYaw * 360.0 / TALK_YAWS, 0).ToForward * LDistance;
+      if not FloorUnder(LSpot, EYE_HEIGHT * 2, LFloor) then
+        Continue;
+      LFeet := LFloor + TIdVec3.Create(0, 0, 1);
+      if not CanStandAt(LFeet) then
+        Continue;
+      LTrace := Default(TCollisionTrace);
+      Game.GetClip.TracePoint(LTrace, LFeet + TIdVec3.Create(0, 0, EYE_HEIGHT), Center(AEntity), CONTENTS_SOLID,
+        Player);
+      if LTrace.Fraction < 1 then
+        Continue;
+      Player.Teleport(LFeet, Player.ViewAngles, nil);
+      Exit(True);
+    end;
+  Result := False;
+end;
+
+function TD3LevelWalker.Hunt(const AMaxFrames: Integer): Boolean;
+var
+  LMonster: TD3Entity;
+  LFrom: TIdVec3;
+  LStart: Integer;
+  LPlaced: Boolean;
+begin
+  LFrom := Player.GetPhysics.GetOrigin;
+  LStart := Frames;
+  LMonster := EnemyOfPlayer;
+  while Assigned(LMonster) and (Player.Health > 0) and (Frames - LStart < AMaxFrames) do
+  begin
+    LPlaced := StandInSightOf(LMonster);
+    Log(Format('hunt %s, health %d, at %s: %s', [string(LMonster.GetName), LMonster.Health,
+      string(LMonster.GetPhysics.GetOrigin.ToString(0)), IfThen(LPlaced, 'in sight', 'no place')]));
+    FightOff(RELOAD_FRAMES, HUNT_ROUND_FRAMES);
+    LMonster := EnemyOfPlayer;
+  end;
+  Result := not Assigned(LMonster) and (Player.Health > 0);
+  if Frames > LStart then
+    Player.Teleport(LFrom + TIdVec3.Create(0, 0, 1), Player.ViewAngles, nil);
+end;
+
 function TD3LevelWalker.PickUp(const AName: AnsiString): Boolean;
 begin
   Result := Assigned(Find(AName)) and not Find(AName).IsHidden;
@@ -975,6 +1056,21 @@ begin
   RunFrames(2);
 end;
 
+function TD3LevelWalker.SpotBehind(const ATrail: TList<TIdVec3>): TIdVec3;
+var
+  LIndex: Integer;
+  LNow: TIdVec3;
+begin
+  LIndex := ATrail.Count - 1 - FOLLOW_BEHIND;
+  LNow := ATrail.Last;
+  // a slow walker is not far enough from there: a player left behind (around a corner) goes on along its trail
+  if ((LNow - ATrail[ATrail.Count - 2]).Length > STILL_DISTANCE) and
+    ((LNow - Player.GetPhysics.GetOrigin).Length > LEFT_BEHIND_DISTANCE) then
+    while (LIndex > 0) and ((LNow - ATrail[LIndex]).Length <= FOLLOW_DISTANCE) do
+      Dec(LIndex);
+  Result := ATrail[LIndex];
+end;
+
 function TD3LevelWalker.Follow(const AName: AnsiString; const AArrived: TFunc<Boolean>;
   const AMaxFrames: Integer): Boolean;
 var
@@ -1021,7 +1117,7 @@ begin
       // where the character was FOLLOW_BEHIND steps ago, if it is far enough from it not to be in its way
       if LTrail.Count > FOLLOW_BEHIND then
       begin
-        LSpot := LTrail[LTrail.Count - 1 - FOLLOW_BEHIND];
+        LSpot := SpotBehind(LTrail);
         if ((LSpot - LCharacter.GetPhysics.GetOrigin).Length > FOLLOW_DISTANCE) and
           FloorUnder(LSpot + TIdVec3.Create(0, 0, 32), FLOOR_DEPTH, LFloor) and
           IsFreeFor(LFloor + TIdVec3.Create(0, 0, 1)) then

@@ -120,6 +120,11 @@ type
     procedure SetRadiusXYZ(const AX, AY, AZ: Single);
     /// <summary>idLight::SetRadius</summary>
     procedure SetRadius(const ARadius: Single);
+    /// <summary>
+    ///   True: a light of <c>sys.spawn</c> (the lantern of a scientist) is spawned again from its arguments; what the
+    ///   script changes after (shader, radius, level, bind to a joint) is in idLight::Save and in the entity
+    /// </summary>
+    function RespawnsForRestore: Boolean; override;
     /// <summary>renderLight, as the renderer would get it</summary>
     property RenderLight: TD3RenderLight read FRenderLight;
     /// <summary>The levels of the <c>levels</c> key</summary>
@@ -692,6 +697,11 @@ end;
 procedure TD3Light.SetRadius(const ARadius: Single);
 begin
   FRenderLight.Radius := TIdVec3.Create(ARadius, ARadius, ARadius);
+end;
+
+function TD3Light.RespawnsForRestore: Boolean;
+begin
+  Result := True;
 end;
 
 end.

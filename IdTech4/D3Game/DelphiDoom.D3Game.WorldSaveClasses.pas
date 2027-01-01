@@ -55,7 +55,8 @@ uses
   DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.Projectile,
   DelphiDoom.D3Game.Projectile.Guided, DelphiDoom.D3Game.Projectile.SoulCube, DelphiDoom.D3Game.Projectile.Bfg,
   DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.Trigger.EntityName, DelphiDoom.D3Game.Trigger.Timer,
-  DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.VacuumSeparator;
+  DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.VacuumSeparator, DelphiDoom.D3Game.Damagable,
+  DelphiDoom.D3Game.SecurityCamera;
 
 class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
 
@@ -162,6 +163,9 @@ begin
   RegisterIfDeclared('idBrittleFracture', TD3BrittleFracture.SaveClass, TD3BrittleFracture.RestoreClass);
   RegisterIfDeclared('idEarthQuake', TD3EarthQuake.SaveClass, TD3EarthQuake.RestoreClass);
   RegisterIfDeclared('idPhantomObjects', TD3PhantomObjects.SaveClass, TD3PhantomObjects.RestoreClass);
+  // alphalabs2 (#299)
+  RegisterIfDeclared('idDamagable', TD3Damagable.SaveClass, TD3Damagable.RestoreClass);
+  RegisterIfDeclared('idSecurityCamera', TD3SecurityCamera.SaveClass, TD3SecurityCamera.RestoreClass);
   RegisterIfDeclared('idTarget_EnableLevelWeapons', nil, nil);
   RegisterIfDeclared('idCombatNode', TD3CombatNode.SaveClass, TD3CombatNode.RestoreClass);
   RegisterIfDeclared('idItemPowerup', TD3ItemPowerup.SaveClass, TD3ItemPowerup.RestoreClass);

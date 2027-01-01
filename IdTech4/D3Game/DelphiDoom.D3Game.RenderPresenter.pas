@@ -112,7 +112,8 @@ uses
   DelphiDoom.D3Game.Light, DelphiDoom.D3Game.RenderLight, DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Models.Anim.Animator, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PlayerBodyModel.Intf,
-  DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.BrittleFracture, DelphiDoom.D3Game.AI;
+  DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.BrittleFracture, DelphiDoom.D3Game.AI,
+  DelphiDoom.D3Game.SecurityCamera;
 
 const
   SPrelightPrefix = '_prelight_';
@@ -417,6 +418,12 @@ begin
   AView.FovY := 120;
   AView.ZNear := D3_DEFAULT_ZNEAR;
   AView.Time := FGame.GetTime;
+  // idSecurityCamera::GetRenderView: along its own axis, from its own point and with its own field of view
+  if LTarget is TD3SecurityCamera then
+  begin
+    TD3SecurityCamera(LTarget).GetCameraView(AView.ViewOrigin, AView.ViewAxis, AView.FovX);
+    AView.FovY := AView.FovX;
+  end;
   Result := True;
 end;
 

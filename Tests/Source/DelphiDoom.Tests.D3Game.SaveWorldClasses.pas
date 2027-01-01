@@ -23,12 +23,13 @@ type
   TTestD3GameSaveWorldClasses = class
   strict private
     class function CreateRig: TD3SavePlayerRig; static;
-    class function BoxModelFile: AnsiString; static;
     class function CreateClasses(const ARig: TD3MapRig): ID3SaveClasses; static;
     class procedure SaveTo(const ARig: TD3MapRig; const AStream: TStream); static;
     class procedure RestoreFrom(const ARig: TD3MapRig; const AStream: TStream); static;
     class function Digest(const ARig: TD3MapRig): string; static;
   public
+    /// <summary>The .cm file of a box of side 16, <c>models/box.cm</c> of the rigs</summary>
+    class function BoxModelFile: AnsiString; static;
     [Test]
     procedure DovrebbeRegistrareLeClassiCheBloccavanoMarsCity;
     [Test]
@@ -85,7 +86,7 @@ uses
   DelphiDoom.Collision.Factory, DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map,
   DelphiDoom.MapFile.Factory, DelphiDoom.D3Game.SaveGame, DelphiDoom.D3Game.RestoreGame,
   DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter, DelphiDoom.D3Game.EarthQuake,
-  DelphiDoom.D3Game.PhantomObjects;
+  DelphiDoom.D3Game.PhantomObjects, DelphiDoom.D3Game.Damagable, DelphiDoom.D3Game.SecurityCamera;
 
 const
   SRoom = 'Version 2'#10 +
@@ -169,6 +170,17 @@ const
     '"shake_time" "0.4"'#10'"end_time" "3"'#10'"target" "box2"'#10'}'#10 +
     '{'#10'"classname" "moveable_box"'#10'"name" "box2"'#10'"model" "models/box.lwo"'#10 +
     '"origin" "200 -400 32"'#10'"density" "0.5"'#10'}'#10 +
+    // a pane that hides when it breaks and comes back, a camera that looks at the player and one that is destroyed
+    // (#299)
+    '{'#10'"classname" "func_damagable"'#10'"name" "pane1"'#10'"origin" "450 -250 32"'#10'"size" "16 16 16"'#10 +
+    '"count" "0"'#10'"wait" "0.9"'#10'"health" "10"'#10'"hideWhenBroken" "1"'#10'}'#10 +
+    '{'#10'"classname" "func_securitycamera"'#10'"name" "camera1"'#10'"origin" "-200 0 96"'#10 +
+    '"model" "models/box.lwo"'#10'"scanDist" "600"'#10'"sightTime" "0.4"'#10'"wait" "0.5"'#10'"sweepSpeed" "1"'#10 +
+    '"health" "100"'#10'}'#10 +
+    '{'#10'"classname" "func_securitycamera"'#10'"name" "camera2"'#10'"origin" "-100 300 160"'#10 +
+    '"model" "models/box.lwo"'#10'"sweepSpeed" "1"'#10'"health" "5"'#10'}'#10 +
+    '{'#10'"classname" "target_damage"'#10'"name" "hit2"'#10'"origin" "-100 300 200"'#10'"target" "camera2"'#10 +
+    '}'#10 +
     // rigid bodies that fall, bounce and come to rest (T33)
     '{'#10'"classname" "moveable_box"'#10'"name" "box1"'#10'"model" "models/box.lwo"'#10 +
     '"origin" "300 -300 160"'#10'"density" "0.5"'#10'"angles" "20 30 10"'#10'}'#10 +
@@ -193,6 +205,8 @@ const
     '  sys.wait( 0.5 );'#10 +
     '  $quake1.activate( $player1 );'#10 +
     '  $phantom1.activate( $player1 );'#10 +
+    '  $pane1.activate( $player1 );'#10 +
+    '  $hit2.activate( $player1 );'#10 +
     '  sys.wait( 0.4 );'#10 +
     '  $influence1.activate( $player1 );'#10 +
     '  $radio1.activate( $player1 );'#10 +
@@ -403,6 +417,12 @@ begin
     if LEntity is TD3PhantomObjects then
       for LTime in TD3PhantomObjects(LEntity).TargetTimes do
         Result := Result + Format(' phantom %d', [LTime]);
+    if LEntity is TD3Damagable then
+      Result := Result + Format(' damagable %d %d', [TD3Damagable(LEntity).Count,
+        TD3Damagable(LEntity).NextTriggerTime]);
+    if LEntity is TD3SecurityCamera then
+      Result := Result + Format(' security %d %d %d', [Ord(TD3SecurityCamera(LEntity).AlertMode),
+        Ord(TD3SecurityCamera(LEntity).Sweeping), Ord(Assigned(TD3SecurityCamera(LEntity).Body))]);
     if LEntity is TD3FuncRadioChatter then
       Result := Result + ' radio' + Bits(TD3FuncRadioChatter(LEntity).Time);
   end;
@@ -435,7 +455,7 @@ begin
       'idCameraAnim', 'idEntityFx', 'idAnimatedEntity', 'idAFAttachment', 'idAnimated', 'idAFEntity_Generic',
       'idMoveable', 'idMoveableItem', 'idMoveablePDAItem', 'idActor', 'idAI', 'idTrigger_EntityName',
       'idEarthQuake', 'idPhantomObjects', 'idPlat', 'idRiser', 'idTrigger_Timer', 'idFuncSplat',
-      'idVacuumSeparatorEntity') do
+      'idVacuumSeparatorEntity', 'idDamagable', 'idSecurityCamera') do
       Assert.IsTrue(LTable.IsSaveable(LRig.Rig.Classes.GetClass(LName)), string(LName));
   finally
     LClasses := nil;
