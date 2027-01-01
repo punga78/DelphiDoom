@@ -29,8 +29,7 @@ type
   ///   models: shotgun, machine gun, chain gun, hand grenade, plasma gun, rocket launcher, bfg, chainsaw, soul cube
   /// </summary>
   [TestFixture]
-  [Category('D3Game')]
-  [Category('RealData')]
+  [Category('D3Game,RealData')]
   TTestD3GameMarsCityWeapons = class
   strict private
     class function Base: string; static;

@@ -24,8 +24,7 @@ uses
 
 type
   [TestFixture]
-  [Category('D3Game')]
-  [Category('RealData')]
+  [Category('D3Game,RealData')]
   TTestD3GameMarsCitySmoke = class
   strict private
     FSave: string;

@@ -24,8 +24,7 @@ uses
 type
   /// <summary>game/admin (Administration) walked as a player walks it, on the real data</summary>
   [TestFixture]
-  [Category('D3Game')]
-  [Category('RealData')]
+  [Category('D3Game,RealData')]
   TTestD3GameLevelWalkAdmin = class(TD3LevelWalkSteps)
   strict private
     procedure Resupply;

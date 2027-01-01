@@ -23,8 +23,7 @@ uses
 
 type
   [TestFixture]
-  [Category('doom3')]
-  [Category('RealData')]
+  [Category('doom3,RealData')]
   TTestDoom3RecordMarsCity = class(TObject)
   strict private
     class function Base: string; static;

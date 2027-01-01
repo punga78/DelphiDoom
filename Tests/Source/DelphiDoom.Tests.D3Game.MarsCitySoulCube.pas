@@ -30,8 +30,7 @@ type
   ///   cube does not
   /// </summary>
   [TestFixture]
-  [Category('D3Game')]
-  [Category('RealData')]
+  [Category('D3Game,RealData')]
   TTestD3GameMarsCitySoulCube = class
   strict private
     FBase: string;

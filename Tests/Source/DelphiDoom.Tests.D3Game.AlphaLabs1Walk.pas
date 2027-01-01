@@ -29,8 +29,7 @@ type
   ///   Alpha Labs Sector 1 walked as a player walks it, from the big door of the entrance to the elevator of the exit
   /// </summary>
   [TestFixture]
-  [Category('D3Game')]
-  [Category('RealData')]
+  [Category('D3Game,RealData')]
   TTestD3GameAlphaLabs1Walk = class(TD3LevelWalkSteps)
   strict private
     procedure ClickGui(const AName: AnsiString; const AButtonY: Single = 0.5; const AButtonX: Single = 0.5);

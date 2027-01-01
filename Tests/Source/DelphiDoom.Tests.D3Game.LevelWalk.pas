@@ -31,8 +31,7 @@ type
   ///   clicking the guis, waiting for the doors and the cinematics of the scripts
   /// </summary>
   [TestFixture]
-  [Category('D3Game')]
-  [Category('RealData')]
+  [Category('D3Game,RealData')]
   TTestD3GameLevelWalk = class(TD3LevelWalkSteps)
   strict private
     procedure WaitForBridge(const AState: AnsiString);

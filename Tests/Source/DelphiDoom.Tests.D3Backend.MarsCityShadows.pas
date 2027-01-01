@@ -23,8 +23,7 @@ uses
 
 type
   [TestFixture]
-  [Category('d3backend')]
-  [Category('RealData')]
+  [Category('d3backend,RealData')]
   TTestD3BackendMarsCityShadows = class(TObject)
   public
     [Test]

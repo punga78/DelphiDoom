@@ -47,8 +47,7 @@ type
   end;
 
   [TestFixture]
-  [Category('D3Game')]
-  [Category('RealData')]
+  [Category('D3Game,RealData')]
   // stile-ok: S05 il resoconto della prova (TD3SentryRun) e' della sola fixture
   TTestD3GameMarsCitySentry = class
   strict private

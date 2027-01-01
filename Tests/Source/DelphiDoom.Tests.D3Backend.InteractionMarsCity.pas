@@ -32,8 +32,7 @@ uses
 
 type
   [TestFixture]
-  [Category('D3Backend')]
-  [Category('RealData')]
+  [Category('D3Backend,RealData')]
   TTestD3BackendInteractionMarsCity = class
   strict private
     class function Base: string; static;

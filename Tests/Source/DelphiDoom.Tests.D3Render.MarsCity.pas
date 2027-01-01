@@ -22,8 +22,7 @@ uses
 
 type
   [TestFixture]
-  [Category('D3Render')]
-  [Category('RealData')]
+  [Category('D3Render,RealData')]
   TTestD3RenderMarsCity = class
   strict private
     class var FWorld: ID3RenderWorld;

@@ -20,8 +20,7 @@ uses
 
 type
   [TestFixture]
-  [Category('D3Game')]
-  [Category('RealData')]
+  [Category('D3Game,RealData')]
   TTestD3GamePVSMarsCity = class
   strict private
     class var FWorld: ID3RenderWorld;

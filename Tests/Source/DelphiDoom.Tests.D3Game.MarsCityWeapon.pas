@@ -25,8 +25,7 @@ uses
 type
   /// <summary>The weapon of the player on the real map, with the real weapon scripts and view models</summary>
   [TestFixture]
-  [Category('D3Game')]
-  [Category('RealData')]
+  [Category('D3Game,RealData')]
   TTestD3GameMarsCityWeapon = class
   strict private
     class function Base: string; static;

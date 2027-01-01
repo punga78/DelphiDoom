@@ -32,8 +32,7 @@ type
   ///   what he carries
   /// </summary>
   [TestFixture]
-  [Category('D3Game')]
-  [Category('RealData')]
+  [Category('D3Game,RealData')]
   TTestD3GameRealPlay = class
   strict private
     FBase: string;

@@ -31,8 +31,7 @@ uses
 
 type
   [TestFixture]
-  [Category('D3Render')]
-  [Category('RealData')]
+  [Category('D3Render,RealData')]
   TTestD3RenderMarsCityBackend = class
   strict private
     FLines: TStringList;

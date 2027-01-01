@@ -26,8 +26,7 @@ type
   ///   model _BEAM
   /// </summary>
   [TestFixture]
-  [Category('D3Game')]
-  [Category('RealData')]
+  [Category('D3Game,RealData')]
   TTestD3GameAlphaLabsBeams = class
   strict private
     FBase: string;
