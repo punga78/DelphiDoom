@@ -2080,7 +2080,7 @@ Conservati dal C++: `Restore` di uno scivolamento passa la durata in ms dove van
 - **Non portati**: `fx` (`idEntityFx::StartFx` non c'e'), `AddForce` (nemmeno in `idEntity`), i messaggi di rete, il `bounds` salvato (e' quello del modello).
 - **Scostamento**: una scheggia che dopo `RemoveEqualPoints` ha meno di tre punti si salta (il C++ ne fa un trace model degenere).
 - Test (`Tests.D3Host`): `D3Game.FractureGeometry` (9), `D3Game.FractureShards` (11), `D3Game.BrittleFracture` (5, il caso senza modelli). Nessun oracolo C++. Dati veri (stampa temporanea, poi tolta; Win32): `mars_city2` 35 schegge, `admin` 23, 122, 24, 47, 47, 52; la caduta e' provata solo nei test.
-- **Trovato e non corretto**: `mars_city2` e `admin` non si salvano, perche' `idTrigger_EntityName` non ha salvataggio.
+- ~~**Trovato e non corretto**: `mars_city2` e `admin` non si salvano, perche' `idTrigger_EntityName` non ha salvataggio.~~ (corretto, sezione in fondo)
 
 ### #299, quinto giro, admin: `game/admin` fino a `game/alphalabs1` (2027-01-01)
 
@@ -2097,3 +2097,11 @@ Difetti del port trovati e corretti:
 - **Senza gestore nel percorso**: solo `startFx` (tollerato dal test: l'effetto degli imp che si teletrasportano). Classi mancanti: `idPhantomObjects`, `idEarthQuake`.
 - **Verifica** (solo mirata): dopo l'unione con master (spline, `restorePosition`, schegge) la fixture `D3Game.LevelWalkAdmin` passa a Win32 (uscita al fotogramma 12555) e a Win64 (11924); `AIMoveAttack` (3, 2 falliti col comportamento di prima), `ActorEvents`, `AIWander`, `AIMovement`, `AIMissile`, `AIJumpEvents`, `AIAvoidance` 57 su 57 a Win32 e Win64. Suite intere e percorsi degli altri livelli non rieseguiti qui dopo le correzioni all'IA; `LevelWalk`, passato alla classe base `TD3LevelWalkSteps`, e' compilato e non eseguito: un suo fallimento puo' venire anche da li'. `AIMoveAttack` prova il danno nel ramo di `AnimMove` (quello di `StaticMove` non e' provato) e il valore di `KickForce`, non la sua chiamata, che e' provata solo dal percorso (il giocatore non muore piu' a `trigger_once_17`)
 - **Parita'**: nessuna col C++ (attesi da `AI.cpp`, dalla mappa e dagli script).
+
+### #299: il salvataggio di `idTrigger_EntityName` (2027-01-01)
+
+- **Corretto**: `TD3TriggerEntityName.SaveClass`/`RestoreClass` (`idTrigger_EntityName::Save`/`Restore` di `Trigger.cpp`, stesso ordine dei membri), registrate in `TD3WorldSaveClasses`. Prima `mars_city2` e `admin` (un `trigger_once_entityname` ciascuna) rifiutavano ogni salvataggio, autosalvataggio compreso. Il formato delle mappe che si salvavano gia' non cambia.
+- **Le cinque mappe** (`Doom3 -headless -frames 60 -savegame 30 f -gamedigest` e `-loadgame f -frames 30 -gamedigest`, Win32 e Win64): `mars_city1`, `mc_underground`, `mars_city2`, `admin`, `alphalabs1` si salvano, e dopo la ricarica `saved`/`restored` e `game digest` finale sono uguali alla corsa intera. Nessun'altra classe rifiutata allo spawn.
+- **Dichiarate e ancora senza salvataggio** (nessuna delle cinque mappe le usa): `idPlat`, `idRiser`, `idTrigger_Timer`, `idFuncSplat`, `idVacuumSeparatorEntity`. `D3Game.GameSaveGame` usa `idPlat` e `idRiser` come esempi di classi rifiutate.
+- **Test** (`Tests.D3Host`, `D3Game.SaveWorldClasses`): due trigger per nome nella mappa sintetica, che tutti i casi di salvataggio attraversano, +2 test (comportamento nella mappa, membri riletti uno per uno). Senza la registrazione 9 test della fixture falliscono.
+- **Non provato**: salvataggi a partita avanzata su `mars_city2`, `admin` e `alphalabs1` (solo il fotogramma 30), la parita' dei byte col C++.

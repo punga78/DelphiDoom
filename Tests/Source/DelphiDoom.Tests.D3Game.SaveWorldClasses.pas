@@ -44,6 +44,17 @@ type
     [TestCase('AlFotogramma75', '75')]
     [TestCase('AlFotogramma150', '150')]
     procedure DovrebbeRiscrivereGliStessiByteDopoIlRestore(const ASaveFrame: Integer);
+    /// <summary>
+    ///   What idTrigger_EntityName does in the rig, so that the saves cross it (#299): the first trigger
+    ///   fires for mover1 and waits, the second swallows one activation, then fires and goes away
+    /// </summary>
+    [Test]
+    procedure DovrebbeAttraversareITriggerPerNome;
+    /// <summary>
+    ///   The members of idTrigger_EntityName, one by one, from an instance whose state has changed to one just spawned
+    /// </summary>
+    [Test]
+    procedure DovrebbeRileggereICampiDelTriggerPerNome;
     [Test]
     [TestCase('ZeroLivelli', '0,0')]
     [TestCase('LivelloNegativo', '3,-1')]
@@ -68,7 +79,8 @@ uses
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SaveClassTable,
   DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Trigger.Hurt,
-  DelphiDoom.D3Game.Trigger.Count, DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Light, DelphiDoom.D3Game.EntityFx,
+  DelphiDoom.D3Game.Trigger.Count, DelphiDoom.D3Game.Trigger.EntityName,
+  DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Light, DelphiDoom.D3Game.EntityFx,
   DelphiDoom.D3Game.Camera.Anim, DelphiDoom.D3Game.Moveable, DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder,
   DelphiDoom.Collision.Factory, DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map,
   DelphiDoom.MapFile.Factory, DelphiDoom.D3Game.SaveGame, DelphiDoom.D3Game.RestoreGame,
@@ -112,6 +124,16 @@ const
     '"origin" "400 0 32"'#10'"size" "16 16 16"'#10'}'#10 +
     '{'#10'"classname" "light"'#10'"name" "light1"'#10'"origin" "64 64 64"'#10'"levels" "3"'#10 +
     '"light_radius" "100 100 100"'#10'"color_demonic" "1 0 0"'#10'}'#10 +
+    // the trigger that blocked mars_city2 and admin (#299): one that fires only for mover1 and one only for door2
+    // (it swallows its first activation and fires once, then it removes itself)
+    '{'#10'"classname" "trigger_once"'#10'"spawnclass" "idTrigger_EntityName"'#10'"name" "named1"'#10 +
+    '"origin" "450 -100 32"'#10'"size" "16 16 16"'#10'"entityname" "mover1"'#10'"delay" "0.3"'#10 +
+    '"random_delay" "0.2"'#10'"wait" "0.9"'#10'"random" "0.4"'#10'"target" "light2"'#10'}'#10 +
+    '{'#10'"classname" "trigger_once"'#10'"spawnclass" "idTrigger_EntityName"'#10'"name" "named2"'#10 +
+    '"origin" "450 -150 32"'#10'"size" "16 16 16"'#10'"entityname" "door2"'#10'"triggerFirst" "1"'#10 +
+    '"wait" "-1"'#10'"target" "light2"'#10'}'#10 +
+    '{'#10'"classname" "light"'#10'"name" "light2"'#10'"origin" "450 -150 64"'#10'"levels" "4"'#10 +
+    '"light_radius" "50 50 50"'#10'}'#10 +
     // a phantasm that turns light1 demonic, freezes the player (influence of level 2), narrows its view and snaps
     // its angle, then restores everything; a radio chatter; a teleport that holds the player in a private camera
     // view (#255)
@@ -184,6 +206,10 @@ const
     '    $door2.open();'#10 +
     '    $count1.activate( $mover1 );'#10 +
     '    $hurt1.activate( $mover1 );'#10 +
+    '    $named1.activate( $mover1 );'#10 +
+    '    if ( $named2 ) {'#10 +
+    '      $named2.activate( $door2 );'#10 +
+    '    }'#10 +
     '    sys.wait( 0.4 );'#10 +
     '    $mover1.accelTime( 0.2 );'#10 +
     '    $mover1.moveToPos( ''-200 -200 64'' );'#10 +
@@ -345,6 +371,9 @@ begin
       Result := Result + Format(' hurt %d %d', [Ord(TD3TriggerHurt(LEntity).IsOn), TD3TriggerHurt(LEntity).NextTime]);
     if LEntity is TD3TriggerCount then
       Result := Result + Format(' count %d %d', [TD3TriggerCount(LEntity).Count, TD3TriggerCount(LEntity).Goal]);
+    if LEntity is TD3TriggerEntityName then
+      Result := Result + Format(' entityname %d %d', [TD3TriggerEntityName(LEntity).NextTriggerTime,
+        Ord(TD3TriggerEntityName(LEntity).TriggerFirst)]);
     if LEntity is TD3Light then
     begin
       LColor := LEntity.GetColor;
@@ -389,7 +418,7 @@ begin
     for LName in TArray<AnsiString>.Create('idMover', 'idDoor', 'idTrigger_Fade', 'idTrigger_Hurt', 'idTrigger_Count',
       'idSplinePath', 'idItem', 'idPDAItem', 'idVideoCDItem', 'idObjective', 'idObjectiveComplete', 'idCameraView',
       'idCameraAnim', 'idEntityFx', 'idAnimatedEntity', 'idAFAttachment', 'idAnimated', 'idAFEntity_Generic',
-      'idMoveable', 'idMoveableItem', 'idMoveablePDAItem', 'idActor', 'idAI') do
+      'idMoveable', 'idMoveableItem', 'idMoveablePDAItem', 'idActor', 'idAI', 'idTrigger_EntityName') do
       Assert.IsTrue(LTable.IsSaveable(LRig.Rig.Classes.GetClass(LName)), string(LName));
   finally
     LClasses := nil;
@@ -488,6 +517,69 @@ begin
     LSaved.Free;
     LSecond.Free;
     LFirst.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveWorldClasses.DovrebbeAttraversareITriggerPerNome;
+var
+  LRig: TD3SavePlayerRig;
+  LNamed: TD3TriggerEntityName;
+begin
+  LRig := CreateRig;
+  try
+    LNamed := LRig.Rig.Game.FindEntity('named1') as TD3TriggerEntityName;
+    Assert.IsTrue((LRig.Rig.Game.FindEntity('named2') as TD3TriggerEntityName).TriggerFirst, 'triggerFirst');
+    LRig.Frames(75);
+    Assert.IsTrue(LNamed.NextTriggerTime > 0, 'named1 fired for mover1');
+    Assert.IsFalse((LRig.Rig.Game.FindEntity('named2') as TD3TriggerEntityName).TriggerFirst,
+      'the first activation is swallowed');
+    // the second turn of the loop of the script, before the last save of the cases (frame 260)
+    LRig.Frames(185);
+    Assert.IsNull(LRig.Rig.Game.FindEntity('named2'), 'wait -1: fired once and removed');
+  finally
+    LRig.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveWorldClasses.DovrebbeRileggereICampiDelTriggerPerNome;
+var
+  LSaved: TD3SavePlayerRig;
+  LFresh: TD3SavePlayerRig;
+  LStream: TMemoryStream;
+  LSave: ID3SaveGame;
+  LRestore: ID3RestoreGame;
+  LNamed: TD3TriggerEntityName;
+  LNamedFresh: TD3TriggerEntityName;
+begin
+  LStream := TMemoryStream.Create;
+  LSaved := nil;
+  LFresh := nil;
+  try
+    LSaved := CreateRig;
+    LSaved.Frames(75);
+    LNamed := LSaved.Rig.Game.FindEntity('named1') as TD3TriggerEntityName;
+    LSave := TD3SaveGame.Create(LStream, CreateClasses(LSaved.Rig), nil, nil);
+    TD3TriggerEntityName.SaveClass(LNamed, LSave);
+    LSave := nil;
+    LStream.Position := 0;
+    LFresh := CreateRig;
+    // named2 has other values in every key
+    LNamedFresh := LFresh.Rig.Game.FindEntity('named2') as TD3TriggerEntityName;
+    LRestore := TD3RestoreGame.Create(LStream, CreateClasses(LFresh.Rig), nil, nil, nil);
+    TD3TriggerEntityName.RestoreClass(LNamedFresh, LRestore);
+    LRestore := nil;
+    Assert.AreEqual<Int64>(LStream.Size, LStream.Position, 'every byte is read');
+    Assert.AreEqual(Single(0.9), LNamedFresh.Wait, 'wait');
+    Assert.AreEqual(Single(0.4), LNamedFresh.Random, 'random');
+    Assert.AreEqual(Single(0.3), LNamedFresh.Delay, 'delay');
+    Assert.AreEqual(Single(0.2), LNamedFresh.RandomDelay, 'random_delay');
+    Assert.AreEqual(LNamed.NextTriggerTime, LNamedFresh.NextTriggerTime, 'nextTriggerTime');
+    Assert.IsFalse(LNamedFresh.TriggerFirst, 'triggerFirst');
+    Assert.AreEqual(AnsiString('mover1'), LNamedFresh.EntityName, 'entityname');
+  finally
+    LFresh.Free;
+    LSaved.Free;
+    LStream.Free;
   end;
 end;
 

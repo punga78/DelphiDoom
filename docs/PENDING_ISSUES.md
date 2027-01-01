@@ -528,7 +528,7 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Spline dei mover**: portate (`IdTech4\D3Game\CLAUDE.md`, "#299, quinto giro, parte C"). **Il formato del salvataggio cambia** (`idMover`, fisica parametrica). Non portati: la spline iniziale dei barili (`FollowInitialSplinePath`), gli altri usi di `GetSpline`. Senza oracolo C++.
 - **`restorePosition`, `Teleport` di entita' e attori, `getLinearVelocity`** di parametrica e corpo rigido: portati, nessun cambio al salvataggio. Resta zero la velocita' di una figura articolata (`idPhysics_AF`).
 - **Schegge di `idBrittleFracture`**: portate con decalcomanie, dissolvenza e salvataggio (**il formato cambia**). Restano: `fx` (`idEntityFx::StartFx`), `AddForce`, la rete; senza modelli di rendering il vetro non si taglia. Mai viste disegnate in una finestra.
-- **`idTrigger_EntityName` non si salva**: `saveGame` in `mars_city2` e `admin` e' rifiutato ("these classes cannot be saved"), anche l'autosalvataggio.
+- ~~**`idTrigger_EntityName` non si salva**: `saveGame` in `mars_city2` e `admin` e' rifiutato ("these classes cannot be saved"), anche l'autosalvataggio.~~ (corretto il 2027-01-01, `IdTech4\D3Game\CLAUDE.md`, "#299: il salvataggio di `idTrigger_EntityName`"). Restano senza salvataggio `idPlat`, `idRiser`, `idTrigger_Timer`, `idFuncSplat`, `idVacuumSeparatorEntity`: nessuna delle cinque mappe da `mars_city1` a `alphalabs1` le usa, una mappa che ne ha una non si salva.
 
 ### #299 - quinto giro, `game/admin`: cosa resta aperto (2027-01-01)
 
