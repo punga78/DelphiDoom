@@ -23,7 +23,7 @@ interface
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Rotation,
-  DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.AF.Constraint;
+  DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.AF.Constraint, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -50,6 +50,10 @@ type
     procedure Translate(const ATranslation: TIdVec3); override;
     /// <inheritdoc/>
     procedure Rotate(const ARotation: TIdRotation); override;
+    /// <inheritdoc/>
+    procedure SaveTo(const ASave: ID3SaveGame); override;
+    /// <inheritdoc/>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame); override;
   end;
 
 implementation
@@ -161,6 +165,22 @@ begin
     FOffset := LRotation * FOffset;
     FRelativeAxis := FRelativeAxis * LRotation.ToMat3;
   end;
+end;
+
+procedure TD3AFConstraintFixed.SaveTo(const ASave: ID3SaveGame);
+begin
+  if Assigned(FBody2) then
+    Exit;
+  ASave.WriteVec3(FOffset);
+  ASave.WriteMat3(FRelativeAxis);
+end;
+
+procedure TD3AFConstraintFixed.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  if Assigned(FBody2) then
+    Exit;
+  FOffset := ARestore.ReadVec3;
+  FRelativeAxis := ARestore.ReadMat3;
 end;
 
 end.

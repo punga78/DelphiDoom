@@ -179,6 +179,10 @@ begin
   RegisterIfDeclared('idBFGProjectile', TD3BFGProjectile.SaveClass, TD3BFGProjectile.RestoreClass);
   // func_beam (#296): its target and master
   RegisterIfDeclared('idBeam', TD3Beam.SaveClass, TD3Beam.RestoreClass);
+  // alphalabs3 (#299): the crane, whose fingers are constraints of the figure of idAFEntity_Base, and the trigger of
+  // the barrels, whose clip model is the one of the spawn
+  RegisterIfDeclared('idAFEntity_ClawFourFingers', nil, nil);
+  RegisterIfDeclared('idTrigger_Touch', nil, nil);
 end;
 
 end.

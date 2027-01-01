@@ -57,6 +57,7 @@ type
     function AimAtGui(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetX, ATargetY: Single;
       const AEye: TIdVec3; var AAngles: TIdAngles): Boolean;
     class function PlaceOffset(const AStep: Integer): Single; static;
+    function FocusOnKey(const AName: AnsiString; const AGuiId: Integer; const ATargetY, ATargetX: Single): Boolean;
   public
     /// <summary>The walker on the data in ABase (the folder with base\pak000.pk4)</summary>
     constructor Create(const ABase: string);
@@ -153,6 +154,12 @@ type
     ///   ClickGui for a small button (a key): the player lands and his view stops before he aims at it
     /// </summary>
     function PressKey(const AName: AnsiString; const AGuiId: Integer; const ATargetY, ATargetX: Single): Boolean;
+    /// <summary>
+    ///   Aims at the button as PressKey and keeps the attack button down until AUntil is true (true) or AMaxFrames
+    ///   frames have run (false): a button that acts while it is held (the arrows of a crane)
+    /// </summary>
+    function HoldKey(const AName: AnsiString; const AGuiId: Integer; const ATargetY, ATargetX: Single;
+      const AUntil: TFunc<Boolean>; const AMaxFrames: Integer): Boolean;
     /// <summary>
     ///   Walks behind a character that leads the player: every few frames the player is put where the character was
     ///   a moment before; he walks to it when it stands and shoots the monsters he sees, until AArrived is true
@@ -922,7 +929,7 @@ begin
   RunFrames(1);
 end;
 
-function TD3LevelWalker.PressKey(const AName: AnsiString; const AGuiId: Integer;
+function TD3LevelWalker.FocusOnKey(const AName: AnsiString; const AGuiId: Integer;
   const ATargetY, ATargetX: Single): Boolean;
 var
   LEntity: TD3Entity;
@@ -942,12 +949,30 @@ begin
   Player.ViewAngles := LAngles;
   RunFrames(2);
   Result := Player.Focus.GuiEntity = LEntity;
+end;
+
+function TD3LevelWalker.PressKey(const AName: AnsiString; const AGuiId: Integer;
+  const ATargetY, ATargetX: Single): Boolean;
+begin
+  Result := FocusOnKey(AName, AGuiId, ATargetY, ATargetX);
   if not Result then
     Exit;
   FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, True);
   RunFrames(1);
   FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, False);
   RunFrames(1);
+end;
+
+function TD3LevelWalker.HoldKey(const AName: AnsiString; const AGuiId: Integer; const ATargetY, ATargetX: Single;
+  const AUntil: TFunc<Boolean>; const AMaxFrames: Integer): Boolean;
+begin
+  Result := FocusOnKey(AName, AGuiId, ATargetY, ATargetX);
+  if not Result then
+    Exit;
+  FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, True);
+  Result := WaitUntil(AUntil, AMaxFrames);
+  FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, False);
+  RunFrames(2);
 end;
 
 function TD3LevelWalker.Follow(const AName: AnsiString; const AArrived: TFunc<Boolean>;
