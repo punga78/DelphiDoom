@@ -53,7 +53,7 @@ uses
   DelphiDoom.D3Game.AFEntity.WithAttachedHead, DelphiDoom.D3Game.ForceField, DelphiDoom.D3Game.Barrel,
   DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.Projectile,
   DelphiDoom.D3Game.Projectile.Guided, DelphiDoom.D3Game.Projectile.SoulCube, DelphiDoom.D3Game.Projectile.Bfg,
-  DelphiDoom.D3Game.Beam;
+  DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.Trigger.EntityName;
 
 class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
 
@@ -119,6 +119,8 @@ begin
   RegisterIfDeclared('idTrigger_Fade', nil, nil);
   RegisterIfDeclared('idTrigger_Hurt', TD3TriggerHurt.SaveClass, TD3TriggerHurt.RestoreClass);
   RegisterIfDeclared('idTrigger_Count', TD3TriggerCount.SaveClass, TD3TriggerCount.RestoreClass);
+  // mars_city2 and admin (#299): the trigger that fires for one entity only
+  RegisterIfDeclared('idTrigger_EntityName', TD3TriggerEntityName.SaveClass, TD3TriggerEntityName.RestoreClass);
   RegisterIfDeclared('idSplinePath', nil, nil);
   RegisterIfDeclared('idItem', TD3Item.SaveClass, TD3Item.RestoreClass);
   RegisterIfDeclared('idPDAItem', nil, nil);

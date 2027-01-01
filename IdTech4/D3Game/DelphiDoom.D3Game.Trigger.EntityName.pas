@@ -19,11 +19,14 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Trigger.EntityName;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.ClassBase,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Trigger;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Trigger,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -45,6 +48,10 @@ type
   public
     /// <summary>idTrigger_EntityName::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>idTrigger_EntityName::Save</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idTrigger_EntityName::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>Registers the Touch, Activate and TriggerAction handlers of the class in its event table.</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     /// <summary>
@@ -107,6 +114,34 @@ begin
 
   if not LSelf.SpawnArgs.GetBool('noTouch') then
     LSelf.GetPhysics.SetContents(CONTENTS_TRIGGER);
+end;
+
+class procedure TD3TriggerEntityName.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LSelf: TD3TriggerEntityName;
+begin
+  LSelf := TD3TriggerEntityName(AInstance);
+  ASave.WriteFloat(LSelf.FWait);
+  ASave.WriteFloat(LSelf.FRandom);
+  ASave.WriteFloat(LSelf.FDelay);
+  ASave.WriteFloat(LSelf.FRandomDelay);
+  ASave.WriteInt(LSelf.FNextTriggerTime);
+  ASave.WriteBool(LSelf.FTriggerFirst);
+  ASave.WriteString(LSelf.FEntityName);
+end;
+
+class procedure TD3TriggerEntityName.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LSelf: TD3TriggerEntityName;
+begin
+  LSelf := TD3TriggerEntityName(AInstance);
+  LSelf.FWait := ARestore.ReadFloat;
+  LSelf.FRandom := ARestore.ReadFloat;
+  LSelf.FDelay := ARestore.ReadFloat;
+  LSelf.FRandomDelay := ARestore.ReadFloat;
+  LSelf.FNextTriggerTime := ARestore.ReadInt;
+  LSelf.FTriggerFirst := ARestore.ReadBool;
+  LSelf.FEntityName := ARestore.ReadString;
 end;
 
 class procedure TD3TriggerEntityName.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
