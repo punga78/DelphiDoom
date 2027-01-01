@@ -460,7 +460,8 @@ begin
   for LRound := 1 to LONG_FIGHT_ROUNDS do
   begin
     Clear('the pinkies');
-    if Walker.TouchTrigger('trigger_once_51', START_FRAMES) then
+    // the player may stand in it when it is armed: touched during the fight
+    if not Assigned(Walker.Find('trigger_once_51')) or Walker.TouchTrigger('trigger_once_51', START_FRAMES) then
       Break;
   end;
   Assert.IsNull(Walker.Find('trigger_once_51'), 'trigger_once_51 armed by the dead pinkies');
