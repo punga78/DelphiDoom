@@ -541,3 +541,10 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Da portare per `alphalabs2`**: `idDamagable` e `idSecurityCamera` (al caricamento: `Class ... not found`); non indagati: `no modified animation 'af_pose'` dei marine `char_marine_helmet_p90_1..3`, il teschio `moveable_item_skull_pork` fuori dai limiti del mondo sotto l'EPD di `alphalabs1`.
 - **Scostamenti di alphalabs1**: la spinta di `shakeTime` di `idEarthQuake` (nessuna mappa la usa), `g_skipFX`.
 - **Percorsi rifatti dopo l'unione delle quattro parti** (2027-01-01, `03a9d8f72`): `mars_city1`, `mc_underground`, `mars_city2`, `admin` e `alphalabs1` arrivano all'uscita a Win32 e Win64. Una corsa precedente di `alphalabs1` moriva nell'hydrocon a Win32: il margine resta stretto.
+
+### #299 - sesto giro, parte A, `game/alphalabs2`: cosa resta aperto (2027-01-01)
+
+- Fatto: `D3Game.AlphaLabs2Walk` percorre la mappa e carica `game/alphalabs3` (`IdTech4\D3Game\CLAUDE.md`, "#299, sesto giro, parte A"). `idDamagable` e `idSecurityCamera` ci sono; gli avvisi `af_pose` dei marine sono del dato.
+- **Salvataggio di `alphalabs2`**: serve anche `idVacuumSeparatorEntity` (fatto in un altro ramo della #299): senza, la mappa e' ancora rifiutata.
+- **Non provato**: la strada a piedi tra i trigger, la gui della telecamera di sorveglianza (`func_static_1335`), i bagni (`trigger_once_96`), la parita' col C++. Il giocatore e' rifornito dal test.
+- **Per `alphalabs3`**: `idTrigger_Touch` e `idAFEntity_ClawFourFingers` (la gru) mancano al caricamento.

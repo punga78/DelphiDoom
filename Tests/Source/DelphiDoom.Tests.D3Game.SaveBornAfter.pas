@@ -49,6 +49,12 @@ type
     /// </summary>
     [Test]
     procedure UnOggettoAlPostoDiUnEntitaTolta;
+    /// <summary>
+    ///   The lantern and the point to look at that the script of a scientist spawns (<c>sys.spawn</c>), bound to an
+    ///   actor and changed after the spawn: the restore spawns them again and gives them what the script changed
+    /// </summary>
+    [Test]
+    procedure LaLuceEIlBersaglioDiUnoScriptDovrebberoRinascere;
   end;
 
 implementation
@@ -56,7 +62,7 @@ implementation
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Scanner.IdDict, DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Player,
-  DelphiDoom.D3Game.SaveClassTable, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.WorldSaveClasses,
+  DelphiDoom.D3Game.Light, DelphiDoom.D3Game.SaveClassTable, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.WorldSaveClasses,
   DelphiDoom.D3Game.GameSaveGame;
 
 const
@@ -245,6 +251,58 @@ begin
     Assert.IsNull(LRestored.Rig.Game.FindEntity('remover'), 'gone, as in the save');
     Assert.IsTrue(LRestored.Rig.Game.Entities[LNumber] is TD3Item, 'the item at its number');
     Assert.AreEqual(Digest(FRig), Digest(LRestored));
+  finally
+    LStream.Free;
+    LRestored.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveBornAfter.LaLuceEIlBersaglioDiUnoScriptDovrebberoRinascere;
+
+  function SpawnNamed(const AClassName, AName: AnsiString): TD3Entity;
+  var
+    LArgs: TIdDict;
+  begin
+    LArgs := TIdDict.Create;
+    try
+      LArgs.SetValue('classname', AClassName);
+      LArgs.SetValue('name', AName);
+      Assert.IsTrue(FRig.Rig.Game.SpawnEntityDef(LArgs, Result), string(AClassName));
+    finally
+      LArgs.Free;
+    end;
+  end;
+
+var
+  LRestored: TD3SavePlayerRig;
+  LStream: TMemoryStream;
+  LLook: TD3Entity;
+  LLantern: TD3Light;
+begin
+  LLook := SpawnNamed('target_null', 'look');
+  LLook.Bind(FRig.Rig.Game.GetLocalPlayer, True);
+  LLook.SetOrigin(TIdVec3.Create(120, 0, 72));
+  LLantern := SpawnNamed('light', 'lantern') as TD3Light;
+  LLantern.SetShader('lights/lanternglow');
+  LLantern.SetRadius(192);
+  LLantern.Bind(FRig.Rig.Game.GetLocalPlayer, True);
+  FRig.Rig.Frames(3);
+  LRestored := CreateRig;
+  LStream := TMemoryStream.Create;
+  try
+    SaveRig(FRig, LStream);
+    RestoreRig(LRestored, LStream);
+    Assert.AreEqual(Digest(FRig), Digest(LRestored), 'after the restore');
+    LLook := LRestored.Rig.Game.FindEntity('look');
+    Assert.IsNotNull(LLook, 'the point');
+    Assert.IsTrue(LLook.IsBoundTo(LRestored.Rig.Game.GetLocalPlayer), 'bound as before');
+    LLantern := LRestored.Rig.Game.FindEntity('lantern') as TD3Light;
+    Assert.IsNotNull(LLantern, 'the lantern');
+    Assert.AreEqual('lights/lanternglow', string(LLantern.RenderLight.Shader));
+    Assert.AreEqual(Single(192), LLantern.RenderLight.Radius.X);
+    FRig.Rig.Frames(FRAMES_TO_SETTLE);
+    LRestored.Rig.Frames(FRAMES_TO_SETTLE);
+    Assert.AreEqual(Digest(FRig), Digest(LRestored), 'after some frames');
   finally
     LStream.Free;
     LRestored.Free;

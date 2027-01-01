@@ -21,7 +21,8 @@ unit DelphiDoom.Tests.D3Game.LevelWalker;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles,
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3,
+  DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Doom3.Engine, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.Player;
 
 type
@@ -56,6 +57,7 @@ type
       out AFeet: TIdVec3; out AAngles: TIdAngles): Boolean;
     function AimAtGui(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetX, ATargetY: Single;
       const AEye: TIdVec3; var AAngles: TIdAngles): Boolean;
+    function SpotBehind(const ATrail: TList<TIdVec3>): TIdVec3;
     class function PlaceOffset(const AStep: Integer): Single; static;
   public
     /// <summary>The walker on the data in ABase (the folder with base\pak000.pk4)</summary>
@@ -187,7 +189,7 @@ type
 implementation
 
 uses
-  System.IOUtils, System.StrUtils, System.Math, System.Generics.Collections, DelphiDoom.Geometry.Bounds,
+  System.IOUtils, System.StrUtils, System.Math, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk, DelphiDoom.Wad.Fs.DiskWriter, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Collision.Types, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.D3Host.Types, DelphiDoom.D3Host.Input.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.AI, DelphiDoom.D3Game.ClipModel,
@@ -231,6 +233,8 @@ const
   STILL_DISTANCE = 1.0;
   // nearer than this the player does not walk to it: he would stand in its way
   APPROACH_DISTANCE = 128.0;
+  // farther than this the player has lost the character
+  LEFT_BEHIND_DISTANCE = 160.0;
   WALK_MOVE = 127;
   // the grid of the places looked for in front of a gui
   GRID_STEP = 16;
@@ -950,6 +954,21 @@ begin
   RunFrames(1);
 end;
 
+function TD3LevelWalker.SpotBehind(const ATrail: TList<TIdVec3>): TIdVec3;
+var
+  LIndex: Integer;
+  LNow: TIdVec3;
+begin
+  LIndex := ATrail.Count - 1 - FOLLOW_BEHIND;
+  LNow := ATrail.Last;
+  // a slow walker is not far enough from there: a player left behind (around a corner) goes on along its trail
+  if ((LNow - ATrail[ATrail.Count - 2]).Length > STILL_DISTANCE) and
+    ((LNow - Player.GetPhysics.GetOrigin).Length > LEFT_BEHIND_DISTANCE) then
+    while (LIndex > 0) and ((LNow - ATrail[LIndex]).Length <= FOLLOW_DISTANCE) do
+      Dec(LIndex);
+  Result := ATrail[LIndex];
+end;
+
 function TD3LevelWalker.Follow(const AName: AnsiString; const AArrived: TFunc<Boolean>;
   const AMaxFrames: Integer): Boolean;
 var
@@ -996,7 +1015,7 @@ begin
       // where the character was FOLLOW_BEHIND steps ago, if it is far enough from it not to be in its way
       if LTrail.Count > FOLLOW_BEHIND then
       begin
-        LSpot := LTrail[LTrail.Count - 1 - FOLLOW_BEHIND];
+        LSpot := SpotBehind(LTrail);
         if ((LSpot - LCharacter.GetPhysics.GetOrigin).Length > FOLLOW_DISTANCE) and
           FloorUnder(LSpot + TIdVec3.Create(0, 0, 32), FLOOR_DEPTH, LFloor) and
           IsFreeFor(LFloor + TIdVec3.Create(0, 0, 1)) then

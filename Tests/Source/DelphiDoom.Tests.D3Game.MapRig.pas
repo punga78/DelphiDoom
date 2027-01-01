@@ -112,7 +112,8 @@ uses
   DelphiDoom.D3Render.Factory, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Target.SetInfluence,
   DelphiDoom.D3Game.FuncRadioChatter, DelphiDoom.D3Game.Player.TeleportEvents, DelphiDoom.D3Game.PlayerStart,
   DelphiDoom.D3Game.Misc.Classes, DelphiDoom.D3Game.ForceField, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.Barrel,
-  DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Entity.GuiEvents, DelphiDoom.D3Game.Entity.FxEvents;
+  DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Entity.GuiEvents, DelphiDoom.D3Game.Entity.FxEvents,
+  DelphiDoom.D3Game.SecurityCamera;
 
 const
   SDefaultScriptName = 'script/doom_main.script';
@@ -144,6 +145,7 @@ const
     'entityDef target_lightfadein { "spawnclass" "idTarget_LightFadeIn" }'#10 +
     'entityDef target_lightfadeout { "spawnclass" "idTarget_LightFadeOut" }'#10 +
     'entityDef light { "spawnclass" "idLight" }'#10 +
+    'entityDef target_null { "spawnclass" "idTarget" }'#10 +
     'entityDef damage_generic { "damage" "10" }'#10 +
     'entityDef damage_splash_test { "damage" "30" "radius" "100" "push" "0" }'#10 +
     'entityDef func_plat { "spawnclass" "idPlat" }'#10 +
@@ -187,6 +189,8 @@ const
     'entityDef func_fracture { "spawnclass" "idBrittleFracture" }'#10 +
     'entityDef func_earthquake { "spawnclass" "idEarthQuake" }'#10 +
     'entityDef func_phantom_objects { "spawnclass" "idPhantomObjects" }'#10 +
+    'entityDef func_damagable { "spawnclass" "idDamagable" }'#10 +
+    'entityDef func_securitycamera { "spawnclass" "idSecurityCamera" }'#10 +
     'entityDef target_enableweapons { "spawnclass" "idTarget_EnableLevelWeapons" }'#10 +
     'entityDef ai_attackcone { "spawnclass" "idCombatNode" }'#10 +
     'entityDef ai_lostcombat { "spawnclass" "idSpawnableEntity" }'#10 +
@@ -360,6 +364,7 @@ begin
   TD3Barrel.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels);
   TD3ExplodingBarrel.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels,
     FRenderWorld);
+  TD3SecurityCamera.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels);
   TD3EntityGuiEvents.Declare(FClasses.GetClass('idEntity'), FScripts.Machine.Events, FGame);
   TD3EntityFxEvents.Declare(FClasses.GetClass('idEntity'), FScripts.Machine.Events, FGame);
   FClasses.Init;

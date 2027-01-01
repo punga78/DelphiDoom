@@ -204,7 +204,8 @@ uses
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.PlayerStart, DelphiDoom.D3Game.Player.TeleportEvents,
   DelphiDoom.D3Game.MapChange, DelphiDoom.D3Game.HudCVars, DelphiDoom.D3Game.PlayerHudRunner,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.SaveClassTable,
-  DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.Player.PdaEvents, DelphiDoom.D3Game.PlayerPdaServices;
+  DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.Player.PdaEvents, DelphiDoom.D3Game.PlayerPdaServices,
+  DelphiDoom.D3Game.SecurityCamera;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -555,6 +556,8 @@ begin
   TD3Debris.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels, FSmokeEmitter);
   TD3Barrel.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels);
   TD3ExplodingBarrel.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity, FCollisionModels, FGame.RenderWorld);
+  // the cameras of alphalabs2 (#299), last for the same reason
+  TD3SecurityCamera.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels);
   // the thread events of idEntity, which every class of the entities inherits
   TD3EntityThreadEvents.Declare(FClasses.GetClass(SEntityClass), FMachine);
   TD3EntityKeyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);

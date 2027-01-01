@@ -29,8 +29,19 @@ type
   ///   subclasses say what <c>activate</c> does to their targets.
   /// </summary>
   TD3Target = class(TD3Entity)
+  public
+    /// <summary>
+    ///   True for idTarget itself (a <c>target_null</c> of <c>sys.spawn</c>, the point an actor looks at): what the
+    ///   script does after the spawn (bind, origin) is in the save of the entity. The subclasses are not proven
+    /// </summary>
+    function RespawnsForRestore: Boolean; override;
   end;
 
 implementation
+
+function TD3Target.RespawnsForRestore: Boolean;
+begin
+  Result := ClassType = TD3Target;
+end;
 
 end.

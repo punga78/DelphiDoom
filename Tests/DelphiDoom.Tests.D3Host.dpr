@@ -607,7 +607,12 @@ uses
   DelphiDoom.Tests.Doom3.SaveGameHeader in 'Source\DelphiDoom.Tests.Doom3.SaveGameHeader.pas',
   DelphiDoom.Tests.Doom3.SessionSaveFiles in 'Source\DelphiDoom.Tests.Doom3.SessionSaveFiles.pas',
   DelphiDoom.Doom3.SaveGameCommands in '..\IdTech4\Doom3\DelphiDoom.Doom3.SaveGameCommands.pas',
-  DelphiDoom.Tests.Doom3.SaveGameCommands in 'Source\DelphiDoom.Tests.Doom3.SaveGameCommands.pas';
+  DelphiDoom.Tests.Doom3.SaveGameCommands in 'Source\DelphiDoom.Tests.Doom3.SaveGameCommands.pas',
+  DelphiDoom.D3Game.Damagable in '..\IdTech4\D3Game\DelphiDoom.D3Game.Damagable.pas',
+  DelphiDoom.Tests.D3Game.Damagable in 'Source\DelphiDoom.Tests.D3Game.Damagable.pas',
+  DelphiDoom.D3Game.SecurityCamera in '..\IdTech4\D3Game\DelphiDoom.D3Game.SecurityCamera.pas',
+  DelphiDoom.Tests.D3Game.SecurityCamera in 'Source\DelphiDoom.Tests.D3Game.SecurityCamera.pas',
+  DelphiDoom.Tests.D3Game.AlphaLabs2Walk in 'Source\DelphiDoom.Tests.D3Game.AlphaLabs2Walk.pas';
 
 var
   Runner: ITestRunner;
