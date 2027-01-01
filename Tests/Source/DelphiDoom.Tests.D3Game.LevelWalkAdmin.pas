@@ -56,8 +56,6 @@ uses
 const
   SAdmin = 'game/admin';
   SAlphaLabs1 = 'game/alphalabs1';
-  // the restorePosition of the arms of the archives (map_admin1::main) is the work of another branch
-  SRestorePosition = 'restorePosition';
   // the effect of an imp that teleports in (idEntityFx::StartFx is not ported): nothing waits for it
   SStartFx = 'startFx';
   MACHINEGUN_SLOT = 3;
@@ -188,17 +186,18 @@ end;
 
 procedure TTestD3GameLevelWalkAdmin.WalkExitWithoutPda;
 var
-  LObjectives: Integer;
-  LWalker: TD3LevelWalker;
+  LSelf: TTestD3GameLevelWalkAdmin;
+  LTitle: AnsiString;
 begin
-  LWalker := Walker;
-  LObjectives := Walker.Player.Journal.Objectives.Count;
+  LSelf := Self;
+  // read now: the objective removes itself when the player walks away
+  LTitle := Walker.Find('item_objective_banks').SpawnArgs.GetString('objectivetitle');
   Assert.IsFalse(Walker.Player.Journal.PdaSecurity.Contains(BANKS_PDA), 'no PDA of Banks yet');
   Assert.IsTrue(Walker.ClickGui('func_static_2042', 1, PDA_DOOR_BUTTON_Y), 'the gui of the door of the exit');
   WaitFor('item_objective_banks',
     function: Boolean
     begin
-      Result := LWalker.Player.Journal.Objectives.Count = LObjectives + 1;
+      Result := LSelf.HasObjective(LTitle);
     end, RELAY_FRAMES);
   Assert.IsTrue(IsDoorLocked(EXIT_DOOR), 'the door of the exit stays locked without the PDA');
 end;
@@ -332,7 +331,7 @@ begin
   WalkControlRoom;
   WalkUpperFloor;
   WalkExit;
-  AssertNoUnsupportedEventsBut([SRestorePosition, SStartFx]);
+  AssertNoUnsupportedEventsBut([SStartFx]);
 end;
 
 initialization

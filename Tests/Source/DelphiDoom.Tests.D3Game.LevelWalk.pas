@@ -113,6 +113,7 @@ const
   // trigger_relay_203 (4.25 s) and the way of the elevator (4 s)
   ELEVATOR_FRAMES = 600;
   ARRIVED_DISTANCE = 64.0;
+  MOUSE_DISTANCE = 100.0;
   TELEPORT_DISTANCE = 1.0;
   // ButtonBottom of elevator2floor.gui (250 .. 351 of 480); the lower floor of oldcommele is at -200, the upper at 512
   ELEVATOR_DOWN_Y = 0.626;
@@ -150,6 +151,7 @@ procedure TTestD3GameLevelWalk.WalkMarsCity1;
 var
   LWalker: TD3LevelWalker;
   LExit, LSarge: TD3Entity;
+  LMouse: TIdVec3;
   LDoor: TD3Door;
   LStepOn: TD3TriggerMulti;
   LSkipped, LPdas: Integer;
@@ -268,6 +270,12 @@ begin
   // the second objective (item_objectivecomplete_2): on the way of the sentry, or by the basement doors
   TouchIfThere('trigger_once_32');
 
+  // the mouse of trigger_once_14 (Startmouse1) runs along func_splinemover_3, which ends at -2144 -2000, in 15 s,
+  // again after a minute there
+  LMouse := Walker.Find('mc_mouse1').GetPhysics.GetOrigin;
+  Report('the mouse at ' + string(LMouse.ToString));
+  Assert.IsTrue((LMouse - TIdVec3.Create(-3048, -1744, 304)).Length > MOUSE_DISTANCE, 'the mouse has run');
+
   // the exit: the tip of the PDA (trigger_relay_42 of the PDA of the kitchen enabled trigger_once_35), then the gui
   // of the elevator
   TouchIfThere('trigger_once_39');
@@ -281,8 +289,8 @@ begin
   if not HasData then
     Exit;
   WalkMarsCity1;
-  // the mouse of trigger_once_14 runs on a spline (func_splinemover): the splines of the movers are not ported
-  AssertNoUnsupportedEventsBut(['startSpline', 'removeInitialSplineAngles']);
+  // the mouse of trigger_once_14 runs on a spline (func_splinemover)
+  AssertNoUnsupportedEventsBut([]);
 end;
 
 procedure TTestD3GameLevelWalk.WalkUnderground;
@@ -668,8 +676,7 @@ begin
   WalkUndergroundGallery;
   WalkUndergroundCaves;
   WalkUndergroundExit;
-  // not ported (docs\PENDING_ISSUES.md, #299): idEntity::Teleport of restorePosition (the crane of the invasion)
-  AssertNoUnsupportedEventsBut(['restorePosition']);
+  AssertNoUnsupportedEventsBut([]);
 end;
 
 procedure TTestD3GameLevelWalk.WalkMarsCity2;
@@ -734,10 +741,13 @@ end;
 
 procedure TTestD3GameLevelWalk.WalkMarsCity2KeyCard;
 var
+  LSelf: TTestD3GameLevelWalk;
   LWalker: TD3LevelWalker;
   LDoor: TD3Door;
-  LObjectives, LHealth: Integer;
+  LHealth: Integer;
+  LTitle: AnsiString;
 begin
+  LSelf := Self;
   LWalker := Walker;
   Walker.Guide := 'char_sentry_1';
   // the first aid of the lab
@@ -749,10 +759,12 @@ begin
   // (item_objective_3) and is the first of the two counts of trigger_count_5; the card would remove it
   // (func_remove_17). The click on the door (aco_door.gui) opens nothing
   LDoor := Walker.Find('func_door_13') as TD3Door;
-  LObjectives := Walker.Player.Journal.Objectives.Count;
+  // by its title: the first objective (trigger_relay_110, 13 seconds after its trigger) may come at any point here
+  // (read now: item_objective_3 removes itself when the player walks away)
+  LTitle := Walker.Find('item_objective_3').SpawnArgs.GetString('objectivetitle');
   Touch('trigger_once_36');
   Walker.RunFrames(TALK_FRAMES);
-  Assert.AreEqual(LObjectives + 1, Walker.Player.Journal.Objectives.Count, 'item_objective_3 given');
+  Assert.IsTrue(HasObjective(LTitle), 'item_objective_3 given');
   Assert.IsTrue(Walker.ClickGui('func_static_5316', ACO_GUI, ACO_BUTTON_Y), 'the gui of the ACO door');
   Walker.RunFrames(TALK_FRAMES);
   Assert.AreEqual(LOCKED, LDoor.IsLocked, 'func_door_13 stays locked without the card');
@@ -782,7 +794,7 @@ begin
   WaitFor('item_objectivecomplete_3',
     function: Boolean
     begin
-      Result := LWalker.Player.Journal.Objectives.Count = LObjectives;
+      Result := not LSelf.HasObjective(LTitle);
     end, START_FRAMES);
   Touch('trigger_once_24');
   TouchIfThere('trigger_once_45');

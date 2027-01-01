@@ -6,9 +6,9 @@
 {  the extrapolations and interpolations of the position and of the angles,    }
 {  the master, the clip model and the push of a pusher (ClipPush through the   }
 {  host, isBlocked, GetBlockingEntity), SaveState and RestoreState of the      }
-{  position (the curves are only read). No spline. The curves are             }
-{  TIdExtrapolate and                                                          }
-{  TIdInterpolateAccelDecelLinear of Framework\Matematica\MathCore.            }
+{  position (the curves are only read), the spline (the owner saves it). The   }
+{  curves are TIdExtrapolate, TIdInterpolateAccelDecelLinear and               }
+{  TIdCurveSpline of Framework\Matematica\MathCore.                            }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -28,7 +28,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Extrapolate,
-  DelphiDoom.MathCore.Float.Interpolate.AccelDecelLinear, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Physics.Intf,
+  DelphiDoom.MathCore.Float.Interpolate.AccelDecelLinear, DelphiDoom.MathCore.Float.Curve.Spline,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.PhysicsClip, DelphiDoom.D3Game.Push.Intf,
   DelphiDoom.D3Game.SaveGame.Intf;
 
@@ -39,9 +40,10 @@ type
   ///   entity stops thinking about physics. A body bound to a master (<c>SetMaster</c>) moves in the master's space:
   ///   the local origin and angles are the ones that the curves give. A pusher (<c>SetPusher</c>) pushes what is in
   ///   its way through the host (<c>ClipPush</c>, idPush); blocked, it stays where it was and says who blocked it
-  ///   (<c>ID3PushBlocking</c>). No spline.
+  ///   (<c>ID3PushBlocking</c>). With a spline (<c>SetSpline</c>) the position, and if asked the angles, are those of
+  ///   the curve; the curves of the angles are added to them.
   /// </summary>
-  TD3PhysicsParametric = class(TInterfacedObject, ID3Physics, ID3PushBlocking, ID3PhysicsState)
+  TD3PhysicsParametric = class(TInterfacedObject, ID3Physics, ID3PushBlocking, ID3PhysicsState, ID3LinearVelocity)
   strict private
   type
     // the part of parametricPState_t that Evaluate changes (the curves are only read: they need no copy)
@@ -73,6 +75,10 @@ type
     FPushFlags: Integer;
     FBlockingEntityNumber: Integer;
     FSaved: TSavedState;
+    FSpline: TIdCurveSpline<TIdVec3>;
+    FSplineInterpolation: TIdInterpolateAccelDecelLinear<Single>;
+    FUseSplineAngles: Boolean;
+    procedure EvaluateSpline(const AEndTimeMSec: Integer);
     function TestIfAtRest: Boolean;
     procedure Rest;
   public
@@ -116,7 +122,10 @@ type
       const AStartPos, AEndPos: TIdVec3);
     /// <summary>The ID_EXTRAPOLATION_ type of the position</summary>
     function GetLinearExtrapolationType: Integer;
-    /// <summary>idPhysics_Parametric::GetLinearVelocity: that of the linear extrapolation now, in local space</summary>
+    /// <summary>
+    ///   idPhysics_Parametric::GetLinearVelocity: that of the linear extrapolation now, in local space (zero along an
+    ///   interpolation or a spline, as the original)
+    /// </summary>
     function GetLinearVelocity: TIdVec3;
     /// <summary>idPhysics_Parametric::SetAngularExtrapolation</summary>
     procedure SetAngularExtrapolation(const AType, ATime, ADuration: Integer; const ABase, ASpeed,
@@ -124,6 +133,22 @@ type
     /// <summary>idPhysics_Parametric::SetAngularInterpolation</summary>
     procedure SetAngularInterpolation(const ATime, AAccelTime, ADecelTime, ADuration: Integer;
       const AStartAng, AEndAng: TIdAngles);
+    /// <summary>
+    ///   idPhysics_Parametric::SetSpline: the body follows the curve, which it then owns, over the times of its knots,
+    ///   with an acceleration and a deceleration in milliseconds; nil takes the spline away
+    /// </summary>
+    procedure SetSpline(const ASpline: TIdCurveSpline<TIdVec3>; const AAccelTime, ADecelTime: Integer;
+      const AUseSplineAngles: Boolean);
+    /// <summary>idPhysics_Parametric::GetSpline: nil for none</summary>
+    function GetSpline: TIdCurveSpline<TIdVec3>;
+    /// <summary>idPhysics_Parametric::GetSplineAcceleration, in milliseconds</summary>
+    function GetSplineAcceleration: Integer;
+    /// <summary>idPhysics_Parametric::GetSplineDeceleration, in milliseconds</summary>
+    function GetSplineDeceleration: Integer;
+    /// <summary>idPhysics_Parametric::UsingSplineAngles: the body turns with the direction of the curve</summary>
+    function UsingSplineAngles: Boolean;
+    /// <summary>idPhysics_Parametric::IsPusher</summary>
+    function IsPusher: Boolean;
     /// <summary>The ID_EXTRAPOLATION_ type of the angles</summary>
     function GetAngularExtrapolationType: Integer;
     /// <summary>idPhysics_Parametric::GetLocalAngles</summary>
@@ -175,8 +200,9 @@ type
     class function CreateMoverPhysics(const AHost: TD3PhysicsHost; const ACurrent: ID3Physics; const AMins,
       AMaxs: TIdVec3; const AClip: TD3Clip; const ASelf: TObject): TD3PhysicsParametric; static;
     /// <summary>
-    ///   idPhysics_Parametric::Save: the current and the saved state (their curves, no spline), the pusher, whether there
-    ///   is a clip model (the model itself is the one the spawn function made), the push results and the master
+    ///   idPhysics_Parametric::Save: the current and the saved state (their curves; the spline is the owner's business,
+    ///   only its interpolation is written), the pusher, whether there is a clip model (the model itself is the one the
+    ///   spawn function made), the push results and the master
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
     /// <summary>
@@ -190,7 +216,12 @@ implementation
 
 uses
   DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec3,
-  DelphiDoom.MathCore.Float.Curve.Arithmetic.Angles, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types;
+  DelphiDoom.MathCore.Float.Curve.Arithmetic.Angles, DelphiDoom.MathCore.Float.Curve.Arithmetic.Scalar,
+  DelphiDoom.MathCore.Float.Curve.Types, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types;
+
+const
+  // the distance along the curve within which its time is searched
+  SPLINE_LENGTH_EPSILON = 0.01;
 
 constructor TD3PhysicsParametric.Create(const AHost: TD3PhysicsHost; const AMins, AMaxs: TIdVec3;
   const AClip: TD3Clip; const ASelf: TObject);
@@ -218,10 +249,14 @@ begin
     ID_EXTRAPOLATION_NONE);
   FAngularInterpolation := TIdInterpolateAccelDecelLinear<TIdAngles>.Create(TIdCurveAnglesArithmetic.Create);
   FAngularInterpolation.Init(0, 0, 0, 0, TIdAngles.Create(0, 0, 0), TIdAngles.Create(0, 0, 0));
+  FSplineInterpolation := TIdInterpolateAccelDecelLinear<Single>.Create(TIdCurveScalarArithmetic.Create);
+  FSplineInterpolation.Init(0, 1, 1, 2, 0, 0);
 end;
 
 destructor TD3PhysicsParametric.Destroy;
 begin
+  FSpline.Free;
+  FSplineInterpolation.Free;
   FAngularInterpolation.Free;
   FAngularExtrapolation.Free;
   FClip.Free;
@@ -240,7 +275,7 @@ function TD3PhysicsParametric.TestIfAtRest: Boolean;
 begin
   if ((FLinearExtrapolation.GetExtrapolationType and not ID_EXTRAPOLATION_NOSTOP) = ID_EXTRAPOLATION_NONE) and
     ((FAngularExtrapolation.GetExtrapolationType and not ID_EXTRAPOLATION_NOSTOP) = ID_EXTRAPOLATION_NONE) and
-    (FLinearInterpolation.GetDuration = 0) and (FAngularInterpolation.GetDuration = 0) then
+    (FLinearInterpolation.GetDuration = 0) and (FAngularInterpolation.GetDuration = 0) and not Assigned(FSpline) then
     Exit(True);
   if not FLinearExtrapolation.IsDone(FTime) then
     Exit(False);
@@ -249,6 +284,8 @@ begin
   if not FLinearInterpolation.IsDone(FTime) then
     Exit(False);
   if not FAngularInterpolation.IsDone(FTime) then
+    Exit(False);
+  if Assigned(FSpline) and not FSpline.IsDone(FTime) then
     Exit(False);
   Result := True;
 end;
@@ -303,6 +340,50 @@ begin
   FAngularInterpolation.Init(ATime, AAccelTime, ADecelTime, ADuration, AStartAng, AEndAng);
   FLocalAngles := AStartAng;
   Activate;
+end;
+
+procedure TD3PhysicsParametric.SetSpline(const ASpline: TIdCurveSpline<TIdVec3>; const AAccelTime,
+  ADecelTime: Integer; const AUseSplineAngles: Boolean);
+var
+  LStartTime: Single;
+  LEndTime: Single;
+begin
+  FSpline.Free;
+  FSpline := ASpline;
+  if Assigned(FSpline) then
+  begin
+    LStartTime := FSpline.GetTime(0);
+    LEndTime := FSpline.GetTime(FSpline.GetNumValues - 1);
+    FSplineInterpolation.Init(LStartTime, AAccelTime, ADecelTime, LEndTime - LStartTime, 0,
+      FSpline.GetLengthForTime(LEndTime));
+  end;
+  FUseSplineAngles := AUseSplineAngles;
+  Activate;
+end;
+
+function TD3PhysicsParametric.GetSpline: TIdCurveSpline<TIdVec3>;
+begin
+  Result := FSpline;
+end;
+
+function TD3PhysicsParametric.GetSplineAcceleration: Integer;
+begin
+  Result := Trunc(FSplineInterpolation.GetAcceleration);
+end;
+
+function TD3PhysicsParametric.GetSplineDeceleration: Integer;
+begin
+  Result := Trunc(FSplineInterpolation.GetDeceleration);
+end;
+
+function TD3PhysicsParametric.UsingSplineAngles: Boolean;
+begin
+  Result := FUseSplineAngles;
+end;
+
+function TD3PhysicsParametric.IsPusher: Boolean;
+begin
+  Result := FIsPusher;
 end;
 
 function TD3PhysicsParametric.GetAngularExtrapolationType: Integer;
@@ -550,6 +631,18 @@ begin
     Result.SetClipModel(TD3ClipModel.Create(LSource));
 end;
 
+procedure TD3PhysicsParametric.EvaluateSpline(const AEndTimeMSec: Integer);
+var
+  LLength: Single;
+  LTime: Single;
+begin
+  LLength := FSplineInterpolation.GetCurrentValue(AEndTimeMSec);
+  LTime := FSpline.GetTimeForLength(LLength, SPLINE_LENGTH_EPSILON);
+  FLocalOrigin := FSpline.GetCurrentValue(LTime);
+  if FUseSplineAngles then
+    FSpline.GetCurrentFirstDerivative(LTime).ToAngles(FLocalAngles.Pitch, FLocalAngles.Yaw, FLocalAngles.Roll);
+end;
+
 function TD3PhysicsParametric.Evaluate(const ATimeStepMSec, AEndTimeMSec: Integer): Boolean;
 var
   LOldOrigin: TIdVec3;
@@ -569,7 +662,9 @@ begin
   LOldAxis := FAxis;
   FLocalOrigin.Zero;
   FLocalAngles.Zero;
-  if FLinearInterpolation.GetDuration <> 0 then
+  if Assigned(FSpline) then
+    EvaluateSpline(AEndTimeMSec)
+  else if FLinearInterpolation.GetDuration <> 0 then
     FLocalOrigin := FLocalOrigin + FLinearInterpolation.GetCurrentValue(AEndTimeMSec)
   else
     FLocalOrigin := FLocalOrigin + FLinearExtrapolation.GetCurrentValue(AEndTimeMSec);
@@ -634,6 +729,11 @@ begin
   FLinearInterpolation.SetStartTime(FLinearInterpolation.GetStartTime + LLeap);
   FAngularExtrapolation.SetStartTime(FAngularExtrapolation.GetStartTime + LLeap);
   FAngularInterpolation.SetStartTime(FAngularInterpolation.GetStartTime + LLeap);
+  if Assigned(FSpline) then
+  begin
+    FSpline.ShiftTime(LLeap);
+    FSplineInterpolation.SetStartTime(FSplineInterpolation.GetStartTime + LLeap);
+  end;
 end;
 
 function TD3PhysicsParametric.GetTime: Integer;
@@ -643,7 +743,14 @@ end;
 
 function TD3PhysicsParametric.GetLinearEndTime: Integer;
 begin
-  if FLinearInterpolation.GetDuration <> 0 then
+  if Assigned(FSpline) then
+  begin
+    if FSpline.GetBoundaryType <> TIdCurveBoundary.Closed then
+      Result := Trunc(FSpline.GetTime(FSpline.GetNumValues - 1))
+    else
+      Result := 0;
+  end
+  else if FLinearInterpolation.GetDuration <> 0 then
     Result := Trunc(FLinearInterpolation.GetEndTime)
   else
     Result := Trunc(FLinearExtrapolation.GetEndTime);
@@ -695,13 +802,13 @@ procedure TD3PhysicsParametric.SaveTo(const ASave: ID3SaveGame);
     ASave.WriteFloat(FAngularInterpolation.GetDuration);
     ASave.WriteAngles(FAngularInterpolation.GetStartValue);
     ASave.WriteAngles(FAngularInterpolation.GetEndValue);
-    // the spline interpolation: no spline in this port
-    ASave.WriteFloat(0);
-    ASave.WriteFloat(0);
-    ASave.WriteFloat(0);
-    ASave.WriteFloat(0);
-    ASave.WriteFloat(0);
-    ASave.WriteFloat(0);
+    // the spline is handled by the owner
+    ASave.WriteFloat(FSplineInterpolation.GetStartTime);
+    ASave.WriteFloat(FSplineInterpolation.GetAcceleration);
+    ASave.WriteFloat(FSplineInterpolation.GetDuration);
+    ASave.WriteFloat(FSplineInterpolation.GetDeceleration);
+    ASave.WriteFloat(FSplineInterpolation.GetStartValue);
+    ASave.WriteFloat(FSplineInterpolation.GetEndValue);
   end;
 
 var
@@ -710,7 +817,7 @@ begin
   // current: time, atRest, useSplineAngles, origin, angles, axis, localOrigin, localAngles, the curves
   ASave.WriteInt(FTime);
   ASave.WriteInt(FAtRest);
-  ASave.WriteBool(False);
+  ASave.WriteBool(FUseSplineAngles);
   ASave.WriteVec3(FOrigin);
   ASave.WriteAngles(FAngles);
   ASave.WriteMat3(FAxis);
@@ -720,7 +827,7 @@ begin
   // saved: only the position part is kept by SaveState, the curves are the current ones
   ASave.WriteInt(FSaved.Time);
   ASave.WriteInt(FSaved.AtRest);
-  ASave.WriteBool(False);
+  ASave.WriteBool(FUseSplineAngles);
   ASave.WriteVec3(FSaved.Origin);
   ASave.WriteAngles(FSaved.Angles);
   ASave.WriteMat3(FSaved.Axis);
@@ -756,7 +863,8 @@ procedure TD3PhysicsParametric.RestoreFrom(const ARestore: ID3RestoreGame);
     LBaseSpeedAngles: TIdAngles;
     LSpeedAngles: TIdAngles;
     LEndAngles: TIdAngles;
-    LIndex: Integer;
+    LStartLength: Single;
+    LEndLength: Single;
   begin
     LType := ARestore.ReadInt;
     LStartTime := ARestore.ReadFloat;
@@ -790,17 +898,25 @@ procedure TD3PhysicsParametric.RestoreFrom(const ARestore: ID3RestoreGame);
     LEndAngles := ARestore.ReadAngles;
     if AKeep then
       FAngularInterpolation.Init(LStartTime, LAccelTime, LDecelTime, LDuration, LStartAngles, LEndAngles);
-    // the spline interpolation
-    for LIndex := 1 to 6 do
-      ARestore.ReadFloat;
+    // the spline is handled by the owner
+    LStartTime := ARestore.ReadFloat;
+    LAccelTime := ARestore.ReadFloat;
+    LDuration := ARestore.ReadFloat;
+    LDecelTime := ARestore.ReadFloat;
+    LStartLength := ARestore.ReadFloat;
+    LEndLength := ARestore.ReadFloat;
+    if AKeep then
+      FSplineInterpolation.Init(LStartTime, LAccelTime, LDecelTime, LDuration, LStartLength, LEndLength);
   end;
 
 var
   LPushResults: TCollisionTrace;
 begin
   FTime := ARestore.ReadInt;
+  // the owner sets the spline again once the entities are restored
+  FreeAndNil(FSpline);
   FAtRest := ARestore.ReadInt;
-  ARestore.ReadBool;
+  FUseSplineAngles := ARestore.ReadBool;
   FOrigin := ARestore.ReadVec3;
   FAngles := ARestore.ReadAngles;
   FAxis := ARestore.ReadMat3;
