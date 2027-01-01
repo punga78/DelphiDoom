@@ -61,6 +61,7 @@ type
     procedure HealWith(const AMedkits: array of AnsiString);
     procedure Survive(const AStep: string);
     procedure DefendUntil(const AStep: string; const ACondition: TFunc<Boolean>; const AMaxFrames: Integer);
+    function HasObjective(const ATitle: AnsiString): Boolean;
     procedure WalkMarsCity2KeyCard;
     procedure WalkMarsCity2Infirmary;
     procedure WalkMarsCity2MarineCommand;
@@ -104,7 +105,7 @@ implementation
 uses
   System.IOUtils, System.StrUtils, System.RegularExpressions, DelphiDoom.IdLib.Math.Math,
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Actor,
-  DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.D3Host.Session;
+  DelphiDoom.D3Game.PlayerJournal.Types, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.D3Host.Session;
 
 const
   SPak = 'base\pak000.pk4';
@@ -929,12 +930,25 @@ begin
   Report(AStep);
 end;
 
+function TTestD3GameLevelWalk.HasObjective(const ATitle: AnsiString): Boolean;
+var
+  LObjective: TD3ObjectiveInfo;
+begin
+  for LObjective in FWalker.Player.Journal.Objectives do
+    if LObjective.Title = ATitle then
+      Exit(True);
+  Result := False;
+end;
+
 procedure TTestD3GameLevelWalk.WalkMarsCity2KeyCard;
 var
+  LSelf: TTestD3GameLevelWalk;
   LWalker: TD3LevelWalker;
   LDoor: TD3Door;
-  LObjectives, LHealth: Integer;
+  LHealth: Integer;
+  LTitle: AnsiString;
 begin
+  LSelf := Self;
   LWalker := FWalker;
   FWalker.Guide := 'char_sentry_1';
   // the first aid of the lab
@@ -946,10 +960,12 @@ begin
   // (item_objective_3) and is the first of the two counts of trigger_count_5; the card would remove it
   // (func_remove_17). The click on the door (aco_door.gui) opens nothing
   LDoor := FWalker.Find('func_door_13') as TD3Door;
-  LObjectives := FWalker.Player.Journal.Objectives.Count;
+  // by its title: the first objective (trigger_relay_110, 13 seconds after its trigger) may come at any point here
+  // (read now: item_objective_3 removes itself when the player walks away)
+  LTitle := FWalker.Find('item_objective_3').SpawnArgs.GetString('objectivetitle');
   Touch('trigger_once_36');
   FWalker.RunFrames(TALK_FRAMES);
-  Assert.AreEqual(LObjectives + 1, FWalker.Player.Journal.Objectives.Count, 'item_objective_3 given');
+  Assert.IsTrue(HasObjective(LTitle), 'item_objective_3 given');
   Assert.IsTrue(FWalker.ClickGui('func_static_5316', ACO_GUI, ACO_BUTTON_Y), 'the gui of the ACO door');
   FWalker.RunFrames(TALK_FRAMES);
   Assert.AreEqual(LOCKED, LDoor.IsLocked, 'func_door_13 stays locked without the card');
@@ -979,7 +995,7 @@ begin
   WaitFor('item_objectivecomplete_3',
     function: Boolean
     begin
-      Result := LWalker.Player.Journal.Objectives.Count = LObjectives;
+      Result := not LSelf.HasObjective(LTitle);
     end, START_FRAMES);
   Touch('trigger_once_24');
   TouchIfThere('trigger_once_45');
