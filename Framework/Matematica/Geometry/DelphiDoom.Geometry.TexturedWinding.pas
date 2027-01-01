@@ -71,6 +71,12 @@ type
     procedure GetPlane(out APlane: TGeoPlane);
     /// <summary>The bounds of the points (idWinding::GetBounds)</summary>
     function GetBounds: TGeoBounds;
+    /// <summary>The average of the points (idWinding::GetCenter); zero without points</summary>
+    function GetCenter: TIdVec3;
+    /// <summary>The area of the polygon (idWinding::GetArea); 0 with fewer than three points</summary>
+    function GetArea: Single;
+    /// <summary>Removes the points nearer than the epsilon to the one before (idWinding::RemoveEqualPoints)</summary>
+    procedure RemoveEqualPoints(const AEpsilon: Single = 0.1);
   end;
 
 implementation
@@ -360,6 +366,56 @@ begin
         Result.Mins[LAxis] := FPoints[LIndex].Xyz[LAxis]
       else if FPoints[LIndex].Xyz[LAxis] > Result.Maxs[LAxis] then
         Result.Maxs[LAxis] := FPoints[LIndex].Xyz[LAxis];
+end;
+
+function TGeoTexturedWinding.GetCenter: TIdVec3;
+var
+  LIndex: Integer;
+  LScale: Single;
+begin
+  Result.Zero;
+  if FCount = 0 then
+    Exit;
+  for LIndex := 0 to FCount - 1 do
+    Result := Result + FPoints[LIndex].Xyz;
+  LScale := 1.0 / FCount;
+  Result := Result * LScale;
+end;
+
+function TGeoTexturedWinding.GetArea: Single;
+var
+  LIndex: Integer;
+  LTotal: Single;
+  LDir1, LDir2: TIdVec3;
+begin
+  LTotal := 0;
+  for LIndex := 2 to FCount - 1 do
+  begin
+    LDir1 := FPoints[LIndex - 1].Xyz - FPoints[0].Xyz;
+    LDir2 := FPoints[LIndex].Xyz - FPoints[0].Xyz;
+    LTotal := LTotal + LDir1.Cross(LDir2).Length;
+  end;
+  Result := LTotal * 0.5;
+end;
+
+procedure TGeoTexturedWinding.RemoveEqualPoints(const AEpsilon: Single);
+var
+  LIndex, LNext: Integer;
+  LDelta: TIdVec3;
+begin
+  LIndex := 0;
+  while LIndex < FCount do
+  begin
+    LDelta := FPoints[LIndex].Xyz - FPoints[(LIndex + FCount - 1) mod FCount].Xyz;
+    if LDelta.LengthSqr >= AEpsilon * AEpsilon then
+    begin
+      Inc(LIndex);
+      Continue;
+    end;
+    Dec(FCount);
+    for LNext := LIndex to FCount - 1 do
+      FPoints[LNext] := FPoints[LNext + 1];
+  end;
 end;
 
 end.

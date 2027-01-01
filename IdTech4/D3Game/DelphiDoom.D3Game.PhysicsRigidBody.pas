@@ -38,7 +38,8 @@ type
   ///   (<c>Collide</c>) and so are the entities it hits (<c>ApplyImpulse</c>). A collision uses the time up to the
   ///   impact and ignores the rest of the frame, as the original does.
   /// </summary>
-  TD3PhysicsRigidBody = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3PushBody, ID3BodyVelocity)
+  TD3PhysicsRigidBody = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3PushBody, ID3BodyVelocity,
+    ID3LinearVelocity)
   strict private
     type
       /// <summary>rigidBodyIState_t: what the integrator advances</summary>

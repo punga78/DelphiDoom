@@ -89,10 +89,11 @@ type
     class function SignBitNotSet(AValue: Single): Integer; static; inline;
     class function NotZero(AValue: Single): Boolean; static; inline;
     class procedure SwapPoints(var ALeft, ARight: TIdVec3); static; inline;
-    class function VectorToMat3(const AVector: TIdVec3): TIdMat3; static;
     class procedure BoxToPoints(const ACenter, AExtents: TIdVec3; const AAxis: TIdMat3;
       out APoints: TGeoFrustumPoints); static;
   public
+    /// <summary>idVec3::ToMat3: the vector as the forward axis, a perpendicular left and the up axis</summary>
+    class function VectorToMat3(const AVector: TIdVec3): TIdMat3; static;
     /// <summary>Origin zero, axis the identity, every distance 0 (not valid)</summary>
     class function Make: TGeoFrustum; static;
     /// <summary>

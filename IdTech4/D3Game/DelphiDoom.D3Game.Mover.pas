@@ -7,8 +7,7 @@
 {  moveToPos, move, speed, time, accelTime, decelTime, accelTo, decelTo,       }
 {  stopMoving, isMoving, the rotations, bob, sway and the wait for the end of  }
 {  the move (waitFor), the area portal and the damage of a blocked part        }
-{  (Event_PartBlocked). Splines and gui targets are not ported; the sounds are }
-{  state only (no audio).                                                      }
+{  (Event_PartBlocked), the gui targets, the splines and their save.           }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,8 +26,8 @@ unit DelphiDoom.D3Game.Mover;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
-  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.DoomScript.Types,
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.PhysicsParametric, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.MoverGuiTargets;
 
 type
@@ -36,7 +35,7 @@ type
   /// <summary>moveStage_t</summary>
   TD3MoveStage = (mvAcceleration, mvLinear, mvDeceleration, mvFinished);
 
-  /// <summary>moverCommand_t (<c>mcSpline</c> is never used: no spline here)</summary>
+  /// <summary>moverCommand_t</summary>
   TD3MoverCommand = (mcNone, mcRotating, mcMoving, mcSpline);
 
   /// <summary>The rotation in progress (<c>idMover::rot</c>): the stage, the times of the next ones and the angular velocity</summary>
@@ -84,6 +83,10 @@ type
     FStopRotation: Boolean;
     FDamage: Single;
     FGuiTargets: TD3MoverGuiTargets;
+    FUseSplineAngles: Boolean;
+    FSplineEnt: TD3EntityPtr;
+    class procedure DeclareSplineEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
+    procedure EventPostRestore(const AStart, ATotal, AAccelTime, ADecelTime: Integer; const AUseSplineAngles: Boolean);
     procedure EventPartBlocked(const ABlockingEntity: TD3Entity);
     procedure FindGuiTargets;
     procedure SetGuiState(const AKey, AValue: AnsiString);
@@ -115,7 +118,23 @@ type
     /// <summary>idMover::DoneMoving: the body stops at the destination and the thread that waits is told</summary>
     procedure DoneMoving; virtual;
   public
+    /// <summary>A mover that turns with the direction of its splines</summary>
+    constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller = nil);
     destructor Destroy; override;
+    /// <summary>
+    ///   idMover::Event_StartSpline: the mover follows the curve of the entity (<c>curve_</c> key) in its move time,
+    ///   with its acceleration and deceleration. Nothing with no entity; an entity with no curve is only remembered.
+    /// </summary>
+    procedure StartSpline(const ASplineEntity: TD3Entity);
+    /// <summary>idMover::Event_StopSpline: back to the destination of the last move (as the original)</summary>
+    procedure StopSpline;
+    /// <summary>
+    ///   idMover::Event_RemoveInitialSplineAngles: takes the direction of the start of the curve out of the angles, so
+    ///   that the mover keeps the orientation it was made with
+    /// </summary>
+    procedure RemoveInitialSplineAngles;
+    /// <summary>Whether the next spline turns the mover (<c>enableSplineAngles</c>, <c>disableSplineAngles</c>)</summary>
+    property UseSplineAngles: Boolean read FUseSplineAngles;
     /// <summary>
     ///   idMover::SetGuiStates: <c>movestate</c> in the guis of the gui targets (with the print of the original) and in
     ///   the guis of the mover itself
@@ -171,10 +190,16 @@ type
     /// <summary>
     ///   idMover::Save (T33): the physics object, the move and the rotation in progress, the threads that wait, the
     ///   destinations, the times, the last command and the state of the area portal. The gui targets are not written
-    ///   (the spawn of the map populated again finds them from the same keys); the spline is not ported.
+    ///   (the spawn of the map populated again finds them from the same keys). Of the spline, the entity that has the
+    ///   curve and its times. The entity is written also when the mover is not on the curve: the original writes it
+    ///   only with the times, and crashes for a mover saved before its <c>&lt;postrestore&gt;</c>.
     /// </summary>
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
-    /// <summary>idMover::Restore into the physics the spawn function made; the portal gets its state back</summary>
+    /// <summary>
+    ///   idMover::Restore into the physics the spawn function made; the portal gets its state back. The curve is made
+    ///   again by <c>&lt;postrestore&gt;</c>, when every entity is restored: as in the original the mover spends the
+    ///   first frame after the restore at the destination of its last move, for the entities think before the events.
+    /// </summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
@@ -182,7 +207,7 @@ implementation
 
 uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Extrapolate,
-  DelphiDoom.D3Game.Types,
+  DelphiDoom.MathCore.Float.Curve.Spline, DelphiDoom.D3Game.EntitySpline, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PhysicsTime, DelphiDoom.D3Game.Portals.Intf,
   DelphiDoom.D3Render.Types;
 
@@ -205,6 +230,7 @@ const
   SSavePortal = 'idMover::Restore: the area portal differs from the save';
   SGuiTargetKey = 'guiTarget';
   SSettingGuiState = 'Setting %s to %s'#10;
+  SInvalidSplineEntity = 'Invalid spline entity during restore';
 
 class procedure TD3Mover.SpawnClass(const AInstance: TD3Class);
 var
@@ -262,6 +288,12 @@ begin
       // not during spawn, so it's ok to get the targets
       LSelf.FindGuiTargets;
   end;
+end;
+
+constructor TD3Mover.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller);
+begin
+  inherited Create(AWorld, AEventCanceller);
+  FUseSplineAngles := True;
 end;
 
 destructor TD3Mover.Destroy;
@@ -468,9 +500,122 @@ begin
   AType.AddEvent(AEvents.Activate,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
-      // idMover::Event_Activate: Show(), and a spline that is not ported
+      // idMover::Event_Activate
       TD3Mover(ATarget).Show;
+      TD3Mover(ATarget).StartSpline(TD3Mover(ATarget));
     end);
+  DeclareSplineEvents(AType, AEvents);
+end;
+
+class procedure TD3Mover.DeclareSplineEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
+begin
+  AType.AddEvent(AEvents.PostRestore,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).EventPostRestore(AArgs[0].IntValue, AArgs[1].IntValue, AArgs[2].IntValue, AArgs[3].IntValue,
+        AArgs[4].IntValue <> 0);
+    end);
+  AType.AddEvent(AEvents.EnableSplineAngles,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).FUseSplineAngles := True;
+    end);
+  AType.AddEvent(AEvents.DisableSplineAngles,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).FUseSplineAngles := False;
+    end);
+  AType.AddEvent(AEvents.RemoveInitialSplineAngles,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).RemoveInitialSplineAngles;
+    end);
+  AType.AddEvent(AEvents.StartSpline,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).StartSpline(TD3Mover(ATarget).EntityFromArg(AArgs[0]));
+    end);
+  AType.AddEvent(AEvents.StopSpline,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).StopSpline;
+    end);
+end;
+
+procedure TD3Mover.StartSpline(const ASplineEntity: TD3Entity);
+var
+  LSpline: TIdCurveSpline<TIdVec3>;
+  LZero: TIdVec3;
+begin
+  if not Assigned(ASplineEntity) then
+    Exit;
+  // needed for savegames
+  FSplineEnt := TD3EntityPtr.Make(Game, ASplineEntity);
+  LSpline := TD3EntitySpline.CreateFrom(ASplineEntity.SpawnArgs);
+  if not Assigned(LSpline) then
+    Exit;
+
+  FLastCommand := mcSpline;
+  FMoveThread := 0;
+  if FAccelTime + FDecelTime > FMoveTime then
+  begin
+    FAccelTime := FMoveTime div 2;
+    FDecelTime := FMoveTime - FAccelTime;
+  end;
+  FMove.Stage := mvFinished;
+  FMove.Acceleration := FAccelTime;
+  FMove.MoveTime := FMoveTime;
+  FMove.Deceleration := FDecelTime;
+
+  LSpline.MakeUniform(FMoveTime);
+  LSpline.ShiftTime(Game.GetTime - LSpline.GetTime(0));
+  LZero.Zero;
+  FPhysicsObj.SetSpline(LSpline, FMove.Acceleration, FMove.Deceleration, FUseSplineAngles);
+  FPhysicsObj.SetLinearExtrapolation(ID_EXTRAPOLATION_NONE, 0, 0, FDestPosition, LZero, LZero);
+end;
+
+procedure TD3Mover.StopSpline;
+begin
+  FPhysicsObj.SetSpline(nil, 0, 0, FUseSplineAngles);
+  FSplineEnt := TD3EntityPtr.Make(Game, nil);
+end;
+
+procedure TD3Mover.RemoveInitialSplineAngles;
+var
+  LSpline: TIdCurveSpline<TIdVec3>;
+  LAngles: TIdAngles;
+  LZero: TIdAngles;
+begin
+  LSpline := FPhysicsObj.GetSpline;
+  if not Assigned(LSpline) then
+    Exit;
+  LSpline.GetCurrentFirstDerivative(0).ToAngles(LAngles.Pitch, LAngles.Yaw, LAngles.Roll);
+  LZero.Zero;
+  FPhysicsObj.SetAngularExtrapolation(ID_EXTRAPOLATION_NONE, 0, 0, -LAngles, LZero, LZero);
+end;
+
+procedure TD3Mover.EventPostRestore(const AStart, ATotal, AAccelTime, ADecelTime: Integer;
+  const AUseSplineAngles: Boolean);
+var
+  LEntity: TD3Entity;
+  LSpline: TIdCurveSpline<TIdVec3>;
+  LZero: TIdVec3;
+begin
+  LEntity := FSplineEnt.GetEntity(Game);
+  LSpline := nil;
+  if Assigned(LEntity) then
+    LSpline := TD3EntitySpline.CreateFrom(LEntity.SpawnArgs);
+  // the original dereferences the curve of an entity that has none any more
+  if not Assigned(LSpline) then
+  begin
+    Game.Warning(SInvalidSplineEntity);
+    Exit;
+  end;
+  LSpline.MakeUniform(ATotal);
+  LSpline.ShiftTime(AStart - LSpline.GetTime(0));
+  LZero.Zero;
+  FPhysicsObj.SetSpline(LSpline, AAccelTime, ADecelTime, AUseSplineAngles);
+  FPhysicsObj.SetLinearExtrapolation(ID_EXTRAPOLATION_NONE, 0, 0, FDestPosition, LZero, LZero);
 end;
 
 procedure TD3Mover.EventSetCallback;
@@ -707,9 +852,12 @@ var
   LZero: TIdVec3;
   LThreads: ID3ScriptThreads;
 begin
-  // set our final position so that we get rid of any numerical inaccuracy
-  LZero.Zero;
-  FPhysicsObj.SetLinearExtrapolation(ID_EXTRAPOLATION_NONE, 0, 0, FDestPosition, LZero, LZero);
+  if FLastCommand <> mcSpline then
+  begin
+    // set our final position so that we get rid of any numerical inaccuracy
+    LZero.Zero;
+    FPhysicsObj.SetLinearExtrapolation(ID_EXTRAPOLATION_NONE, 0, 0, FDestPosition, LZero, LZero);
+  end;
   FLastCommand := mcNone;
   LThreads := Game.GetScriptThreads;
   if Assigned(LThreads) and (FMoveThread <> 0) then
@@ -1082,6 +1230,7 @@ class procedure TD3Mover.SaveClass(const AInstance: TD3Class; const ASave: ID3Sa
 var
   LMover: TD3Mover;
   LPortals: ID3GamePortals;
+  LSpline: TIdCurveSpline<TIdVec3>;
 begin
   LMover := TD3Mover(AInstance);
   LMover.FPhysicsObj.SaveTo(ASave);
@@ -1106,6 +1255,7 @@ begin
   ASave.WriteInt(LMover.FDecelTime);
   ASave.WriteInt(LMover.FAccelTime);
   ASave.WriteBool(LMover.FStopRotation);
+  ASave.WriteBool(LMover.FUseSplineAngles);
   ASave.WriteInt(Ord(LMover.FLastCommand));
   ASave.WriteInt(LMover.FAreaPortal);
   if LMover.FAreaPortal > 0 then
@@ -1118,6 +1268,17 @@ begin
     else
       ASave.WriteInt(0);
   end;
+  ASave.WriteInt(LMover.FSplineEnt.Value);
+  LSpline := LMover.FPhysicsObj.GetSpline;
+  ASave.WriteBool(Assigned(LSpline));
+  if Assigned(LSpline) then
+  begin
+    ASave.WriteInt(Trunc(LSpline.GetTime(0)));
+    ASave.WriteInt(Trunc(LSpline.GetTime(LSpline.GetNumValues - 1) - LSpline.GetTime(0)));
+    ASave.WriteInt(LMover.FPhysicsObj.GetSplineAcceleration);
+    ASave.WriteInt(LMover.FPhysicsObj.GetSplineDeceleration);
+    ASave.WriteInt(Ord(LMover.FPhysicsObj.UsingSplineAngles));
+  end;
 end;
 
 class procedure TD3Mover.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -1126,6 +1287,11 @@ var
   LPortals: ID3GamePortals;
   LState: Integer;
   LCommand: Integer;
+  LStart: Integer;
+  LTotal: Integer;
+  LAccelTime: Integer;
+  LDecelTime: Integer;
+  LUseAngles: Integer;
 
   function ReadStage: TD3MoveStage;
   var
@@ -1161,6 +1327,7 @@ begin
   LMover.FDecelTime := ARestore.ReadInt;
   LMover.FAccelTime := ARestore.ReadInt;
   LMover.FStopRotation := ARestore.ReadBool;
+  LMover.FUseSplineAngles := ARestore.ReadBool;
   LCommand := ARestore.ReadInt;
   if (LCommand < Ord(Low(TD3MoverCommand))) or (LCommand > Ord(High(TD3MoverCommand))) then
     ARestore.Error(AnsiString(Format(SSaveCommand, [LCommand])));
@@ -1173,6 +1340,18 @@ begin
     LState := ARestore.ReadInt;
     if Assigned(LMover.Game) and Supports(LMover.Game, ID3GamePortals, LPortals) then
       LPortals.SetPortalState(LMover.FAreaPortal, LState);
+  end;
+  LMover.FSplineEnt := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  if ARestore.ReadBool then
+  begin
+    LStart := ARestore.ReadInt;
+    LTotal := ARestore.ReadInt;
+    LAccelTime := ARestore.ReadInt;
+    LDecelTime := ARestore.ReadInt;
+    LUseAngles := ARestore.ReadInt;
+    LMover.PostEventMS(LMover.Game.GetEvents.PostRestore, 0, [TDoomScriptConvert.IntArg(LStart),
+      TDoomScriptConvert.IntArg(LTotal), TDoomScriptConvert.IntArg(LAccelTime),
+      TDoomScriptConvert.IntArg(LDecelTime), TDoomScriptConvert.IntArg(LUseAngles)]);
   end;
 end;
 

@@ -14,7 +14,7 @@ interface
 
 uses
   DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.ClassSystem,
-  DelphiDoom.D3Game.Local, DelphiDoom.D3Game.SmokeEmitter.Intf;
+  DelphiDoom.D3Game.Local, DelphiDoom.D3Game.SmokeEmitter.Intf, DelphiDoom.D3Game.Fracture.Services;
 
 type
   /// <summary>
@@ -28,11 +28,11 @@ type
     /// <summary>
     ///   Declares the classes. They are declared after the others, so that the numbers of the types of the golden
     ///   files stay: call it last, before <c>TD3ClassSystem.Init</c> (<c>idTarget</c> must be declared).
-    ///   <c>ASmokeEmitter</c> may be nil.
+    ///   <c>ASmokeEmitter</c> and the services of the panes may be nil.
     /// </summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
       const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal;
-      const ASmokeEmitter: ID3SmokeEmitter); static;
+      const ASmokeEmitter: ID3SmokeEmitter; const AFractureServices: TD3FractureServices); static;
   end;
 
 implementation
@@ -49,7 +49,8 @@ const
   STargetClass = 'idTarget';
 
 class procedure TD3MiscClasses.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
-  const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const ASmokeEmitter: ID3SmokeEmitter);
+  const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const ASmokeEmitter: ID3SmokeEmitter;
+  const AFractureServices: TD3FractureServices);
 var
   LGame: TD3GameLocal;
 begin
@@ -80,7 +81,7 @@ begin
     end, TD3Entity.SpawnClass), AEvents);
   // after them, for the same reason (#299: func_explosion of mars_city2)
   TD3Explodable.Declare(AClasses, AEvents, AGame);
-  TD3BrittleFracture.Declare(AClasses, AEvents, AGame);
+  TD3BrittleFracture.Declare(AClasses, AEvents, AGame, AFractureServices);
 end;
 
 end.

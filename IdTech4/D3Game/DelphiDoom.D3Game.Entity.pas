@@ -656,6 +656,11 @@ type
     /// <summary>idEntity::SetAngles</summary>
     procedure SetAngles(const AAngles: TIdAngles);
     /// <summary>
+    ///   idEntity::Teleport: the physics goes to the point with those angles. The actors and the player have their
+    ///   own. <c>ADestination</c> (may be nil) is only for the player.
+    /// </summary>
+    procedure Teleport(const AOrigin: TIdVec3; const AAngles: TIdAngles; const ADestination: TD3Entity); virtual;
+    /// <summary>
     ///   idActor::GetDeltaViewAngles as idPush asks it of any entity: zero for an entity that is not an actor
     /// </summary>
     function GetDeltaViewAngles: TIdAngles; virtual;
@@ -1711,6 +1716,13 @@ end;
 procedure TD3Entity.SetAngles(const AAngles: TIdAngles);
 begin
   SetAxis(TIdRotationConversions.AnglesToMat(AAngles));
+end;
+
+procedure TD3Entity.Teleport(const AOrigin: TIdVec3; const AAngles: TIdAngles; const ADestination: TD3Entity);
+begin
+  FPhysics.SetOrigin(AOrigin);
+  FPhysics.SetAxis(TIdRotationConversions.AnglesToMat(AAngles));
+  UpdateModelTransform;
 end;
 
 function TD3Entity.GetDeltaViewAngles: TIdAngles;
