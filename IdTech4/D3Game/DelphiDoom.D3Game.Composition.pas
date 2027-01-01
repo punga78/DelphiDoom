@@ -186,7 +186,7 @@ uses
   DelphiDoom.D3Game.ForceField, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.Barrel, DelphiDoom.D3Game.ExplodingBarrel,
   DelphiDoom.D3Game.Entity.GuiEvents, DelphiDoom.D3Game.Entity.ThreadEvents, DelphiDoom.D3Game.Entity.KeyEvents,
   DelphiDoom.D3Game.Entity.PlaceEvents,
-  DelphiDoom.D3Game.Entity.DormancyEvents,
+  DelphiDoom.D3Game.Entity.DormancyEvents, DelphiDoom.D3Game.Entity.FxEvents,
   DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.DormancyCVar.Intf, DelphiDoom.D3Game.MapPvs,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
@@ -561,6 +561,7 @@ begin
   TD3EntityPlaceEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);
   TD3EntityDormancyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events);
   TD3EntityGuiEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);
+  TD3EntityFxEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);
   FClasses.Init;
   FBridge.BindClasses(FClasses);
 end;

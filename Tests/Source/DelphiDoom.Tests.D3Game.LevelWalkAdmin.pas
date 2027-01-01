@@ -56,8 +56,6 @@ uses
 const
   SAdmin = 'game/admin';
   SAlphaLabs1 = 'game/alphalabs1';
-  // the effect of an imp that teleports in (idEntityFx::StartFx is not ported): nothing waits for it
-  SStartFx = 'startFx';
   MACHINEGUN_SLOT = 3;
   SHealth = 'health';
   SArmor = 'item_armor_security';
@@ -331,7 +329,7 @@ begin
   WalkControlRoom;
   WalkUpperFloor;
   WalkExit;
-  AssertNoUnsupportedEventsBut([SStartFx]);
+  AssertNoUnsupportedEventsBut([]);
 end;
 
 initialization

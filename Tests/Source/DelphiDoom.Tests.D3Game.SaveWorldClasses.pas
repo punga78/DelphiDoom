@@ -84,7 +84,8 @@ uses
   DelphiDoom.D3Game.Camera.Anim, DelphiDoom.D3Game.Moveable, DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder,
   DelphiDoom.Collision.Factory, DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map,
   DelphiDoom.MapFile.Factory, DelphiDoom.D3Game.SaveGame, DelphiDoom.D3Game.RestoreGame,
-  DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter;
+  DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter, DelphiDoom.D3Game.EarthQuake,
+  DelphiDoom.D3Game.PhantomObjects;
 
 const
   SRoom = 'Version 2'#10 +
@@ -162,6 +163,12 @@ const
     '{'#10'"classname" "func_fx"'#10'"name" "fx2"'#10'"origin" "0 350 16"'#10'"fx" "rig_random"'#10 +
     '"start" "1"'#10'"restart" "0.7"'#10'}'#10 +
     '{'#10'"classname" "func_splinemover"'#10'"name" "spline1"'#10'"origin" "0 0 128"'#10'}'#10 +
+    // a quake that does not answer again for 15 seconds or so, and a box that shakes and flies at the player (#299)
+    '{'#10'"classname" "func_earthquake"'#10'"name" "quake1"'#10'"origin" "0 0 32"'#10'"triggered" "1"'#10'}'#10 +
+    '{'#10'"classname" "func_phantom_objects"'#10'"name" "phantom1"'#10'"origin" "0 0 32"'#10'"time" "0.5"'#10 +
+    '"shake_time" "0.4"'#10'"end_time" "3"'#10'"target" "box2"'#10'}'#10 +
+    '{'#10'"classname" "moveable_box"'#10'"name" "box2"'#10'"model" "models/box.lwo"'#10 +
+    '"origin" "200 -400 32"'#10'"density" "0.5"'#10'}'#10 +
     // rigid bodies that fall, bounce and come to rest (T33)
     '{'#10'"classname" "moveable_box"'#10'"name" "box1"'#10'"model" "models/box.lwo"'#10 +
     '"origin" "300 -300 160"'#10'"density" "0.5"'#10'"angles" "20 30 10"'#10'}'#10 +
@@ -183,7 +190,10 @@ const
     '  $door4.lock( 0 );'#10 +
     '}'#10 +
     'void influences() {'#10 +
-    '  sys.wait( 0.9 );'#10 +
+    '  sys.wait( 0.5 );'#10 +
+    '  $quake1.activate( $player1 );'#10 +
+    '  $phantom1.activate( $player1 );'#10 +
+    '  sys.wait( 0.4 );'#10 +
     '  $influence1.activate( $player1 );'#10 +
     '  $radio1.activate( $player1 );'#10 +
     '  sys.wait( 1.4 );'#10 +
@@ -330,7 +340,7 @@ end;
 
 class function TTestD3GameSaveWorldClasses.Digest(const ARig: TD3MapRig): string;
 var
-  LNumber: Integer;
+  LNumber, LTime: Integer;
   LEntity: TD3Entity;
   LOrigin: TIdVec3;
   LAxis: TIdMat3;
@@ -388,6 +398,11 @@ begin
     if LEntity is TD3TargetSetInfluence then
       Result := Result + Format(' influence %d %d', [Ord(TD3TargetSetInfluence(LEntity).RestoreOnTrigger),
         TD3TargetSetInfluence(LEntity).LightList.Count]) + Bits(TD3TargetSetInfluence(LEntity).Delay);
+    if LEntity is TD3EarthQuake then
+      Result := Result + Format(' quake %d', [TD3EarthQuake(LEntity).NextTriggerTime]);
+    if LEntity is TD3PhantomObjects then
+      for LTime in TD3PhantomObjects(LEntity).TargetTimes do
+        Result := Result + Format(' phantom %d', [LTime]);
     if LEntity is TD3FuncRadioChatter then
       Result := Result + ' radio' + Bits(TD3FuncRadioChatter(LEntity).Time);
   end;
@@ -418,7 +433,8 @@ begin
     for LName in TArray<AnsiString>.Create('idMover', 'idDoor', 'idTrigger_Fade', 'idTrigger_Hurt', 'idTrigger_Count',
       'idSplinePath', 'idItem', 'idPDAItem', 'idVideoCDItem', 'idObjective', 'idObjectiveComplete', 'idCameraView',
       'idCameraAnim', 'idEntityFx', 'idAnimatedEntity', 'idAFAttachment', 'idAnimated', 'idAFEntity_Generic',
-      'idMoveable', 'idMoveableItem', 'idMoveablePDAItem', 'idActor', 'idAI', 'idTrigger_EntityName') do
+      'idMoveable', 'idMoveableItem', 'idMoveablePDAItem', 'idActor', 'idAI', 'idTrigger_EntityName',
+      'idEarthQuake', 'idPhantomObjects') do
       Assert.IsTrue(LTable.IsSaveable(LRig.Rig.Classes.GetClass(LName)), string(LName));
   finally
     LClasses := nil;
