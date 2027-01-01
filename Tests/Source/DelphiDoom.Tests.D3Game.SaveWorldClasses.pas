@@ -434,7 +434,8 @@ begin
       'idSplinePath', 'idItem', 'idPDAItem', 'idVideoCDItem', 'idObjective', 'idObjectiveComplete', 'idCameraView',
       'idCameraAnim', 'idEntityFx', 'idAnimatedEntity', 'idAFAttachment', 'idAnimated', 'idAFEntity_Generic',
       'idMoveable', 'idMoveableItem', 'idMoveablePDAItem', 'idActor', 'idAI', 'idTrigger_EntityName',
-      'idEarthQuake', 'idPhantomObjects') do
+      'idEarthQuake', 'idPhantomObjects', 'idPlat', 'idRiser', 'idTrigger_Timer', 'idFuncSplat',
+      'idVacuumSeparatorEntity') do
       Assert.IsTrue(LTable.IsSaveable(LRig.Rig.Classes.GetClass(LName)), string(LName));
   finally
     LClasses := nil;

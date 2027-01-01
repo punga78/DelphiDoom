@@ -35,7 +35,7 @@ uses
   DelphiDoom.D3Game.AI.Kick, DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.D3Game.AI.Missile,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.Enemy,
   DelphiDoom.D3Game.AI.Melee, DelphiDoom.D3Game.AI.Cinematic, DelphiDoom.D3Game.SaveGame.Intf,
-  DelphiDoom.Collision.Types;
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.SmokeEmitter.Intf, DelphiDoom.D3Game.AI.Particles;
 
 type
   /// <summary>talkState_t, with the values the scripts give to <c>setTalkState</c></summary>
@@ -78,6 +78,8 @@ type
     FEnemy: TD3AIEnemy;
     // nil in a world that is not a game
     FMelee: TD3AIMelee;
+    // nil in a world that is not a game
+    FParticles: TD3AIParticles;
     // missileLaunchOffset: one entry per animation and one for the number 0
     FAttackOffsets: TArray<TIdVec3>;
     FNoShadow: Boolean;
@@ -124,8 +126,10 @@ type
   public
     /// <summary>An AI facing yaw 0 that nobody can talk to until it is spawned</summary>
     /// <param name="AGravity">g_gravity; nil for the default value</param>
+    /// <param name="ASmokeEmitter">the smoke of the game for the particles; nil without it</param>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
-      const AAnimation: ID3Animation; const AGravity: ID3GravityCVar = nil);
+      const AAnimation: ID3Animation; const AGravity: ID3GravityCVar = nil;
+      const ASmokeEmitter: ID3SmokeEmitter = nil);
     /// <summary>Frees the turning state</summary>
     destructor Destroy; override;
     /// <summary>idAI::Spawn (the classes above it have run)</summary>
@@ -169,9 +173,9 @@ type
     procedure Hide; override;
     /// <summary>idAI::Show</summary>
     procedure Show; override;
-    /// <summary>idAI::DormantBegin: the AI leaves the enemy list of its enemy (the particles are not ported)</summary>
+    /// <summary>idAI::DormantBegin: the particles are off and the AI leaves the enemy list of its enemy</summary>
     procedure DormantBegin; override;
-    /// <summary>idAI::DormantEnd: the AI goes back into the enemy list of its enemy</summary>
+    /// <summary>idAI::DormantEnd: the AI goes back into the enemy list of its enemy and its particles start</summary>
     procedure DormantEnd; override;
     /// <summary>idAI::Event_CanBecomeSolid: nothing that takes damage stands where the body would be</summary>
     function CanBecomeSolid: Boolean;
@@ -268,7 +272,8 @@ type
     /// <summary>
     ///   idAI::Event_MoveToAttackPosition: the move stops, the legs must have the animation (looking for it draws a
     ///   random number; an unknown one is an error of the game), then idAI::MoveToAttackPosition: the nearest area
-    ///   from which a projectile of that animation reaches the entity (where the enemy was seen, for the enemy)
+    ///   in the PVS of the entity from which a projectile of that animation reaches it (where the enemy was seen,
+    ///   for the enemy)
     /// </summary>
     procedure MoveToAttackPosition(const AEntity: TD3Entity; const AAnimName: AnsiString);
     /// <summary>
@@ -310,11 +315,13 @@ type
     procedure DamageFeedback(const AVictim, AInflictor: TD3Entity; var ADamage: Integer); override;
     /// <summary>The melee (<c>melee_range</c>); nil in a world that is not a game</summary>
     property Melee: TD3AIMelee read FMelee;
+    /// <summary>The particle systems on its joints; nil in a world that is not a game</summary>
+    property Particles: TD3AIParticles read FParticles;
     /// <summary>
     ///   idAI::Save (T33): the cinematics, activated, the chat time, the movement and joint flags, the turn, the talk
     ///   state, the move and the saved move, the gravity and obstacle flags, the monster physics, the avoidance, the
     ///   missiles (with the projectile made and not launched yet, as an entity pointer: projectile.Save of the
-    ///   original) and the enemy. The kick, the melee and the attack offsets are those of the spawn; the cinematics,
+    ///   original), the enemy and the particles. The kick, the melee and the attack offsets are those of the spawn; the cinematics,
     ///   the eye focus and the parts of idAI that are not ported are not written.
     /// </summary>
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
@@ -339,7 +346,7 @@ uses
   DelphiDoom.D3Game.AI.AttackOffsets, DelphiDoom.D3Game.AI.AttackPosition, DelphiDoom.D3Game.AI.MeleeOwner,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.ProjectileHandle, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.Projectile.SoulCube, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.MapPvs.Intf,
-  DelphiDoom.D3Game.AI.CoverPosition, DelphiDoom.D3Game.Entity.PlaceEvents;
+  DelphiDoom.D3Game.AI.AttackPosition.Intf, DelphiDoom.D3Game.AI.CoverPosition, DelphiDoom.D3Game.Entity.PlaceEvents;
 
 const
   SNoShadowsKey = 'noshadows';
@@ -358,6 +365,7 @@ const
   SPain = 'AI_PAIN';
   SDamage = 'AI_DAMAGE';
   SDeathSound = 'snd_death';
+  SSmokeParticles = 'smokeParticleSystem';
   SStateKilled = 'state_Killed';
   SDropsPrefix = 'def_drops';
   SSpecialDamage = 'AI_SPECIAL_DAMAGE';
@@ -396,7 +404,7 @@ begin
 end;
 
 constructor TD3AI.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
-  const AAnimation: ID3Animation; const AGravity: ID3GravityCVar);
+  const AAnimation: ID3Animation; const AGravity: ID3GravityCVar; const ASmokeEmitter: ID3SmokeEmitter);
 var
   LSelf: TD3AI;
 begin
@@ -409,6 +417,7 @@ begin
     FMissile := TD3AIMissile.Create(TD3GameShotWorld.Create(Game, World), CreateShooter);
     FEnemy := TD3AIEnemy.Create(TD3GameSightWorld.Create(Game, World), FMovement, CreateEnemyOwner);
     FMelee := CreateMelee;
+    FParticles := TD3AIParticles.Create(Self, Game, ASmokeEmitter);
     LSelf := Self;
     FMissile.EnemySight :=
       function(out ALastVisiblePos: TIdVec3): TObject
@@ -591,6 +600,7 @@ destructor TD3AI.Destroy;
 begin
   // the inherited destructors run the destroy script, which may still ask for the yaw
   inherited Destroy;
+  FreeAndNil(FParticles);
   FreeAndNil(FMelee);
   FreeAndNil(FEnemy);
   FreeAndNil(FMissile);
@@ -758,6 +768,8 @@ begin
   // the projectile is spawned once to be measured, then deleted
   if Assigned(FMissile) then
     FMissile.Spawn;
+  if Assigned(FParticles) then
+    FParticles.Spawn(SSmokeParticles);
 
   if (FNumCinematics <> 0) or SpawnArgs.GetBool('hide') or SpawnArgs.GetBool('teleport') or
     SpawnArgs.GetBool('trigger_anim') then
@@ -980,6 +992,8 @@ var
   LMissile: TD3AIMissile;
   LEntity: TD3Entity;
   LSelf: TObject;
+  LPvs: ID3MapPvs;
+  LTargetPvs: ID3AttackPositionPvs;
 begin
   // without navigation or entity (or outside a game) the movement stops before it needs the search
   if not (Assigned(FMovement.Aas) and Assigned(AEntity) and Assigned(FEnemy) and Assigned(FMissile)) then
@@ -993,7 +1007,10 @@ begin
   LMissile := FMissile;
   LEntity := AEntity;
   LSelf := Self;
-  // the PVS of the target is not given: the port makes the PVS of the map only for the dormancy
+  // a game without the PVS of the map: every area is in that of the target
+  LTargetPvs := nil;
+  if Supports(Game, ID3MapPvs, LPvs) then
+    LTargetPvs := LPvs.CreateTarget;
   LFinder := TD3AIAttackPosition.Create(GetPhysics.GetOrigin, FMissile.Shooter.GetGravityAxis, LTarget,
     AttackOffset(AAnim),
     function(const AFromPosition: TIdVec3): Boolean
@@ -1001,7 +1018,7 @@ begin
       LDir: TIdVec3;
     begin
       Result := LMissile.GetAimDir(AFromPosition, LEntity, LSelf, LDir);
-    end, nil);
+    end, LTargetPvs);
   try
     Result := FMovement.MoveToAttackPosition(AEntity, LBounds, AAnim, LTarget, LFinder);
   finally
@@ -1626,6 +1643,8 @@ begin
   else if (ThinkFlags and D3_TH_PHYSICS) <> 0 then
     RunPhysics;
   UpdateAnimation;
+  if Assigned(FParticles) then
+    FParticles.Update;
   Present;
 end;
 
@@ -1738,6 +1757,9 @@ begin
     end;
   end;
 
+  if Assigned(FParticles) then
+    FParticles.StopRestarting;
+
   SetState(SStateKilled);
   Anims.WaitState := '';
   SpawnDrops;
@@ -1809,6 +1831,8 @@ end;
 
 procedure TD3AI.DormantBegin;
 begin
+  if Assigned(FParticles) then
+    FParticles.DormantBegin;
   if Assigned(FEnemy) then
     FEnemy.DormantBegin;
   inherited DormantBegin;
@@ -1818,6 +1842,8 @@ procedure TD3AI.DormantEnd;
 begin
   if Assigned(FEnemy) then
     FEnemy.DormantEnd;
+  if Assigned(FParticles) then
+    FParticles.DormantEnd;
   inherited DormantEnd;
 end;
 
@@ -1928,6 +1954,9 @@ begin
   ASave.WriteBool(Assigned(LAI.FEnemy));
   if Assigned(LAI.FEnemy) then
     LAI.FEnemy.SaveTo(ASave);
+  ASave.WriteBool(Assigned(LAI.FParticles));
+  if Assigned(LAI.FParticles) then
+    LAI.FParticles.SaveTo(ASave);
 end;
 
 class procedure TD3AI.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -1988,6 +2017,10 @@ begin
     ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
   if Assigned(LAI.FEnemy) then
     LAI.FEnemy.RestoreFrom(ARestore);
+  if ARestore.ReadBool <> Assigned(LAI.FParticles) then
+    ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
+  if Assigned(LAI.FParticles) then
+    LAI.FParticles.RestoreFrom(ARestore);
 end;
 
 end.

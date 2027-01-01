@@ -52,6 +52,9 @@ type
     procedure DovrebbeNascereSenzaDichiarazioneDelModello;
     [Test]
     procedure DovrebbeRestituireLeArticolazioni;
+    /// <summary>The key <c>wait</c>: the entity activates itself after it (the wires of delta2b and delta3)</summary>
+    [Test]
+    procedure DovrebbeAttivarsiDaSolaDopoLAttesa;
   end;
 
 implementation
@@ -119,6 +122,14 @@ const
     '"classname" "anim_thing"'#10 +
     '"name" "thing4"'#10 +
     '"model" "no_such_model"'#10 +
+    '}'#10 +
+    '// entity 8'#10 +
+    '{'#10 +
+    '"classname" "anim_thing"'#10 +
+    '"name" "thing5"'#10 +
+    '"anim" "idle"'#10 +
+    '"cycle" "-1"'#10 +
+    '"wait" "0.25"'#10 +
     '}'#10;
 
 procedure TTestD3GameAnimated.SetDataFile(const AName, AFile: string);
@@ -251,6 +262,14 @@ begin
   LThing := Animated('thing4');
   Assert.IsNull(LThing.Animator.ModelDef);
   Assert.AreEqual(0, LThing.Anim);
+end;
+
+procedure TTestD3GameAnimated.DovrebbeAttivarsiDaSolaDopoLAttesa;
+begin
+  Assert.IsFalse(Animated('thing5').Activated, 'not yet');
+  // 0.25 s at 16 ms a frame
+  Frames(20);
+  Assert.IsTrue(Animated('thing5').Activated, 'after the wait');
 end;
 
 procedure TTestD3GameAnimated.DovrebbeRestituireLeArticolazioni;

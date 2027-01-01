@@ -132,7 +132,10 @@ type
     function UpdateAnimation: Boolean;
     /// <summary>idAF::GetPhysicsToVisualTransform</summary>
     procedure GetPhysicsToVisualTransform(out AOrigin: TIdVec3; out AAxis: TIdMat3);
-    /// <summary>idAF::BodyForClipModelId: the body for a clip model id, -1 if none</summary>
+    /// <summary>
+    ///   idAF::BodyForClipModelId: a clip model id of zero or above is the one of the body; below zero it stands for a
+    ///   joint and gives the body that contains it (-1 if none does, the base for a joint that the model has not)
+    /// </summary>
     function BodyForClipModelId(const AId: Integer): Integer;
     /// <summary>idAF::IsLoaded</summary>
     function IsLoaded: Boolean;
@@ -166,7 +169,7 @@ uses
   DelphiDoom.Geometry.TraceModel.Mass, DelphiDoom.Decl.ArticulatedFigure.Intf, DelphiDoom.Decl.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.AF.JointResolver, DelphiDoom.D3Game.AF.Constraint, DelphiDoom.D3Game.AF.Constraint.BallAndSocket,
   DelphiDoom.D3Game.AF.Constraint.Universal, DelphiDoom.D3Game.AF.Constraint.Hinge,
-  DelphiDoom.D3Game.AF.Constraint.Fixed, DelphiDoom.Collision.Types;
+  DelphiDoom.D3Game.AF.Constraint.Fixed, DelphiDoom.D3Game.JointClipIds, DelphiDoom.Collision.Types;
 
 const
   ARTICULATED_FIGURE_ANIM: AnsiString = 'af_pose';
@@ -862,11 +865,16 @@ begin
 end;
 
 function TD3AF.BodyForClipModelId(const AId: Integer): Integer;
+var
+  LJoint: Integer;
 begin
-  if (AId >= 0) and (AId < FPhysics.GetNumBodies) then
-    Result := AId
+  if AId >= 0 then
+    Exit(AId);
+  LJoint := TD3JointClipIds.ToJoint(AId);
+  if LJoint < Length(FJointBody) then
+    Result := FJointBody[LJoint]
   else
-    Result := -1;
+    Result := 0;
 end;
 
 procedure TD3AF.SaveTo(const ASave: ID3SaveGame);

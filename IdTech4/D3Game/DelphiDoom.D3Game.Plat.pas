@@ -3,7 +3,7 @@
 {  DelphiDoom: Doom 3 game library - idPlat                                    }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idPlat, the class of }
-{  func_plat). Save and Restore are not ported.                                }
+{  func_plat).                                                                 }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -24,7 +24,8 @@ interface
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.DoomScript.EventRegistry,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents,
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.ClipModel;
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.ClipModel,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -43,6 +44,8 @@ type
     procedure GetLocalBounds(out AMins, AMaxs: TIdVec3);
     procedure SpawnPlatTrigger;
     procedure GetLocalTriggerPosition;
+    procedure SaveTrigger(const ASave: ID3SaveGame);
+    procedure RestoreTrigger(const ARestore: ID3RestoreGame);
     procedure EventTouch(const AOther: TD3Entity);
     procedure EventTeamBlocked;
     procedure EventPartBlocked(const ABlockingEntity: TD3Entity);
@@ -55,6 +58,16 @@ type
     destructor Destroy; override;
     /// <summary>idPlat::Spawn (the spawns of idEntity and idMover_Binary run first)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>
+    ///   idPlat::Save: the trigger, with its id (a bound plat links it again with the id 0), and its place in the
+    ///   space of the master
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>
+    ///   idPlat::Restore: the trigger of the save takes the place of the one of the spawn function. The crush damage is
+    ///   the one of the spawn (the original does not save it, and has none after a load)
+    /// </summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>
     ///   Declares <c>idPlat</c> (superclass <c>idMover_Binary</c>) with its events. It is not in
     ///   <c>TD3WorldClasses</c>, so that the numbers of the types of the golden files stay: call it after that and
@@ -71,8 +84,8 @@ type
 implementation
 
 uses
-  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
-  DelphiDoom.D3Game.Types,
+  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Clip;
 
 const
@@ -245,6 +258,75 @@ begin
   end;
   LClip.Link(FTrigger, Self, D3_TRIGGER_CLIP_ID, GetPhysics.GetOrigin, TIdMat3.Identity);
   FTrigger.Contents := CONTENTS_TRIGGER;
+end;
+
+procedure TD3Plat.SaveTrigger(const ASave: ID3SaveGame);
+begin
+  // the parts of WriteClipModel that the trigger has: a box linked once
+  ASave.WriteBool(Assigned(FTrigger));
+  if not Assigned(FTrigger) then
+    Exit;
+  ASave.WriteBounds(FTrigger.Bounds);
+  ASave.WriteInt(FTrigger.Id);
+  ASave.WriteVec3(FTrigger.Origin);
+  ASave.WriteMat3(FTrigger.Axis);
+  ASave.WriteInt(FTrigger.Contents);
+  ASave.WriteBool(FTrigger.IsEnabled);
+end;
+
+procedure TD3Plat.RestoreTrigger(const ARestore: ID3RestoreGame);
+var
+  LClip: TD3Clip;
+  LTraceModel: TTraceModel;
+  LBounds: TGeoBounds;
+  LId: Integer;
+  LOrigin: TIdVec3;
+  LAxis: TIdMat3;
+  LContents: Integer;
+  LEnabled: Boolean;
+begin
+  FreeAndNil(FTrigger);
+  if not ARestore.ReadBool then
+    Exit;
+  LBounds := ARestore.ReadBounds;
+  LId := ARestore.ReadInt;
+  LOrigin := ARestore.ReadVec3;
+  LAxis := ARestore.ReadMat3;
+  LContents := ARestore.ReadInt;
+  LEnabled := ARestore.ReadBool;
+  LClip := Game.GetClip;
+  if not Assigned(LClip) then
+    Exit;
+  LTraceModel := TTraceModel.CreateBox(LBounds);
+  try
+    FTrigger := TD3ClipModel.Create(LClip.Manager, LTraceModel);
+  finally
+    LTraceModel.Free;
+  end;
+  LClip.Link(FTrigger, Self, LId, LOrigin, LAxis);
+  FTrigger.Contents := LContents;
+  if not LEnabled then
+    FTrigger.Disable;
+end;
+
+class procedure TD3Plat.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LPlat: TD3Plat;
+begin
+  LPlat := TD3Plat(AInstance);
+  LPlat.SaveTrigger(ASave);
+  ASave.WriteVec3(LPlat.FLocalTriggerOrigin);
+  ASave.WriteMat3(LPlat.FLocalTriggerAxis);
+end;
+
+class procedure TD3Plat.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LPlat: TD3Plat;
+begin
+  LPlat := TD3Plat(AInstance);
+  LPlat.RestoreTrigger(ARestore);
+  LPlat.FLocalTriggerOrigin := ARestore.ReadVec3;
+  LPlat.FLocalTriggerAxis := ARestore.ReadMat3;
 end;
 
 procedure TD3Plat.Think;

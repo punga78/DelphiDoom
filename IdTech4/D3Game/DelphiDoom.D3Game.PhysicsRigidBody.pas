@@ -6,8 +6,8 @@
 {  Physics_RigidBody.cpp, the parts of Physics_Base.cpp it uses (the contacts  }
 {  and the contact entities), idODE_Euler, Save/Restore (T33) and the parts    }
 {  idPush asks for (SaveState, RestoreState, Translate, Rotate, SetPushed,     }
-{  ClipTranslation, ClipRotation). The snapshots, the debug drawing, AddForce  }
-{  and the clones are not ported.                                              }
+{  ClipTranslation, ClipRotation). The snapshots, the debug drawing and the    }
+{  clones are not ported.                                                      }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -28,7 +28,8 @@ interface
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Intf,
-  DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Physics.Force.Intf, DelphiDoom.D3Game.Clip,
+  DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.Push.Intf, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Geometry.Bounds;
 
 type
@@ -39,7 +40,7 @@ type
   ///   impact and ignores the rest of the frame, as the original does.
   /// </summary>
   TD3PhysicsRigidBody = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3PushBody, ID3BodyVelocity,
-    ID3LinearVelocity)
+    ID3LinearVelocity, ID3ForcePhysics)
   strict private
     type
       /// <summary>rigidBodyIState_t: what the integrator advances</summary>
@@ -228,6 +229,8 @@ type
     function GetImpactInfo(const AId: Integer; const APoint: TIdVec3): TD3ImpactInfo;
     /// <summary>Adds the impulse at the point and wakes the body</summary>
     procedure ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3);
+    /// <summary>ID3ForcePhysics: adds the force at the point to those of the next step and wakes the body</summary>
+    procedure AddForce(const AId: Integer; const APoint, AForce: TIdVec3);
     /// <summary>Remembers an entity that rests on the body</summary>
     procedure AddContactEntity(const AEntity: TObject);
     /// <summary>Forgets it</summary>
@@ -1182,6 +1185,15 @@ begin
   LArm := APoint - WorldCenterOfMass;
   FCurrent.I.LinearMomentum := FCurrent.I.LinearMomentum + AImpulse;
   FCurrent.I.AngularMomentum := FCurrent.I.AngularMomentum + LArm.Cross(AImpulse);
+  Activate;
+end;
+
+procedure TD3PhysicsRigidBody.AddForce(const AId: Integer; const APoint, AForce: TIdVec3);
+begin
+  if FNoImpact then
+    Exit;
+  FCurrent.ExternalForce := FCurrent.ExternalForce + AForce;
+  FCurrent.ExternalTorque := FCurrent.ExternalTorque + (APoint - WorldCenterOfMass).Cross(AForce);
   Activate;
 end;
 

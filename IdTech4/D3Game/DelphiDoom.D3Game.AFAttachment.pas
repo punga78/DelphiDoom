@@ -3,7 +3,8 @@
 {  DelphiDoom: Doom 3 game library - idAFAttachment (the head of an actor)     }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\AFEntity.h, AFEntity.cpp (idAFAttachment:}
-{  SetBody, ClearBody, GetBody, Damage, AddDamageEffect). The combat model is  }
+{  SetBody, ClearBody, GetBody, Damage, AddDamageEffect, AddForce; not         }
+{  GetImpactInfo and ApplyImpulse, answered by idEntity). The combat model is  }
 {  linked by TD3CombatLinkRunner; the idle animation of the pain is not        }
 {  ported. Save and Restore since T33.                                         }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
@@ -60,6 +61,8 @@ type
     /// </summary>
     procedure AddDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3;
       const ADamageDefName: AnsiString); override;
+    /// <summary>idAFAttachment::AddForce: the body takes it, at the joint the part is on</summary>
+    procedure AddForce(const AId: Integer; const APoint, AForce: TIdVec3); override;
     /// <summary>The joint of the body the part is on</summary>
     property AttachJoint: Integer read FAttachJoint;
     /// <summary>
@@ -85,7 +88,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.HeadStats.Intf;
+  System.SysUtils, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.HeadStats.Intf, DelphiDoom.D3Game.JointClipIds;
 
 procedure TD3AFAttachment.SetBody(const ABody: TD3Entity; const AModelName: AnsiString; const AAttachJoint: Integer);
 begin
@@ -158,6 +161,17 @@ begin
   // JOINT_HANDLE_TO_CLIPMODEL_ID
   LCollision.C.Id := -1 - FAttachJoint;
   LBody.AddDamageEffect(LCollision, AVelocity, ADamageDefName);
+end;
+
+procedure TD3AFAttachment.AddForce(const AId: Integer; const APoint, AForce: TIdVec3);
+var
+  LBody: TD3Entity;
+begin
+  LBody := GetBody;
+  if Assigned(LBody) then
+    LBody.AddForce(TD3JointClipIds.ToClipModelId(FAttachJoint), APoint, AForce)
+  else
+    inherited AddForce(AId, APoint, AForce);
 end;
 
 class procedure TD3AFAttachment.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);

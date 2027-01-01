@@ -35,17 +35,20 @@ type
   ///   model is cut in shards at the spawn. Killed it activates its targets and breaks (no more damage, contents
   ///   <c>CONTENTS_RENDERMODEL | CONTENTS_TRIGGER</c>), unless <c>disableFracture</c>, which <c>activate</c> clears
   ///   (breaking a pane already dead). Touched or hit once broken it shatters: the shards near the point, and those
-  ///   that hold to nothing, fall as rigid bodies, fade and go; the entity goes with the last one.
+  ///   that hold to nothing, fall as rigid bodies, fade and go; the entity goes with the last one. Each shatter starts
+  ///   the effect <c>fx</c> where it was hit, bound to the pane.
   /// </summary>
   /// <remarks>
   ///   Deviation: in a game with no triangles for the model (no render world, no cleanup of the surfaces) the pane is
   ///   not cut. It keeps the clip model of its map model; the first touch or hit after the break plays
   ///   <c>snd_shatter</c>, makes the pane not solid and removes it after SHARD_ALIVE_TIME, as if every shard had
-  ///   dropped at once. <c>fx</c> is not started (idEntityFx::StartFx is not ported).
+  ///   dropped at once; <c>fx</c> starts there too.
   /// </remarks>
   TD3BrittleFracture = class(TD3Entity)
   strict private
+    FLocalGame: TD3GameLocal;
     FServices: TD3FractureServices;
+    FFx: AnsiString;
     FDisableFracture: Boolean;
     FShattered: Boolean;
     FMaterialName: AnsiString;
@@ -78,7 +81,8 @@ type
     procedure RunShards;
     procedure Break;
     procedure Shatter(const APoint, AImpulse: TIdVec3);
-    procedure ShatterWhole;
+    procedure ShatterWhole(const APoint: TIdVec3);
+    procedure StartFractureFx(const APoint: TIdVec3);
     procedure DropShard(const AShard: TD3FractureShard; const APoint, ADir: TIdVec3; const AImpulse: Single);
     procedure CreateBody(const AShard: TD3FractureShard);
     procedure DropFloatingIslands(const APoint, AImpulse: TIdVec3);
@@ -126,6 +130,10 @@ type
     ///   idBrittleFracture::ApplyImpulse: pushes a shard that dropped; on one in the pane of a dead pane, shatters it
     /// </summary>
     procedure ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3); override;
+    /// <summary>
+    ///   idBrittleFracture::AddForce: on a shard that dropped; on one in the pane of a dead pane, shatters it
+    /// </summary>
+    procedure AddForce(const AId: Integer; const APoint, AForce: TIdVec3); override;
     /// <summary>idBrittleFracture::AddDamageEffect: a decal on the shards, unless the fracture is disabled</summary>
     procedure AddDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3;
       const ADamageDefName: AnsiString); override;
@@ -158,7 +166,7 @@ uses
   DelphiDoom.D3Render.SurfaceTextureCoordinates.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PhysicsRigidBody, DelphiDoom.D3Game.GamePush.Intf,
   DelphiDoom.D3Game.Push.Intf, DelphiDoom.D3Game.Fracture.Geometry, DelphiDoom.D3Game.Fracture.Decals,
-  DelphiDoom.D3Game.Fracture.RenderModel;
+  DelphiDoom.D3Game.Fracture.RenderModel, DelphiDoom.D3Game.Entity.FxEvents;
 
 const
   SBrittleFractureClass = 'idBrittleFracture';
@@ -202,6 +210,7 @@ end;
 constructor TD3BrittleFracture.Create(const AGame: TD3GameLocal; const AServices: TD3FractureServices);
 begin
   inherited Create(AGame, AGame);
+  FLocalGame := AGame;
   FServices := AServices;
   FShards := TObjectList<TD3FractureShard>.Create;
 end;
@@ -226,6 +235,7 @@ end;
 
 procedure TD3BrittleFracture.SpawnFracture;
 begin
+  FFx := SpawnArgs.GetString('fx');
   FDecalMaterialName := SpawnArgs.GetString('mtr_decal');
   FDecalSize := SpawnArgs.GetFloat('decalSize', '40');
   FMaxShardArea := TIdMath.ClampFloat(100, 10000, SpawnArgs.GetFloat('maxShardArea', '200'));
@@ -437,7 +447,7 @@ begin
     Exit;
   if not Assigned(FMulti) then
   begin
-    ShatterWhole;
+    ShatterWhole(GetPhysics.GetOrigin);
     Exit;
   end;
   LId := TouchTrace.C.Id;
@@ -451,7 +461,7 @@ begin
   if not Assigned(FMulti) then
   begin
     if (Health <= 0) and not FDisableFracture then
-      ShatterWhole;
+      ShatterWhole(APoint);
     Exit;
   end;
   if (AId < 0) or (AId >= FShards.Count) then
@@ -462,13 +472,36 @@ begin
     Shatter(APoint, AImpulse);
 end;
 
-procedure TD3BrittleFracture.ShatterWhole;
+procedure TD3BrittleFracture.AddForce(const AId: Integer; const APoint, AForce: TIdVec3);
+begin
+  if not Assigned(FMulti) then
+  begin
+    if (Health <= 0) and not FDisableFracture then
+      ShatterWhole(APoint);
+    Exit;
+  end;
+  if (AId < 0) or (AId >= FShards.Count) then
+    Exit;
+  if FShards[AId].IsDropped then
+    FShards[AId].Body.AddForce(0, APoint, AForce)
+  else if (Health <= 0) and not FDisableFracture then
+    Shatter(APoint, AForce);
+end;
+
+// the effect of the key fx at the point of the hit, bound to the pane
+procedure TD3BrittleFracture.StartFractureFx(const APoint: TIdVec3);
+begin
+  TD3EntityFxEvents.StartFx(FLocalGame, FFx, APoint, GetPhysics.GetAxis, Self, True);
+end;
+
+procedure TD3BrittleFracture.ShatterWhole(const APoint: TIdVec3);
 begin
   if FShattered then
     Exit;
   EmitSound(SShatterSound, D3_SND_CHANNEL_ANY);
   if not IsBroken then
     Break;
+  StartFractureFx(APoint);
   // every shard dropped: nothing left to touch, the entity goes when the last one would have faded
   FShattered := True;
   GetPhysics.SetContents(0);
@@ -484,7 +517,7 @@ begin
   EmitSound(SShatterSound, D3_SND_CHANNEL_ANY);
   if not IsBroken then
     Break;
-  // idEntityFx::StartFx of the key fx: not ported
+  StartFractureFx(APoint);
 
   LDir := AImpulse;
   LMagnitude := LDir.Normalize;

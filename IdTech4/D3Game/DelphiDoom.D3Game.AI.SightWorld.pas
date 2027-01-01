@@ -4,8 +4,9 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Entity.cpp (idEntity::GetFloorPos) and   }
 {  game\Game_local.cpp (gameLocal.entities of the clients, activeEntities,     }
-{  InPlayerPVS). The PVS between two entities of idAI::Event_FindEnemyAI, the  }
-{  noclip of the player and the ladders are not ported.                        }
+{  InPlayerPVS) and game\ai\AI_events.cpp (the PVS between two entities of     }
+{  idAI::Event_FindEnemyAI). The noclip of the player and the ladders are not  }
+{  ported.                                                                     }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -31,8 +32,9 @@ type
   /// <summary>
   ///   The senses of the AIs in a game. The player is an actor of team and rank of its spawn arguments (0 by
   ///   default) with the eyes of its view; the only client is the local player. Without the PVS of the map
-  ///   (<c>g_dormancy 0</c>) every entity is in the PVS of the player, and the PVS between two entities is never
-  ///   asked (always true). The enemy lists are those of the game (<c>ID3EnemyLists</c> on the game; none without).
+  ///   (<c>g_dormancy 0</c>) every entity is in the PVS of the player; the PVS between two entities is the one of the
+  ///   AIs (<c>ID3MapPvs</c> on the game; without it, or in a map without areas, they always share a view). The
+  ///   enemy lists are those of the game (<c>ID3EnemyLists</c> on the game; none without).
   /// </summary>
   TD3GameSightWorld = class(TInterfacedObject, ID3SightWorld, ID3EnemyLists)
   strict private
@@ -77,7 +79,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Dormancy.Intf,
+  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
+  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.D3Game.MapPvs.Intf,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ShotWorld,
   DelphiDoom.D3Game.Actor.Eyes, DelphiDoom.D3Game.AIAlert, DelphiDoom.D3Game.AIAlert.Intf;
 
@@ -200,9 +203,20 @@ begin
 end;
 
 function TD3GameSightWorld.InPVSOf(const AFrom, ATo: TObject): Boolean;
+var
+  LPvs: ID3MapPvs;
+  LFromAreas: TArray<Integer>;
+  LToAreas: TArray<Integer>;
+  LFromCount: Integer;
+  LToCount: Integer;
 begin
-  // the PVS between two entities is not ported
-  Result := True;
+  if not Supports(FGame, ID3MapPvs, LPvs) then
+    Exit(True);
+  if not ((AFrom is TD3Entity) and (ATo is TD3Entity)) then
+    Exit(False);
+  LFromCount := TD3Entity(AFrom).GetPVSAreas(LFromAreas);
+  LToCount := TD3Entity(ATo).GetPVSAreas(LToAreas);
+  Result := LPvs.AreasShareView(LFromAreas, LFromCount, LToAreas, LToCount);
 end;
 
 function TD3GameSightWorld.GetFloorPos(const AEntity: TObject; const AMaxDistance: Single;

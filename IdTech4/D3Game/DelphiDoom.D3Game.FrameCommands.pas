@@ -31,7 +31,8 @@ type
   ///   <c>recordDemo</c>, <c>aviGame</c>. <c>call</c> and <c>object_call</c> run a function of the program or of the
   ///   script object of the entity on a thread of their own. The commands of the attacks of a monster
   ///   (<c>begin_attack</c>, <c>end_attack</c>, <c>muzzle_flash</c>, <c>create_missile</c>, <c>launch_missile</c>,
-  ///   <c>melee</c>, <c>fire_missile_at_target</c> with the name of its joint) process the events of idAI at once,
+  ///   <c>melee</c>, <c>fire_missile_at_target</c> with the name of its joint) and <c>triggerSmokeParticle</c> process
+  ///   the events of idAI at once,
   ///   as the original (an entity without them does nothing). <c>direct_damage</c> does nothing: the original
   ///   gives its text to the entity argument of <c>directDamage</c> (no data uses it). The eye focus, gravity, clip
   ///   and IK do nothing.
@@ -108,6 +109,8 @@ begin
       SendEvent(AEntity, AAnimation, 'createMissile', ACommand.Text);
     fcLaunchMissile:
       SendEvent(AEntity, AAnimation, 'attackMissile', ACommand.Text);
+    fcTriggerSmokeParticle:
+      SendEvent(AEntity, AAnimation, 'triggerParticles', ACommand.Text);
     fcMelee:
       SendEvent(AEntity, AAnimation, 'attackMelee', ACommand.Text);
     fcFireMissileAtTarget:
