@@ -179,7 +179,7 @@ uses
   DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity, DelphiDoom.D3Game.Sound,
   DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.VacuumSeparator, DelphiDoom.D3Game.VacuumEntity,
   DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.Item.Classes,
-  DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls, DelphiDoom.D3Game.DeclFigures,
+  DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.Teleporter, DelphiDoom.D3Game.DeclFxDecls, DelphiDoom.D3Game.DeclFigures,
   DelphiDoom.D3Game.SysTraceEvents, DelphiDoom.D3Game.AFEntity.ClawFourFingers, DelphiDoom.D3Game.Trigger.Touch,
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders, DelphiDoom.D3Game.ScriptActors,
   DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter,
@@ -566,6 +566,8 @@ begin
   TD3TriggerTouch.Declare(FClasses, FEvents, FGame);
   // the cameras of alphalabs2 (#299), last for the same reason
   TD3SecurityCamera.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels);
+  // the teleporter of hell1 (#299), last for the same reason
+  TD3Teleporter.Declare(FClasses, FEvents, FGame, FFxDecls, LFxRenderModels);
   // the thread events of idEntity, which every class of the entities inherits
   TD3EntityThreadEvents.Declare(FClasses.GetClass(SEntityClass), FMachine);
   TD3EntityKeyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);

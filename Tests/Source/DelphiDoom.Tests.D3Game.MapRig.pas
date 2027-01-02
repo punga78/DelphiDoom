@@ -100,7 +100,7 @@ uses
   DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.VacuumSeparator, DelphiDoom.D3Game.VacuumEntity,
   DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Beam,
   DelphiDoom.D3Game.Item.Classes,
-  DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls,
+  DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.Teleporter, DelphiDoom.D3Game.DeclFxDecls,
   DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.DeclSoundShaders,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
@@ -176,6 +176,7 @@ const
     'entityDef func_vacuumSeparator { "spawnclass" "idVacuumSeparatorEntity" }'#10 +
     'entityDef info_vacuum { "spawnclass" "idVacuumEntity" }'#10 +    'entityDef func_splinemover { "spawnclass" "idSplinePath" }'#10 +
     'entityDef func_fx { "spawnclass" "idEntityFx" }'#10 +
+    'entityDef func_teleporter { "spawnclass" "idTeleporter" }'#10 +
     'entityDef func_beam { "spawnclass" "idBeam" }'#10 +
     'entityDef func_cameraview { "spawnclass" "idCameraView" }'#10 +
     'entityDef func_cameraanim { "spawnclass" "idCameraAnim" }'#10 +
@@ -192,6 +193,9 @@ const
     'entityDef func_damagable { "spawnclass" "idDamagable" }'#10 +
     'entityDef func_securitycamera { "spawnclass" "idSecurityCamera" }'#10 +
     'entityDef target_enableweapons { "spawnclass" "idTarget_EnableLevelWeapons" }'#10 +
+    'entityDef target_removeweapons { "spawnclass" "idTarget_RemoveWeapons" }'#10 +
+    'entityDef target_enablestamina { "spawnclass" "idTarget_EnableStamina" }'#10 +
+    'entityDef target_leveltrigger { "spawnclass" "idTarget_LevelTrigger" }'#10 +
     'entityDef ai_attackcone { "spawnclass" "idCombatNode" }'#10 +
     'entityDef ai_lostcombat { "spawnclass" "idSpawnableEntity" }'#10 +
     'entityDef powerup_adrenaline { "spawnclass" "idItemPowerup" "type" "3" "time" "8" }'#10 +
@@ -368,6 +372,7 @@ begin
   // the trigger that looks for what is in it (#299), last
   TD3TriggerTouch.Declare(FClasses, FEvents, FGame);
   TD3SecurityCamera.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels);
+  TD3Teleporter.Declare(FClasses, FEvents, FGame, TD3DeclFxDecls.Create(FManager), AFxRenderModels);
   TD3EntityGuiEvents.Declare(FClasses.GetClass('idEntity'), FScripts.Machine.Events, FGame);
   TD3EntityFxEvents.Declare(FClasses.GetClass('idEntity'), FScripts.Machine.Events, FGame);
   FClasses.Init;

@@ -2189,3 +2189,19 @@ Censimento delle 33 mappe `game/*` (classi non trovate, salvataggi rifiutati): `
 - **Impronte**: nessun file golden e' cambiato. Le impronte scritte nei paragrafi sopra (`game digest`, emettitori di `mars_city1`) valgono per `g_dormancy 0`.
 - **Formato dei salvataggi**: invariato.
 - **Verifica** (Win32): i due percorsi arrivano all'uscita (`alphalabs1` al fotogramma 20913, `alphalabs2` al 22415, con lo scienziato fino in fondo al buio). Giro di salvataggio con le IA dormienti (`Doom3 -headless -frames 360 -savegame 300` contro `-loadgame -frames 60`): su `alphalabs1` e `mars_city1` `saved`/`restored` e impronta finale uguali.
+
+### #299, settimo giro, parte C: i target del giocatore, `idTeleporter`, le entita' nate da script (2027-01-02)
+
+| C++ | Pascal |
+|---|---|
+| `idTarget_RemoveWeapons`, `idTarget_LevelTrigger`, `idTarget_EnableStamina` | `TD3TargetRemoveWeapons`, `TD3TargetLevelTrigger`, `TD3TargetEnableStamina` (`Target.*`, dichiarate da `TD3MiscClasses`) |
+| `idInventory::Drop` (senza il suo valore di ritorno), `idPlayer::RemoveWeapon` | `TD3Inventory.Drop`, `TD3Player.RemoveWeapon`; `TD3PlayerWeapons.FistsSlot` |
+| `levelTriggers` di `idInventory`, `idPlayer::SetLevelTrigger`, `Event_LevelTrigger` | `TD3LevelTriggers` (`LevelTriggers`; `TD3Player.LevelTriggers`), evento `levelTrigger` |
+| `idTeleporter` | `TD3Teleporter` (`Teleporter`, sottoclasse di `TD3EntityFx`) |
+
+- **Comportamento del C++ conservato**: il giocatore porta i trigger dei livelli di mappa in mappa e non ne toglie mai uno; togliere un'arma toglie tutte le munizioni che usa, anche se le usa un'altra arma; un nome d'arma sconosciuto e' un errore del gioco.
+- **Scostamento**: `idTeleporter` attivato da nessuno non fa nulla (il C++ dereferenzia nil).
+- **`RespawnsForRestore`** di `idStaticEntity`, `idBeam` e `idMover` (le sottoclassi di `idStaticEntity` e `idMover` no): le entita' nate da `sys.spawn` in `hell1` e `hellhole` si salvano.
+- **Formato dei salvataggi: cambia per ogni giocatore** (in coda a `TD3Player.SaveClass` i trigger dei livelli: quanti, poi mappa ed entita'), quindi per ogni mappa: i file scritti prima non si caricano. Quattro classi salvabili in piu'.
+- **Giro di salvataggio di `hell1`** (`-frames 360 -savegame 300` contro `-loadgame -frames 60`, Win32): `saved`/`restored` e impronta finale uguali, con le entita' degli script rinate. Censimento delle cinque mappe rifatto: nessuna classe mancante, salvataggio accettato ([docs/DOOM3_CLASSI_MANCANTI.md](../../docs/DOOM3_CLASSI_MANCANTI.md)).
+- **Non provato**: nessun percorso intero attraversa i target e il teletrasporto nelle mappe vere; i test (`PlayerTargets`, `LevelTriggers`, `Teleporter`, `SaveBornAfter`) sono su mappa sintetica, attesi ricavati a mano dal C++.

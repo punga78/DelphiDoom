@@ -545,8 +545,8 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 ## #299, sesto giro, parte C — residui di motore (2027-01-01)
 
 - Fatto: salvataggio delle ultime cinque classi, PVS per `moveToAttackPosition` e `findEnemyAI`, `fx` di `idBrittleFracture`, `AddForce`, particelle delle IA col fumo di `burn` (`IdTech4\D3Game\CLAUDE.md`, "#299, sesto giro, parte C"). **Il formato del salvataggio di ogni `idAI` cambia.**
-- **Classi ancora mancanti nelle mappe, mappa per mappa**: `docs\DOOM3_CLASSI_MANCANTI.md` (fuori da `idDamagable` e `idSecurityCamera`, in lavorazione: `idAFEntity_ClawFourFingers`, `idTrigger_Touch`, `idAI_Vagary`, `idActivator`, `idTarget_RemoveWeapons`, `idTarget_LevelTrigger`, `idTeleporter`, `idTarget_EnableStamina`).
-- **Salvataggi rifiutati**: entita' nate da script dopo la mappa (`idLight`, `idTarget`, `idStaticEntity`, `idBeam`, `idMover` in `alphalabs2`, `enpro`, `hell1`, `hellhole`) ed effetti di `startFx` finche' durano: servono altre classi con `RespawnsForRestore`.
+- **Classi ancora mancanti nelle mappe, mappa per mappa**: `docs\DOOM3_CLASSI_MANCANTI.md` (fuori da `idDamagable` e `idSecurityCamera`, in lavorazione: `idAI_Vagary`, `idActivator`; ~~`idAFEntity_ClawFourFingers`, `idTrigger_Touch`, `idTarget_RemoveWeapons`, `idTarget_LevelTrigger`, `idTeleporter`, `idTarget_EnableStamina`~~ portate il 2027-01-02).
+- **Salvataggi rifiutati**: ~~entita' nate da script dopo la mappa (`idLight`, `idTarget`, `idStaticEntity`, `idBeam`, `idMover` in `alphalabs2`, `enpro`, `hell1`, `hellhole`)~~ (fatte il 2027-01-02) ed effetti di `startFx` finche' durano: servono altre classi con `RespawnsForRestore`.
 - **Eventi senza gestore visti nei primi fotogrammi**: `time`, `setOwner` su un'IA, `onSignal`, `sys.setShaderParm`, `sys.setcvar`.
 - **Non provato**: la spinta di `applyForce` su un corpo in `recycling1` (caricata per 120 fotogrammi senza avvisi), il censimento a Win64 e a difficolta' diverse, le particelle disegnate.
 

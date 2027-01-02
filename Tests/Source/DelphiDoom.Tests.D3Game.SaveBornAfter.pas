@@ -13,7 +13,8 @@ unit DelphiDoom.Tests.D3Game.SaveBornAfter;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Tests.D3Game.SavePlayerRig;
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.D3Game.Entity,
+  DelphiDoom.Tests.D3Game.SavePlayerRig;
 
 type
   /// <summary>
@@ -26,6 +27,8 @@ type
   TTestD3GameSaveBornAfter = class
   strict private
     FRig: TD3SavePlayerRig;
+    function SpawnNamed(const AClassName, AName: AnsiString; const AKey: AnsiString = '';
+      const AValue: AnsiString = ''): TD3Entity;
     class function CreateRig: TD3SavePlayerRig; static;
     class procedure SaveRig(const ARig: TD3SavePlayerRig; const AStream: TStream); static;
     class procedure RestoreRig(const ARig: TD3SavePlayerRig; const AStream: TStream); static;
@@ -55,13 +58,25 @@ type
     /// </summary>
     [Test]
     procedure LaLuceEIlBersaglioDiUnoScriptDovrebberoRinascere;
+    /// <summary>
+    ///   The static, the beam and the mover that a script spawns (hell1, hellhole): the mover saved while it moves and
+    ///   the static bound to it go on as the run that was not saved, a second save has the same bytes
+    /// </summary>
+    [Test]
+    procedure LaStaticaIlRaggioEIlMoverDiUnoScriptDovrebberoRinascere;
+    /// <summary>
+    ///   The targets of the player and the teleporter of the map, and the level trigger that one of them left to the
+    ///   player, pass through a save
+    /// </summary>
+    [Test]
+    procedure IBersagliDelGiocatoreEIlTeletrasportoDovrebberoPassareDalSalvataggio;
   end;
 
 implementation
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Scanner.IdDict, DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf,
-  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Player,
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.Light, DelphiDoom.D3Game.SaveClassTable, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.WorldSaveClasses,
   DelphiDoom.D3Game.GameSaveGame;
 
@@ -84,10 +99,18 @@ const
     '{'#10'"classname" "info_player_start"'#10'"origin" "100 0 20"'#10'"angle" "0"'#10'}'#10 +
     // an entity of the map that the test takes away, as a trigger that removed itself
     '{'#10'"classname" "target_remove"'#10'"name" "remover"'#10'}'#10;
+  SPlayerTargets = '{'#10'"classname" "target_removeweapons"'#10'"name" "remove1"'#10'}'#10 +
+    '{'#10'"classname" "target_enablestamina"'#10'"name" "stamina1"'#10'}'#10 +
+    '{'#10'"classname" "target_leveltrigger"'#10'"name" "level1"'#10'"levelName" "hell1"'#10 +
+    '"triggerName" "relay"'#10'}'#10 +
+    '{'#10'"classname" "func_teleporter"'#10'"name" "tele1"'#10'"origin" "0 -200 16"'#10'"fx" "rig_model"'#10 +
+    '"triggered" "1"'#10'"fxActionDelay" "0.5"'#10'}'#10;
   SScript = 'void main() { }'#10;
   FRAMES_TO_SETTLE = 10;
   // the item that is not carried goes 5 s after the pickup (16 ms a frame)
   FRAMES_SIX_SECONDS = 380;
+  // longer than the move of the mover (1 s) and than the delay of the teleporter (0.5 s)
+  FRAMES_OF_THE_MOVE = 80;
 
 class function TTestD3GameSaveBornAfter.CreateRig: TD3SavePlayerRig;
 begin
@@ -257,22 +280,102 @@ begin
   end;
 end;
 
-procedure TTestD3GameSaveBornAfter.LaLuceEIlBersaglioDiUnoScriptDovrebberoRinascere;
-
-  function SpawnNamed(const AClassName, AName: AnsiString): TD3Entity;
-  var
-    LArgs: TIdDict;
-  begin
-    LArgs := TIdDict.Create;
-    try
-      LArgs.SetValue('classname', AClassName);
-      LArgs.SetValue('name', AName);
-      Assert.IsTrue(FRig.Rig.Game.SpawnEntityDef(LArgs, Result), string(AClassName));
-    finally
-      LArgs.Free;
-    end;
+function TTestD3GameSaveBornAfter.SpawnNamed(const AClassName, AName, AKey, AValue: AnsiString): TD3Entity;
+var
+  LArgs: TIdDict;
+begin
+  LArgs := TIdDict.Create;
+  try
+    LArgs.SetValue('classname', AClassName);
+    LArgs.SetValue('name', AName);
+    if AKey <> '' then
+      LArgs.SetValue(AKey, AValue);
+    Assert.IsTrue(FRig.Rig.Game.SpawnEntityDef(LArgs, Result), string(AClassName));
+  finally
+    LArgs.Free;
   end;
+end;
 
+procedure TTestD3GameSaveBornAfter.LaStaticaIlRaggioEIlMoverDiUnoScriptDovrebberoRinascere;
+var
+  LRestored: TD3SavePlayerRig;
+  LFirst, LSecond: TMemoryStream;
+  LMover: TD3Mover;
+  LRock: TD3Entity;
+  LFrame: Integer;
+begin
+  LMover := SpawnNamed('func_mover', 'carrier') as TD3Mover;
+  LMover.SetOrigin(TIdVec3.Create(-100, 0, 64));
+  LRock := SpawnNamed('func_static', 'rock', 'size', '8 8 8');
+  LRock.SetOrigin(TIdVec3.Create(-100, 0, 80));
+  LRock.Bind(LMover, True);
+  LRock.SetColor(0.25, 0.5, 0.75);
+  SpawnNamed('func_beam', 'beam_end').SetOrigin(TIdVec3.Create(0, 100, 64));
+  SpawnNamed('func_beam', 'ray', 'target', 'beam_end').SetOrigin(TIdVec3.Create(0, 0, 64));
+  LMover.MoveToPos(TIdVec3.Create(-100, 200, 64));
+  FRig.Rig.Frames(3);
+  LRestored := CreateRig;
+  LFirst := TMemoryStream.Create;
+  LSecond := TMemoryStream.Create;
+  try
+    SaveRig(FRig, LFirst);
+    RestoreRig(LRestored, LFirst);
+    Assert.AreEqual(Digest(FRig), Digest(LRestored), 'after the restore');
+    SaveRig(LRestored, LSecond);
+    Assert.AreEqual<Int64>(LFirst.Size, LSecond.Size, 'the size of a second save');
+    Assert.IsTrue(CompareMem(LFirst.Memory, LSecond.Memory, LFirst.Size), 'the bytes of a second save');
+    for LFrame := 1 to FRAMES_OF_THE_MOVE do
+    begin
+      FRig.Rig.Frames(1);
+      LRestored.Rig.Frames(1);
+      Assert.AreEqual(Digest(FRig), Digest(LRestored), Format('frame %d after the restore', [LFrame]));
+    end;
+    Assert.AreEqual(Single(200), LRestored.Rig.Game.FindEntity('rock').GetPhysics.GetOrigin.Y, 'carried to the end');
+  finally
+    LSecond.Free;
+    LFirst.Free;
+    LRestored.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveBornAfter.IBersagliDelGiocatoreEIlTeletrasportoDovrebberoPassareDalSalvataggio;
+var
+  LRestored: TD3SavePlayerRig;
+  LFirst, LSecond: TMemoryStream;
+  LPlayer: TD3Entity;
+  LNames: TArray<AnsiString>;
+begin
+  FreeAndNil(FRig);
+  FRig := TD3SavePlayerRig.Create(SRoom + SPlayerTargets, SScript);
+  FRig.Rig.Frames(FRAMES_TO_SETTLE);
+  LPlayer := FRig.Rig.Game.GetLocalPlayer;
+  FRig.Rig.Game.FindEntity('level1').ProcessEntityEvent(FRig.Rig.Game.GetEvents.Activate, LPlayer);
+  FRig.Rig.Game.FindEntity('tele1').ProcessEntityEvent(FRig.Rig.Game.GetEvents.Activate, LPlayer);
+  FRig.Rig.Frames(3);
+  LRestored := TD3SavePlayerRig.Create(SRoom + SPlayerTargets, SScript);
+  LFirst := TMemoryStream.Create;
+  LSecond := TMemoryStream.Create;
+  try
+    SaveRig(FRig, LFirst);
+    RestoreRig(LRestored, LFirst);
+    LNames := (LRestored.Rig.Game.GetLocalPlayer as TD3Player).LevelTriggers.TriggersOf('hell1');
+    Assert.AreEqual(1, Integer(Length(LNames)), 'the level trigger');
+    Assert.AreEqual(AnsiString('relay'), LNames[0]);
+    SaveRig(LRestored, LSecond);
+    Assert.AreEqual<Int64>(LFirst.Size, LSecond.Size, 'the size of a second save');
+    Assert.IsTrue(CompareMem(LFirst.Memory, LSecond.Memory, LFirst.Size), 'the bytes of a second save');
+    FRig.Rig.Frames(FRAMES_OF_THE_MOVE);
+    LRestored.Rig.Frames(FRAMES_OF_THE_MOVE);
+    Assert.AreEqual(Digest(FRig), Digest(LRestored), 'after the teleport');
+    Assert.AreEqual(Single(-200), LRestored.Rig.Game.GetLocalPlayer.GetPhysics.GetOrigin.Y, 'the pending action');
+  finally
+    LSecond.Free;
+    LFirst.Free;
+    LRestored.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveBornAfter.LaLuceEIlBersaglioDiUnoScriptDovrebberoRinascere;
 var
   LRestored: TD3SavePlayerRig;
   LStream: TMemoryStream;

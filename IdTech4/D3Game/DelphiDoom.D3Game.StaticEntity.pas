@@ -63,6 +63,11 @@ type
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idStaticEntity::Restore</summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>
+    ///   True for idStaticEntity itself (<c>func_static</c> of <c>sys.spawn</c>): what the script does after the spawn
+    ///   is in the save of the entity. The subclasses are not proven
+    /// </summary>
+    function RespawnsForRestore: Boolean; override;
     /// <summary>idEntity::Think, then the fade of the colour (there is no gui to run)</summary>
     procedure Think; override;
     /// <summary>idStaticEntity::Fade: the colour goes from the current one to <c>ATo</c> in that many seconds</summary>
@@ -124,6 +129,11 @@ begin
   LStatic.FFadeStart := ARestore.ReadInt;
   LStatic.FFadeEnd := ARestore.ReadInt;
   LStatic.FRunGui := ARestore.ReadBool;
+end;
+
+function TD3StaticEntity.RespawnsForRestore: Boolean;
+begin
+  Result := ClassType = TD3StaticEntity;
 end;
 
 class procedure TD3StaticEntity.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
