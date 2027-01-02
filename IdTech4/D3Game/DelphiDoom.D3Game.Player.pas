@@ -47,7 +47,7 @@ uses
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerFocus, DelphiDoom.D3Game.PlayerInfluence,
   DelphiDoom.D3Game.PlayerPowerUps, DelphiDoom.D3Game.HudGui.Intf, DelphiDoom.D3Game.EntityGuiCommands,
   DelphiDoom.IdLib.Text.Lexer, DelphiDoom.D3Game.PlayerHealthPool, DelphiDoom.D3Game.PlayerHits,
-  DelphiDoom.D3Game.PlayerPda;
+  DelphiDoom.D3Game.PlayerPda, DelphiDoom.D3Game.LevelTriggers;
 
 type
   /// <summary>
@@ -97,6 +97,7 @@ type
     FHealthPool: TD3PlayerHealthPool;
     FHits: TD3PlayerHits;
     FPda: TD3PlayerPda;
+    FLevelTriggers: TD3LevelTriggers;
     FOldMouseX: Integer;
     FOldMouseY: Integer;
     function PdaLinks: TD3PlayerPdaLinks;
@@ -148,6 +149,7 @@ type
     function HudSlots: TD3HudWeaponSlots;
     procedure UpdateHudLocation;
     procedure AmmoPickup(const AStatName, AValue: AnsiString);
+    procedure EventLevelTrigger;
   protected
     /// <summary>
     ///   idPlayer::GetPhysicsToVisualTransform: the model looks where the player looks (viewAxis, offsetModel)
@@ -242,8 +244,7 @@ type
     /// <summary>
     ///   idPlayer::SavePersistantInfo with idInventory::GetPersistantData, into <c>ADict</c> (emptied first): what
     ///   the next map gives back at the spawn (armor, ammo, the <c>inv_</c> keys of the items, <c>weapon_bits</c>,
-    ///   health, <c>current_weapon</c>), the PDAs, videos, emails and the state of the PDA. The level triggers are
-    ///   not kept.
+    ///   health, <c>current_weapon</c>), the PDAs, videos, emails, the state of the PDA and the level triggers
     /// </summary>
     procedure SavePersistantInfo(const ADict: TIdDict);
     /// <summary>An item with only that <c>inv_name</c> in the inventory (the tests and the parity harness)</summary>
@@ -317,6 +318,13 @@ type
     property View: TD3PlayerView read FView;
     /// <summary>The ammo and the weapons</summary>
     property Inventory: TD3Inventory read FInventory;
+    /// <summary>
+    ///   idPlayer::RemoveWeapon: the weapon that the key of the player with that name gives (<c>def_weapon1</c>) goes
+    ///   with its ammo; nothing for an empty key name
+    /// </summary>
+    procedure RemoveWeapon(const AKey: AnsiString);
+    /// <summary>inventory.levelTriggers: what the spawn of the player in another map activates</summary>
+    property LevelTriggers: TD3LevelTriggers read FLevelTriggers;
     /// <summary>The tips, PDAs, emails, videos and objectives</summary>
     property Journal: TD3PlayerJournal read FJournal;
     /// <summary>The PDA and the objective system (objectiveSystem)</summary>
@@ -545,6 +553,7 @@ begin
         LSelf.FHud.Cursor.HandleNamedEvent(SHitTimeEvent);
     end);
   FPda := TD3PlayerPda.Create(FJournal, FItems, PdaLinks);
+  FLevelTriggers := TD3LevelTriggers.Create;
 end;
 
 destructor TD3Player.Destroy;
@@ -558,6 +567,7 @@ begin
   FAnimation := nil;
   FreeAndNil(FHud);
   FHits.Free;
+  FLevelTriggers.Free;
   FPda.Free;
   FHealthPool.Free;
   FInfluence.Free;
@@ -598,6 +608,8 @@ begin
   LPlayer.SpawnHud;
   LPlayer.FHits.SetLastHitTime(0);
   LPlayer.SpawnPda;
+  if (LPlayer.FLevelTriggers.Count > 0) and Assigned(LPlayer.Game) then
+    LPlayer.PostEventMS(LPlayer.Game.GetEvents.LevelTrigger, 0);
   // the weapon entity (none if the game has no class idWeapon)
   LPlayer.FWeapons.SetupWeaponEntity;
   // the idActor part of idPlayer: the animator, the anim states and the script object
@@ -658,6 +670,8 @@ begin
   ASave.WriteBool(Assigned(LPlayer.FAnimation));
   if Assigned(LPlayer.FAnimation) then
     LPlayer.FAnimation.SaveTo(ASave);
+  // the level triggers of idInventory::Save
+  LPlayer.FLevelTriggers.SaveTo(ASave);
 end;
 
 class procedure TD3Player.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -733,6 +747,7 @@ begin
     ARestore.Error(SSaveAnimation);
   if Assigned(LPlayer.FAnimation) then
     LPlayer.FAnimation.RestoreFrom(ARestore);
+  LPlayer.FLevelTriggers.RestoreFrom(ARestore);
   // the model looks where the player looks
   LPlayer.UpdateModelTransform;
 end;
@@ -1979,6 +1994,7 @@ begin
   FItems.GetPersistantData(ADict);
   FPda.GetPersistantData(ADict);
   FJournal.GetPersistantData(ADict);
+  FLevelTriggers.GetPersistantData(ADict);
   ADict.SetInt(SHealthKey, Health);
   ADict.SetInt(SCurrentWeaponKey, FWeapons.CurrentWeapon);
 end;
@@ -1989,6 +2005,26 @@ begin
   FItems.RestorePersistantData(SpawnArgs);
   FPda.RestorePersistantData(SpawnArgs);
   FJournal.RestorePersistantData(SpawnArgs);
+  FLevelTriggers.RestorePersistantData(SpawnArgs);
+end;
+
+procedure TD3Player.RemoveWeapon(const AKey: AnsiString);
+begin
+  if AKey <> '' then
+    FInventory.Drop(SpawnArgs.GetString(AKey));
+end;
+
+procedure TD3Player.EventLevelTrigger;
+var
+  LName: AnsiString;
+  LEntity: TD3Entity;
+begin
+  for LName in FLevelTriggers.TriggersOf(Game.GetMapName) do
+  begin
+    LEntity := Game.FindEntity(LName);
+    if Assigned(LEntity) then
+      LEntity.PostEventMS(Game.GetEvents.Activate, 1, [EntityArg(Self)]);
+  end;
 end;
 
 class procedure TD3Player.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
@@ -1997,6 +2033,11 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
       TD3Player(ATarget).HideTip;
+    end);
+  AType.AddEvent(AEvents.LevelTrigger,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Player(ATarget).EventLevelTrigger;
     end);
 end;
 

@@ -103,10 +103,9 @@ begin
     'length of time player can run');
   FDeveloper := Declare('developer', '0', CVAR_BOOL or CVAR_SYSTEM or CVAR_NOCHEAT, 'developer mode');
   FDebugScript := Declare('g_debugScript', '0', CVAR_GAME or CVAR_BOOL, '');
-  // not in the original, where the entities always can go dormant: with it off the PVS is not made and nothing
-  // goes dormant
-  FDormancy := Declare('g_dormancy', '0', CVAR_GAME or CVAR_BOOL,
-    'the entities cut off from the player go dormant (makes the PVS of the map when it is loaded)');
+  // not in the original, where the entities always can go dormant: 0 keeps them awake
+  FDormancy := Declare('g_dormancy', '1', CVAR_GAME or CVAR_BOOL,
+    'the entities cut off from the player go dormant');
   FDisassemble := Declare('g_disasm', '0', CVAR_GAME or CVAR_BOOL,
     'disassemble script into base/script/disasm.txt on the local drive when script is compiled');
 end;

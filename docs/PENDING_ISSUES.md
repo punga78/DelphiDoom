@@ -340,7 +340,7 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 - **Senza oracolo**: `TD3AIMeleeOwner`, `lookAt`, i frame command `melee` e `fire_missile_at_target`, `DamageFeedback` nel gioco; i colpi dello zombi su `mars_city1` (8 da 14, un tiro salvatore) sono attesi dal sorgente, nessun eseguibile del C++.
 - **Temporanei interfaccia nei test sui dati veri**: in `MarsCityZombie` la fisica dello zombi tenuta da un temporaneo di `Entita.GetPhysics.GetOrigin` nel metodo di test era liberata dopo `LEngine.Free` (violazione di accesso con la memoria sorvegliata, pila presa con `cdb`). Corretto in quel test (`OriginOf`); **da capire** perche' la base `80bd528da`, con le stesse espressioni, passava 3 volte su 3 (esperimento con la sola modifica del test non fatto); gli altri test di `Tests.D3Host` non sono stati passati in rassegna con `DELPHIDOOM_GUARDED_MEMORY=1`.
 - **`idPlayer::GetAASLocation`**: il giocatore e' localizzato come un attore (pavimento spinto nell'area, calcolato quando serve), non con la posizione che il C++ tiene da `SetAASLocation`.
-- **PVS di `idAASFindAttackPosition`**: nel gioco ogni area e' nel PVS del bersaglio (il PVS della mappa si fa solo con `g_dormancy 1`).
+- **PVS di `idAASFindAttackPosition`**: chiede alla PVS della mappa dal 2027-01-01; la PVS e' una sola e si fa sempre dal 2027-01-02.
 - **Ramo dei volanti di `SetEnemyPosition`** (`PredictPath` all'altezza degli occhi del nemico): non portato.
 - **Senza oracolo**: `CalculateAttackOffsets`, l'orchestrazione di `TD3AI` (`RestoreMove`), `LocateEnemy`, i frame command degli attacchi e il momento in cui girano rispetto allo script; nessun eseguibile del C++ per le cifre di `mars_city1`.
 
@@ -545,8 +545,8 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 ## #299, sesto giro, parte C — residui di motore (2027-01-01)
 
 - Fatto: salvataggio delle ultime cinque classi, PVS per `moveToAttackPosition` e `findEnemyAI`, `fx` di `idBrittleFracture`, `AddForce`, particelle delle IA col fumo di `burn` (`IdTech4\D3Game\CLAUDE.md`, "#299, sesto giro, parte C"). **Il formato del salvataggio di ogni `idAI` cambia.**
-- **Classi ancora mancanti nelle mappe, mappa per mappa**: `docs\DOOM3_CLASSI_MANCANTI.md` (fuori da `idDamagable` e `idSecurityCamera`, in lavorazione: `idAFEntity_ClawFourFingers`, `idTrigger_Touch`, `idAI_Vagary`, `idActivator`, `idTarget_RemoveWeapons`, `idTarget_LevelTrigger`, `idTeleporter`, `idTarget_EnableStamina`).
-- **Salvataggi rifiutati**: entita' nate da script dopo la mappa (`idLight`, `idTarget`, `idStaticEntity`, `idBeam`, `idMover` in `alphalabs2`, `enpro`, `hell1`, `hellhole`) ed effetti di `startFx` finche' durano: servono altre classi con `RespawnsForRestore`.
+- **Classi ancora mancanti nelle mappe, mappa per mappa**: `docs\DOOM3_CLASSI_MANCANTI.md` (fuori da `idDamagable` e `idSecurityCamera`, in lavorazione: `idAI_Vagary`, `idActivator`; ~~`idAFEntity_ClawFourFingers`, `idTrigger_Touch`, `idTarget_RemoveWeapons`, `idTarget_LevelTrigger`, `idTeleporter`, `idTarget_EnableStamina`~~ portate il 2027-01-02).
+- **Salvataggi rifiutati**: ~~entita' nate da script dopo la mappa (`idLight`, `idTarget`, `idStaticEntity`, `idBeam`, `idMover` in `alphalabs2`, `enpro`, `hell1`, `hellhole`)~~ (fatte il 2027-01-02) ed effetti di `startFx` finche' durano: servono altre classi con `RespawnsForRestore`.
 - **Eventi senza gestore visti nei primi fotogrammi**: `time`, `setOwner` su un'IA, `onSignal`, `sys.setShaderParm`, `sys.setcvar`.
 - **Non provato**: la spinta di `applyForce` su un corpo in `recycling1` (caricata per 120 fotogrammi senza avvisi), il censimento a Win64 e a difficolta' diverse, le particelle disegnate.
 
@@ -561,7 +561,7 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 
 - Fatto: `D3Game.AlphaLabs2Walk` percorre la mappa e carica `game/alphalabs3` (`IdTech4\D3Game\CLAUDE.md`, "#299, sesto giro, parte A"). `idDamagable` e `idSecurityCamera` ci sono; gli avvisi `af_pose` dei marine sono del dato.
 - **Salvataggio di `alphalabs2`**: funziona sul codice unito (con `idVacuumSeparatorEntity` della parte C).
-- **`g_dormancy` 0 blocca chi guida il giocatore**: senza dormienza un mostro vivo e lontano resta nella lista dei nemici (`hasEnemies`) e lo scienziato di `alphalabs2` non riparte; nel C++ il mostro esce dalla lista (`idAI::DormantBegin`). Il test lo aggira con `TD3LevelWalker.Hunt`. Da fare: `g_dormancy` 1 di default, rifacendo impronte e percorsi. Prova del 2027-01-02 a Win32: sei mappe su sette arrivano all'uscita, in `alphalabs1` il giocatore del test muore dopo `trigger_once_54` (margine di vita del test, non indagato oltre).
+- **Fatto il 2027-01-02** (`g_dormancy` 1 di default, `IdTech4\D3Game\CLAUDE.md`, "#299, settimo giro, parte C"). ~~`g_dormancy` 0 blocca chi guida il giocatore~~: senza dormienza un mostro vivo e lontano resta nella lista dei nemici (`hasEnemies`) e lo scienziato di `alphalabs2` non riparte; nel C++ il mostro esce dalla lista (`idAI::DormantBegin`). Il test lo aggira con `TD3LevelWalker.Hunt`. Da fare: `g_dormancy` 1 di default, rifacendo impronte e percorsi. Prova del 2027-01-02 a Win32: sei mappe su sette arrivano all'uscita, in `alphalabs1` il giocatore del test muore dopo `trigger_once_54` (margine di vita del test, non indagato oltre).
 - **Non provato**: il fuoco della mitragliatrice pesante, la strada a piedi tra i trigger, la gui della telecamera di sorveglianza (`func_static_1335`), i bagni (`trigger_once_96`), la parita' col C++. Il giocatore e' rifornito dal test.
 - `idTrigger_Touch` e `idAFEntity_ClawFourFingers` per `alphalabs3`: portati con la parte B.
 

@@ -197,6 +197,12 @@ begin
   // the barrels, whose clip model is the one of the spawn
   RegisterIfDeclared('idAFEntity_ClawFourFingers', nil, nil);
   RegisterIfDeclared('idTrigger_Touch', nil, nil);
+  // comm1, delta4, delta5, hell1 and hellhole (#299): no member of their own; the triggers of the levels are of the
+  // player, the actions of the teleporter of idEntityFx
+  RegisterIfDeclared('idTarget_RemoveWeapons', nil, nil);
+  RegisterIfDeclared('idTarget_LevelTrigger', nil, nil);
+  RegisterIfDeclared('idTarget_EnableStamina', nil, nil);
+  RegisterIfDeclared('idTeleporter', nil, nil);
 end;
 
 end.

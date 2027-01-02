@@ -18,15 +18,12 @@ uses
 type
   /// <summary>
   ///   gameLocal.pvs for the questions that do not come from the dormancy (the AI looks for cover, or for a place the
-  ///   enemy cannot see). In the original there is one PVS, made at the load of every map; here the one of
-  ///   <c>ID3DormancyControl</c> is made only with <c>g_dormancy</c> on, and this one the first time it is asked for a
-  ///   map. In a map without areas everything is in the PVS of everything. The game answers it: an entity asks with
-  ///   <c>Supports</c> on its game.
+  ///   enemy cannot see). As in the original there is one PVS, made at the load of every map
+  ///   (<c>ID3DormancyControl.InitMap</c>). In a map without areas everything is in the PVS of everything. The game
+  ///   answers it: an entity asks with <c>Supports</c> on its game.
   /// </summary>
   ID3MapPvs = interface
     ['{5B0C7E14-93A2-4D6F-8E51-2A7C90F4B6D3}']
-    /// <summary>Another render world is loaded, or none: the sets made are dropped</summary>
-    procedure Reset;
     /// <summary>
     ///   SetupCurrentPVS of the first <c>ASourceCount</c> areas, InCurrentPVS of the first <c>ATargetCount</c> others,
     ///   FreeCurrentPVS

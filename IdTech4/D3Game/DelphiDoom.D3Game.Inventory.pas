@@ -106,6 +106,12 @@ type
     ///   entityDef of the weapon (an error if there is none)
     /// </summary>
     function HasAmmoForWeapon(const AWeaponName: AnsiString): Integer;
+    /// <summary>
+    ///   idInventory::Drop with no slot: the weapon goes, with its clip and all the ammo it uses. An error if it is
+    ///   not one of the <c>def_weaponN</c> of the player; an empty name is the first slot with no weapon, whose
+    ///   entityDef is missing (an error too)
+    /// </summary>
+    procedure Drop(const AWeaponName: AnsiString);
     /// <summary>inventory.clip[ slot ] = value</summary>
     procedure SetClip(const ASlot, AValue: Integer);
     /// <summary>inventory.weapons = value</summary>
@@ -409,6 +415,30 @@ begin
   if not Assigned(LDef) then
     FWorld.Error(AnsiString(Format(SUnknownWeaponDecl, [string(AWeaponName)])));
   Result := HasAmmo(AmmoIndex(LDef.GetDict.GetString('ammoType')), LDef.GetDict.GetInt('ammoRequired'));
+end;
+
+procedure TD3Inventory.Drop(const AWeaponName: AnsiString);
+var
+  LSlot: Integer;
+  LAmmo: Integer;
+  LDef: ID3EntityDef;
+begin
+  LSlot := 0;
+  while (LSlot < D3_MAX_WEAPONS) and (TIdStrings.Icmp(AWeaponName, WeaponName(LSlot)) <> 0) do
+    Inc(LSlot);
+  if LSlot >= D3_MAX_WEAPONS then
+    FWorld.Error(AnsiString(Format(SUnknownWeapon, [string(AWeaponName)])));
+  // remove the weapon bit, and the ammo associated with the weapon
+  FWeapons := FWeapons and not (1 shl LSlot);
+  LDef := FWorld.FindEntityDef(AWeaponName);
+  if not Assigned(LDef) then
+    FWorld.Error(AnsiString(Format(SUnknownWeaponDecl, [string(AWeaponName)])));
+  LAmmo := AmmoIndex(LDef.GetDict.GetString('ammoType'));
+  if LAmmo <> 0 then
+  begin
+    FClip[LSlot] := -1;
+    FAmmo[LAmmo] := 0;
+  end;
 end;
 
 procedure TD3Inventory.SetClip(const ASlot, AValue: Integer);

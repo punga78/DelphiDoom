@@ -36,7 +36,7 @@ type
     [TearDown]
     procedure TearDown;
     [Test]
-    procedure DovrebbeNonFareLaPVSSenzaIlCvar;
+    procedure DovrebbeFareLaPVSAncheSenzaDormienza;
     [Test]
     procedure DovrebbeFareLaPVSConIlCvar;
     [Test]
@@ -53,12 +53,22 @@ type
     procedure DovrebbeDareTreSecondiDopoSetNeverDormant;
     [Test]
     procedure DovrebbeAddormentarsiSenzaGiocatore;
+    /// <summary>TD3GameDormancy with the cvar off: nothing sleeps, the senses of the AIs have the PVS</summary>
+    [Test]
+    procedure DovrebbeDireChiVedeIlGiocatoreAncheSenzaDormienza;
+    /// <summary>
+    ///   idEntity::UpdatePVSAreas: an entity in more than four areas has those around the middle of its bounds, not
+    ///   around its origin
+    /// </summary>
+    [Test]
+    procedure DovrebbeCercareLeAreeAttornoAlCentroDiUnaEntitaGrande;
   end;
 
 implementation
 
 uses
-  DelphiDoom.D3Render.Types, DelphiDoom.D3Game.Types;
+  DelphiDoom.D3Render.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Dormancy,
+  DelphiDoom.D3Game.DormancyControl.Intf, DelphiDoom.Tests.D3Game.FakePvs;
 
 const
   SMapName = 'dormancy';
@@ -72,6 +82,21 @@ const
     '}'#10 +
     'nodes { 1'#10 +
     '( 1 0 0 0 ) -2 -1'#10 +
+    '}'#10;
+  // five areas in a row, split by the planes x = 0, 200, 400 and 600
+  SRowProc = 'mapProcFile003'#10 +
+    'model { "_area0" 0 }'#10 +
+    'model { "_area1" 0 }'#10 +
+    'model { "_area2" 0 }'#10 +
+    'model { "_area3" 0 }'#10 +
+    'model { "_area4" 0 }'#10 +
+    'interAreaPortals { 5 0'#10 +
+    '}'#10 +
+    'nodes { 4'#10 +
+    '( 1 0 0 0 ) 1 -1'#10 +
+    '( 1 0 0 -200 ) 2 -2'#10 +
+    '( 1 0 0 -400 ) 3 -3'#10 +
+    '( 1 0 0 -600 ) -5 -4'#10 +
     '}'#10;
   // in the second area, out of the trigger of the door (120 units around it)
   SFarPlayerStart = '// entity 2'#10'{'#10'"classname" "info_player_start"'#10'"origin" "400 0 20"'#10'}'#10;
@@ -119,12 +144,13 @@ begin
   Result := Mover.GetPhysics.GetAxis.Rows[0].X;
 end;
 
-procedure TTestD3GameDormancy.DovrebbeNonFareLaPVSSenzaIlCvar;
+procedure TTestD3GameDormancy.DovrebbeFareLaPVSAncheSenzaDormienza;
 begin
   Load(FAR_ORIGIN, ROTATING, False);
   Assert.IsFalse(FRig.Game.IsDormancyEnabled);
-  // nothing was printed of the PVS either
-  Assert.IsFalse(FRig.Scripts.Log.Entries.Text.Contains('PVS data'), FRig.Scripts.Log.Entries.Text);
+  // the senses of the AIs ask it
+  Assert.IsTrue(FRig.Game.HasPVS);
+  Assert.IsTrue(FRig.Scripts.Log.Entries.Text.Contains('2 areas'), FRig.Scripts.Log.Entries.Text);
 end;
 
 procedure TTestD3GameDormancy.DovrebbeFareLaPVSConIlCvar;
@@ -225,6 +251,42 @@ begin
   // no player: playerPVS.i is -1 and nothing is in a connected area
   FRig.Frames(FEW_FRAMES);
   Assert.IsTrue(Mover.IsDormant);
+end;
+
+procedure TTestD3GameDormancy.DovrebbeDireChiVedeIlGiocatoreAncheSenzaDormienza;
+var
+  LFake: TD3FakePvs;
+  LDormancy: ID3DormancyControl;
+begin
+  // the areas of the fake below 2 are in every set
+  LFake := TD3FakePvs.Create(True);
+  LDormancy := TD3GameDormancy.Create(LFake, TD3FakeDormancyCVar.Create(False));
+  Assert.IsFalse(LDormancy.HasPVS, 'no map');
+  LDormancy.InitMap;
+  Assert.IsTrue(LDormancy.HasPVS);
+  Assert.IsFalse(LDormancy.IsDormancyEnabled);
+  Assert.IsFalse(LDormancy.InPlayerPVS([0], 1), 'outside of a frame');
+  LDormancy.SetupPlayerPVS([[0]]);
+  Assert.IsTrue(LDormancy.InPlayerPVS([0], 1));
+  Assert.IsFalse(LDormancy.InPlayerPVS([3], 1));
+  LDormancy.FreePlayerPVS;
+  Assert.AreEqual(0, LFake.HeldCount);
+end;
+
+procedure TTestD3GameDormancy.DovrebbeCercareLeAreeAttornoAlCentroDiUnaEntitaGrande;
+var
+  LAreas: TArray<Integer>;
+begin
+  FRig := TD3MapRig.Create(nil, True);
+  FRig.AddMap(SMapName, SNoScript, True);
+  FRig.Scripts.Files.SetFile('maps/' + SMapName + '.proc', SRowProc);
+  FRig.Scripts.Files.SetFile('maps/' + SMapName + '.map', TD3MapRig.MapText(False) +
+    '// entity 2'#10'{'#10'"classname" "func_rotating"'#10'"name" "m1"'#10'"origin" "0 0 100"'#10 +
+    '"mins" "-10 -8 -8"'#10'"maxs" "810 8 8"'#10'}'#10);
+  FRig.Runner.LoadMap('maps/' + SMapName);
+  // all five areas; 64 units around x = 400 only the third and the fourth
+  Assert.AreEqual(2, Mover.GetPVSAreas(LAreas));
+  Assert.AreEqual(5, LAreas[0] + LAreas[1], 'areas 2 and 3');
 end;
 
 end.

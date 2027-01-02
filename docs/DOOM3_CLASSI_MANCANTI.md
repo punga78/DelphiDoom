@@ -20,21 +20,21 @@ Win32, difficolta' di default, codice di `4b27d2e95` (le cinque classi che resta
 | `alphalabs4` | `idAI_Vagary` (2) | si' |
 | `enpro` | `idActivator` (1), portato il 2027-01-02 | **rifiutato**: `idLight` nata da script; **accettato dal 2027-01-02** |
 | `commoutside` | nessuna | si' |
-| `comm1` | `idTarget_LevelTrigger` (2) | si' |
+| `comm1` | ~~`idTarget_LevelTrigger` (2)~~ nessuna (2027-01-02) | si' |
 | `recycling1` | `idDamagable` (1) | si' |
 | `recycling2` | nessuna | si' |
 | `monorail` | `idActivator` (2), portato il 2027-01-02 | si' |
 | `delta1`, `delta2a` | nessuna | si' |
 | `delta2b` | nessuna | si' (prima della correzione non si caricava) |
 | `delta3` | `idSecurityCamera` (2) | si' (prima della correzione non si caricava) |
-| `delta4`, `delta5` | `idTarget_RemoveWeapons` (1 ciascuna) | si' |
-| `hell1` | `idTeleporter` (1), `idTarget_RemoveWeapons` (3) | **rifiutato**: 9 `idLight`, 3 `idStaticEntity`, 2 `idBeam`, 1 `idMover` nati da script |
+| `delta4`, `delta5` | ~~`idTarget_RemoveWeapons` (1 ciascuna)~~ nessuna (2027-01-02) | si' |
+| `hell1` | ~~`idTeleporter` (1), `idTarget_RemoveWeapons` (3)~~ nessuna (2027-01-02) | si' dal 2027-01-02 (prima rifiutato: 9 `idLight`, 3 `idStaticEntity`, 2 `idBeam`, 1 `idMover` nati da script) |
 | `cpu` | `idSecurityCamera` (6) | si' |
 | `cpuboss` | nessuna | si' |
 | `site3` | `idActivator` (1), portato il 2027-01-02 | si' |
 | `caverns1` | nessuna | si' |
 | `caverns2` | `idAI_Vagary` (2) | si' |
-| `hellhole` | `idTarget_EnableStamina` (1) | **rifiutato**: 2 `idLight` nate da script |
+| `hellhole` | ~~`idTarget_EnableStamina` (1)~~ nessuna (2027-01-02) | si' dal 2027-01-02 (prima rifiutato: 2 `idLight` nate da script) |
 | `mp/d3dm1`..`d3dm4` | nessuna | si' |
 | `mp/d3dm5` | `idDamagable` (1) | si' |
 | `pdas` | non caricata | `ECollisionFormatException`: il `.cm` ha una coordinata di 1E30 alla riga 3382 (contenitore di PDA, nessun livello la carica) |
@@ -48,12 +48,12 @@ Win32, difficolta' di default, codice di `4b27d2e95` (le cinque classi che resta
 | `idAFEntity_ClawFourFingers`, `idTrigger_Touch` | `alphalabs3`; senza la gru `map_alphalabs3_crane.script(490)` ferma il `main` della mappa (`bindToJoint`) |
 | `idAI_Vagary` | `alphalabs4`, `caverns2` |
 | ~~`idActivator`~~ | `enpro`, `monorail`, `site3`: **portato il 2027-01-02** (`DelphiDoom.D3Game.Activator`), con il salvataggio |
-| `idTarget_RemoveWeapons` | `delta4`, `delta5`, `hell1` |
-| `idTarget_LevelTrigger` | `comm1` |
-| `idTeleporter` | `hell1` |
-| `idTarget_EnableStamina` | `hellhole` |
+| `idTarget_RemoveWeapons` (portata il 2027-01-02) | `delta4`, `delta5`, `hell1` |
+| `idTarget_LevelTrigger` (portata il 2027-01-02) | `comm1` |
+| `idTeleporter` (portata il 2027-01-02) | `hell1` |
+| `idTarget_EnableStamina` (portata il 2027-01-02) | `hellhole` |
 
-**Salvataggio**: nessuna classe nata con la mappa e' piu' rifiutata. Restano rifiutate le entita' che uno script fa nascere con `sys.spawn` di `idLight`, `idTarget` (`target_null`), `idStaticEntity`, `idBeam`, `idMover` (`born after the map and the player`): il restore sa rifare solo le classi con `RespawnsForRestore`. Vale anche per un effetto di `startFx` (`idEntityFx`) finche' dura.
+**Salvataggio**: nessuna classe nata con la mappa e' piu' rifiutata. Le entita' che uno script fa nascere con `sys.spawn` si salvano se la classe ha `RespawnsForRestore`: dal 2027-01-02 anche `idLight`, `idTarget`, `idStaticEntity`, `idBeam` e `idMover` (le altre: `born after the map and the player`). Vale anche per un effetto di `startFx` (`idEntityFx`) finche' dura.
 
 ## Altro visto nei primi fotogrammi
 
@@ -61,3 +61,7 @@ Win32, difficolta' di default, codice di `4b27d2e95` (le cinque classi che resta
 - Eventi di script senza gestore: `time` (`caverns1`, `commoutside`), ~~`setSmokeVisibility` (`commoutside`, `delta4`)~~ (portato lo stesso giorno, con le particelle delle IA), `setOwner` su un'IA (`hell1`), `onSignal` (`commoutside`), `sys.setShaderParm` (`delta1`, `mp/d3dm1`), `sys.setcvar` (`hellhole`).
 - ~~`ragdoll` di `idAnimated` non portato: `enpro` (2), `delta4` (2)~~ (portato il 2027-01-02); `smoke_trail` `gibwound.prt` degli `idMoveableItem`: `delta1`.
 - Non indagati: `af_pose` mancante dei tre marine di `alphalabs2`; `monster_boss_sabaoth_1` di `cpuboss` che non raggiunge i `path_corner`; `monster_turret_1` (`monorail`) e `guardian_spawn` (`hell1`) senza AAS; `map_delta4::d4_fadesounds` che manca.
+
+## Censimento rifatto il 2027-01-02
+
+`comm1`, `delta4`, `delta5`, `hell1`, `hellhole`, stesso comando, Win32: nessuna classe non trovata e salvataggio accettato in tutte e cinque. Le altre mappe non sono state rifatte. Restano `idAI_Vagary` e `idActivator` (in lavorazione su altri rami).

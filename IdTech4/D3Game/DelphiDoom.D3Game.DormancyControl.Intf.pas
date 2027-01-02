@@ -25,10 +25,7 @@ type
   /// </summary>
   ID3DormancyControl = interface(ID3GameDormancy)
     ['{C7A19E3B-58D2-4B60-9F84-1D3E0A6B7C25}']
-    /// <summary>
-    ///   idPVS::Init when the map is loaded, if <c>g_dormancy</c> is on; otherwise the sets are dropped (nothing is
-    ///   made and nothing is printed)
-    /// </summary>
+    /// <summary>idPVS::Init when the map is loaded</summary>
     procedure InitMap;
     /// <summary>idPVS::Shutdown (MapShutdown)</summary>
     procedure Shutdown;

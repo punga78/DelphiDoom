@@ -61,6 +61,9 @@ type
     procedure DovrebbeMostrarsiEAvvisareSenzaLaChiaveDellaCinematica;
     [Test]
     procedure NonDovrebbeEssereToltaDaUnaCinematica;
+    /// <summary>idGameLocal::SetCamera kills the active monsters that have an enemy</summary>
+    [Test]
+    procedure ConUnNemicoDovrebbeEssereToltaDaUnaCinematica;
     [Test]
     procedure DovrebbeGirareDellImbardataDataDaUnaSpintaEAzzerarla;
   end;
@@ -342,6 +345,16 @@ begin
   FComposition.Runner.RunFrame(4);
   Assert.IsNull(FComposition.Game.FindEntity('crate1'), 'cinematic_remove toglie le altre entita''');
   Assert.IsNotNull(FComposition.Game.FindEntity('ai5'), 'una idAI senza nemico resta');
+end;
+
+procedure TTestD3GameAI.ConUnNemicoDovrebbeEssereToltaDaUnaCinematica;
+begin
+  AI('ai5').Enemy.SetEnemy(FComposition.Game.GetLocalPlayer);
+  Assert.IsTrue(AI('ai5').IsActive, 'pensa');
+  FComposition.Game.SetCamera(FComposition.Game.FindEntity('camera1'));
+  FComposition.Runner.RunFrame(4);
+  Assert.IsNull(FComposition.Game.FindEntity('ai5'));
+  Assert.IsNotNull(FComposition.Game.FindEntity('ai1'), 'senza nemico resta');
 end;
 
 procedure TTestD3GameAI.DovrebbeGirareDellImbardataDataDaUnaSpintaEAzzerarla;

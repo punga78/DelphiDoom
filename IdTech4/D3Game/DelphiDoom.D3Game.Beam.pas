@@ -52,6 +52,11 @@ type
     /// <summary>The restore of <c>SaveClass</c></summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>
+    ///   True: the spawn hides the beam and posts the match of its target, the hidden flag, the target and the events
+    ///   are then those of the save
+    /// </summary>
+    function RespawnsForRestore: Boolean; override;
+    /// <summary>
     ///   Declares <c>idBeam</c> (superclass <c>idEntity</c>) with its events <c>&lt;postspawn&gt;</c> and
     ///   <c>activate</c>; call it before <c>TD3ClassSystem.Init</c>
     /// </summary>
@@ -150,6 +155,11 @@ class procedure TD3Beam.RestoreClass(const AInstance: TD3Class; const ARestore: 
 begin
   TD3Beam(AInstance).FTarget := TD3EntityPtr.FromValue(ARestore.ReadInt);
   TD3Beam(AInstance).FMaster := TD3EntityPtr.FromValue(ARestore.ReadInt);
+end;
+
+function TD3Beam.RespawnsForRestore: Boolean;
+begin
+  Result := True;
 end;
 
 procedure TD3Beam.UpdateVisuals;
