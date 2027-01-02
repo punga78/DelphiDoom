@@ -70,6 +70,12 @@ type
     /// </summary>
     [Test]
     procedure IBersagliDelGiocatoreEIlTeletrasportoDovrebberoPassareDalSalvataggio;
+    /// <summary>
+    ///   The effect of <c>startFx</c> (the smoke of a door, the sparks of a wreck), bound to a mover that moves: saved
+    ///   while it plays, it goes on with the mover and goes at the same frame as in the run that was not saved
+    /// </summary>
+    [Test]
+    procedure LEffettoDiStartFxDovrebbeRinascereEFinireAlloStessoFotogramma;
   end;
 
 implementation
@@ -77,7 +83,8 @@ implementation
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Scanner.IdDict, DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Player,
-  DelphiDoom.D3Game.Light, DelphiDoom.D3Game.SaveClassTable, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.WorldSaveClasses,
+  DelphiDoom.D3Game.Light, DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.Entity.FxEvents,
+  DelphiDoom.D3Game.SaveClassTable, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.WorldSaveClasses,
   DelphiDoom.D3Game.GameSaveGame;
 
 const
@@ -331,6 +338,48 @@ begin
       Assert.AreEqual(Digest(FRig), Digest(LRestored), Format('frame %d after the restore', [LFrame]));
     end;
     Assert.AreEqual(Single(200), LRestored.Rig.Game.FindEntity('rock').GetPhysics.GetOrigin.Y, 'carried to the end');
+  finally
+    LSecond.Free;
+    LFirst.Free;
+    LRestored.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveBornAfter.LEffettoDiStartFxDovrebbeRinascereEFinireAlloStessoFotogramma;
+var
+  LRestored: TD3SavePlayerRig;
+  LFirst, LSecond: TMemoryStream;
+  LMover: TD3Mover;
+  LFx: TD3EntityFx;
+  LName: AnsiString;
+  LFrame: Integer;
+begin
+  LMover := SpawnNamed('func_mover', 'carrier') as TD3Mover;
+  LMover.SetOrigin(TIdVec3.Create(-100, 0, 64));
+  LMover.MoveToPos(TIdVec3.Create(-100, 200, 64));
+  LFx := TD3EntityFxEvents.StartFx(FRig.Rig.Game, 'rig_model', LMover.GetPhysics.GetOrigin,
+    LMover.GetPhysics.GetAxis, LMover, True);
+  Assert.IsNotNull(LFx, 'the effect');
+  LName := LFx.GetName;
+  FRig.Rig.Frames(3);
+  LRestored := CreateRig;
+  LFirst := TMemoryStream.Create;
+  LSecond := TMemoryStream.Create;
+  try
+    SaveRig(FRig, LFirst);
+    RestoreRig(LRestored, LFirst);
+    Assert.AreEqual(Digest(FRig), Digest(LRestored), 'after the restore');
+    Assert.AreEqual(LFx.Started, (LRestored.Rig.Game.FindEntity(LName) as TD3EntityFx).Started, 'when it started');
+    SaveRig(LRestored, LSecond);
+    Assert.AreEqual<Int64>(LFirst.Size, LSecond.Size, 'the size of a second save');
+    Assert.IsTrue(CompareMem(LFirst.Memory, LSecond.Memory, LFirst.Size), 'the bytes of a second save');
+    for LFrame := 1 to FRAMES_OF_THE_MOVE do
+    begin
+      FRig.Rig.Frames(1);
+      LRestored.Rig.Frames(1);
+      Assert.AreEqual(Digest(FRig), Digest(LRestored), Format('frame %d after the restore', [LFrame]));
+    end;
+    Assert.IsNull(LRestored.Rig.Game.FindEntity(LName), 'gone at its end');
   finally
     LSecond.Free;
     LFirst.Free;

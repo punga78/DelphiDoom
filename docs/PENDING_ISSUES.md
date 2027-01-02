@@ -546,7 +546,7 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 
 - Fatto: salvataggio delle ultime cinque classi, PVS per `moveToAttackPosition` e `findEnemyAI`, `fx` di `idBrittleFracture`, `AddForce`, particelle delle IA col fumo di `burn` (`IdTech4\D3Game\CLAUDE.md`, "#299, sesto giro, parte C"). **Il formato del salvataggio di ogni `idAI` cambia.**
 - **Classi ancora mancanti nelle mappe, mappa per mappa**: `docs\DOOM3_CLASSI_MANCANTI.md` (fuori da `idDamagable` e `idSecurityCamera`, in lavorazione: ~~`idAI_Vagary`, `idActivator`, `idAFEntity_ClawFourFingers`, `idTrigger_Touch`, `idTarget_RemoveWeapons`, `idTarget_LevelTrigger`, `idTeleporter`, `idTarget_EnableStamina`~~ portate il 2027-01-02).
-- **Salvataggi rifiutati**: ~~entita' nate da script dopo la mappa (`idLight`, `idTarget`, `idStaticEntity`, `idBeam`, `idMover` in `alphalabs2`, `enpro`, `hell1`, `hellhole`)~~ (fatte il 2027-01-02) ed effetti di `startFx` finche' durano: servono altre classi con `RespawnsForRestore`.
+- **Salvataggi rifiutati**: ~~entita' nate da script dopo la mappa (`idLight`, `idTarget`, `idStaticEntity`, `idBeam`, `idMover` in `alphalabs2`, `enpro`, `hell1`, `hellhole`)~~ (fatte il 2027-01-02); ~~effetti di `startFx` finche' durano~~ (ammessi il 2027-01-02, "#299, nono giro, parte B").
 - **Eventi senza gestore visti nei primi fotogrammi**: `time`, `setOwner` su un'IA, `onSignal`, `sys.setShaderParm`, `sys.setcvar`.
 - **Non provato**: la spinta di `applyForce` su un corpo in `recycling1` (caricata per 120 fotogrammi senza avvisi), il censimento a Win64 e a difficolta' diverse, le particelle disegnate.
 
@@ -621,3 +621,10 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Il formato dei salvataggi cambia per ogni mappa**: i file scritti prima non si caricano (`SAVEGAME_VERSION` 104).
 - **Test mancante**: i contatti di un mostro vivo dopo la ricarica (nella mappa sintetica l'IA ferma non tocca il pavimento; il codice e' lo stesso di corpi rigidi e figure, che hanno il test).
 - **Non provato**: la strada a piedi tra i trigger, i razzi della cinematica visti a schermo, gli altri percorsi dopo il cambio dei salvataggi, la parita' col C++.
+
+### #299 - nono giro, parte B, `game/recycling2`: cosa resta aperto (2027-01-02)
+
+- Fatto: `D3Game.Recycling2Walk` percorre la mappa e carica `game/monorail`, con la scelta di `comm1` mandata; con quella annullata e senza scelta si prova la prima stanza (`IdTech4\D3Game\CLAUDE.md`, "#299, nono giro, parte B"). Il formato dei salvataggi non cambia.
+- **Da indagare**: il teschio `moveable_item_skull_pork` lanciato da uno zombie esce dai limiti del mondo anche qui, come in `alphalabs1` e `alphalabs4`; chi chiede un suono col nome vuoto (`_emptyname.wav`) dopo `trigger_once_43`.
+- **Gli altri percorsi non sono stati rifatti**: il cambio riguarda solo la ricarica di entita' nate dopo la mappa e un comando di console.
+- **Non provato**: `trigger_once_95`, `_96`, `_104`, l'armadietto `func_static_2027`, i casi annullato e senza scelta oltre la prima stanza, la parita' col C++.
