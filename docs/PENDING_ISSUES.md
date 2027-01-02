@@ -545,7 +545,7 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 ## #299, sesto giro, parte C — residui di motore (2027-01-01)
 
 - Fatto: salvataggio delle ultime cinque classi, PVS per `moveToAttackPosition` e `findEnemyAI`, `fx` di `idBrittleFracture`, `AddForce`, particelle delle IA col fumo di `burn` (`IdTech4\D3Game\CLAUDE.md`, "#299, sesto giro, parte C"). **Il formato del salvataggio di ogni `idAI` cambia.**
-- **Classi ancora mancanti nelle mappe, mappa per mappa**: `docs\DOOM3_CLASSI_MANCANTI.md` (fuori da `idDamagable` e `idSecurityCamera`, in lavorazione: `idAI_Vagary`, `idActivator`; ~~`idAFEntity_ClawFourFingers`, `idTrigger_Touch`, `idTarget_RemoveWeapons`, `idTarget_LevelTrigger`, `idTeleporter`, `idTarget_EnableStamina`~~ portate il 2027-01-02).
+- **Classi ancora mancanti nelle mappe, mappa per mappa**: `docs\DOOM3_CLASSI_MANCANTI.md` (fuori da `idDamagable` e `idSecurityCamera`, in lavorazione: ~~`idAI_Vagary`, `idActivator`, `idAFEntity_ClawFourFingers`, `idTrigger_Touch`, `idTarget_RemoveWeapons`, `idTarget_LevelTrigger`, `idTeleporter`, `idTarget_EnableStamina`~~ portate il 2027-01-02).
 - **Salvataggi rifiutati**: ~~entita' nate da script dopo la mappa (`idLight`, `idTarget`, `idStaticEntity`, `idBeam`, `idMover` in `alphalabs2`, `enpro`, `hell1`, `hellhole`)~~ (fatte il 2027-01-02) ed effetti di `startFx` finche' durano: servono altre classi con `RespawnsForRestore`.
 - **Eventi senza gestore visti nei primi fotogrammi**: `time`, `setOwner` su un'IA, `onSignal`, `sys.setShaderParm`, `sys.setcvar`.
 - **Non provato**: la spinta di `applyForce` su un corpo in `recycling1` (caricata per 120 fotogrammi senza avvisi), il censimento a Win64 e a difficolta' diverse, le particelle disegnate.
@@ -553,7 +553,7 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 ### #299 - sesto giro, `game/alphalabs3`: cosa resta aperto (2027-01-01)
 
 - Fatto: `D3Game.AlphaLabs3Walk` arriva a `game/alphalabs4` (`IdTech4\D3Game\CLAUDE.md`, "#299, sesto giro, parte B"). I test di `Tests.D3Host` senza dati veri sono ora 1366.
-- **Da portare per `alphalabs4`**: `idAI_Vagary` (`Class ... not found` su `monster_boss_vagary_1` e `vagaryaftercin`).
+- ~~**Da portare per `alphalabs4`**: `idAI_Vagary` (`Class ... not found` su `monster_boss_vagary_1` e `vagaryaftercin`).~~ (portato il 2027-01-02)
 - **Percorsi rifatti dopo l'unione dei tre rami** (2027-01-02): `mars_city1`, `mc_underground`, `mars_city2`, `admin`, `alphalabs1`, `alphalabs2` e `alphalabs3` arrivano all'uscita a Win32 e Win64; `alphalabs2` e `alphalabs3` salvate e ricaricate danno la stessa impronta. I salvataggi scritti prima non si caricano.
 - **Non portati**: il modello di combattimento delle figure (`SetCombatModel`), `AddBindConstraints`, `setConstraintPosition`.
 
@@ -572,3 +572,11 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Da portare per `commoutside`**: l'evento `time` (`goofyarm_4`) e i segnali delle entita' (`onSignal`).
 - **Gli altri sette percorsi non sono stati rifatti** dopo `allowHiddenMovement` e il ragdoll di `idAnimated`. Non dovrebbero cambiare: nessuno chiama l'evento (il loro controllo degli eventi senza gestore sarebbe fallito) e l'avviso del ragdoll c'era solo in `enpro` e `delta4`. I salvataggi scritti prima non si caricano (un booleano in piu' per `idAI`).
 - **Non provato**: l'attacco delle anime perse, la strada a piedi tra i trigger, `trigger_once_52`/`_53`, il magazzino col codice (`func_static_4945`), `monorail` e `site3` oltre la compilazione di `idActivator`, la parita' col C++.
+
+### #299 - settimo giro, parte A, `game/alphalabs4`: cosa resta aperto (2027-01-02)
+
+- Fatto: `D3Game.AlphaLabs4Walk` percorre la mappa, Vagary compresa, e carica `game/enpro` (`IdTech4\D3Game\CLAUDE.md`, "#299, settimo giro, parte A"). `idAI_Vagary` c'e' e si salva.
+- **Il formato dei salvataggi cambia per ogni mappa** (entita' in appoggio, `contactEntities`): i file scritti prima non si caricano.
+- **Gli altri percorsi non sono stati rifatti** sul codice unito: il cambio riguarda solo la scrittura e la lettura dei salvataggi.
+- **Da indagare**: un pezzo lanciato (`idMoveableItem_moveable_item_skull_pork`) esce dai limiti del mondo, come in `alphalabs1`.
+- **Non provato**: un salvataggio durante lo scontro con la Vagary, `caverns2`, la mitragliatrice pesante, la strada a piedi tra i trigger, la parita' col C++.

@@ -64,4 +64,4 @@ Win32, difficolta' di default, codice di `4b27d2e95` (le cinque classi che resta
 
 ## Censimento rifatto il 2027-01-02
 
-`comm1`, `delta4`, `delta5`, `hell1`, `hellhole`, stesso comando, Win32: nessuna classe non trovata e salvataggio accettato in tutte e cinque. Le altre mappe non sono state rifatte. Restano `idAI_Vagary` e `idActivator` (in lavorazione su altri rami).
+`comm1`, `delta4`, `delta5`, `hell1`, `hellhole`, stesso comando, Win32: nessuna classe non trovata e salvataggio accettato in tutte e cinque. Le altre mappe non sono state rifatte. `idAI_Vagary` e `idActivator`, che restavano, sono portate lo stesso giorno.

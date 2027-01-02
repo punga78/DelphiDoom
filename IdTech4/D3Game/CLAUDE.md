@@ -2222,3 +2222,24 @@ Censimento delle 33 mappe `game/*` (classi non trovate, salvataggi rifiutati): `
 - **Formato dei salvataggi: cambia per ogni giocatore** (in coda a `TD3Player.SaveClass` i trigger dei livelli: quanti, poi mappa ed entita'), quindi per ogni mappa: i file scritti prima non si caricano. Quattro classi salvabili in piu'.
 - **Giro di salvataggio di `hell1`** (`-frames 360 -savegame 300` contro `-loadgame -frames 60`, Win32): `saved`/`restored` e impronta finale uguali, con le entita' degli script rinate. Censimento delle cinque mappe rifatto: nessuna classe mancante, salvataggio accettato ([docs/DOOM3_CLASSI_MANCANTI.md](../../docs/DOOM3_CLASSI_MANCANTI.md)).
 - **Non provato**: nessun percorso intero attraversa i target e il teletrasporto nelle mappe vere; i test (`PlayerTargets`, `LevelTriggers`, `Teleporter`, `SaveBornAfter`) sono su mappa sintetica, attesi ricavati a mano dal C++.
+
+### #299, settimo giro, parte A: alphalabs4 fino all'uscita, `idAI_Vagary` (2027-01-02)
+
+`Tests.D3Game.AlphaLabs4Walk` (progetto `Tests.D3Host`, dati veri, categoria `D3Game,RealData`) percorre `game/alphalabs4` dalla partenza alla gui che carica `game/enpro`: camera del frammento con lo scienziato, uffici, ponti, lato buio, condotti, imp, trite, corridoio, Swann e Campbell, Vagary, camera stagna.
+
+| C++ | Pascal |
+|---|---|
+| `idAI_Vagary` (`vagary_ChooseObjectToThrow`, `vagary_ThrowObjectAtEnemy`) | `TD3AIVagaryEvents` (`AI.VagaryEvents`), tipo dichiarato da `TD3AIClasses`, salvabile come `idAI` |
+| `contactEntities` di `idPhysics_Base::Save`/`Restore` | `TD3ContactEntitiesSave` (`ContactEntitiesSave`), usato da mostri, corpo rigido, figure articolate e giocatore |
+
+- **Aiuti del test**: armi dell'entita' `devmap`; `Resupply` prima e durante ogni scontro; il giocatore e' spostato da un trigger al successivo e spara fermo con la mitragliatrice (la pesante, scelta dal gioco quando finiscono le celle del plasma, viene rimessa via); la cinematica della Vagary e' saltata; prima dell'uscita gli oggetti che la Vagary puo' lanciare tornano al posto della mappa, perche' uno finiva davanti alla gui della porta.
+- **Ordine obbligato degli script**: `func_door_443` fa correre Swann e Campbell, che chiudono `exit_door`, e fa cadere quattro trite dove poi sta la Vagary. Finche' sono li' `canBecomeSolid` risponde falso e la Vagary resta nascosta (come nel C++): vanno uccise prima. La sua morte sblocca `exit_door`, la gui la apre.
+- **Saltati**: `trigger_once_53`, `_61`, `_77`, `_82`, `_84`, `_85`, `_87`, `_91`, `_98`..`_101`, `_103`, l'armadietto 5305, le vie con le luci accese e di corsa. `monster_boss_vagary_1` non e' attivata da nulla.
+- **Scostamenti della Vagary**: senza nemico la scelta risponde nessun oggetto; un oggetto sparito o che non e' un `idMoveable` non si lancia (il C++ dereferenzia).
+- **Difetto corretto**: il salvataggio non scriveva le entita' in appoggio (`contactEntities`): dopo la ricarica, chi poggiava su un corpo non si risvegliava con lui e l'impronta finale di `alphalabs4` divergeva (`char_swann_1`).
+- **Formato dei salvataggi: cambia per ogni mappa** (una lista in piu' per fisica di mostro, corpo rigido, figura articolata e giocatore): i file scritti prima non si caricano.
+- **Avvisi del dato**: `guisounds.wav`, `sfx_imps.wav`, quattro AAS mancanti. **Del port**: `gibwound.prt`; un pezzo lanciato (`idMoveableItem_moveable_item_skull_pork`) esce dal mondo, non indagato.
+- **Parita'**: nessuna col C++ (attesi da `Vagary.cpp`, `Physics_Base.cpp`, dalla mappa e dagli script).
+- **Giro di salvataggio allo spawn** (60 fotogrammi, salvataggio al 30): `saved`/`restored` e impronta finale uguali a Win32 (`295e372a3e701deb`, `4cbded77037b422a`) e a Win64 (`48da3600a2588456`, `d0efb4ba8cd06c5a`), 2532 entita'.
+- **Verifica** su `4a1e86c4b` (con `g_dormancy` 1): il percorso arriva a `game/enpro` a Win32 (fotogramma 24319) e a Win64 (23884), un caso su uno; `Tests.D3Host` senza dati veri 1444 su 1444, `Tests.D3Game` 420 su 420, Win32 e Win64. Nuovi: `D3Game.AIVagaryEvents` (9) e, in `SaveWorldClasses`, il risveglio di chi poggiava su un corpo (fallisce se la lista non si ripristina).
+- **Non provato**: la strada a piedi tra i trigger, la cinematica della Vagary guardata per intero, la mitragliatrice pesante, un salvataggio durante lo scontro con la Vagary, `caverns2` (l'altra mappa con la Vagary), gli altri percorsi e salvataggi dopo il cambio di formato.
