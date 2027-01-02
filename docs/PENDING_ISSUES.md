@@ -588,4 +588,4 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Chi cambia il formato dei salvataggi alza `SAVEGAME_VERSION`** (`IdTech4\Doom3\CLAUDE.md`, "Versione dei salvataggi"); all'unione di rami che l'hanno cambiato serve un numero nuovo.
 - **Da rifare: i percorsi delle mappe** diverse da `enpro`: volanti e pezzi lanciati spostano la sequenza casuale (margine stretto in `mc_underground`).
 - **Non portati**: `SlideMove` (Sabaoth), `UseVelocityMove`, `idMoveableItem::DropItems`.
-- **Non provato**: gli altri volanti (cacodemon, cherub) e `moveOutOfRange` sui dati veri, il rifiuto di un salvataggio vecchio sui dati veri, la parita' col C++.
+- **Non provato**: gli altri volanti (cacodemon, cherub) e `moveOutOfRange` sui dati veri, un salvataggio con un volante in carica (dati veri) o col fumo di un pezzo ancora acceso, il rifiuto di un salvataggio vecchio da console e da menu sui dati veri (da `-loadgame` si'), la parita' col C++.
