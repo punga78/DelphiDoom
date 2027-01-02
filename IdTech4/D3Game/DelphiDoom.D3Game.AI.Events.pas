@@ -35,7 +35,8 @@ type
   /// <summary>
   ///   The events of <c>idAI</c> that a script needs to go on without perception:
   ///   <c>canBecomeSolid</c>, <c>becomeSolid</c>, <c>randomPath</c>, <c>stopMove</c>, <c>heardSound</c>,
-  ///   <c>allowMovement</c>, <c>setBoneMod</c>, the turning ones, <c>setTalkState</c> and the ones of the move:
+  ///   <c>allowMovement</c>, <c>allowHiddenMovement</c>, <c>setBoneMod</c>, the turning ones, <c>setTalkState</c>
+  ///   and the ones of the move:
   ///   <c>moveToEntity</c>, <c>moveToPosition</c>, <c>moveStatus</c>, <c>waitMove</c>, <c>getMoveType</c>,
   ///   <c>setMoveType</c>, <c>saveMove</c>, <c>restoreMove</c> and <c>getObstacle</c>; and the death: <c>kill</c>
   ///   (which posts <c>&lt;kill&gt;</c>), <c>setHealth</c>, <c>becomeRagdoll</c>, <c>stopRagdoll</c>,
@@ -373,6 +374,11 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
       TD3AI(ATarget).AllowMovement := AArgs[0].FloatValue <> 0;
+    end);
+  AType.AddEvent(ARegistry.Define('allowHiddenMovement', 'd'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).AllowHiddenMovement := AArgs[0].IntValue <> 0;
     end);
   AType.AddEvent(ARegistry.Define('setBoneMod', 'd'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

@@ -15,20 +15,13 @@ uses
   DelphiDoom.D3Game.PVS.Intf, DelphiDoom.D3Game.AI.AttackPosition.Intf, DelphiDoom.D3Game.MapPvs.Intf;
 
 type
-  /// <summary>
-  ///   A PVS made at the first question of a map. It is another one than that of the dormancy (which says whether
-  ///   the entities go dormant by being made or not), over the same render world.
-  /// </summary>
+  /// <summary>The questions of the AIs over the PVS of the map, that the dormancy makes and drops</summary>
   TD3MapPvs = class(TInterfacedObject, ID3MapPvs)
   strict private
     FPvs: ID3PVS;
-    FAsked: Boolean;
-    function HasAreas: Boolean;
   public
-    /// <summary>The questions over a PVS nobody else makes or drops; must be given</summary>
+    /// <summary>The questions over a PVS that somebody else makes and drops; must be given</summary>
     constructor Create(const APvs: ID3PVS);
-    /// <inheritdoc/>
-    procedure Reset;
     /// <inheritdoc/>
     function AreasShareView(const ASource: TArray<Integer>; const ASourceCount: Integer;
       const ATarget: TArray<Integer>; const ATargetCount: Integer): Boolean;
@@ -49,28 +42,12 @@ begin
   FPvs := APvs;
 end;
 
-procedure TD3MapPvs.Reset;
-begin
-  FAsked := False;
-  FPvs.Shutdown;
-end;
-
-function TD3MapPvs.HasAreas: Boolean;
-begin
-  if not FAsked then
-  begin
-    FAsked := True;
-    FPvs.Init;
-  end;
-  Result := FPvs.IsReady;
-end;
-
 function TD3MapPvs.AreasShareView(const ASource: TArray<Integer>; const ASourceCount: Integer;
   const ATarget: TArray<Integer>; const ATargetCount: Integer): Boolean;
 var
   LHandle: TD3PVSHandle;
 begin
-  if not HasAreas then
+  if not FPvs.IsReady then
     Exit(True);
   LHandle := FPvs.SetupCurrentPVS(ASource, ASourceCount);
   try
@@ -82,7 +59,7 @@ end;
 
 function TD3MapPvs.CreateTarget: ID3AttackPositionPvs;
 begin
-  if HasAreas then
+  if FPvs.IsReady then
     Result := TD3PvsTarget.Create(FPvs)
   else
     Result := TD3PvsTarget.Create(nil);

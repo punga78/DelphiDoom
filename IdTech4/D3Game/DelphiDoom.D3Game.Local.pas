@@ -105,7 +105,10 @@ type
     ///   dormant)
     /// </summary>
     Dormancy: ID3DormancyControl;
-    /// <summary>gameLocal.pvs as the AIs ask it (their cover); may be nil (nothing hides from anything)</summary>
+    /// <summary>
+    ///   gameLocal.pvs as the AIs ask it (their cover), over the PVS that <c>Dormancy</c> makes; may be nil (nothing
+    ///   hides from anything)
+    /// </summary>
     MapPvs: ID3MapPvs;
     /// <summary>gameLocal.userInfo of the clients; may be nil (the defaults of the cvars)</summary>
     UserInfo: ID3UserInfo;
@@ -441,6 +444,8 @@ type
     ///   <c>Dormancy</c> in the services)
     /// </summary>
     function IsDormancyEnabled: Boolean;
+    /// <summary>The PVS of the map has been made (false without <c>Dormancy</c> in the services)</summary>
+    function HasPVS: Boolean;
     /// <summary>gameLocal.pvs.GetPVSAreas</summary>
     function GetPVSAreas(const AMins, AMaxs: TIdVec3; var AAreas: TArray<Integer>; const AMaxAreas: Integer): Integer;
     /// <summary>idGameLocal::InPlayerPVS</summary>
@@ -473,9 +478,8 @@ type
     procedure AllowNightmare;
     /// <summary>
     ///   idGameLocal::SetCamera: nothing if the player is dead. A camera (an error otherwise) starts the cinematic:
-    ///   the player hides and the entities marked <c>cinematic_remove</c> go away unless the camera has
-    ///   <c>ignore_enemies</c> (the monsters and projectiles of the original are not ported); nil ends it. A camera
-    ///   with <c>disconnect</c> met while skipping asks the session to disconnect. <c>r_znear</c> is not ported.
+    ///   the player hides and, unless the camera has <c>ignore_enemies</c>, the awake monsters with an enemy, the
+    ///   projectiles and the entities marked <c>cinematic_remove</c> go away; nil ends it. A camera with <c>disconnect</c> met while skipping asks the session to disconnect. <c>r_znear</c> is not ported.
     /// </summary>
     procedure SetCamera(const ACamera: TD3Entity);
     /// <summary>idGameLocal::GetCamera: nil for the view of the player</summary>
@@ -679,7 +683,6 @@ const
   SSpawnCountOverflow = 'idGameLocal::RegisterEntity: spawn count overflow';
   SNoFreeEntities = 'no free entities';
   SSaveNoActiveEntity = 'idGameLocal::InitFromSaveGame: no entity %d for the active list';
-  SAIClassName = 'idAI';
   SNonEntityClass = 'Attempted to spawn non-entity class ''%s''';
   SUnknownClassname = 'Unknown classname ''%s''%s.';
   SClassNotFound = 'Could not spawn ''%s''.  Class ''%s'' not found%s.';
@@ -1177,6 +1180,11 @@ begin
   Result := Assigned(FServices.Dormancy) and FServices.Dormancy.IsDormancyEnabled;
 end;
 
+function TD3GameLocal.HasPVS: Boolean;
+begin
+  Result := Assigned(FServices.Dormancy) and FServices.Dormancy.HasPVS;
+end;
+
 function TD3GameLocal.GetPVSAreas(const AMins, AMaxs: TIdVec3; var AAreas: TArray<Integer>;
   const AMaxAreas: Integer): Integer;
 begin
@@ -1199,9 +1207,6 @@ procedure TD3GameLocal.InitDormancy;
 begin
   if Assigned(FServices.Dormancy) then
     FServices.Dormancy.InitMap;
-  // the PVS that the AIs ask is made again at the first question
-  if Assigned(FServices.MapPvs) then
-    FServices.MapPvs.Reset;
 end;
 
 procedure TD3GameLocal.SetupPlayerPVS;
@@ -1211,7 +1216,7 @@ var
   LAreas: TArray<TArray<Integer>>;
   LCount: Integer;
 begin
-  if not IsDormancyEnabled then
+  if not HasPVS then
     Exit;
   // idGameLocal::GetClientPVS: the areas of the camera of the cinematic, or of the player
   for LNumber := 0 to D3_MAX_CLIENTS - 1 do
@@ -1426,8 +1431,6 @@ begin
   // idPVS::Shutdown (MapShutdown)
   if Assigned(FServices.Dormancy) then
     FServices.Dormancy.Shutdown;
-  if Assigned(FServices.MapPvs) then
-    FServices.MapPvs.Reset;
   // clear the sound system (idGameLocal::LoadMap and MapShutdown)
   if Assigned(FServices.SoundWorld) then
     FServices.SoundWorld.ClearAllSoundEmitters;
@@ -1934,16 +1937,14 @@ end;
 procedure TD3GameLocal.RemoveForCinematic;
 var
   LEntity: TD3Entity;
-  LAIType: TD3TypeInfo;
 begin
-  LAIType := FClasses.GetClass(SAIClassName);
+  if not Assigned(FServices.Events) then
+    Exit;
   LEntity := FSpawnedEntities.Next;
   while Assigned(LEntity) do
   begin
-    // the entities that are needed for cinematics stay (there is no dormancy). An idAI is removed only if it has an
-    // enemy and thinks, and there are no enemies here, so it always stays
-    if (not LEntity.Cinematic) and not (Assigned(LAIType) and LEntity.IsType(LAIType)) and
-      LEntity.SpawnArgs.GetBool('cinematic_remove') and Assigned(FServices.Events) then
+    // only the entities that aren't needed for cinematics and aren't dormant
+    if not LEntity.Cinematic and not LEntity.IsDormant and LEntity.GoesForCinematic then
       LEntity.PostEventMS(FServices.Events.Remove, 0);
     LEntity := LEntity.SpawnNode.Next;
   end;

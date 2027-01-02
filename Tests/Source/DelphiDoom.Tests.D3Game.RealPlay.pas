@@ -304,11 +304,12 @@ begin
   LShots := 0;
   LHeld := False;
   LFrame := 0;
-  // the pistol fires on the press of the button: pressed and let go every other frame while the monster lives
+  // the pistol fires on the press of the button: pressed and let go every other frame while the monster lives. The
+  // player holds his fire until the first hit: whether the monster lands one before it dies is a matter of luck
   while (LFrame < FIGHT_FRAMES) and (LMonster.Health > 0) do
   begin
     Aim(Center(LMonster));
-    LHeld := not LHeld;
+    LHeld := not LHeld and (Player.Health < LHealth);
     FEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, LHeld);
     FEngine.RunFrame;
     if LHeld then

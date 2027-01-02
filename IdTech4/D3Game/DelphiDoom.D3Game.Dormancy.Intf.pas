@@ -34,9 +34,13 @@ type
     ['{A3D5F81C-2B64-4E97-8C10-59E7B6A4D3F2}']
     /// <summary>
     ///   The entities can go dormant: the cvar <c>g_dormancy</c> is on and the PVS of the map has been made. The
-    ///   original has no switch (an entity always can); this one keeps the games that do not ask for it as they were
+    ///   original has no switch (an entity always can)
     /// </summary>
     function IsDormancyEnabled: Boolean;
+    /// <summary>
+    ///   The PVS of the map has been made: <c>InPlayerPVS</c> has an answer, also with <c>g_dormancy</c> off
+    /// </summary>
+    function HasPVS: Boolean;
     /// <summary>gameLocal.pvs.GetPVSAreas: the areas a box touches (at most <c>AMaxAreas</c>)</summary>
     function GetPVSAreas(const AMins, AMaxs: TIdVec3; var AAreas: TArray<Integer>; const AMaxAreas: Integer): Integer;
     /// <summary>idGameLocal::InPlayerPVS: one of the first <c>ACount</c> areas is in the PVS of the players</summary>

@@ -179,7 +179,7 @@ uses
   DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity, DelphiDoom.D3Game.Sound,
   DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.VacuumSeparator, DelphiDoom.D3Game.VacuumEntity,
   DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.Item.Classes,
-  DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls, DelphiDoom.D3Game.DeclFigures,
+  DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.Teleporter, DelphiDoom.D3Game.DeclFxDecls, DelphiDoom.D3Game.DeclFigures,
   DelphiDoom.D3Game.SysTraceEvents, DelphiDoom.D3Game.AFEntity.ClawFourFingers, DelphiDoom.D3Game.Trigger.Touch,
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders, DelphiDoom.D3Game.ScriptActors,
   DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter,
@@ -188,7 +188,8 @@ uses
   DelphiDoom.D3Game.Entity.GuiEvents, DelphiDoom.D3Game.Entity.ThreadEvents, DelphiDoom.D3Game.Entity.KeyEvents,
   DelphiDoom.D3Game.Entity.PlaceEvents,
   DelphiDoom.D3Game.Entity.DormancyEvents, DelphiDoom.D3Game.Entity.FxEvents,
-  DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.DormancyCVar.Intf, DelphiDoom.D3Game.MapPvs,
+  DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.PVS.Intf, DelphiDoom.D3Game.Dormancy,
+  DelphiDoom.D3Game.DormancyCVar.Intf, DelphiDoom.D3Game.MapPvs,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.DamageEffects, DelphiDoom.D3Game.ProjectileStats, DelphiDoom.D3Game.Projectile.Classes,
@@ -364,6 +365,7 @@ procedure TD3GameComposition.BuildGame(const AFiles: IIdLibFileSystem; const APr
   const ALog: IIdLibLog; const AManager: IDeclManager; const ACVars: ICVarSystem);
 var
   LCVars: TD3GameCVars;
+  LPvs: ID3PVS;
   LSettings: ID3GameSettings;
   LScriptCVars: ID3ScriptCVars;
   LWorldCVars: ID3WorldCVars;
@@ -420,10 +422,10 @@ begin
   // (renderSystem->AllocRenderWorld)
   FRenderMaterials := TD3RenderFactory.CreateDeclMaterials(AManager);
   LServices.RenderWorld := TD3RenderFactory.CreateWorld(AFiles, ALog, FRenderMaterials, FSurfaceCleanup);
-  // gameLocal.pvs: made when a map is loaded, only with g_dormancy on
-  LServices.Dormancy := TD3GameDormancy.Create(TD3PVS.Create(LServices.RenderWorld, APrinter), LCVars);
-  // and the one of the AIs, made when one looks for cover: it prints nothing (the original has one PVS)
-  LServices.MapPvs := TD3MapPvs.Create(TD3PVS.Create(LServices.RenderWorld, nil));
+  // gameLocal.pvs: made when a map is loaded, one for the dormancy and for the questions of the AIs
+  LPvs := TD3PVS.Create(LServices.RenderWorld, APrinter);
+  LServices.Dormancy := TD3GameDormancy.Create(LPvs, LCVars);
+  LServices.MapPvs := TD3MapPvs.Create(LPvs);
   // gameLocal.userInfo[ 0 ]: the cvars CVAR_USERINFO of the single player
   LServices.UserInfo := TD3UserInfoCVars.Create(ACVars);
   FFxDecls := TD3DeclFxDecls.Create(AManager);
@@ -564,6 +566,8 @@ begin
   TD3TriggerTouch.Declare(FClasses, FEvents, FGame);
   // the cameras of alphalabs2 (#299), last for the same reason
   TD3SecurityCamera.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels);
+  // the teleporter of hell1 (#299), last for the same reason
+  TD3Teleporter.Declare(FClasses, FEvents, FGame, FFxDecls, LFxRenderModels);
   // the thread events of idEntity, which every class of the entities inherits
   TD3EntityThreadEvents.Declare(FClasses.GetClass(SEntityClass), FMachine);
   TD3EntityKeyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);

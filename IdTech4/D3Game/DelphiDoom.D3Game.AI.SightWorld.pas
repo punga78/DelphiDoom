@@ -31,9 +31,9 @@ uses
 type
   /// <summary>
   ///   The senses of the AIs in a game. The player is an actor of team and rank of its spawn arguments (0 by
-  ///   default) with the eyes of its view; the only client is the local player. Without the PVS of the map
-  ///   (<c>g_dormancy 0</c>) every entity is in the PVS of the player; the PVS between two entities is the one of the
-  ///   AIs (<c>ID3MapPvs</c> on the game; without it, or in a map without areas, they always share a view). The
+  ///   default) with the eyes of its view; the only client is the local player. Without a PVS of the map (a game
+  ///   without a render world, or a map without areas) every entity is in the PVS of the player and two entities
+  ///   always share a view (<c>ID3MapPvs</c> on the game). The
   ///   enemy lists are those of the game (<c>ID3EnemyLists</c> on the game; none without).
   /// </summary>
   TD3GameSightWorld = class(TInterfacedObject, ID3SightWorld, ID3EnemyLists)
@@ -193,8 +193,8 @@ var
   LAreas: TArray<Integer>;
   LCount: Integer;
 begin
-  // without the PVS of the map (g_dormancy 0) the gate of the original is open
-  if not (Supports(FGame, ID3GameDormancy, LDormancy) and LDormancy.IsDormancyEnabled) then
+  // without the PVS of the map the gate of the original is open
+  if not (Supports(FGame, ID3GameDormancy, LDormancy) and LDormancy.HasPVS) then
     Exit(True);
   if not (AEntity is TD3Entity) then
     Exit(False);

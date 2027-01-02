@@ -69,7 +69,9 @@ type
     FindGuiTargets, InitGuiTargets,
     // idMover (the spline and its restore)
     PostRestore, EnableSplineAngles, DisableSplineAngles, RemoveInitialSplineAngles, StartSpline,
-    StopSpline: TDoomScriptEventDef;
+    StopSpline,
+    // idPlayer (the level triggers)
+    LevelTrigger: TDoomScriptEventDef;
     /// <summary>Defines the events in the registry (or shares the ones that are there)</summary>
     constructor Create(const AEvents: TDoomScriptEventRegistry);
   end;
@@ -166,6 +168,7 @@ begin
   RemoveInitialSplineAngles := AEvents.Define('removeInitialSplineAngles');
   StartSpline := AEvents.Define('startSpline', 'e');
   StopSpline := AEvents.Define('stopSpline');
+  LevelTrigger := AEvents.Define('levelTrigger');
 end;
 
 end.

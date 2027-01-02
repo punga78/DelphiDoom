@@ -205,6 +205,8 @@ type
     function SoulCubeProjectile: TD3Entity;
     /// <summary>weapon_soulcube: the slot of the soul cube, -1 without one</summary>
     property SoulCubeSlot: Integer read FWeaponSoulcube;
+    /// <summary>weapon_fists: the slot of the fists, -1 without them</summary>
+    property FistsSlot: Integer read FWeaponFists;
     /// <summary>weapon_pda: the slot of the PDA, -1 without one</summary>
     property PdaSlot: Integer read FWeaponPda;
     /// <summary>

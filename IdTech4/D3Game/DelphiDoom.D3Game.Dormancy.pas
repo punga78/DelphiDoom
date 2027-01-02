@@ -29,8 +29,7 @@ uses
 type
   /// <summary>
   ///   The PVS of the players for the frame and what the entities ask of it. The PVS of the map is made at the load
-  ///   of a map only if <c>g_dormancy</c> is on (<c>InitMap</c>): with it off nothing is made, nothing is printed and
-  ///   no entity goes dormant.
+  ///   of a map (<c>InitMap</c>); with <c>g_dormancy</c> off it answers, but no entity goes dormant.
   ///   <para>As in the original both sets of the players (<c>playerPVS</c> and <c>playerConnectedAreas</c>) come
   ///   from <c>GetClientPVS</c>, which does not pass its <c>type</c> on: they are the same set, so an entity that is
   ///   in the connected areas is in the PVS, and "dormant before it wakes up" is the same test as "dormant after".</para>
@@ -46,12 +45,14 @@ type
   public
     /// <summary>The dormancy over a PVS; the cvar may be nil (dormancy is then off)</summary>
     constructor Create(const APVS: ID3PVS; const ACVar: ID3DormancyCVar);
-    /// <summary>idPVS::Init at the load of a map, with <c>g_dormancy</c> on; otherwise the sets are dropped</summary>
+    /// <summary>idPVS::Init at the load of a map</summary>
     procedure InitMap;
     /// <summary>idPVS::Shutdown</summary>
     procedure Shutdown;
     /// <summary><c>g_dormancy</c> is on and the PVS has been made</summary>
     function IsDormancyEnabled: Boolean;
+    /// <summary>The PVS has been made</summary>
+    function HasPVS: Boolean;
     /// <summary>gameLocal.pvs.GetPVSAreas</summary>
     function GetPVSAreas(const AMins, AMaxs: TIdVec3; var AAreas: TArray<Integer>;
       const AMaxAreas: Integer): Integer;
@@ -79,10 +80,7 @@ end;
 procedure TD3GameDormancy.InitMap;
 begin
   FreePlayerPVS;
-  if Assigned(FCVar) and FCVar.GetDormancy then
-    FPVS.Init
-  else
-    FPVS.Shutdown;
+  FPVS.Init;
 end;
 
 procedure TD3GameDormancy.Shutdown;
@@ -93,7 +91,12 @@ end;
 
 function TD3GameDormancy.IsDormancyEnabled: Boolean;
 begin
-  Result := Assigned(FCVar) and FCVar.GetDormancy and FPVS.IsReady;
+  Result := Assigned(FCVar) and FCVar.GetDormancy and HasPVS;
+end;
+
+function TD3GameDormancy.HasPVS: Boolean;
+begin
+  Result := FPVS.IsReady;
 end;
 
 function TD3GameDormancy.GetPVSAreas(const AMins, AMaxs: TIdVec3; var AAreas: TArray<Integer>;
@@ -128,7 +131,7 @@ var
 begin
   // a handle held from a frame that did not end is given back first: there are only eight
   FreePlayerPVS;
-  if not IsDormancyEnabled then
+  if not HasPVS then
     Exit;
   for LPlayer := 0 to High(APlayers) do
   begin

@@ -89,7 +89,8 @@ uses
   DelphiDoom.Collision.Factory, DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map,
   DelphiDoom.MapFile.Factory, DelphiDoom.D3Game.SaveGame, DelphiDoom.D3Game.RestoreGame,
   DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter, DelphiDoom.D3Game.EarthQuake,
-  DelphiDoom.D3Game.PhantomObjects, DelphiDoom.D3Game.Damagable, DelphiDoom.D3Game.SecurityCamera;
+  DelphiDoom.D3Game.PhantomObjects, DelphiDoom.D3Game.Damagable, DelphiDoom.D3Game.SecurityCamera,
+  DelphiDoom.D3Game.Activator;
 
 const
   SRoom = 'Version 2'#10 +
@@ -190,7 +191,16 @@ const
     '{'#10'"classname" "item_moveable"'#10'"name" "mitem1"'#10'"model" "models/box.lwo"'#10 +
     '"origin" "-300 -300 120"'#10'"density" "0.5"'#10'}'#10 +
     '{'#10'"classname" "item_moveable_pda"'#10'"name" "mpda1"'#10'"model" "models/box.lwo"'#10 +
-    '"origin" "-300 300 140"'#10'"density" "0.5"'#10'}'#10;
+    '"origin" "-300 300 140"'#10'"density" "0.5"'#10'}'#10 +
+    // the activator the mover carries through a trigger at every trip, and one that waits for a trigger (#299)
+    '{'#10'"classname" "func_activator"'#10'"name" "activator1"'#10'"origin" "-200 -200 200"'#10 +
+    '"stay_on" "1"'#10'"bind" "mover1"'#10'}'#10 +
+    '{'#10'"classname" "func_activator"'#10'"name" "activator2"'#10'"origin" "0 -450 200"'#10'}'#10 +
+    '{'#10'"classname" "trigger_once"'#10'"spawnclass" "idTrigger_Multi"'#10'"name" "crossed1"'#10 +
+    '"origin" "-200 -150 200"'#10'"size" "16 16 16"'#10'"noClient" "1"'#10'"wait" "0.5"'#10 +
+    '"target" "light3"'#10'}'#10 +
+    '{'#10'"classname" "light"'#10'"name" "light3"'#10'"origin" "-200 -100 200"'#10'"levels" "4"'#10 +
+    '"light_radius" "50 50 50"'#10'}'#10;
   SScript = 'scriptEvent void activate( entity activator );'#10 +
     'scriptEvent void moveToPos( vector pos );'#10 +
     'scriptEvent void rotateOnce( vector angles );'#10 +
@@ -426,6 +436,8 @@ begin
     if LEntity is TD3SecurityCamera then
       Result := Result + Format(' security %d %d %d', [Ord(TD3SecurityCamera(LEntity).AlertMode),
         Ord(TD3SecurityCamera(LEntity).Sweeping), Ord(Assigned(TD3SecurityCamera(LEntity).Body))]);
+    if LEntity is TD3Activator then
+      Result := Result + Format(' activator %d', [Ord(TD3Activator(LEntity).StayOn)]);
     if LEntity is TD3FuncRadioChatter then
       Result := Result + ' radio' + Bits(TD3FuncRadioChatter(LEntity).Time);
   end;
@@ -458,7 +470,8 @@ begin
       'idCameraAnim', 'idEntityFx', 'idAnimatedEntity', 'idAFAttachment', 'idAnimated', 'idAFEntity_Generic',
       'idMoveable', 'idMoveableItem', 'idMoveablePDAItem', 'idActor', 'idAI', 'idTrigger_EntityName',
       'idEarthQuake', 'idPhantomObjects', 'idPlat', 'idRiser', 'idTrigger_Timer', 'idFuncSplat',
-      'idVacuumSeparatorEntity', 'idDamagable', 'idSecurityCamera', 'idAI_Vagary') do
+      'idVacuumSeparatorEntity', 'idDamagable', 'idSecurityCamera', 'idActivator',
+      'idAI_Vagary') do
       Assert.IsTrue(LTable.IsSaveable(LRig.Rig.Classes.GetClass(LName)), string(LName));
   finally
     LClasses := nil;

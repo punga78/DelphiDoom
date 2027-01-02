@@ -309,9 +309,8 @@ begin
   Resupply;
   OpenDoor('func_door_183');
   TouchIfThere('trigger_once_29');
+  // the scientist cowers while the player has an enemy; the monsters left far behind are dormant and do not count
   Clear('the door of the dark');
-  // he cowers while the player has an enemy: without the dormancy (g_dormancy 0) also one left far behind counts
-  Assert.IsTrue(Walker.Hunt(FIGHT_FRAMES), 'no enemy left behind');
   Resupply;
   // he talks, then he leads the player with his lamp to the other end
   TouchIfThere('scientist_trigger_1');

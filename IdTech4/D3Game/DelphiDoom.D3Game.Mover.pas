@@ -201,6 +201,11 @@ type
     ///   first frame after the restore at the destination of its last move, for the entities think before the events.
     /// </summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>
+    ///   True for idMover itself (<c>func_mover</c> of <c>sys.spawn</c>): the move, the physics and the events are in
+    ///   the save. The subclasses are not proven
+    /// </summary>
+    function RespawnsForRestore: Boolean; override;
   end;
 
 implementation
@@ -1224,6 +1229,11 @@ begin
   LThreads := Game.GetScriptThreads;
   if Assigned(LThreads) then
     LThreads.ReturnInteger(Ord(FPhysicsObj.GetLinearExtrapolationType <> ID_EXTRAPOLATION_NONE));
+end;
+
+function TD3Mover.RespawnsForRestore: Boolean;
+begin
+  Result := ClassType = TD3Mover;
 end;
 
 class procedure TD3Mover.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);

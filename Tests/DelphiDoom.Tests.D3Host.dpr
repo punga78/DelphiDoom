@@ -540,6 +540,9 @@ uses
   DelphiDoom.Tests.D3Game.Shaking in 'Source\DelphiDoom.Tests.D3Game.Shaking.pas',
   DelphiDoom.Tests.D3Game.FuncSmoke in 'Source\DelphiDoom.Tests.D3Game.FuncSmoke.pas',
   DelphiDoom.Tests.D3Game.TargetLockDoor in 'Source\DelphiDoom.Tests.D3Game.TargetLockDoor.pas',
+  DelphiDoom.Tests.D3Game.PlayerTargets in 'Source\DelphiDoom.Tests.D3Game.PlayerTargets.pas',
+  DelphiDoom.Tests.D3Game.LevelTriggers in 'Source\DelphiDoom.Tests.D3Game.LevelTriggers.pas',
+  DelphiDoom.Tests.D3Game.Teleporter in 'Source\DelphiDoom.Tests.D3Game.Teleporter.pas',
   DelphiDoom.Tests.D3Game.TargetEnableLevelWeapons in 'Source\DelphiDoom.Tests.D3Game.TargetEnableLevelWeapons.pas',
   DelphiDoom.Tests.D3Game.CombatNode in 'Source\DelphiDoom.Tests.D3Game.CombatNode.pas',
   DelphiDoom.Tests.D3Game.AICombatNodeEvents in 'Source\DelphiDoom.Tests.D3Game.AICombatNodeEvents.pas',
@@ -620,7 +623,10 @@ uses
   DelphiDoom.Tests.D3Game.Damagable in 'Source\DelphiDoom.Tests.D3Game.Damagable.pas',
   DelphiDoom.D3Game.SecurityCamera in '..\IdTech4\D3Game\DelphiDoom.D3Game.SecurityCamera.pas',
   DelphiDoom.Tests.D3Game.SecurityCamera in 'Source\DelphiDoom.Tests.D3Game.SecurityCamera.pas',
-  DelphiDoom.Tests.D3Game.AlphaLabs2Walk in 'Source\DelphiDoom.Tests.D3Game.AlphaLabs2Walk.pas';
+  DelphiDoom.Tests.D3Game.AlphaLabs2Walk in 'Source\DelphiDoom.Tests.D3Game.AlphaLabs2Walk.pas',
+  DelphiDoom.D3Game.Activator in '..\IdTech4\D3Game\DelphiDoom.D3Game.Activator.pas',
+  DelphiDoom.Tests.D3Game.Activator in 'Source\DelphiDoom.Tests.D3Game.Activator.pas',
+  DelphiDoom.Tests.D3Game.EnproWalk in 'Source\DelphiDoom.Tests.D3Game.EnproWalk.pas';
 
 var
   Runner: ITestRunner;

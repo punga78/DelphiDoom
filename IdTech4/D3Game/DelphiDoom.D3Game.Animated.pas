@@ -3,9 +3,9 @@
 {  DelphiDoom: Doom 3 game library - idAnimated                                }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Misc.h, Misc.cpp (idAnimated: Spawn,     }
-{  PlayNextAnim, Event_Activate, Event_Start, Event_AnimDone, Event_Footstep). }
-{  Not ported: the ragdoll (startRagdoll), launchMissiles, the combat model,   }
-{  the sound transform of the sound joint (Save and Restore: T33).            }
+{  LoadAF, StartRagdoll, PlayNextAnim, Event_Activate, Event_Start,            }
+{  Event_StartRagdoll, Event_AnimDone, Event_Footstep). Not ported:            }
+{  launchMissiles, the combat model, the sound transform of the sound joint.   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -52,7 +52,15 @@ type
     procedure EventStart;
     procedure EventAnimDone(const AIndex: Integer);
     procedure EventFootstep;
+  protected
+    /// <summary>idAnimated::LoadAF: the figure of the <c>ragdoll</c> key, not started; false without the key</summary>
+    function LoadAF: Boolean; override;
   public
+    /// <summary>
+    ///   idAnimated::StartRagdoll: the figure starts from the current pose; true if it runs (it may have been started
+    ///   before), false without a figure
+    /// </summary>
+    function StartRagdoll: Boolean;
     /// <summary>idAnimated::Spawn (the spawn of idEntity, which sets the model, runs first)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>The <c>EVENT</c> lines</summary>
@@ -66,7 +74,7 @@ type
     property Activated: Boolean read FActivated;
     /// <summary>
     ///   idAnimated::Save (T33): the index and number of the anims, the anim, the blend frames, the joint of the sound,
-    ///   the activator and activated. The ragdoll of idAnimated is not ported: nothing of it.
+    ///   the activator and activated (the figure is of idAFEntity_Base)
     /// </summary>
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idAnimated::Restore</summary>
@@ -83,7 +91,7 @@ const
   SCannotFindJoint = 'idAnimated ''%s'': cannot find joint ''%s'' for sound playback';
   SCannotFindAnim = 'idAnimated ''%s'': cannot find anim ''%s''';
   SMissingAnim = 'missing anim ''%s'' on %s';
-  SRagdollNotPorted = 'idAnimated ''%s'': the ragdoll is not ported';
+  SStartRagdollEvent = 'startRagdoll';
   SStartEvent = '<start>';
   SAnimDoneEvent = '<AnimDone>';
   INVALID_JOINT = -1;
@@ -115,6 +123,11 @@ begin
     begin
       TD3Animated(ATarget).EventAnimDone(AArgs[0].IntValue);
     end);
+  AType.AddEvent(ADefinitions.Define(SStartRagdollEvent),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Animated(ATarget).StartRagdoll;
+    end);
   LFootstep :=
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
@@ -132,9 +145,37 @@ begin
     World.Error(AnsiString(Format(SCannotFindAnim, [string(GetName), string(AName)])));
 end;
 
+function TD3Animated.LoadAF: Boolean;
+var
+  LFileName: AnsiString;
+begin
+  if not SpawnArgs.GetString('ragdoll', '*unknown*', LFileName) then
+    Exit(False);
+  if not CanLoadFigure then
+    Exit(False);
+  Result := LoadFigure(LFileName);
+end;
+
+function TD3Animated.StartRagdoll: Boolean;
+begin
+  // if no AF loaded
+  if not (Assigned(AF) and AF.IsLoaded) then
+    Exit(False);
+  // if the AF is already active
+  if AF.IsActive then
+    Exit(True);
+  // disable any collision model used
+  GetPhysics.DisableClip;
+  // the pose is placed where the entity is drawn now
+  UpdateModelTransform;
+  // start using the AF
+  AF.StartFromCurrentPose(SpawnArgs.GetInt('velocityTime', '0'));
+  Result := True;
+end;
+
 procedure TD3Animated.SpawnAnimated;
 var
-  LJoint, LAnimName, LFigure: AnsiString;
+  LJoint, LAnimName: AnsiString;
   LWait: Single;
 begin
   LJoint := SpawnArgs.GetString('sound_bone', 'origin');
@@ -142,8 +183,7 @@ begin
   if (FSoundJoint = INVALID_JOINT) and Assigned(Game) then
     Game.Warning(AnsiString(Format(SCannotFindJoint, [string(GetName), string(LJoint)])));
 
-  if SpawnArgs.GetString('ragdoll', '*unknown*', LFigure) and Assigned(Game) then
-    Game.Warning(AnsiString(Format(SRagdollNotPorted, [string(GetName)])));
+  LoadAF;
 
   if SpawnArgs.GetBool('takeDamage', '0') then
     TakeDamage := True;

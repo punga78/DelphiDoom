@@ -27,9 +27,9 @@ type
   public
     [TearDown]
     procedure TearDown;
-    /// <summary>The sets are made at the first question, once, and again after a Reset</summary>
+    /// <summary>The PVS is that of the dormancy, which makes and drops it</summary>
     [Test]
-    procedure DovrebbeFareLaPvsAllaPrimaDomandaDiOgniMappa;
+    procedure NonDovrebbeFareNeButtareLaPvsDellaMappa;
     /// <summary>The areas are asked and the set is given back</summary>
     [Test]
     procedure DovrebbeRestituireLInsiemeDopoLaDomandaSulleAree;
@@ -51,6 +51,7 @@ uses
 procedure TTestD3GameMapPvs.Compose(const AHasAreas: Boolean);
 begin
   FFake := TD3FakePvs.Create(AHasAreas);
+  FFake.Init;
   FMapPvs := TD3MapPvs.Create(FFake);
 end;
 
@@ -60,18 +61,17 @@ begin
   FFake := nil;
 end;
 
-procedure TTestD3GameMapPvs.DovrebbeFareLaPvsAllaPrimaDomandaDiOgniMappa;
+procedure TTestD3GameMapPvs.NonDovrebbeFareNeButtareLaPvsDellaMappa;
 begin
   Compose(True);
-  FMapPvs.Reset;
-  Assert.AreEqual(0, FFake.InitCount, 'nobody asked');
   FMapPvs.AreasShareView([0], 1, [1], 1);
   FMapPvs.CreateTarget;
+  Assert.AreEqual(1, FFake.InitCount, 'only by who loads the map');
+  Assert.AreEqual(0, FFake.ShutdownCount);
+  // the map is unloaded: everything is in the PVS of everything
+  FFake.Shutdown;
+  Assert.IsTrue(FMapPvs.AreasShareView([0], 1, [3], 1));
   Assert.AreEqual(1, FFake.InitCount);
-  FMapPvs.Reset;
-  Assert.AreEqual(2, FFake.ShutdownCount);
-  FMapPvs.CreateTarget;
-  Assert.AreEqual(2, FFake.InitCount, 'another map');
 end;
 
 procedure TTestD3GameMapPvs.DovrebbeRestituireLInsiemeDopoLaDomandaSulleAree;

@@ -14,8 +14,8 @@ interface
 
 type
   /// <summary>
-  ///   <c>g_dormancy</c>, a cvar of this port (the original has none: its entities always can go dormant): off by
-  ///   default, so that the PVS is not made and nothing goes dormant
+  ///   <c>g_dormancy</c>, a cvar of this port (the original has none: its entities always can go dormant): on by
+  ///   default; with it off every entity stays awake
   /// </summary>
   ID3DormancyCVar = interface
     ['{5E9B2C74-D1A8-4F36-B07C-8A43E6D2F915}']

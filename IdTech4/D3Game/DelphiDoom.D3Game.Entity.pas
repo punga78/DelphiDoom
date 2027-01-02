@@ -426,6 +426,11 @@ type
     ///   entity) and are looked up at every call
     /// </summary>
     function GetPVSAreas(var AAreas: TArray<Integer>): Integer;
+    /// <summary>
+    ///   Whether the start of a cinematic removes the entity (idGameLocal::SetCamera, for those that are not needed
+    ///   by it and not dormant): here the ones marked <c>cinematic_remove</c>
+    /// </summary>
+    function GoesForCinematic: Boolean; virtual;
     /// <summary>idEntity::Event_SetNeverDormant</summary>
     procedure SetNeverDormant(const AEnable: Boolean);
     /// <summary>idEntity::AddContactEntity: the physics remembers who rests on it</summary>
@@ -1541,11 +1546,11 @@ function TD3Entity.GetPVSAreas(var AAreas: TArray<Integer>): Integer;
 const
   // the length of the local array of idEntity::UpdatePVSAreas
   LOCAL_PVS_AREAS = 32;
-  EXPAND_ORIGIN = 64;
+  EXPAND_CENTER = 64;
 var
   LDormancy: ID3GameDormancy;
   LPhysics: ID3Physics;
-  LMins, LMaxs, LOrigin: TIdVec3;
+  LMins, LMaxs, LCenter: TIdVec3;
 begin
   Result := 0;
   SetLength(AAreas, LOCAL_PVS_AREAS);
@@ -1558,9 +1563,9 @@ begin
   // FIXME of the original: some particle systems may have huge bounds and end up in many PVS areas
   if Result > D3_MAX_PVS_AREAS then
   begin
-    LOrigin := LPhysics.GetOrigin;
-    LMins.SetValues(LOrigin.X - EXPAND_ORIGIN, LOrigin.Y - EXPAND_ORIGIN, LOrigin.Z - EXPAND_ORIGIN);
-    LMaxs.SetValues(LOrigin.X + EXPAND_ORIGIN, LOrigin.Y + EXPAND_ORIGIN, LOrigin.Z + EXPAND_ORIGIN);
+    LCenter := (LMins + LMaxs) * 0.5;
+    LMins.SetValues(LCenter.X - EXPAND_CENTER, LCenter.Y - EXPAND_CENTER, LCenter.Z - EXPAND_CENTER);
+    LMaxs.SetValues(LCenter.X + EXPAND_CENTER, LCenter.Y + EXPAND_CENTER, LCenter.Z + EXPAND_CENTER);
     Result := LDormancy.GetPVSAreas(LMins, LMaxs, AAreas, LOCAL_PVS_AREAS);
   end;
   if Result > D3_MAX_PVS_AREAS then
@@ -1620,6 +1625,11 @@ end;
 
 procedure TD3Entity.DormantEnd;
 begin
+end;
+
+function TD3Entity.GoesForCinematic: Boolean;
+begin
+  Result := FSpawnArgs.GetBool('cinematic_remove');
 end;
 
 procedure TD3Entity.SetNeverDormant(const AEnable: Boolean);
