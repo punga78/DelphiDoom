@@ -43,6 +43,7 @@ type
     FBlocker: AnsiString;
     FGuide: AnsiString;
     FShootingRange: Single;
+    FGuiReach: Single;
     FMovesWithoutWay: TArray<string>;
     function FloorUnder(const AStart: TIdVec3; const ADepth: Single; out AFloor: TIdVec3): Boolean;
     function IsFreeFor(const AFeet: TIdVec3): Boolean;
@@ -191,6 +192,11 @@ type
     ///   distance would hit something of the level
     /// </summary>
     property ShootingRange: Single read FShootingRange write FShootingRange;
+    /// <summary>
+    ///   How far from the eye a gui is looked for (60 at the start; idPlayer::UpdateFocus reaches 80): more for a gui
+    ///   behind a desk
+    /// </summary>
+    property GuiReach: Single read FGuiReach write FGuiReach;
     /// <summary>The moves with no way on foot for the guide, each with its two ends</summary>
     property MovesWithoutWay: TArray<string> read FMovesWithoutWay;
     /// <summary>The engine</summary>
@@ -280,6 +286,7 @@ begin
   inherited Create;
   FBase := ABase;
   FShootingRange := MaxSingle;
+  FGuiReach := GUI_DISTANCE;
   FOutput := TStringBuilder.Create;
 end;
 
@@ -896,7 +903,7 @@ begin
         3: LAngles.Yaw := LAngles.Yaw + AIM_STEP;
         4: LAngles.Yaw := LAngles.Yaw - AIM_STEP;
       end;
-      LPoint := LTrace.GuiTrace(AEntity.EntityNumber, AEye, AEye + LAngles.ToForward * GUI_DISTANCE);
+      LPoint := LTrace.GuiTrace(AEntity.EntityNumber, AEye, AEye + LAngles.ToForward * FGuiReach);
       if not LPoint.IsHit or (LPoint.GuiId <> AGuiId) then
         Continue;
       LMiss := Max(Abs(LPoint.X - ATargetX), Abs(LPoint.Y - ATargetY));
