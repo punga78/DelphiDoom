@@ -285,7 +285,7 @@ type
     ///   the frictions, bouncyness, mass, center of mass and inertia, the gravity, the clip mask, the flags (drop to
     ///   floor, test solid, no impact, no contact, master, orientated) and the part of WriteClipModel that changes
     ///   (contents, enabled, linked). The trace model is the one of the spawn; the contacts are made again by the
-    ///   next step.
+    ///   next step, the entities at rest on the body are saved.
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
     /// <summary>idPhysics_RigidBody::Restore over the body the spawn made; the clip model is linked where the body is</summary>
@@ -295,7 +295,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Conversions,
+  System.SysUtils, DelphiDoom.D3Game.ContactEntitiesSave,
+  DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.TraceModel.Mass, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.PushClip;
 
 const
@@ -1533,6 +1534,7 @@ end;
 
 procedure TD3PhysicsRigidBody.SaveTo(const ASave: ID3SaveGame);
 begin
+  TD3ContactEntitiesSave.SaveTo(FContactEntities, ASave);
   // idPhysics_RigidBody_SavePState of current and saved
   WriteState(ASave, FCurrent);
   WriteState(ASave, FSaved);
@@ -1567,6 +1569,7 @@ procedure TD3PhysicsRigidBody.RestoreFrom(const ARestore: ID3RestoreGame);
 var
   LLinked: Boolean;
 begin
+  TD3ContactEntitiesSave.RestoreFrom(FContactEntities, ARestore);
   ReadState(ARestore, FCurrent);
   ReadState(ARestore, FSaved);
   FClipMask := ARestore.ReadInt;

@@ -51,6 +51,9 @@ type
     /// </summary>
     [Test]
     procedure DovrebbeAttraversareITriggerPerNome;
+    /// <summary>A body that moves after the load wakes who was at rest on it at the save</summary>
+    [Test]
+    procedure DovrebbeRisvegliareChiPoggiavaSulCorpo;
     /// <summary>
     ///   The members of idTrigger_EntityName, one by one, from an instance whose state has changed to one just spawned
     /// </summary>
@@ -455,7 +458,7 @@ begin
       'idCameraAnim', 'idEntityFx', 'idAnimatedEntity', 'idAFAttachment', 'idAnimated', 'idAFEntity_Generic',
       'idMoveable', 'idMoveableItem', 'idMoveablePDAItem', 'idActor', 'idAI', 'idTrigger_EntityName',
       'idEarthQuake', 'idPhantomObjects', 'idPlat', 'idRiser', 'idTrigger_Timer', 'idFuncSplat',
-      'idVacuumSeparatorEntity', 'idDamagable', 'idSecurityCamera') do
+      'idVacuumSeparatorEntity', 'idDamagable', 'idSecurityCamera', 'idAI_Vagary') do
       Assert.IsTrue(LTable.IsSaveable(LRig.Rig.Classes.GetClass(LName)), string(LName));
   finally
     LClasses := nil;
@@ -554,6 +557,43 @@ begin
     LSaved.Free;
     LSecond.Free;
     LFirst.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveWorldClasses.DovrebbeRisvegliareChiPoggiavaSulCorpo;
+const
+  REST_FRAMES = 400;
+  PUSH: TIdVec3 = (X: 0; Y: 0; Z: 200000);
+var
+  LSaved, LRestored: TD3SavePlayerRig;
+  LStream: TMemoryStream;
+  LBelow, LAbove: TD3Entity;
+begin
+  LStream := TMemoryStream.Create;
+  LSaved := nil;
+  LRestored := nil;
+  try
+    LSaved := CreateRig;
+    LSaved.Frames(REST_FRAMES);
+    LBelow := LSaved.Rig.Game.FindEntity('box1');
+    LAbove := LSaved.Rig.Game.FindEntity('mitem1');
+    Assert.IsTrue(LAbove.IsAtRest and LBelow.IsAtRest, 'both at rest at the save');
+    LBelow.AddContactEntity(LAbove);
+    SaveTo(LSaved.Rig, LStream);
+    LRestored := CreateRig;
+    RestoreFrom(LRestored.Rig, LStream);
+    LRestored.Frame := REST_FRAMES;
+    LBelow := LRestored.Rig.Game.FindEntity('box1');
+    LAbove := LRestored.Rig.Game.FindEntity('mitem1');
+    Assert.IsTrue(LAbove.IsAtRest, 'at rest after the load');
+    LBelow.ApplyImpulse(0, LBelow.GetPhysics.GetOrigin, PUSH);
+    // the step of the body below alone: in a frame the other one would fall at rest again
+    LBelow.GetPhysics.Evaluate(D3_USERCMD_MSEC, LRestored.Rig.Game.Time + D3_USERCMD_MSEC);
+    Assert.IsFalse(LAbove.IsAtRest, 'awake with the body below');
+  finally
+    LRestored.Free;
+    LSaved.Free;
+    LStream.Free;
   end;
 end;
 

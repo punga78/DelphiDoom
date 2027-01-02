@@ -2172,6 +2172,7 @@ begin
   ASave.WriteInt(FContacts.Count);
   for LIndex := 0 to FContacts.Count - 1 do
     ASave.WriteContactInfo(FContacts[LIndex]);
+  FOwner.SaveContactEntities(ASave);
   // idPhysics_Actor: the clip model as the place, the bounds and the contents of the box of the body
   ASave.WriteVec3(FBody.GetOrigin);
   ASave.WriteMat3(FBody.GetAxis);
@@ -2226,6 +2227,7 @@ begin
   FContacts.Clear;
   for LIndex := 1 to LCount do
     FContacts.Add(ARestore.ReadContactInfo);
+  FOwner.RestoreContactEntities(ARestore);
   LOrigin := ARestore.ReadVec3;
   LAxis := ARestore.ReadMat3;
   FBody.SetBounds(ARestore.ReadBounds);

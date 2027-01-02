@@ -104,6 +104,8 @@ type
     procedure EnableDamage(const AEnable: Boolean; const ADuration: Single);
     /// <summary>idMoveable::AllowStep: the key <c>allowStep</c></summary>
     property AllowStep: Boolean read FAllowStep;
+    /// <summary>canDamage: it hurts what it hits</summary>
+    property CanDamage: Boolean read FCanDamage;
     /// <summary>The rigid body; nil if the entity has none</summary>
     property Body: TD3PhysicsRigidBody read FBody;
     /// <summary>

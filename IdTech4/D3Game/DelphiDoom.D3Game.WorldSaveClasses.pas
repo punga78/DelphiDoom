@@ -195,6 +195,8 @@ begin
   // the barrels, whose clip model is the one of the spawn
   RegisterIfDeclared('idAFEntity_ClawFourFingers', nil, nil);
   RegisterIfDeclared('idTrigger_Touch', nil, nil);
+  // alphalabs4 (#299): an idAI with two more events, no member of its own
+  RegisterIfDeclared('idAI_Vagary', nil, nil);
 end;
 
 end.

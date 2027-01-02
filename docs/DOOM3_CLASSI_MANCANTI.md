@@ -17,7 +17,7 @@ Win32, difficolta' di default, codice di `4b27d2e95` (le cinque classi che resta
 | `mars_city1`, `mc_underground`, `mars_city2`, `admin`, `alphalabs1` | nessuna | si' |
 | `alphalabs2` | `idDamagable` (1), `idSecurityCamera` (6) | **rifiutato**: `idTarget` e `idLight` nati da script; **tutto portato il 2027-01-02** |
 | `alphalabs3` | `idAFEntity_ClawFourFingers` (`crane`), `idTrigger_Touch` (1), portati il 2027-01-02 | si' |
-| `alphalabs4` | `idAI_Vagary` (2) | si' |
+| `alphalabs4` | `idAI_Vagary` (2), portato il 2027-01-02 | si' |
 | `enpro` | `idActivator` (1) | **rifiutato**: `idLight` nata da script |
 | `commoutside` | nessuna | si' |
 | `comm1` | `idTarget_LevelTrigger` (2) | si' |
@@ -33,7 +33,7 @@ Win32, difficolta' di default, codice di `4b27d2e95` (le cinque classi che resta
 | `cpuboss` | nessuna | si' |
 | `site3` | `idActivator` (1) | si' |
 | `caverns1` | nessuna | si' |
-| `caverns2` | `idAI_Vagary` (2) | si' |
+| `caverns2` | `idAI_Vagary` (2), portato il 2027-01-02 (mappa non ricaricata) | si' |
 | `hellhole` | `idTarget_EnableStamina` (1) | **rifiutato**: 2 `idLight` nate da script |
 | `mp/d3dm1`..`d3dm4` | nessuna | si' |
 | `mp/d3dm5` | `idDamagable` (1) | si' |
@@ -46,7 +46,7 @@ Win32, difficolta' di default, codice di `4b27d2e95` (le cinque classi che resta
 | `idDamagable` | `alphalabs2`, `recycling1`, `mp/d3dm5` (in lavorazione con `alphalabs2`) |
 | `idSecurityCamera` | `alphalabs2`, `delta3`, `cpu` (in lavorazione con `alphalabs2`) |
 | `idAFEntity_ClawFourFingers`, `idTrigger_Touch` | `alphalabs3`; senza la gru `map_alphalabs3_crane.script(490)` ferma il `main` della mappa (`bindToJoint`) |
-| `idAI_Vagary` | `alphalabs4`, `caverns2` |
+| `idAI_Vagary` | `alphalabs4`, `caverns2`: **portato** il 2027-01-02 |
 | `idActivator` | `enpro`, `monorail`, `site3` |
 | `idTarget_RemoveWeapons` | `delta4`, `delta5`, `hell1` |
 | `idTarget_LevelTrigger` | `comm1` |

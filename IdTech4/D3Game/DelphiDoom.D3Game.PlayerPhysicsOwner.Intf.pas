@@ -17,7 +17,8 @@ unit DelphiDoom.D3Game.PlayerPhysicsOwner.Intf;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types;
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>The entity of the player and the game, as idPhysics_Player sees them</summary>
@@ -40,6 +41,10 @@ type
     procedure RemoveContactEntity(const AEntity: TObject);
     /// <summary>idPhysics_Base::ActivateContactEntities: wakes the entities that rest on the player</summary>
     procedure ActivateContactEntities;
+    /// <summary>The contact entities of idPhysics_Base::Save</summary>
+    procedure SaveContactEntities(const ASave: ID3SaveGame);
+    /// <summary>The contact entities of idPhysics_Base::Restore</summary>
+    procedure RestoreContactEntities(const ARestore: ID3RestoreGame);
     /// <summary>gameLocal.Warning</summary>
     procedure Warning(const AText: AnsiString);
     /// <summary>self->name</summary>

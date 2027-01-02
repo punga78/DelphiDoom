@@ -240,7 +240,8 @@ type
     ///   idPhysics_Monster::Save (T33): the state (origin, velocity, local origin, on ground, at rest, push
     ///   velocity), the saved state of idPush, the gravity, the delta, the step height, the floor cosine, the move
     ///   result, forceDeltaMove, noImpact, the mass, the master, the blocking entity, the clip mask and the part of
-    ///   WriteClipModel that changes (contents, enabled, linked). The contacts are made again by the next step.
+    ///   WriteClipModel that changes (contents, enabled, linked). The contacts are made again by the next step, the
+    ///   entities at rest on the body are saved.
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
     /// <summary>idPhysics_Monster::Restore over the body the spawn made; the clip model is linked where it is</summary>
@@ -250,7 +251,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.D3Game.ContactEntitiesSave,
+  DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.PushClip;
 
 const
@@ -1104,6 +1106,7 @@ end;
 
 procedure TD3PhysicsMonster.SaveTo(const ASave: ID3SaveGame);
 begin
+  TD3ContactEntitiesSave.SaveTo(FContactEntities, ASave);
   ASave.WriteVec3(FOrigin);
   ASave.WriteVec3(FVelocity);
   ASave.WriteVec3(FLocalOrigin);
@@ -1143,6 +1146,7 @@ var
   LResult: Integer;
   LLinked: Boolean;
 begin
+  TD3ContactEntitiesSave.RestoreFrom(FContactEntities, ARestore);
   FOrigin := ARestore.ReadVec3;
   FVelocity := ARestore.ReadVec3;
   FLocalOrigin := ARestore.ReadVec3;
