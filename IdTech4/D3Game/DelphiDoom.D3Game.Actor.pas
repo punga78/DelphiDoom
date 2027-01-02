@@ -104,6 +104,8 @@ type
     property VisualFollowsView: Boolean read FVisualFollowsView write FVisualFollowsView;
     /// <summary>The view axis of an upright actor facing that yaw, in degrees</summary>
     procedure SetViewYaw(const AYaw: Single);
+    /// <summary>The view axis of those angles: an actor that flies leans with its whole body</summary>
+    procedure SetViewAngles(const AAngles: TIdAngles);
     /// <summary>
     ///   idActor::Teleport: a clip epsilon above the point, still, looking along the angles (the axis of the physics
     ///   stays); what is there is telefragged unless the actor is hidden
@@ -1040,7 +1042,12 @@ end;
 
 procedure TD3Actor.SetViewYaw(const AYaw: Single);
 begin
-  FViewAxis := TIdRotationConversions.AnglesToMat(TIdAngles.Create(0, AYaw, 0));
+  SetViewAngles(TIdAngles.Create(0, AYaw, 0));
+end;
+
+procedure TD3Actor.SetViewAngles(const AAngles: TIdAngles);
+begin
+  FViewAxis := TIdRotationConversions.AnglesToMat(AAngles);
 end;
 
 procedure TD3Actor.Teleport(const AOrigin: TIdVec3; const AAngles: TIdAngles; const ADestination: TD3Entity);

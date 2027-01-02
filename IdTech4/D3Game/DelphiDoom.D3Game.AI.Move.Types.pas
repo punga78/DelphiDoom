@@ -48,6 +48,8 @@ type
     /// <summary>idMoveState::duration: how long the slide of MOVE_SLIDE_TO_POSITION takes, in milliseconds</summary>
     Duration: Integer;
     Speed: Single;
+    /// <summary>idMoveState::range: how far from the entity MOVE_OUT_OF_RANGE goes</summary>
+    Range: Single;
     BlockTime: Integer;
     MoveType: TD3MoveType;
     /// <summary>What the avoidance found in the way in this frame</summary>

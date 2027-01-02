@@ -71,6 +71,7 @@ type
     FMinFloorCosine: Single;
     FMoveResult: TD3MonsterMoveResult;
     FForceDeltaMove: Boolean;
+    FFly: Boolean;
     FMass: Single;
     FInverseMass: Single;
     FNoImpact: Boolean;
@@ -122,6 +123,8 @@ type
     procedure SetDelta(const ADelta: TIdVec3);
     /// <summary>Moves as the delta says also with no ground under the body</summary>
     procedure ForceDeltaMove(const AForce: Boolean);
+    /// <summary>idPhysics_Monster::UseFlyMove: the velocity moves the body, without gravity, on the ground too</summary>
+    procedure UseFlyMove(const AFly: Boolean);
     /// <summary>idPhysics_Monster::SetMaxStepHeight</summary>
     procedure SetMaxStepHeight(const AHeight: Single);
     /// <summary>idPhysics_Monster::OnGround</summary>
@@ -239,7 +242,7 @@ type
     /// <summary>
     ///   idPhysics_Monster::Save (T33): the state (origin, velocity, local origin, on ground, at rest, push
     ///   velocity), the saved state of idPush, the gravity, the delta, the step height, the floor cosine, the move
-    ///   result, forceDeltaMove, noImpact, the mass, the master, the blocking entity, the clip mask and the part of
+    ///   result, forceDeltaMove, fly, noImpact, the mass, the master, the blocking entity, the clip mask and the part of
     ///   WriteClipModel that changes (contents, enabled, linked). The contacts are made again by the next step, the
     ///   entities at rest on the body are saved.
     /// </summary>
@@ -597,7 +600,12 @@ begin
     FHost.BecomeInactive(D3_TH_PHYSICS);
 end;
 
-// the branch of Evaluate in the air
+procedure TD3PhysicsMonster.UseFlyMove(const AFly: Boolean);
+begin
+  FFly := AFly;
+end;
+
+// the branch of Evaluate in the air, and of a body that flies
 procedure TD3PhysicsMonster.AirMove(const ATimeStep, AUpSpeed: Single);
 begin
   if AUpSpeed < 0.0 then
@@ -613,7 +621,8 @@ begin
     FMoveResult := SlideMove(FOrigin, FVelocity, FDelta);
     FDelta.Zero;
   end;
-  FVelocity := FVelocity + FGravityVector * ATimeStep;
+  if not FFly then
+    FVelocity := FVelocity + FGravityVector * ATimeStep;
 end;
 
 // the branch of Evaluate on the ground
@@ -672,7 +681,7 @@ begin
   LUpSpeed := -(FVelocity * FGravityNormal);
   if IsZero(FGravityNormal) then
     LUpSpeed := FVelocity.Z;
-  if (not FForceDeltaMove) and ((not FOnGround) or (LUpSpeed > 1.0)) then
+  if FFly or ((not FForceDeltaMove) and ((not FOnGround) or (LUpSpeed > 1.0))) then
     AirMove(LTimeStep, LUpSpeed)
   else
     GroundMove(LTimeStep);
@@ -1128,6 +1137,7 @@ begin
   ASave.WriteFloat(FMinFloorCosine);
   ASave.WriteInt(Ord(FMoveResult));
   ASave.WriteBool(FForceDeltaMove);
+  ASave.WriteBool(FFly);
   ASave.WriteFloat(FInverseMass);
   ASave.WriteBool(FHasMaster);
   ASave.WriteInt(FBlocking.Value);
@@ -1170,6 +1180,7 @@ begin
     ARestore.Error(SSaveMonster);
   FMoveResult := TD3MonsterMoveResult(LResult);
   FForceDeltaMove := ARestore.ReadBool;
+  FFly := ARestore.ReadBool;
   FInverseMass := ARestore.ReadFloat;
   FHasMaster := ARestore.ReadBool;
   FBlocking := TD3EntityPtr.FromValue(ARestore.ReadInt);

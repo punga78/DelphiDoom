@@ -66,6 +66,9 @@ type
     /// <summary>A slide saved half way goes on from there after the restore (idMoveState::duration)</summary>
     [Test]
     procedure IlSalvataggioDovrebbeTenereLaDurata;
+    /// <summary>fly_speed and fly_offset with the move: the straight move has the speed of the flight</summary>
+    [Test]
+    procedure IlSalvataggioDovrebbeTenereVelocitaEQuotaDelVolo;
   end;
 
 implementation
@@ -289,6 +292,37 @@ begin
   Assert.AreEqual(512, FMovement.State.Duration);
   FTime := 1000 + 256;
   Assert.AreEqual(Double(50), Double(FMovement.SlideDelta(TIdVec3.Create(100, 200, 0)).X), 0.001);
+end;
+
+procedure TTestD3GameAIMovement.IlSalvataggioDovrebbeTenereVelocitaEQuotaDelVolo;
+var
+  LStream: TMemoryStream;
+  LSave: ID3SaveGame;
+  LRestore: ID3RestoreGame;
+begin
+  Assert.AreEqual(Double(100), Double(FMovement.FlySpeed), 0.0, 'the default of the key');
+  FMovement.FlySpeed := 440;
+  FMovement.FlyOffset := -20;
+  FMovement.DirectMoveToPosition(TIdVec3.Create(200, 200, 50));
+  LStream := TMemoryStream.Create;
+  try
+    LSave := TD3FakeSaveClasses.CreateSave(LStream);
+    FMovement.SaveTo(LSave);
+    LSave := nil;
+    FMovement.StopMove(TD3MoveStatus.Done);
+    FMovement.FlySpeed := 1;
+    FMovement.FlyOffset := 0;
+    LRestore := TD3FakeSaveClasses.CreateRestore(LStream);
+    FMovement.RestoreFrom(LRestore);
+    Assert.AreEqual(LStream.Size, LStream.Position, 'all of it read');
+    LRestore := nil;
+  finally
+    LStream.Free;
+  end;
+  Assert.AreEqual(Double(440), Double(FMovement.FlySpeed), 0.0);
+  Assert.AreEqual(-20, FMovement.FlyOffset);
+  Assert.AreEqual(Ord(TD3MoveCommand.ToPositionDirect), Ord(FMovement.State.Command));
+  Assert.AreEqual(Double(440), Double(FMovement.State.Speed), 0.0);
 end;
 
 end.
