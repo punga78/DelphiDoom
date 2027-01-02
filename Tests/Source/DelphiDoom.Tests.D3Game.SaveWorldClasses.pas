@@ -88,6 +88,7 @@ uses
   DelphiDoom.D3Game.Camera.Anim, DelphiDoom.D3Game.Moveable, DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder,
   DelphiDoom.Collision.Factory, DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map,
   DelphiDoom.MapFile.Factory, DelphiDoom.D3Game.SaveGame, DelphiDoom.D3Game.RestoreGame,
+  DelphiDoom.D3Game.Push.Intf,
   DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter, DelphiDoom.D3Game.EarthQuake,
   DelphiDoom.D3Game.PhantomObjects, DelphiDoom.D3Game.Damagable, DelphiDoom.D3Game.SecurityCamera,
   DelphiDoom.D3Game.Activator;
@@ -581,6 +582,7 @@ var
   LSaved, LRestored: TD3SavePlayerRig;
   LStream: TMemoryStream;
   LBelow, LAbove: TD3Entity;
+  LBody: ID3PushBody;
 begin
   LStream := TMemoryStream.Create;
   LSaved := nil;
@@ -599,6 +601,10 @@ begin
     LBelow := LRestored.Rig.Game.FindEntity('box1');
     LAbove := LRestored.Rig.Game.FindEntity('mitem1');
     Assert.IsTrue(LAbove.IsAtRest, 'at rest after the load');
+    // the contacts are saved too: a mover below would ask them who stands on it before the next step
+    Assert.IsTrue(Supports(LAbove.GetPhysics, ID3PushBody, LBody) and LBody.IsGroundEntity(D3_ENTITYNUM_WORLD),
+      'on the floor after the load');
+    LBody := nil;
     LBelow.ApplyImpulse(0, LBelow.GetPhysics.GetOrigin, PUSH);
     // the step of the body below alone: in a frame the other one would fall at rest again
     LBelow.GetPhysics.Evaluate(D3_USERCMD_MSEC, LRestored.Rig.Game.Time + D3_USERCMD_MSEC);

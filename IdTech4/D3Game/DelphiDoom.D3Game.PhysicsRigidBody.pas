@@ -1534,7 +1534,7 @@ end;
 
 procedure TD3PhysicsRigidBody.SaveTo(const ASave: ID3SaveGame);
 begin
-  TD3ContactEntitiesSave.SaveTo(FContactEntities, ASave);
+  TD3ContactEntitiesSave.SaveTo(FContacts, FContactEntities, ASave);
   // idPhysics_RigidBody_SavePState of current and saved
   WriteState(ASave, FCurrent);
   WriteState(ASave, FSaved);
@@ -1569,7 +1569,7 @@ procedure TD3PhysicsRigidBody.RestoreFrom(const ARestore: ID3RestoreGame);
 var
   LLinked: Boolean;
 begin
-  TD3ContactEntitiesSave.RestoreFrom(FContactEntities, ARestore);
+  TD3ContactEntitiesSave.RestoreFrom(FContacts, FContactEntities, ARestore);
   ReadState(ARestore, FCurrent);
   ReadState(ARestore, FSaved);
   FClipMask := ARestore.ReadInt;
