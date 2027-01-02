@@ -28,6 +28,7 @@ type
     function Run(const AArguments: TArray<string>; const ASoundDevice: TD3SoundDeviceFactory): Integer; overload;
     function Output: string;
     procedure AddSaveMap;
+    procedure SetSaveVersion(const AFileName: string; const AVersion: Integer);
     class function LineOf(const AOutput, APrefix: string): string; static;
     class function DigestAfter(const AOutput, APrefix: string): string; static;
   public
@@ -73,6 +74,15 @@ type
     procedure DovrebbeProseguireDopoIlCaricamentoComeLaCorsaSenzaInterruzione;
     [Test]
     procedure DovrebbeUscireConErroreSeIlSalvataggioDaCaricareNonEsiste;
+    /// <summary>-loadgame of a file of another version, or without one, ends the run with 1 and says why</summary>
+    [Test]
+    procedure UnSalvataggioDiUnAltraVersioneDovrebbeFermareLoadgame;
+    /// <summary>
+    ///   loadGame of the console with a save of another version: the message, then its map from the beginning; the
+    ///   game goes on, a new save is written and can be loaded
+    /// </summary>
+    [Test]
+    procedure DallaConsoleUnSalvataggioDiUnAltraVersioneDovrebbeRicominciareLaMappa;
     [Test]
     [TestCase('SenzaFotogramma', '-savegame,,')]
     [TestCase('FotogrammaNonValido', '-savegame,zero,c:\save\a.sav')]
@@ -101,7 +111,8 @@ type
     procedure ConEventsDovrebbeRifiutareIlSalvataggioSenzaMappa;
     /// <summary>
     ///   With -events the main menu saves in game (the header, the description) and, in another run, loads the save
-    ///   from the menu at the start: the map comes from the header and the state is the one of the save
+    ///   from the menu at the start: the map comes from the header and the state is the one of the save. A save of
+    ///   another version is refused and the map starts from the beginning
     /// </summary>
     [Test]
     procedure ConEventsDovrebbeSalvareECaricareDalMenuPrincipale;
@@ -125,7 +136,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Clock.ManualClock, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Doom3.Application,
+  DelphiDoom.Doom3.SaveGameHeader, DelphiDoom.Clock.ManualClock, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Doom3.Application,
   DelphiDoom.Tests.D3Sound.FakePcmOutput, DelphiDoom.Tests.D3Sound.SlowMachine,
   DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.Tests.Doom3.SyntheticGame;
 
@@ -413,6 +424,72 @@ begin
   Assert.IsFalse(Output.Contains('frames: 5' + sLineBreak), Output);
 end;
 
+procedure TTestDoom3Application.SetSaveVersion(const AFileName: string; const AVersion: Integer);
+const
+  // the length of GAME_NAME and its six characters come first
+  VERSION_OFFSET = 10;
+var
+  LStream: TStream;
+  LBytes: TBytes;
+begin
+  LStream := FDisk.OpenRead(AFileName);
+  Assert.IsNotNull(LStream, AFileName);
+  try
+    SetLength(LBytes, LStream.Size);
+    LStream.ReadBuffer(LBytes[0], Length(LBytes));
+  finally
+    LStream.Free;
+  end;
+  Move(AVersion, LBytes[VERSION_OFFSET], SizeOf(AVersion));
+  LStream := FDisk.OpenWrite(AFileName, False);
+  try
+    LStream.WriteBuffer(LBytes[0], Length(LBytes));
+  finally
+    LStream.Free;
+  end;
+end;
+
+procedure TTestDoom3Application.UnSalvataggioDiUnAltraVersioneDovrebbeFermareLoadgame;
+const
+  SFile = 'c:\save\s.sav';
+begin
+  AddSaveMap;
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-frames', '10', '-savegame', '5', SFile, '+map', 's']), Output);
+  SetSaveVersion(SFile, 17);
+  FOutput.Clear;
+  Assert.AreEqual(D3_EXIT_FAILURE, Run(['-headless', '-frames', '5', '-loadgame', SFile, '+map', 's']), Output);
+  Assert.IsTrue(Output.Contains(Format('the save has version 17, this game reads only version %d',
+    [TD3SaveGameHeader.SAVEGAME_VERSION])), Output);
+  // a file of before the version: the body of the game at once
+  FDisk.AddText(SFile, StringOfChar(#1, 200));
+  FOutput.Clear;
+  Assert.AreEqual(D3_EXIT_FAILURE, Run(['-headless', '-frames', '5', '-loadgame', SFile, '+map', 's']), Output);
+  Assert.IsTrue(Output.Contains('is not a save of this game'), Output);
+end;
+
+procedure TTestDoom3Application.DallaConsoleUnSalvataggioDiUnAltraVersioneDovrebbeRicominciareLaMappa;
+const
+  SFirst = 'c:\save\base\savegames\first.save';
+begin
+  AddSaveMap;
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-frames', '40', '-gamedigest', '+map', 's', '+wait', '20',
+    '+saveGame', 'first']), Output);
+  Assert.IsTrue(Output.Contains('Saved first'), Output);
+  SetSaveVersion(SFirst, 17);
+  FOutput.Clear;
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-frames', '40', '-gamedigest', '+map', 's', '+wait', '5',
+    '+loadGame', 'first', '+wait', '5', '+saveGame', 'second']), Output);
+  Assert.IsTrue(Output.Contains('the save has version 17'), Output);
+  Assert.IsFalse(Output.Contains('session load'), 'nothing is restored: ' + Output);
+  Assert.IsTrue(Output.Contains('map: maps/s' + sLineBreak), 'the map of the save runs: ' + Output);
+  Assert.IsTrue(Output.Contains('Saved second'), 'the console goes on: ' + Output);
+  FOutput.Clear;
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-frames', '20', '-gamedigest', '+map', 's', '+wait', '5',
+    '+loadGame', 'second']), Output);
+  Assert.IsTrue(Output.Contains('session load ' + QuotedStr('second')), 'the new save is good: ' + Output);
+  Assert.IsFalse(Output.Contains('mismatch'), Output);
+end;
+
 procedure TTestDoom3Application.DovrebbeRifiutareLeOpzioniDelSalvataggioIncomplete(const AFirst, ASecond,
   AThird: string);
 var
@@ -572,6 +649,15 @@ begin
   // the frames of the game after the load are those after the save in the first run (50 - 19)
   Assert.IsTrue(LLoaded.Contains('frames: 31' + sLineBreak), LLoaded);
   Assert.AreEqual(LineOf(LSaved, 'game digest: '), LineOf(LLoaded, 'game digest: '), 'the state at the end');
+  // the same clicks on a save of another version
+  SetSaveVersion(SSaveFile, 17);
+  FDisk.RemoveFile(SAutosave);
+  FOutput.Clear;
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-events', SEventsFile, '-frames', '40', '-gamedigest', '+set',
+    'fs_basepath', SBase]), Output);
+  Assert.IsTrue(Output.Contains('the save has version 17'), Output);
+  Assert.IsFalse(Output.Contains('session load'), 'nothing is restored: ' + Output);
+  Assert.IsTrue(Output.Contains('map: maps/s' + sLineBreak), 'the menu closed, the map runs: ' + Output);
 end;
 
 // the console key, the characters of "echo consoleworks", ENTER and the console key again, from frame 10

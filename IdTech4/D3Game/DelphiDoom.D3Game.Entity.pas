@@ -234,6 +234,7 @@ type
     FTakeDamage: Boolean;
     FNoTarget: Boolean;
     FCustomSkin: AnsiString;
+    FRenderModel: AnsiString;
     FName: AnsiString;
     FSpawnArgs: TIdDict;
     FSpawnNode: TIdLinkList<TD3Entity>;
@@ -399,7 +400,10 @@ type
     function RespawnsForRestore: Boolean; virtual;
     /// <summary>idEntity::Think: nothing here (the original runs the physics and presents the entity)</summary>
     procedure Think; virtual;
-    /// <summary>idEntity::SetModel: the render model; nothing here without a renderer (idAnimatedEntity overrides)</summary>
+    /// <summary>
+    ///   idEntity::SetModel and Event_SetModel: the render model, that the presenter sees at the next present
+    ///   (idAnimatedEntity overrides)
+    /// </summary>
     procedure SetModel(const AModelName: AnsiString); virtual;
     /// <summary>
     ///   idEntity::Collide: the physics of the entity hit something; true puts the body to rest. Nothing here
@@ -799,6 +803,11 @@ type
     /// </summary>
     property CustomSkin: AnsiString read FCustomSkin;
     /// <summary>
+    ///   renderEntity.hModel, by name, of the last <c>SetModel</c> of the entity (the key <c>model</c> at the spawn);
+    ///   '' if it has had none. The model def of an idAnimatedEntity is the one of its animator
+    /// </summary>
+    property RenderModel: AnsiString read FRenderModel;
+    /// <summary>
     ///   idEntity::SetSkin and Event_SetSkin: the skin of the render entity ('' for none); the presenter sees it at the
     ///   next present, as the UpdateVisuals of the original
     /// </summary>
@@ -946,6 +955,7 @@ begin
   ASave.WriteBool(LEntity.FTakeDamage);
   ASave.WriteBool(LEntity.FNoTarget);
   ASave.WriteString(LEntity.FCustomSkin);
+  ASave.WriteString(LEntity.FRenderModel);
   ASave.WriteBool(LEntity.FHidden);
   ASave.WriteInt(LEntity.FTargets.Count);
   for LIndex := 0 to LEntity.FTargets.Count - 1 do
@@ -1026,6 +1036,7 @@ begin
   LEntity.FTakeDamage := ARestore.ReadBool;
   LEntity.FNoTarget := ARestore.ReadBool;
   LEntity.FCustomSkin := ARestore.ReadString;
+  LEntity.FRenderModel := ARestore.ReadString;
   // idEntity::Restore reads fl as it is: Hide and Show of a subclass would give takedamage, the contents and the
   // chat time again and draw numbers of the game after its seed was restored (what they change is in the save)
   LEntity.FHidden := ARestore.ReadBool;
@@ -1365,6 +1376,11 @@ begin
     begin
       TD3Entity(ATarget).SetSkin(AArgs[0].StringValue);
     end);
+  AType.AddEvent(AEvents.SetModel,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Entity(ATarget).SetModel(AArgs[0].StringValue);
+    end);
 end;
 
 function TD3Entity.ReadSpawnBounds(out AMins, AMaxs: TIdVec3): Boolean;
@@ -1678,6 +1694,7 @@ end;
 
 procedure TD3Entity.SetModel(const AModelName: AnsiString);
 begin
+  FRenderModel := AModelName;
 end;
 
 function TD3Entity.Collide(const ACollision: TCollisionTrace; const AVelocity: TIdVec3): Boolean;

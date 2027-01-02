@@ -248,6 +248,9 @@ begin
   // and idBeam has its model from SetModel( "_BEAM" )
   else if AEntity is TD3Beam then
     Result := TD3Beam(AEntity).ModelName
+  // what SetModel gave it after the spawn (setModel of the scripts)
+  else if AEntity.RenderModel <> '' then
+    Result := AEntity.RenderModel
   else
     Result := AEntity.SpawnArgs.GetString('model');
 end;

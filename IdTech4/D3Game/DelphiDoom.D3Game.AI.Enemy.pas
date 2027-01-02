@@ -11,8 +11,8 @@
 {  of SetEnemy, ClearEnemy, DormantBegin and DormantEnd, Event_MoveToEnemy,     }
 {  Event_CanReachEnemy, Event_LocateEnemy, Event_LookAtEntity,                  }
 {  Event_CanReachEntity, and game\Actor.cpp                                    }
-{  (idActor::GetAASLocation). Not ported: the height of the destination of a    }
-{  flying AI moving to its enemy, the focus of the head and of the eyes.        }
+{  (idActor::GetAASLocation). Not ported: the focus of the head and of the      }
+{  eyes.                                                                       }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -471,7 +471,9 @@ begin
       FMovement.SetEnemyDestination(FLastVisibleReachableEnemyPos)
     else if LEnemyAreaNum <> 0 then
       FMovement.SetEnemyDestination(FLastVisibleReachableEnemyPos, LReachableAreaNum);
-    // a flying AI would go to the height of the eyes of the enemy (PredictPath): not ported
+    // a flying AI goes to the height of the eyes of the enemy
+    if IsFlying then
+      FMovement.RaiseEnemyDestination(FLastVisibleEnemyEyeOffset.Z);
   end;
 end;
 

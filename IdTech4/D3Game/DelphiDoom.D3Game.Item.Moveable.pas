@@ -3,10 +3,8 @@
 {  DelphiDoom: Doom 3 game library - idMoveableItem                            }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Item.h, Item.cpp (idMoveableItem: Spawn, }
-{  Think, Pickup, Event_DropToFloor, Event_Gib, Gib). Not ported: the smoke    }
-{  trail and the smoke puff of the gib (no particles; the number it draws is   }
-{  drawn), DropItem and DropItems (nothing drops items yet) and the snapshots  }
-{  (Save and Restore: T33).                                                    }
+{  Think, Pickup, Event_DropToFloor, Event_Gib, Gib, Save, Restore). Not       }
+{  ported: DropItem and DropItems (nothing drops items yet), the snapshots.    }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -29,17 +27,23 @@ uses
   DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local,
   DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PhysicsRigidBody,
-  DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.D3Game.SmokeEmitter.Intf, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Decl.Particle.Intf;
 
 type
   /// <summary>
   ///   idMoveableItem: an item that is a rigid body (it falls, can be pushed) and is picked up through a small
-  ///   trigger of its own that follows the body.
+  ///   trigger of its own that follows the body; with <c>smoke_trail</c> (the pieces of a gibbed monster) it leaves
+  ///   the smoke of that particle behind until the particle ends. Each think that trails smoke draws one number of the
+  ///   game, also without the smoke of the game (the number is part of the sequence).
   /// </summary>
   TD3MoveableItem = class(TD3Item)
   strict private
     FGravity: ID3GravityCVar;
     FCollisionModels: ID3CollisionModels;
+    FSmokeEmitter: ID3SmokeEmitter;
+    FSmokeName: AnsiString;
+    FSmoke: IDeclParticle;
+    FSmokeTime: Integer;
     // the rigid body; nil for a game with no clip or a model that cannot be loaded. The reference counts the object
     FBody: TD3PhysicsRigidBody;
     FBodyReference: IInterface;
@@ -48,13 +52,20 @@ type
     procedure SpawnMoveableItem;
     procedure SpawnTrigger;
     procedure SpawnBody;
+    procedure SpawnSmoke;
+    function FindSmoke(const AName: AnsiString): IDeclParticle;
+    function EmitSmoke(const ASmoke: IDeclParticle; const AStartTime: Integer): Boolean;
     function GravityVector: TIdVec3;
     procedure RelinkTrigger;
     procedure EventGib;
   public
-    /// <summary>A moveable item of the world. <c>AGravity</c> may be nil (the default gravity)</summary>
+    /// <summary>
+    ///   A moveable item of the world. <c>AGravity</c> (the default gravity) and <c>ASmokeEmitter</c> (no particle, the
+    ///   numbers are drawn) may be nil
+    /// </summary>
     constructor Create(const AGame: TD3GameLocal; const ARegistry: TDoomScriptEventRegistry;
-      const AGravity: ID3GravityCVar; const ACollisionModels: ID3CollisionModels);
+      const AGravity: ID3GravityCVar; const ACollisionModels: ID3CollisionModels;
+      const ASmokeEmitter: ID3SmokeEmitter = nil);
     destructor Destroy; override;
     /// <summary>idMoveableItem::Spawn (the spawn of idItem runs first)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
@@ -69,8 +80,8 @@ type
     /// </summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const ARegistry: TDoomScriptEventRegistry;
       const AGame: TD3GameLocal; const AGravity: ID3GravityCVar;
-      const ACollisionModels: ID3CollisionModels); static;
-    /// <summary>idMoveableItem::Think: the physics, and the trigger follows the body</summary>
+      const ACollisionModels: ID3CollisionModels; const ASmokeEmitter: ID3SmokeEmitter = nil); static;
+    /// <summary>idMoveableItem::Think: the physics, the trigger that follows the body and the smoke</summary>
     procedure Think; override;
     /// <summary>idMoveableItem::Pickup: once taken the trigger has no contents</summary>
     function Pickup(const APlayer: TD3Player): Boolean; override;
@@ -78,9 +89,11 @@ type
     property Body: TD3PhysicsRigidBody read FBody;
     /// <summary>The trigger of the pickup; nil if the game has no clip</summary>
     property Trigger: TD3ClipModel read FTrigger;
+    /// <summary>smokeTime: the start of the smoke trail, 0 when there is none</summary>
+    property SmokeTime: Integer read FSmokeTime;
     /// <summary>
     ///   idMoveableItem::Save (T33): the rigid body (when the item has one) and the contents of the trigger, which is
-    ///   linked again where the body is. The smoke and the gib are not ported.
+    ///   linked again where the body is, then the smoke trail and its start.
     /// </summary>
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idMoveableItem::Restore over the body and the trigger the spawn made</summary>
@@ -103,18 +116,19 @@ const
   // the smoke puff of idMoveableItem::Gib
   SSmokeGibKey = 'smoke_gib';
   SNoCollisionModel = 'idMoveableItem ''%s'': cannot load collision model %s' + #10;
-  SNoSmoke = 'idMoveableItem ''%s'': the smoke trail ''%s'' is not ported';
+  SSmokeTrailKey = 'smoke_trail';
   SSaveBody: AnsiString = 'idMoveableItem::Restore: the rigid body or the trigger differs from the save';
 
   D3_DEFAULT_GRAVITY: Single = 1066.0;
   D3_DEFAULT_TRIGGER_SIZE = '16.0';
 
 constructor TD3MoveableItem.Create(const AGame: TD3GameLocal; const ARegistry: TDoomScriptEventRegistry;
-  const AGravity: ID3GravityCVar; const ACollisionModels: ID3CollisionModels);
+  const AGravity: ID3GravityCVar; const ACollisionModels: ID3CollisionModels; const ASmokeEmitter: ID3SmokeEmitter);
 begin
   inherited Create(AGame, AGame, ARegistry);
   FGravity := AGravity;
   FCollisionModels := ACollisionModels;
+  FSmokeEmitter := ASmokeEmitter;
 end;
 
 destructor TD3MoveableItem.Destroy;
@@ -125,8 +139,10 @@ begin
 end;
 
 class procedure TD3MoveableItem.Declare(const AClasses: TD3ClassSystem; const ARegistry: TDoomScriptEventRegistry;
-  const AGame: TD3GameLocal; const AGravity: ID3GravityCVar; const ACollisionModels: ID3CollisionModels);
+  const AGame: TD3GameLocal; const AGravity: ID3GravityCVar; const ACollisionModels: ID3CollisionModels;
+  const ASmokeEmitter: ID3SmokeEmitter);
 var
+  LSmokeEmitter: ID3SmokeEmitter;
   LGame: TD3GameLocal;
   LRegistry: TDoomScriptEventRegistry;
   LGravity: ID3GravityCVar;
@@ -136,10 +152,11 @@ begin
   LRegistry := ARegistry;
   LGravity := AGravity;
   LCollisionModels := ACollisionModels;
+  LSmokeEmitter := ASmokeEmitter;
   DeclareEvents(AClasses.Declare(SMoveableItemClass, SItemClass,
     function: TD3Class
     begin
-      Result := TD3MoveableItem.Create(LGame, LRegistry, LGravity, LCollisionModels);
+      Result := TD3MoveableItem.Create(LGame, LRegistry, LGravity, LCollisionModels, LSmokeEmitter);
     end, TD3MoveableItem.SpawnClass), ARegistry);
 end;
 
@@ -173,15 +190,39 @@ begin
 end;
 
 procedure TD3MoveableItem.SpawnMoveableItem;
-var
-  LSmokeName: AnsiString;
 begin
   SpawnTrigger;
   SpawnBody;
+  SpawnSmoke;
+end;
 
-  LSmokeName := SpawnArgs.GetString('smoke_trail', '');
-  if (LSmokeName <> '') and Assigned(Game) then
-    Game.Warning(AnsiString(Format(SNoSmoke, [string(GetName), string(LSmokeName)])));
+procedure TD3MoveableItem.SpawnSmoke;
+begin
+  FSmoke := nil;
+  FSmokeTime := 0;
+  FSmokeName := SpawnArgs.GetString(SSmokeTrailKey);
+  if (FSmokeName = '') or (not Assigned(Game)) then
+    Exit;
+  FSmoke := FindSmoke(FSmokeName);
+  FSmokeTime := Game.GetTime;
+  BecomeActive(D3_TH_UPDATEPARTICLES);
+end;
+
+function TD3MoveableItem.FindSmoke(const AName: AnsiString): IDeclParticle;
+begin
+  Result := nil;
+  if (AName <> '') and Assigned(FSmokeEmitter) then
+    Result := FSmokeEmitter.FindSmoke(AName);
+end;
+
+function TD3MoveableItem.EmitSmoke(const ASmoke: IDeclParticle; const AStartTime: Integer): Boolean;
+var
+  LDiversity: Single;
+begin
+  LDiversity := Game.CRandomFloat;
+  Result := True;
+  if Assigned(FSmokeEmitter) then
+    Result := FSmokeEmitter.EmitSmoke(ASmoke, AStartTime, LDiversity, GetPhysics.GetOrigin, GetPhysics.GetAxis);
 end;
 
 procedure TD3MoveableItem.SpawnTrigger;
@@ -292,6 +333,13 @@ begin
   if (ThinkFlags and D3_TH_PHYSICS) <> 0 then
     RelinkTrigger;
 
+  if (ThinkFlags and D3_TH_UPDATEPARTICLES) <> 0 then
+    if not EmitSmoke(FSmoke, FSmokeTime) then
+    begin
+      FSmokeTime := 0;
+      BecomeInactive(D3_TH_UPDATEPARTICLES);
+    end;
+
   // Present is not ported for entities that are not animated
 end;
 
@@ -303,12 +351,15 @@ begin
 end;
 
 procedure TD3MoveableItem.EventGib;
+var
+  LSmokeName: AnsiString;
 begin
   if not Assigned(Game) then
     Exit;
-  // the smoke puff is not emitted; the number of EmitSmoke is drawn all the same (part of the sequence of the game)
-  if Length(SpawnArgs.GetString(SSmokeGibKey)) > 0 then
-    Game.CRandomFloat;
+  // spawn smoke puff
+  LSmokeName := SpawnArgs.GetString(SSmokeGibKey);
+  if LSmokeName <> '' then
+    EmitSmoke(FindSmoke(LSmokeName), Game.GetTime);
   // remove the entity
   PostEventMS(Game.GetEvents.Remove, 0);
 end;
@@ -327,6 +378,9 @@ begin
     ASave.WriteInt(LItem.FTrigger.Contents);
     ASave.WriteBool(LItem.FTrigger.IsEnabled);
   end;
+  // WriteParticle writes the name of the declaration
+  ASave.WriteString(LItem.FSmokeName);
+  ASave.WriteInt(LItem.FSmokeTime);
 end;
 
 class procedure TD3MoveableItem.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -340,14 +394,18 @@ begin
     LItem.FBody.RestoreFrom(ARestore);
   if ARestore.ReadBool <> Assigned(LItem.FTrigger) then
     ARestore.Error(SSaveBody);
-  if not Assigned(LItem.FTrigger) then
-    Exit;
-  LItem.FTrigger.Contents := ARestore.ReadInt;
-  if ARestore.ReadBool then
-    LItem.FTrigger.Enable
-  else
-    LItem.FTrigger.Disable;
-  LItem.RelinkTrigger;
+  if Assigned(LItem.FTrigger) then
+  begin
+    LItem.FTrigger.Contents := ARestore.ReadInt;
+    if ARestore.ReadBool then
+      LItem.FTrigger.Enable
+    else
+      LItem.FTrigger.Disable;
+    LItem.RelinkTrigger;
+  end;
+  LItem.FSmokeName := ARestore.ReadString;
+  LItem.FSmoke := LItem.FindSmoke(LItem.FSmokeName);
+  LItem.FSmokeTime := ARestore.ReadInt;
 end;
 
 end.

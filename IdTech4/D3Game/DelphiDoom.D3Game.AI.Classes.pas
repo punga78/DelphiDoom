@@ -53,7 +53,8 @@ uses
   DelphiDoom.D3Game.AI.MissileEvents, DelphiDoom.D3Game.AI.EnemyEvents, DelphiDoom.D3Game.EnemyList.Events,
   DelphiDoom.D3Game.AI.CombatEvents, DelphiDoom.D3Game.AI.MeleeEvents, DelphiDoom.D3Game.AI.CharacterEvents,
   DelphiDoom.D3Game.AI.CombatNodeEvents, DelphiDoom.D3Game.AI.TravelEvents, DelphiDoom.D3Game.AI.CoverEvents,
-  DelphiDoom.D3Game.AI.BurnEvents, DelphiDoom.D3Game.AI.JumpEvents, DelphiDoom.D3Game.AI.VagaryEvents;
+  DelphiDoom.D3Game.AI.BurnEvents, DelphiDoom.D3Game.AI.JumpEvents, DelphiDoom.D3Game.AI.VagaryEvents,
+  DelphiDoom.D3Game.AI.FlyEvents;
 
 const
   SGibbableClass = 'idAFEntity_Gibbable';
@@ -121,6 +122,7 @@ begin
   TD3AICoverEvents.Declare(LType, ADefinitions, AGame);
   TD3AIBurnEvents.Declare(LType, ADefinitions, AGame);
   TD3AIJumpEvents.Declare(LType, ADefinitions, AGame);
+  TD3AIFlyEvents.Declare(LType, ADefinitions, AGame);
   // the vagary has no member of its own: the spawn is the one of idAI, called once
   TD3AIVagaryEvents.Declare(AClasses.Declare(SVagaryClass, SAIClass, LCreateAI, TD3AI.SpawnClass), ADefinitions,
     AGame);

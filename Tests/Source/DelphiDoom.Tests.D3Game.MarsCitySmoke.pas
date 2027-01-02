@@ -41,6 +41,12 @@ type
     /// </summary>
     [Test]
     procedure IlRazzoDovrebbeLasciareIlFumo;
+    /// <summary>
+    ///   A piece of a gibbed monster (idMoveableItem with smoke_trail gibwound.prt) leaves its smoke while it lasts;
+    ///   then the item stops thinking of it and the smokes go back to the free list
+    /// </summary>
+    [Test]
+    procedure UnPezzoLanciatoDovrebbeLasciareIlSuoFumo;
   end;
 
 implementation
@@ -49,6 +55,7 @@ uses
   System.SysUtils, System.IOUtils, DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk, DelphiDoom.Wad.Fs.DiskWriter,
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.ModelSurfaces.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Projectile,
+  DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.SmokeParticles, DelphiDoom.D3Game.SmokeRunner, DelphiDoom.D3Game.SmokeRenderModel,
   DelphiDoom.Doom3.Types,
   DelphiDoom.Tests.D3Game.MarsCityIntro;
@@ -58,6 +65,7 @@ const
   SMap = 'game/mars_city1';
   SSentry = 'tim_char_sentry_1';
   SRocket = 'projectile_rocket';
+  SPiece = 'moveable_item_skull_pork';
   START_FRAMES = 100;
   FLIGHT_FRAMES = 4;
   END_FRAMES = 600;
@@ -183,6 +191,47 @@ begin
     LSmoke.TotalEmitted, LSmoke.NumActiveSmokes]));
   Assert.AreEqual(1, FEngine.Game.ProjectileStats.GetExploded + FEngine.Game.ProjectileStats.GetFizzled,
     'the rocket is over');
+  Assert.AreEqual(0, LSmoke.NumActiveSmokes, 'the smokes are freed');
+end;
+
+procedure TTestD3GameMarsCitySmoke.UnPezzoLanciatoDovrebbeLasciareIlSuoFumo;
+var
+  LEntity: TD3Entity;
+  LArgs: TIdDict;
+  LPiece: TD3MoveableItem;
+  LStart: TIdVec3;
+  LSmoke: TD3SmokeParticles;
+  LIndex, LEmitted: Integer;
+begin
+  if not StartEngine then
+  begin
+    Assert.Pass('Doom 3 data not found (base\pak000.pk4): test skipped');
+    Exit;
+  end;
+  LSmoke := FEngine.Game.Smoke;
+  Assert.AreEqual(0, LSmoke.TotalEmitted, 'no smoke before');
+  LStart := FEngine.Game.Game.FindEntity(SSentry).GetPhysics.GetOrigin + TIdVec3.Create(0, 0, 60);
+  LArgs := TIdDict.Create;
+  try
+    LArgs.SetValue('classname', SPiece);
+    LArgs.SetValue('origin', AnsiString(Format('%f %f %f', [LStart.X, LStart.Y, LStart.Z],
+      TFormatSettings.Invariant)));
+    Assert.IsTrue(FEngine.Game.Game.SpawnEntityDef(LArgs, LEntity), SPiece);
+  finally
+    LArgs.Free;
+  end;
+  LPiece := LEntity as TD3MoveableItem;
+  Assert.AreEqual('gibwound.prt', string(LPiece.SpawnArgs.GetString('smoke_trail')));
+  for LIndex := 1 to FLIGHT_FRAMES do
+    FEngine.RunFrame;
+  Assert.IsTrue(LSmoke.TotalEmitted > 0, 'the piece emitted its smoke');
+  for LIndex := 1 to END_FRAMES do
+    FEngine.RunFrame;
+  LEmitted := LSmoke.TotalEmitted;
+  System.Writeln(Format('mars_city1: the piece: %d smokes emitted, %d alive at the end, smokeTime %d', [LEmitted,
+    LSmoke.NumActiveSmokes, LPiece.SmokeTime]));
+  Assert.AreEqual(0, LPiece.SmokeTime, 'the particle is over');
+  Assert.AreEqual(0, LPiece.ThinkFlags and D3_TH_UPDATEPARTICLES);
   Assert.AreEqual(0, LSmoke.NumActiveSmokes, 'the smokes are freed');
 end;
 

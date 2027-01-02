@@ -52,10 +52,13 @@ type
     const
       /// <summary>GAME_NAME of framework\Licensee.h</summary>
       GAME_NAME = 'DOOM 3';
-      /// <summary>SAVEGAME_VERSION of framework\Licensee.h</summary>
-      SAVEGAME_VERSION = 17;
-      /// <summary>The version that SAVEGAME_VERSION 17 still restores</summary>
-      SAVEGAME_VERSION_16 = 16;
+      /// <summary>
+      ///   SAVEGAME_VERSION of framework\Licensee.h, with a number of the port: 17 and 16 are of the original game,
+      ///   whose saves have another content, and 17 is also of the saves of the port up to 2027-01-01. WHOEVER CHANGES
+      ///   WHAT ANY CLASS SAVES RAISES IT BY ONE: a save has no other mark of its format, and an old one would be read
+      ///   wrong instead of being refused
+      /// </summary>
+      SAVEGAME_VERSION = 103;
       /// <summary>MAX_ASYNC_CLIENTS of framework\async\AsyncNetwork.h: the persistent infos written</summary>
       MAX_ASYNC_CLIENTS = 32;
     /// <summary>
@@ -63,20 +66,31 @@ type
     ///   client i (nil or missing: an empty dictionary)
     /// </summary>
     class function Write(const AMapName: AnsiString; const APlayerInfos: array of TIdDict): TBytes; static;
+    /// <summary>The first two fields of a header alone: the name of the game and the version</summary>
+    class function WriteVersion: TBytes; static;
+    /// <summary>
+    ///   Reads the first two fields (<c>BodyOffset</c> is the byte after them); false when the bytes end before
+    /// </summary>
+    class function ReadVersion(const ABytes: TBytes; out AFields: TD3SaveGameHeaderFields): Boolean; static;
     /// <summary>
     ///   Reads a header; the persistent info of the client 0 goes into <c>APlayerInfo</c> (may be nil). False when the
     ///   bytes end before the header does (a file that is not a save)
     /// </summary>
     class function Read(const ABytes: TBytes; const APlayerInfo: TIdDict; out AFields: TD3SaveGameHeaderFields): Boolean;
       static;
-    /// <summary>The version can be restored by this game (17, or 16 that 17 still reads)</summary>
+    /// <summary>The version can be restored by this game: only its own</summary>
     class function CanRestoreVersion(const AVersion: Integer): Boolean; static;
+    /// <summary>Why a save of that version is refused: the version found and the one this game reads</summary>
+    class function VersionMismatchText(const AVersion: Integer): string; static;
   end;
 
 implementation
 
 uses
   DelphiDoom.IdLib.Core.Exceptions;
+
+const
+  SVersionMismatch = 'Savegame version mismatch: the save has version %d, this game reads only version %d';
 
 procedure AppendBytes(var ABuffer: TBytes; const ABytes: TBytes);
 var
@@ -139,13 +153,25 @@ end;
 
 { TD3SaveGameHeader }
 
+class function TD3SaveGameHeader.WriteVersion: TBytes;
+begin
+  Result := StringBytes(GAME_NAME);
+  AppendBytes(Result, IntBytes(SAVEGAME_VERSION));
+end;
+
+class function TD3SaveGameHeader.ReadVersion(const ABytes: TBytes; out AFields: TD3SaveGameHeaderFields): Boolean;
+begin
+  AFields := Default(TD3SaveGameHeaderFields);
+  Result := TryReadString(ABytes, AFields.BodyOffset, AFields.GameName) and
+    TryReadInt(ABytes, AFields.BodyOffset, AFields.Version);
+end;
+
 class function TD3SaveGameHeader.Write(const AMapName: AnsiString; const APlayerInfos: array of TIdDict): TBytes;
 var
   LClient: Integer;
   LEmpty: TIdDict;
 begin
-  Result := StringBytes(GAME_NAME);
-  AppendBytes(Result, IntBytes(SAVEGAME_VERSION));
+  Result := WriteVersion;
   AppendBytes(Result, StringBytes(AMapName));
   LEmpty := TIdDict.Create;
   try
@@ -166,10 +192,9 @@ var
   LClient: Integer;
   LInfo: TIdDict;
 begin
-  AFields := Default(TD3SaveGameHeaderFields);
-  LPosition := 0;
-  Result := TryReadString(ABytes, LPosition, AFields.GameName) and
-    TryReadInt(ABytes, LPosition, AFields.Version) and TryReadString(ABytes, LPosition, AFields.MapName);
+  Result := ReadVersion(ABytes, AFields);
+  LPosition := AFields.BodyOffset;
+  Result := Result and TryReadString(ABytes, LPosition, AFields.MapName);
   if not Result then
     Exit;
   LInfo := TIdDict.Create;
@@ -194,8 +219,12 @@ end;
 
 class function TD3SaveGameHeader.CanRestoreVersion(const AVersion: Integer): Boolean;
 begin
-  // handle savegame v16 in v17
-  Result := (AVersion = SAVEGAME_VERSION) or ((AVersion = SAVEGAME_VERSION_16) and (SAVEGAME_VERSION = 17));
+  Result := AVersion = SAVEGAME_VERSION;
+end;
+
+class function TD3SaveGameHeader.VersionMismatchText(const AVersion: Integer): string;
+begin
+  Result := Format(SVersionMismatch, [AVersion, SAVEGAME_VERSION]);
 end;
 
 end.

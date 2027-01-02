@@ -494,8 +494,8 @@ begin
   TD3Item.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3ItemClasses.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3Moveable.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity, FCollisionModels);
-  TD3MoveableItem.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels);
-  TD3MoveablePdaItem.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels);
+  TD3MoveableItem.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels, FSmokeEmitter);
+  TD3MoveablePdaItem.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels, FSmokeEmitter);
   FProjectileStats := TD3ProjectileStats.Create;
   TD3Projectile.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity, FProjectileStats, FSmokeEmitter);
   TD3ProjectileClasses.Declare(FClasses, FMachine.Events, FGame, FGravity, FProjectileStats, FSmokeEmitter,

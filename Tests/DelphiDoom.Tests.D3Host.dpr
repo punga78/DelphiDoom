@@ -608,6 +608,9 @@ uses
   DelphiDoom.Tests.D3Game.AlphaLabs3Walk in 'Source\DelphiDoom.Tests.D3Game.AlphaLabs3Walk.pas',
   DelphiDoom.Tests.D3Game.AlphaLabs4Walk in 'Source\DelphiDoom.Tests.D3Game.AlphaLabs4Walk.pas',
   DelphiDoom.Tests.D3Game.CommOutsideWalk in 'Source\DelphiDoom.Tests.D3Game.CommOutsideWalk.pas',
+  DelphiDoom.Tests.D3Game.AIFlight in 'Source\DelphiDoom.Tests.D3Game.AIFlight.pas',
+  DelphiDoom.Tests.D3Game.AIFlyEvents in 'Source\DelphiDoom.Tests.D3Game.AIFlyEvents.pas',
+  DelphiDoom.Tests.D3Game.LostSoulCharge in 'Source\DelphiDoom.Tests.D3Game.LostSoulCharge.pas',
   DelphiDoom.Tests.D3Game.AIVagaryEvents in 'Source\DelphiDoom.Tests.D3Game.AIVagaryEvents.pas',
   DelphiDoom.Tests.D3Game.PhysicsAFMaster in 'Source\DelphiDoom.Tests.D3Game.PhysicsAFMaster.pas',
   DelphiDoom.Tests.D3Game.TriggerTouch in 'Source\DelphiDoom.Tests.D3Game.TriggerTouch.pas',
@@ -631,7 +634,9 @@ uses
   DelphiDoom.Tests.D3Game.AlphaLabs2Walk in 'Source\DelphiDoom.Tests.D3Game.AlphaLabs2Walk.pas',
   DelphiDoom.D3Game.Activator in '..\IdTech4\D3Game\DelphiDoom.D3Game.Activator.pas',
   DelphiDoom.Tests.D3Game.Activator in 'Source\DelphiDoom.Tests.D3Game.Activator.pas',
-  DelphiDoom.Tests.D3Game.EnproWalk in 'Source\DelphiDoom.Tests.D3Game.EnproWalk.pas';
+  DelphiDoom.Tests.D3Game.EnproWalk in 'Source\DelphiDoom.Tests.D3Game.EnproWalk.pas',
+  DelphiDoom.Tests.D3Game.Comm1Walk in 'Source\DelphiDoom.Tests.D3Game.Comm1Walk.pas',
+  DelphiDoom.Tests.D3Game.EntityModelEvent in 'Source\DelphiDoom.Tests.D3Game.EntityModelEvent.pas';
 
 var
   Runner: ITestRunner;
