@@ -53,7 +53,7 @@ Win32, difficolta' di default, codice di `4b27d2e95` (le cinque classi che resta
 | `idTeleporter` (portata il 2027-01-02) | `hell1` |
 | `idTarget_EnableStamina` (portata il 2027-01-02) | `hellhole` |
 
-**Salvataggio**: nessuna classe nata con la mappa e' piu' rifiutata. Le entita' che uno script fa nascere con `sys.spawn` si salvano se la classe ha `RespawnsForRestore`: dal 2027-01-02 anche `idLight`, `idTarget`, `idStaticEntity`, `idBeam` e `idMover` (le altre: `born after the map and the player`). Vale anche per un effetto di `startFx` (`idEntityFx`) finche' dura.
+**Salvataggio**: nessuna classe nata con la mappa e' piu' rifiutata. Le entita' che uno script fa nascere con `sys.spawn` si salvano se la classe ha `RespawnsForRestore`: dal 2027-01-02 anche `idLight`, `idTarget`, `idStaticEntity`, `idBeam`, `idMover` e `idEntityFx` (l'effetto di `startFx`); le altre: `born after the map and the player`.
 
 ## Altro visto nei primi fotogrammi
 

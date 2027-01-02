@@ -611,6 +611,6 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 ### #299 - nono giro, parte B, `game/recycling2`: cosa resta aperto (2027-01-02)
 
 - Fatto: `D3Game.Recycling2Walk` percorre la mappa e carica `game/monorail`, con la scelta di `comm1` mandata; con quella annullata e senza scelta si prova la prima stanza (`IdTech4\D3Game\CLAUDE.md`, "#299, nono giro, parte B"). Il formato dei salvataggi non cambia.
-- **Da indagare**: il teschio `moveable_item_skull_pork` lanciato da uno zombie esce dai limiti del mondo anche qui, come in `alphalabs1` e `alphalabs4`; chi chiede un suono col nome vuoto (`_emptyname.wav`) dopo `trigger_once_43`; `monster_turret_1 has no AAS file` al caricamento di `monorail`.
+- **Da indagare**: il teschio `moveable_item_skull_pork` lanciato da uno zombie esce dai limiti del mondo anche qui, come in `alphalabs1` e `alphalabs4`; chi chiede un suono col nome vuoto (`_emptyname.wav`) dopo `trigger_once_43`.
 - **Gli altri percorsi non sono stati rifatti**: il cambio riguarda solo la ricarica di entita' nate dopo la mappa e un comando di console.
 - **Non provato**: `trigger_once_95`, `_96`, `_104`, l'armadietto `func_static_2027`, i casi annullato e senza scelta oltre la prima stanza, la parita' col C++.
