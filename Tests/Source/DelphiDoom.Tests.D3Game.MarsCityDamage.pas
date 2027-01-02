@@ -115,7 +115,10 @@ begin
   LEnvironment.BasePath := LBase;
   LEnvironment.SavePath := FSave;
   FEngine := TD3Engine.Create(LEnvironment);
-  FEngine.Init(['+set', 'fs_basepath', AnsiString(LBase), '+set', 'fs_savepath', AnsiString(FSave), '+map', SMap]);
+  // the sentry and the soldier are out of the PVS of the player: dormant they do not think, and the shot of the
+  // sentry explodes without reaching the soldier; here the damage is on trial, not the dormancy
+  FEngine.Init(['+set', 'fs_basepath', AnsiString(LBase), '+set', 'fs_savepath', AnsiString(FSave), '+set',
+    'g_dormancy', '0', '+map', SMap]);
   // the player has its box: it would start the intro cinematic and stay frozen in it
   TD3MarsCityIntro.Cancel(FEngine);
   for LIndex := 1 to START_FRAMES do
