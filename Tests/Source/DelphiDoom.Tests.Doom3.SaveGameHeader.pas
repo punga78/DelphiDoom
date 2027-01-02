@@ -41,20 +41,23 @@ type
     /// <summary>A negative length of a string reads an empty string and nothing else (idFile::ReadString)</summary>
     [Test]
     procedure UnaLunghezzaNegativaDovrebbeDareUnTestoVuoto;
-    /// <summary>17 and 16 are restored, the others are not</summary>
+    /// <summary>Only the version of this build: not those of the original (17 was also of the old saves)</summary>
     [Test]
-    [TestCase('diciassette', '17,True')]
-    [TestCase('sedici', '16,True')]
-    [TestCase('quindici', '15,False')]
-    [TestCase('diciotto', '18,False')]
-    procedure DovrebbeRipristinareSoloLeVersioniNote(const AVersion: Integer; const AExpected: Boolean);
+    [TestCase('originale', '17')]
+    [TestCase('originaleVecchia', '16')]
+    [TestCase('zero', '0')]
+    procedure NonDovrebbeRipristinareLeAltreVersioni(const AVersion: Integer);
+    /// <summary>The version of this build, and neither the one before nor the one after</summary>
+    [Test]
+    procedure DovrebbeRipristinareSoloLaPropriaVersione;
   end;
 
 implementation
 
 const
-  // WriteString( "DOOM 3" ), WriteInt( 17 ), WriteString( "game/a" )
-  HEAD: array[0..23] of Byte = (6, 0, 0, 0, Ord('D'), Ord('O'), Ord('O'), Ord('M'), Ord(' '), Ord('3'), 17, 0, 0, 0,
+  // WriteString( "DOOM 3" ), WriteInt( SAVEGAME_VERSION ), WriteString( "game/a" )
+  HEAD: array[0..23] of Byte = (6, 0, 0, 0, Ord('D'), Ord('O'), Ord('O'), Ord('M'), Ord(' '), Ord('3'),
+    TD3SaveGameHeader.SAVEGAME_VERSION, 0, 0, 0,
     6, 0, 0, 0, Ord('g'), Ord('a'), Ord('m'), Ord('e'), Ord('/'), Ord('a'));
   // the dictionary of the client 0: one pair, each string with its terminator
   DICT: array[0..13] of Byte = (1, 0, 0, 0, Ord('h'), Ord('e'), Ord('a'), Ord('l'), Ord('t'), Ord('h'), 0, Ord('9'),
@@ -99,7 +102,7 @@ begin
   try
     Assert.IsTrue(TD3SaveGameHeader.Read(LBytes, LRead, LFields));
     Assert.AreEqual('DOOM 3', string(LFields.GameName));
-    Assert.AreEqual(17, LFields.Version);
+    Assert.AreEqual(TD3SaveGameHeader.SAVEGAME_VERSION, LFields.Version);
     Assert.AreEqual('game/mars_city1', string(LFields.MapName));
     Assert.AreEqual('99', string(LRead.GetString('health')));
     Assert.AreEqual(Integer(Length(LBytes) - 3), LFields.BodyOffset);
@@ -129,14 +132,21 @@ begin
   LBytes := TBytes.Create($FF, $FF, $FF, $FF) + Copy(LBytes, 10, MaxInt);
   Assert.IsTrue(TD3SaveGameHeader.Read(LBytes, nil, LFields));
   Assert.AreEqual('', string(LFields.GameName));
-  Assert.AreEqual(17, LFields.Version);
+  Assert.AreEqual(TD3SaveGameHeader.SAVEGAME_VERSION, LFields.Version);
   Assert.AreEqual('game/a', string(LFields.MapName));
 end;
 
-procedure TTestDoom3SaveGameHeader.DovrebbeRipristinareSoloLeVersioniNote(const AVersion: Integer;
-  const AExpected: Boolean);
+procedure TTestDoom3SaveGameHeader.NonDovrebbeRipristinareLeAltreVersioni(const AVersion: Integer);
 begin
-  Assert.AreEqual(AExpected, TD3SaveGameHeader.CanRestoreVersion(AVersion));
+  Assert.IsFalse(TD3SaveGameHeader.CanRestoreVersion(AVersion));
+  Assert.IsTrue(TD3SaveGameHeader.VersionMismatchText(AVersion).Contains(Format('version %d,', [AVersion])));
+end;
+
+procedure TTestDoom3SaveGameHeader.DovrebbeRipristinareSoloLaPropriaVersione;
+begin
+  Assert.IsTrue(TD3SaveGameHeader.CanRestoreVersion(TD3SaveGameHeader.SAVEGAME_VERSION));
+  Assert.IsFalse(TD3SaveGameHeader.CanRestoreVersion(TD3SaveGameHeader.SAVEGAME_VERSION - 1));
+  Assert.IsFalse(TD3SaveGameHeader.CanRestoreVersion(TD3SaveGameHeader.SAVEGAME_VERSION + 1));
 end;
 
 initialization

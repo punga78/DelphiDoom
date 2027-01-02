@@ -71,6 +71,7 @@ type
     function TryReadSave(const ASaveName: AnsiString; out ABytes: TBytes): Boolean;
     procedure GivePersistentInfo(const AGame: TD3GameComposition; const AInfo: TIdDict);
     procedure DPrintf(const AText: string);
+    procedure Printf(const AText: string);
   public
     /// <summary>
     ///   Over the files of the engine (not owned), the game, the declarations and the dictionary of the language;
@@ -105,11 +106,15 @@ type
     /// </summary>
     function SaveGame(const ASaveName, AMapName: AnsiString; const AAutosave: Boolean): Boolean;
     /// <summary>
-    ///   The header of the file: the map and whether the version can be restored; the persistent info of the player goes
-    ///   to the next map load. False when there is no game, the file is missing or is not a save of DOOM 3
+    ///   The header of the file: the map and whether the version can be restored (a save of another version is printed
+    ///   as refused: the session starts its map from the beginning); the persistent info of the player goes to the next
+    ///   map load. False when there is no game, the file is missing or is not a save of DOOM 3
     /// </summary>
     function OpenSaveGame(const ASaveName: AnsiString; out AMapName: AnsiString; out ACanRestore: Boolean): Boolean;
-    /// <summary>The game of the file into the game just loaded; ED3GameException when it is missing or damaged</summary>
+    /// <summary>
+    ///   The game of the file into the game just loaded; ED3GameException when it is missing, damaged or of another
+    ///   version
+    /// </summary>
     procedure RestoreGame(const ASaveName: AnsiString);
     /// <summary>The saves written</summary>
     property Saved: Integer read FSaved;
@@ -150,7 +155,7 @@ const
   SDescriptionFailed = 'Failed to open description file ''%s''';
   SMissing = 'Couldn''t open savegame file %s';
   SInvalid = 'Attempted to load an invalid savegame: %s';
-  SVersionMismatch = 'Savegame Version mismatch: aborting loadgame and starting level with persistent data';
+  SAbortedLoad = '%s. Starting the level from the beginning with the persistent data of the player';
   SVersionLoaded = 'loading a v%d savegame';
 
 constructor TD3SessionSaves.Create(const AFiles: TD3EngineFiles; const AGame: TD3SaveGameSource;
@@ -246,6 +251,12 @@ procedure TD3SessionSaves.DPrintf(const AText: string);
 begin
   if Assigned(FPrinter) then
     FPrinter.DPrintf(AnsiString(AText) + #10);
+end;
+
+procedure TD3SessionSaves.Printf(const AText: string);
+begin
+  if Assigned(FPrinter) then
+    FPrinter.Printf(AnsiString(AText) + #10);
 end;
 
 procedure TD3SessionSaves.GivePersistentInfo(const AGame: TD3GameComposition; const AInfo: TIdDict);
@@ -366,8 +377,9 @@ begin
     // check the version, if it doesn't match, cancel the loadgame, but still load the map with the persistant
     // playerInfo from the header so that the player doesn't lose too much progress
     ACanRestore := TD3SaveGameHeader.CanRestoreVersion(LFields.Version);
+    // (the original says it only to a developer: the player would see the level start again without a reason)
     if not ACanRestore then
-      DPrintf(SVersionMismatch);
+      Printf(Format(SAbortedLoad, [TD3SaveGameHeader.VersionMismatchText(LFields.Version)]));
     DPrintf(Format(SVersionLoaded, [LFields.Version]));
     GivePersistentInfo(LGame, LInfo);
     AMapName := SessionMapName(LFields.MapName);
@@ -386,6 +398,8 @@ begin
     raise ED3GameException.CreateFmt(SMissing, [string(FileName(ASaveName, TD3SaveGameNames.SAVE_EXTENSION))]);
   if not TD3SaveGameHeader.Read(LBytes, nil, LFields) then
     raise ED3GameException.CreateFmt(SInvalid, [string(FileName(ASaveName, TD3SaveGameNames.SAVE_EXTENSION))]);
+  if not TD3SaveGameHeader.CanRestoreVersion(LFields.Version) then
+    raise ED3GameException.Create(TD3SaveGameHeader.VersionMismatchText(LFields.Version));
   TD3SaveGameFile.RestoreBytes(FGame(), Copy(LBytes, LFields.BodyOffset, MaxInt));
   Inc(FLoaded);
   if Assigned(FOnRestored) then
