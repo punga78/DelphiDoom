@@ -26,6 +26,7 @@ type
   [Category('D3Game,RealData')]
   TTestD3GameCommOutsideWalk = class(TD3LevelWalkSteps)
   strict private
+    FRides: Integer;
     procedure ClickGui(const AName: AnsiString; const AButtonY: Single = 0.5; const AButtonX: Single = 0.5);
     procedure ClickInTheTunnel(const AName: AnsiString);
     procedure Resupply;
@@ -42,6 +43,7 @@ type
     procedure ClosePda;
     procedure CycleAirlock(const AAirlock: string; const AState: Integer);
     procedure CallTheLift(const AStation: Integer; const ASpot: AnsiString);
+    procedure CountTheRide;
     function PointOnGui(const AName: AnsiString): string;
     procedure RideTo(const AButtonY: Single; const ASpot: AnsiString);
     function LiftStopsAt(const ASpot: AnsiString): Boolean;
@@ -104,13 +106,13 @@ const
   UNDERLIFT_FRAMES = 1500;
   // the longest way of the lift on the rails is of nine spots, 2 s each, with three turns of 2.5 s
   RAIL_FRAMES = 3600;
+  UNDERLIFT_REACH = 128.0;
   SPOT_REACH = 2.0;
   // the lift stands when it is in the same place after a while, longer than the waits of the scripts between two moves
   STILL_FRAMES = 30;
   STILL_REACH = 0.001;
   LIFT_TRIES = 5;
   GUI_REACH = 100.0;
-  CAGE_REACH = 64.0;
   // the feet of a player in front of the button of the tunnel: between the rocks and the ceiling
   TUNNEL_PLACE: TIdVec3 = (X: -33; Y: 0; Z: -34);
   SETTLE_FRAMES = 30;
@@ -364,6 +366,21 @@ begin
   Assert.Fail('the lift does not come to ' + string(ASpot));
 end;
 
+// A monster can throw the player out of the cage: the two rides are judged together
+procedure TTestD3GameCommOutsideWalk.CountTheRide;
+var
+  LFeet, LMin, LMax: TIdVec3;
+begin
+  LFeet := Walker.Player.GetPhysics.GetOrigin;
+  LMin := Walker.Find(SLiftCage).GetPhysics.GetAbsBoundsMin;
+  LMax := Walker.Find(SLiftCage).GetPhysics.GetAbsBoundsMax;
+  Report(Format('the player at (%.0f %.0f %.0f), the cage from (%.0f %.0f %.0f) to (%.0f %.0f %.0f)', [LFeet.X, LFeet.Y,
+    LFeet.Z, LMin.X, LMin.Y, LMin.Z, LMax.X, LMax.Y, LMax.Z]));
+  if (LFeet.X > LMin.X) and (LFeet.X < LMax.X) and (LFeet.Y > LMin.Y) and (LFeet.Y < LMax.Y) and
+    (LFeet.Z >= LMin.Z) and (LFeet.Z < LMax.Z) then
+    Inc(FRides);
+end;
+
 function TTestD3GameCommOutsideWalk.PointOnGui(const AName: AnsiString): string;
 var
   LTrace: ID3EntityGuiTrace;
@@ -380,7 +397,6 @@ end;
 procedure TTestD3GameCommOutsideWalk.RideTo(const AButtonY: Single; const ASpot: AnsiString);
 var
   LTry: Integer;
-  LWay: TIdVec3;
 begin
   for LTry := 1 to LIFT_TRIES do
   begin
@@ -388,8 +404,7 @@ begin
     Report('the button for ' + string(ASpot) + ', pressed at ' + PointOnGui('func_static_4345'));
     if LiftStopsAt(ASpot) then
     begin
-      LWay := Walker.Player.GetPhysics.GetOrigin - PlaceOf(SLiftCage);
-      Assert.IsTrue((Abs(LWay.X) < CAGE_REACH) and (Abs(LWay.Y) < CAGE_REACH), 'the player went with the lift');
+      CountTheRide;
       Exit;
     end;
   end;
@@ -414,6 +429,7 @@ end;
 
 procedure TTestD3GameCommOutsideWalk.StartLevel;
 begin
+  FRides := 0;
   Walker.Start(SCommOutside, START_FRAMES);
   Report('the start of commoutside');
   // idPlayer::Spawn with the devmap key: the entity devmap gives the weapons of this point of the game
@@ -486,7 +502,7 @@ begin
     begin
       Result := (PlaceOf(SUnderlift) - PlaceOf('underlift_pos_top')).Length < SPOT_REACH;
     end, UNDERLIFT_FRAMES);
-  Assert.IsTrue((Walker.Player.GetPhysics.GetOrigin - PlaceOf(SUnderlift)).Length < 2 * CAGE_REACH,
+  Assert.IsTrue((Walker.Player.GetPhysics.GetOrigin - PlaceOf(SUnderlift)).Length < UNDERLIFT_REACH,
     'the player went with the lift');
   Clear('the top of the lift');
 end;
@@ -565,6 +581,7 @@ procedure TTestD3GameCommOutsideWalk.RideToTheEast;
 begin
   CallTheLift(2, 'lift_spot_31');
   RideTo(STATION_3_BUTTON, 'lift_spot_83');
+  Assert.IsTrue(FRides > 0, 'the player went with the lift');
   Clear('the third station');
   Pass(['trigger_once_71']);
 end;
