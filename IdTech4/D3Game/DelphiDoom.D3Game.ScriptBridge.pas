@@ -20,7 +20,7 @@ uses
   DelphiDoom.DoomScript.EventDef,
   DelphiDoom.DoomScript.ClassInfo, DelphiDoom.DoomScript.EventTarget, DelphiDoom.DoomScript.Machine,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local,
-  DelphiDoom.D3Game.EntityFunctions.Intf, DelphiDoom.IdLib.Math.Vec3;
+  DelphiDoom.D3Game.EntityFunctions.Intf, DelphiDoom.D3Game.SignalThreads.Intf, DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>
@@ -54,7 +54,7 @@ type
   // stile-ok: S05 il contenitore dei gestori serve solo a questa classe
   TD3ScriptBridge = class(TObject, IInterface, ID3ScriptNames, ID3EntityObserver, ID3SpawnFunctions, ID3MapSteps,
     ID3EventCanceller, ID3EventPoster, ID3EventQueue, ID3ScriptObjects, ID3ScriptFunctions, ID3ScriptThreads,
-    ID3EntityFunctions)
+    ID3EntityFunctions, ID3SignalThreads)
   strict private
     FMachine: TDoomScriptMachine;
     FGame: TD3GameLocal;
@@ -158,6 +158,11 @@ type
     function BeginMultiFrameEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef): Boolean;
     /// <summary>idThread::EndMultiFrameEvent</summary>
     procedure EndMultiFrameEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef);
+    { ID3SignalThreads }
+    /// <summary>The program has the function of a signal</summary>
+    function HasSignalFunction(const AFunctionName: AnsiString): Boolean;
+    /// <summary>The thread of a signal enters the function on an empty stack and runs; nothing if it is gone</summary>
+    procedure RunSignal(const AThreadNum, AEntityNumber: Integer; const AFunctionName: AnsiString);
   end;
 
 implementation
@@ -497,6 +502,30 @@ var
 begin
   if FTargetByObject.TryGetValue(AObject, LTarget) then
     TDoomScriptThread.EndMultiFrameEvent(FMachine.Context, LTarget, AEvent);
+end;
+
+function TD3ScriptBridge.HasSignalFunction(const AFunctionName: AnsiString): Boolean;
+begin
+  Result := Assigned(FMachine.ScriptProgram.FindFunction(AFunctionName));
+end;
+
+procedure TD3ScriptBridge.RunSignal(const AThreadNum, AEntityNumber: Integer; const AFunctionName: AnsiString);
+var
+  LThread: TDoomScriptThread;
+  LCurrent: TObject;
+begin
+  LThread := TDoomScriptThread.GetThread(FMachine.Context, AThreadNum);
+  if not Assigned(LThread) then
+    Exit;
+  LThread.CallFunction(AEntityNumber, FMachine.ScriptProgram.FindFunction(AFunctionName), True);
+  LCurrent := FMachine.Context.CurrentThread;
+  try
+    LThread.Execute;
+  except
+    // an error leaves the failed thread as the current one
+    FMachine.Context.CurrentThread := TDoomScriptThread(LCurrent);
+    raise;
+  end;
 end;
 
 end.
