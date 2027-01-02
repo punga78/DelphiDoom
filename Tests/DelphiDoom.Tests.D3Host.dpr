@@ -292,6 +292,7 @@ uses
   DelphiDoom.D3Game.AFEntity.Gibbable in '..\IdTech4\D3Game\DelphiDoom.D3Game.AFEntity.Gibbable.pas',
   DelphiDoom.D3Game.Animated in '..\IdTech4\D3Game\DelphiDoom.D3Game.Animated.pas',
   DelphiDoom.D3Game.Animated.Classes in '..\IdTech4\D3Game\DelphiDoom.D3Game.Animated.Classes.pas',
+  DelphiDoom.D3Game.Animated.Missiles in '..\IdTech4\D3Game\DelphiDoom.D3Game.Animated.Missiles.pas',
   DelphiDoom.D3Game.AnimatedEntity in '..\IdTech4\D3Game\DelphiDoom.D3Game.AnimatedEntity.pas',
   DelphiDoom.D3Game.AnimatorSink in '..\IdTech4\D3Game\DelphiDoom.D3Game.AnimatorSink.pas',
   DelphiDoom.D3Game.Animation in '..\IdTech4\D3Game\DelphiDoom.D3Game.Animation.pas',
@@ -637,6 +638,7 @@ uses
   DelphiDoom.Tests.D3Game.EnproWalk in 'Source\DelphiDoom.Tests.D3Game.EnproWalk.pas',
   DelphiDoom.Tests.D3Game.Comm1Walk in 'Source\DelphiDoom.Tests.D3Game.Comm1Walk.pas',
   DelphiDoom.Tests.D3Game.MonorailWalk in 'Source\DelphiDoom.Tests.D3Game.MonorailWalk.pas',
+  DelphiDoom.Tests.D3Game.Recycling1Walk in 'Source\DelphiDoom.Tests.D3Game.Recycling1Walk.pas',
   DelphiDoom.Tests.D3Game.EntityModelEvent in 'Source\DelphiDoom.Tests.D3Game.EntityModelEvent.pas';
 
 var

@@ -15,8 +15,8 @@ interface
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf,
-  DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Game.Composition, DelphiDoom.D3Game.Animated,
-  DelphiDoom.Tests.IdLib.Fakes;
+  DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Game.Composition, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.Animated, DelphiDoom.Tests.IdLib.Fakes;
 
 type
   [TestFixture]
@@ -35,6 +35,8 @@ type
     procedure Frames(const ACount: Integer);
     function Animated(const AName: AnsiString): TD3Animated;
     procedure Activate(const AName: AnsiString);
+    procedure LaunchMissiles(const AProjectile: AnsiString; const ANumShots: Integer);
+    function Missiles(out AFirst: TD3Entity): Integer;
   public
     [Setup]
     procedure Setup;
@@ -61,14 +63,24 @@ type
     /// </summary>
     [Test]
     procedure DovrebbeAfflosciarsiConLEventoStartRagdoll;
+    /// <summary>
+    ///   <c>launchMissiles</c> (the revenant of the cinematic of recycling1): the first missile goes at once from the
+    ///   launch joint to the target joint, the others one every AFrameDelay frames of an animation
+    /// </summary>
+    [Test]
+    procedure DovrebbeLanciareIMissiliDaUnGiuntoAllAltro;
+    [Test]
+    procedure DovrebbeScordareIMissiliRimastiAlLancioSuccessivo;
+    [Test]
+    procedure DovrebbeAvvisareDiUnProiettileSconosciuto;
   end;
 
 implementation
 
 uses
-  System.IOUtils, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory, DelphiDoom.DoomScript.Types,
-  DelphiDoom.D3Game.Entity, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
-  DelphiDoom.Tests.D3Game.SyntheticData;
+  System.IOUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Factory,
+  DelphiDoom.Decl.Source.Memory, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Projectile,
+  DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
 
 const
   // at 16 ms a frame: far more than the 83 ms of the three frames of the cube
@@ -85,6 +97,8 @@ const
     '    frame 2 event startRagdoll'#10 +
     '  }'#10 +
     '}'#10 +
+    'entityDef projectile_slow_test { "spawnclass" "idProjectile" "size" "2 2 2" "mass" "1" "velocity" "10 0 0" ' +
+    '"fuse" "30" }'#10 +
     'entityDef anim_thing { "spawnclass" "idAnimated" "model" "test_cube" }'#10 +
     'entityDef ragdoll_thing { "spawnclass" "idAFEntity_Generic" "model" "test_cube" }'#10;
   // a figure of two boxes tied by a ball joint, for the model of the cube (joints "origin" and "arm")
@@ -148,7 +162,17 @@ const
     '"anim" "drop"'#10 +
     '"ragdoll" "test_figure"'#10 +
     '"velocityTime" "100"'#10 +
+    '}'#10 +
+    '// entity 10'#10 +
+    '{'#10 +
+    '"classname" "anim_thing"'#10 +
+    '"name" "thing7"'#10 +
+    '"origin" "200 200 128"'#10 +
+    '"anim" "idle"'#10 +
     '}'#10;
+  // two frames of an animation, 83 ms: the sixth frame of the game
+  MISSILE_DELAY = 2;
+  MISSILE_FRAMES = 6;
 
 procedure TTestD3GameAnimated.SetDataFile(const AName, AFile: string);
 var
@@ -304,6 +328,85 @@ begin
   Assert.IsTrue(LThing.IsActiveAF, 'the frame command started it');
   Assert.IsTrue(LThing.GetPhysics.GetOrigin.Z < LHeight - 16, 'and it falls');
   Assert.IsTrue(LThing.StartRagdoll, 'a second start does nothing');
+end;
+
+procedure TTestD3GameAnimated.LaunchMissiles(const AProjectile: AnsiString; const ANumShots: Integer);
+var
+  LArgs: TDoomScriptEventArgs;
+  LThing: TD3Animated;
+begin
+  LThing := Animated('thing7');
+  LArgs := Default(TDoomScriptEventArgs);
+  LArgs[0] := TDoomScriptConvert.StringArg(AProjectile);
+  LArgs[1] := TDoomScriptConvert.StringArg('snd_fire');
+  LArgs[2] := TDoomScriptConvert.StringArg('origin');
+  LArgs[3] := TDoomScriptConvert.StringArg('arm');
+  LArgs[4] := TDoomScriptConvert.IntArg(ANumShots);
+  LArgs[5] := TDoomScriptConvert.FloatArg(MISSILE_DELAY);
+  Assert.IsTrue(LThing.ProcessEvent(FComposition.Machine.Events.FindEvent('launchMissiles'), LArgs),
+    'launchMissiles');
+end;
+
+function TTestD3GameAnimated.Missiles(out AFirst: TD3Entity): Integer;
+var
+  LIndex: Integer;
+  LEntity: TD3Entity;
+begin
+  Result := 0;
+  AFirst := nil;
+  for LIndex := 0 to FComposition.Game.NumEntities - 1 do
+  begin
+    LEntity := FComposition.Game.GetEntityByNumber(LIndex);
+    if not (LEntity is TD3Projectile) then
+      Continue;
+    if not Assigned(AFirst) then
+      AFirst := LEntity;
+    Inc(Result);
+  end;
+end;
+
+procedure TTestD3GameAnimated.DovrebbeLanciareIMissiliDaUnGiuntoAllAltro;
+var
+  LMissile: TD3Entity;
+  LFrom, LTo, LWay: TIdVec3;
+  LAxis: TIdMat3;
+begin
+  LaunchMissiles('projectile_slow_test', 3);
+  Assert.AreEqual(1, Missiles(LMissile), 'il primo subito');
+  Assert.IsTrue(Animated('thing7').GetJointWorldTransform(0, LFrom, LAxis), 'origin');
+  Assert.IsTrue(Animated('thing7').GetJointWorldTransform(1, LTo, LAxis), 'arm');
+  Assert.IsTrue(TD3Projectile(LMissile).GetOwner = Animated('thing7'), 'di chi lo lancia');
+  Assert.AreEqual(Double(0), Double((LMissile.GetPhysics.GetOrigin - LFrom).Length), 0.01, 'dal giunto di lancio');
+  LWay := LTo - LFrom;
+  LWay.Normalize;
+  Assert.AreEqual(Double(10), Double(TD3Projectile(LMissile).Body.GetLinearVelocity * LWay), 0.01, 'verso l''altro');
+  Frames(MISSILE_FRAMES - 1);
+  Assert.AreEqual(1, Missiles(LMissile), 'il secondo non ancora');
+  Frames(2);
+  Assert.AreEqual(2, Missiles(LMissile), 'il secondo');
+  Frames(MISSILE_FRAMES);
+  Assert.AreEqual(3, Missiles(LMissile), 'il terzo');
+  Frames(ANIM_FRAMES);
+  Assert.AreEqual(3, Missiles(LMissile), 'e basta');
+end;
+
+procedure TTestD3GameAnimated.DovrebbeScordareIMissiliRimastiAlLancioSuccessivo;
+var
+  LMissile: TD3Entity;
+begin
+  LaunchMissiles('projectile_slow_test', 3);
+  LaunchMissiles('projectile_slow_test', 1);
+  Frames(ANIM_FRAMES);
+  Assert.AreEqual(2, Missiles(LMissile), 'i due del primo lancio non partono');
+end;
+
+procedure TTestD3GameAnimated.DovrebbeAvvisareDiUnProiettileSconosciuto;
+var
+  LMissile: TD3Entity;
+begin
+  LaunchMissiles('no_such_projectile', 1);
+  Assert.AreEqual(0, Missiles(LMissile));
+  Assert.IsTrue(FLog.Entries.Text.Contains('unknown projectile ''no_such_projectile'''), FLog.Entries.Text);
 end;
 
 procedure TTestD3GameAnimated.DovrebbeRestituireLeArticolazioni;

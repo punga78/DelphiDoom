@@ -4,8 +4,9 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Misc.h, Misc.cpp (idAnimated: Spawn,     }
 {  LoadAF, StartRagdoll, PlayNextAnim, Event_Activate, Event_Start,            }
-{  Event_StartRagdoll, Event_AnimDone, Event_Footstep). Not ported:            }
-{  launchMissiles, the combat model, the sound transform of the sound joint.   }
+{  Event_StartRagdoll, Event_AnimDone, Event_Footstep); launchMissiles is in   }
+{  Animated.Missiles. Not ported: the combat model, the sound transform of the }
+{  sound joint.                                                                }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }

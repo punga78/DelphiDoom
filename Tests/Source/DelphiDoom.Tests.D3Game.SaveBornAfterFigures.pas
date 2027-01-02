@@ -70,6 +70,7 @@ type
     class function Kill(const AVictim: AnsiString; const APainFirst: Boolean; const ADamage: AnsiString): TStart;
       static;
     class function StartedGame(const AStart: TStart; const AFrames: Integer): TGame; static;
+    class function StandsOnTheFloor(const AEntity: TD3Entity): Boolean; static;
     class procedure CheckRun(const AStart: TStart; const ASaveFrame, AFramesAfter: Integer); static;
     class procedure CheckBytes(const AStart: TStart; const ASaveFrame: Integer); static;
   public
@@ -114,6 +115,12 @@ type
     [TestCase('FattoAPezzi', 'victim2,True,damage_gib,3,300')]
     procedure UnAttoreMortoDovrebbePassareDalSalvataggio(const AVictim: string; const APainFirst: Boolean;
       const ADamage: string; const AFramesAfterTheDeath, AFramesAfter: Integer);
+    /// <summary>
+    ///   The contacts of a figure are in the save: a mover that moves before its next step finds who stands on it (a
+    ///   dead maggot on the lift of recycling1 missed a push after the load)
+    /// </summary>
+    [Test]
+    procedure UnaFiguraATerraDovrebbePoggiareAncoraDopoIlRestore;
     /// <summary>A save of a dead actor just after the restore has the same bytes as the first one</summary>
     [Test]
     [TestCase('Ucciso', 'victim1,False,damage_kill,3')]
@@ -150,8 +157,7 @@ uses
   System.IOUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Factory,
   DelphiDoom.Decl.Source.Memory, DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Md5.JointMat, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Projectile,
-  DelphiDoom.D3Game.Missile.Intf,
-  DelphiDoom.D3Game.GameSaveGame, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
+  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Push.Intf, DelphiDoom.D3Game.GameSaveGame, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
   DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.Tests.D3Game.BoxCollisionModel;
 
 const
@@ -507,6 +513,13 @@ begin
   Result.Frames(AFrames);
 end;
 
+class function TTestD3GameSaveBornAfterFigures.StandsOnTheFloor(const AEntity: TD3Entity): Boolean;
+var
+  LBody: ID3PushBody;
+begin
+  Result := Supports(AEntity.GetPhysics, ID3PushBody, LBody) and LBody.IsGroundEntity(D3_ENTITYNUM_WORLD);
+end;
+
 class procedure TTestD3GameSaveBornAfterFigures.CheckRun(const AStart: TStart; const ASaveFrame,
   AFramesAfter: Integer);
 var
@@ -688,6 +701,31 @@ procedure TTestD3GameSaveBornAfterFigures.UnAttoreMortoDovrebbePassareDalSalvata
   const APainFirst: Boolean; const ADamage: string; const AFramesAfterTheDeath, AFramesAfter: Integer);
 begin
   CheckRun(Kill(AnsiString(AVictim), APainFirst, AnsiString(ADamage)), AFramesAfterTheDeath, AFramesAfter);
+end;
+
+procedure TTestD3GameSaveBornAfterFigures.UnaFiguraATerraDovrebbePoggiareAncoraDopoIlRestore;
+const
+  SVictim = 'victim1';
+  FALLEN_FRAMES = 400;
+var
+  LSaved, LRestored: TGame;
+  LStream: TMemoryStream;
+begin
+  LStream := TMemoryStream.Create;
+  LSaved := nil;
+  LRestored := nil;
+  try
+    LSaved := StartedGame(Kill(SVictim, True, 'damage_kill'), FALLEN_FRAMES);
+    Assert.IsTrue(StandsOnTheFloor(LSaved.Find(SVictim)), 'on the floor at the save');
+    LSaved.SaveTo(LStream);
+    LRestored := TGame.Create;
+    LRestored.RestoreFrom(LStream);
+    Assert.IsTrue(StandsOnTheFloor(LRestored.Find(SVictim)), 'on the floor after the load');
+  finally
+    LRestored.Free;
+    LSaved.Free;
+    LStream.Free;
+  end;
 end;
 
 procedure TTestD3GameSaveBornAfterFigures.UnAttoreMortoDovrebbeRiscrivereGliStessiByte(const AVictim: string;

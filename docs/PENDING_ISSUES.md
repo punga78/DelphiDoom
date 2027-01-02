@@ -614,3 +614,10 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Da portare per `delta1`**: `sys.setShaderParm` (`gameLocal.globalShaderParms`, da dare alla vista e ai salvataggi).
 - **Da confrontare col C++**: il giocatore scivola di 7-8 unita' nelle curve del treno; dopo un caricamento in curva il treno resta un fotogramma senza la curva (nel sorgente l'ordine e' lo stesso).
 - **Non provato**: la strada a piedi tra i trigger, la parita' col C++.
+
+### #299 - nono giro, parte A, `game/recycling1`: cosa resta aperto (2027-01-02)
+
+- Fatto: `D3Game.Recycling1Walk` percorre la mappa e carica `game/recycling2` (`IdTech4\D3Game\CLAUDE.md`, "#299, nono giro, parte A"). Portati `launchMissiles` di `idAnimated` e i contatti dei corpi nel salvataggio.
+- **Il formato dei salvataggi cambia per ogni mappa**: i file scritti prima non si caricano (`SAVEGAME_VERSION` 104).
+- **Test mancante**: i contatti di un mostro vivo dopo la ricarica (nella mappa sintetica l'IA ferma non tocca il pavimento; il codice e' lo stesso di corpi rigidi e figure, che hanno il test).
+- **Non provato**: la strada a piedi tra i trigger, i razzi della cinematica visti a schermo, gli altri percorsi dopo il cambio dei salvataggi, la parita' col C++.

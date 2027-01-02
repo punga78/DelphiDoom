@@ -48,7 +48,7 @@ implementation
 uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatedEntity,
   DelphiDoom.D3Game.AFEntity.Base, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.AFEntity.Generic,
-  DelphiDoom.D3Game.Animated;
+  DelphiDoom.D3Game.Animated, DelphiDoom.D3Game.Animated.Missiles;
 
 const
   SAnimatedEntityClass = 'idAnimatedEntity';
@@ -65,6 +65,7 @@ var
   LAnimation: ID3Animation;
   LFigures: ID3ArticulatedFigures;
   LGravity: ID3GravityCVar;
+  LAnimatedType: TD3TypeInfo;
 begin
   LGame := AGame;
   LAnimation := AAnimation;
@@ -96,7 +97,7 @@ begin
       LEntity.SetFigureServices(LFigures, LGravity);
       Result := LEntity;
     end, TD3AFEntityGeneric.SpawnClass), AEvents);
-  TD3Animated.DeclareEvents(AClasses.Declare(SAnimatedClass, SGibbableClass,
+  LAnimatedType := AClasses.Declare(SAnimatedClass, SGibbableClass,
     function: TD3Class
     var
       LAnimated: TD3Animated;
@@ -104,7 +105,9 @@ begin
       LAnimated := TD3Animated.Create(LGame, LGame, LAnimation);
       LAnimated.SetFigureServices(LFigures, LGravity);
       Result := LAnimated;
-    end, TD3Animated.SpawnClass), AEvents, ADefinitions);
+    end, TD3Animated.SpawnClass);
+  TD3Animated.DeclareEvents(LAnimatedType, AEvents, ADefinitions);
+  TD3AnimatedMissiles.Declare(LAnimatedType, ADefinitions, AGame);
 end;
 
 end.

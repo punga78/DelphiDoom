@@ -1,9 +1,10 @@
 ﻿{******************************************************************************}
 {                                                                              }
-{  DelphiDoom: Doom 3 game library - the entities at rest on a body, saved     }
+{  DelphiDoom: Doom 3 game library - what a body touches, saved                }
 {                                                                              }
-{  Port of Doom 3 (id Software): the contactEntities of idPhysics_Base::Save   }
-{  and idPhysics_Base::Restore (game\physics\Physics_Base.cpp).                }
+{  Port of Doom 3 (id Software): the contacts and the contactEntities of       }
+{  idPhysics_Base::Save and idPhysics_Base::Restore                            }
+{  (game\physics\Physics_Base.cpp).                                            }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -22,19 +23,28 @@ unit DelphiDoom.D3Game.ContactEntitiesSave;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SaveGame.Intf;
+  System.Generics.Collections, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
-  ///   Who wakes up with a body (<c>contactEntities</c>). The contacts of a body are made again by its next step, but
-  ///   not this list: the other body writes it, and only while it moves
+  ///   What a body touches. The contacts are made again by its next step, but a mover that moves before that step asks
+  ///   them who stands on it (<c>IsGroundEntity</c>): without them a body on a lift misses a push after the load. Who
+  ///   wakes up with a body (<c>contactEntities</c>) is never made again: the other body writes it, and only while it
+  ///   moves
   /// </summary>
   TD3ContactEntitiesSave = class sealed
   public
     /// <summary>The number of the entities and their pointers</summary>
-    class procedure SaveTo(const AEntities: TList<TD3EntityPtr>; const ASave: ID3SaveGame); static;
+    class procedure SaveTo(const AEntities: TList<TD3EntityPtr>; const ASave: ID3SaveGame); overload; static;
     /// <summary>The list of the save in the place of the one of the spawn</summary>
-    class procedure RestoreFrom(const AEntities: TList<TD3EntityPtr>; const ARestore: ID3RestoreGame); static;
+    class procedure RestoreFrom(const AEntities: TList<TD3EntityPtr>; const ARestore: ID3RestoreGame); overload;
+      static;
+    /// <summary>The contacts, then the entities, in the order of the original</summary>
+    class procedure SaveTo(const AContacts: TList<TContactInfo>; const AEntities: TList<TD3EntityPtr>;
+      const ASave: ID3SaveGame); overload; static;
+    /// <summary>The two lists of the save in the place of the ones of the spawn</summary>
+    class procedure RestoreFrom(const AContacts: TList<TContactInfo>; const AEntities: TList<TD3EntityPtr>;
+      const ARestore: ID3RestoreGame); overload; static;
   end;
 
 implementation
@@ -44,6 +54,7 @@ uses
 
 const
   SInvalidCount = 'idPhysics_Base::Restore: invalid number of contact entities';
+  SInvalidContacts = 'idPhysics_Base::Restore: invalid number of contacts';
 
 class procedure TD3ContactEntitiesSave.SaveTo(const AEntities: TList<TD3EntityPtr>; const ASave: ID3SaveGame);
 var
@@ -65,6 +76,32 @@ begin
   AEntities.Clear;
   for LIndex := 1 to LCount do
     AEntities.Add(TD3EntityPtr.FromValue(ARestore.ReadInt));
+end;
+
+class procedure TD3ContactEntitiesSave.SaveTo(const AContacts: TList<TContactInfo>;
+  const AEntities: TList<TD3EntityPtr>; const ASave: ID3SaveGame);
+var
+  LContact: TContactInfo;
+begin
+  ASave.WriteInt(AContacts.Count);
+  for LContact in AContacts do
+    ASave.WriteContactInfo(LContact);
+  SaveTo(AEntities, ASave);
+end;
+
+class procedure TD3ContactEntitiesSave.RestoreFrom(const AContacts: TList<TContactInfo>;
+  const AEntities: TList<TD3EntityPtr>; const ARestore: ID3RestoreGame);
+var
+  LCount, LIndex: Integer;
+begin
+  LCount := ARestore.ReadInt;
+  // a figure has at most 10 contacts a body
+  if (LCount < 0) or (LCount > D3_MAX_GENTITIES) then
+    ARestore.Error(SInvalidContacts);
+  AContacts.Clear;
+  for LIndex := 1 to LCount do
+    AContacts.Add(ARestore.ReadContactInfo);
+  RestoreFrom(AEntities, ARestore);
 end;
 
 end.

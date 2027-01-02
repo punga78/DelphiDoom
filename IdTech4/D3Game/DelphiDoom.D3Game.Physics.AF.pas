@@ -2476,7 +2476,7 @@ var
   LConstraint: TD3AFConstraint;
   LIndex: Integer;
 begin
-  TD3ContactEntitiesSave.SaveTo(FContactEntities, ASave);
+  TD3ContactEntitiesSave.SaveTo(FContacts, FContactEntities, ASave);
   // current and saved (the state idPush saved): atRest, noMoveTime, activateTime, lastTimeStep, pushVelocity
   ASave.WriteInt(FAtRest);
   ASave.WriteFloat(FNoMoveTimeElapsed);
@@ -2567,7 +2567,7 @@ begin
     BuildTrees;
     FChangedAF := False;
   end;
-  TD3ContactEntitiesSave.RestoreFrom(FContactEntities, ARestore);
+  TD3ContactEntitiesSave.RestoreFrom(FContacts, FContactEntities, ARestore);
   FAtRest := ARestore.ReadInt;
   FNoMoveTimeElapsed := ARestore.ReadFloat;
   FActivateTime := ARestore.ReadFloat;

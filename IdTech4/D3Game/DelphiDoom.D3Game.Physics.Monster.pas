@@ -1115,7 +1115,7 @@ end;
 
 procedure TD3PhysicsMonster.SaveTo(const ASave: ID3SaveGame);
 begin
-  TD3ContactEntitiesSave.SaveTo(FContactEntities, ASave);
+  TD3ContactEntitiesSave.SaveTo(FContacts, FContactEntities, ASave);
   ASave.WriteVec3(FOrigin);
   ASave.WriteVec3(FVelocity);
   ASave.WriteVec3(FLocalOrigin);
@@ -1156,7 +1156,7 @@ var
   LResult: Integer;
   LLinked: Boolean;
 begin
-  TD3ContactEntitiesSave.RestoreFrom(FContactEntities, ARestore);
+  TD3ContactEntitiesSave.RestoreFrom(FContacts, FContactEntities, ARestore);
   FOrigin := ARestore.ReadVec3;
   FVelocity := ARestore.ReadVec3;
   FLocalOrigin := ARestore.ReadVec3;
