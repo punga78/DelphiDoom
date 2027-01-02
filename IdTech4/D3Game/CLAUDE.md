@@ -577,7 +577,7 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 
 - Dichiarate dal composition root **dopo** `idMoveable` (la numerazione dei tipi di `idItem` e dei precedenti non cambia) e dal rig delle mappe.
 - `<dropToFloor>` e' un gestore vuoto della sottoclasse (la fisica fa cadere l'oggetto: cade davvero, con rimbalzi, non con `DropToFloor`).
-- **Scostamenti**: modello di collisione non caricabile = avviso e fisica statica (il C++ ferma il gioco); `smoke_trail` avvisa e non fa fumo; niente `Present`; `gib` toglie l'oggetto senza sbuffo.
+- **Scostamenti**: modello di collisione non caricabile = avviso e fisica statica (il C++ ferma il gioco); ~~`smoke_trail` avvisa e non fa fumo~~; niente `Present`; ~~`gib` toglie l'oggetto senza sbuffo~~ (fumo e sbuffo portati il 2027-01-02).
 - **Non portati**: `DropItem`/`DropItems` (nessuno lascia oggetti alla morte), `Save`/`Restore`, snapshot, particelle.
 - **Misurato in `mars_city1`** (Win32 e Win64, 600 fotogrammi): avvisi 23 -> 9, entita' 2055, nessun `runaway loop` ne' script fermato, circa 10 s. Restano i 9 delle figure articolate (`idAFEntity_Generic`: serve `idPhysics_AF`, `idAF`, `LoadAF` con `idDeclAF`: non portati) e 3 senza AAS.
 - Test `D3Game.MoveableItem` (6, progetto `Tests.D3Host`; il test di `Bind` sull'allegato PDA ora si aspetta l'allegato); **nessuna parita' col C++**. D3Host 413 verdi a Win32 e Win64.
@@ -2244,3 +2244,18 @@ Censimento delle 33 mappe `game/*` (classi non trovate, salvataggi rifiutati): `
 - **Giro di salvataggio allo spawn** (60 fotogrammi, salvataggio al 30): `saved`/`restored` e impronta finale uguali a Win32 (`295e372a3e701deb`, `4cbded77037b422a`) e a Win64 (`48da3600a2588456`, `d0efb4ba8cd06c5a`), 2532 entita'.
 - **Verifica** su `4a1e86c4b` (con `g_dormancy` 1): il percorso arriva a `game/enpro` a Win32 (fotogramma 24319) e a Win64 (23884), un caso su uno; `Tests.D3Host` senza dati veri 1444 su 1444, `Tests.D3Game` 420 su 420, Win32 e Win64. Nuovi: `D3Game.AIVagaryEvents` (9) e, in `SaveWorldClasses`, il risveglio di chi poggiava su un corpo (fallisce se la lista non si ripristina).
 - **Non provato**: la strada a piedi tra i trigger, la cinematica della Vagary guardata per intero, la mitragliatrice pesante, un salvataggio durante lo scontro con la Vagary, `caverns2` (l'altra mappa con la Vagary), gli altri percorsi e salvataggi dopo il cambio di formato.
+
+### #299, ottavo giro, parte A: il volo delle IA e il fumo dei pezzi lanciati (2027-01-02)
+
+| C++ | Pascal |
+|---|---|
+| `FlySeekGoal`, `AddFlyBob`, `AdjustFlySpeed`, `AdjustFlyingAngles` e le chiavi `fly_*` | `TD3AIFlight` (`AI.Flight`) |
+| `FlyMove`, `AdjustFlyHeight`, `FlyTurn`, `MoveOutOfRange`, `MoveToEnemyHeight`, `DirectMoveToPosition`, `UseFlyMove` | `TD3AI`, `TD3AIMovement`, `TD3PhysicsMonster` |
+| `idAASFindAreaOutOfRange` | `TD3AIOutOfRangeArea` (`AI.OutOfRangeArea`) |
+| `setFlySpeed`, `setFlyOffset`, `clearFlyOffset`, `moveToEnemyHeight`, `moveOutOfRange`, `testChargeAttack`, `chargeAttack` | `TD3AIFlyEvents` (`AI.FlyEvents`) |
+| `smoke_trail`, `smoke_gib`, `smokeTime` di `idMoveableItem` | `TD3MoveableItem` (stesso `ID3SmokeEmitter` di `idDebris`) |
+
+- **Scostamenti**: `SlideMove` (`MOVETYPE_SLIDE`, Sabaoth) e `UseVelocityMove` non portati; `fly_speed` 0 non divide per zero; `restoreMove` non riporta `faceEnemy`/`faceEntity`. `flyZip` non esiste ne' nel C++ ne' negli script. Conservato: `fly_bob_vert` e `fly_bob_horz` scambiate come nell'originale.
+- **Sequenza casuale**: ogni pezzo lanciato estrae un numero a fotogramma finche' dura il suo fumo (come nel C++; prima nessuno), e i volanti si muovono in modo diverso: i percorsi delle mappe che ne hanno cambiano.
+- **Formato dei salvataggi: cambia** per ogni `idAI` (`Range`, velocita' e scarto del volo, i campi di `TD3AIFlight`), per la fisica dei mostri (`fly`) e per `idMoveableItem` (nome e inizio del fumo). Versione 101 (regola: `IdTech4\Doom3\CLAUDE.md`, "Versione dei salvataggi").
+- **Test** (`Tests.D3Host`): `D3Game.AIFlight`, `D3Game.AIFlyEvents`, `D3Game.AIMovement`, `D3Game.MoveableItem`, `D3Game.SaveWorldClasses`; dati veri: `D3Game.LostSoulCharge` (un'anima persa in `alphalabs1` carica a 430 unita' al secondo e ferisce il giocatore) e `D3Game.MarsCitySmoke` (un pezzo di teschio lascia il fumo e finisce). Attesi ricavati a mano: nessuna parita' col C++.
