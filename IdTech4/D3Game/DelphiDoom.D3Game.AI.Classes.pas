@@ -2,8 +2,8 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - the declaration of the actor classes      }
 {                                                                              }
-{  Port of Doom 3 (id Software): the CLASS_DECLARATION lines of idActor and    }
-{  idAI (game\Actor.cpp, ai\AI_events.cpp).                                    }
+{  Port of Doom 3 (id Software): the CLASS_DECLARATION lines of idActor, idAI  }
+{  and idAI_Vagary (game\Actor.cpp, ai\AI_events.cpp, ai\AI_Vagary.cpp).      }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -29,12 +29,13 @@ uses
 
 type
   /// <summary>
-  ///   Declares <c>idAFAttachment</c>, <c>idActor</c> and <c>idAI</c>, which are not in <c>TD3WorldClasses</c> (the numbers of the types of
-  ///   the golden files stay): call it after <c>TD3AnimatedClasses.Declare</c> and before <c>TD3ClassSystem.Init</c>.
+  ///   Declares <c>idAFAttachment</c>, <c>idActor</c>, <c>idAI</c> and <c>idAI_Vagary</c>, which are not in
+  ///   <c>TD3WorldClasses</c> (the numbers of the types of the golden files stay): call it after
+  ///   <c>TD3AnimatedClasses.Declare</c> and before <c>TD3ClassSystem.Init</c>.
   /// </summary>
   TD3AIClasses = class sealed
   public
-    /// <summary>The three classes with their events, spawn functions and factories</summary>
+    /// <summary>The four classes with their events, spawn functions and factories</summary>
     /// <param name="AGravity">g_gravity; nil for the default value</param>
     /// <param name="AFigures">the declarations of the figures (<c>ragdoll</c>); nil: no actor has a ragdoll</param>
     /// <param name="ASmokeEmitter">the smoke of the game for the particles of the AIs; nil without it</param>
@@ -52,7 +53,7 @@ uses
   DelphiDoom.D3Game.AI.MissileEvents, DelphiDoom.D3Game.AI.EnemyEvents, DelphiDoom.D3Game.EnemyList.Events,
   DelphiDoom.D3Game.AI.CombatEvents, DelphiDoom.D3Game.AI.MeleeEvents, DelphiDoom.D3Game.AI.CharacterEvents,
   DelphiDoom.D3Game.AI.CombatNodeEvents, DelphiDoom.D3Game.AI.TravelEvents, DelphiDoom.D3Game.AI.CoverEvents,
-  DelphiDoom.D3Game.AI.BurnEvents, DelphiDoom.D3Game.AI.JumpEvents;
+  DelphiDoom.D3Game.AI.BurnEvents, DelphiDoom.D3Game.AI.JumpEvents, DelphiDoom.D3Game.AI.VagaryEvents;
 
 const
   SGibbableClass = 'idAFEntity_Gibbable';
@@ -60,6 +61,7 @@ const
   SAnimatedEntityClass = 'idAnimatedEntity';
   SAttachmentClass = 'idAFAttachment';
   SAIClass = 'idAI';
+  SVagaryClass = 'idAI_Vagary';
 
 class procedure TD3AIClasses.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
   const AGame: TD3GameLocal; const ADefinitions: TDoomScriptEventRegistry; const AAnimation: ID3Animation;
@@ -72,6 +74,7 @@ var
   LSmokeEmitter: ID3SmokeEmitter;
   LType: TD3TypeInfo;
   LActorType: TD3TypeInfo;
+  LCreateAI: TD3InstanceFactory;
 begin
   LGame := AGame;
   LAnimation := AAnimation;
@@ -95,7 +98,7 @@ begin
     end, TD3Actor.SpawnClass);
   TD3ActorEvents.Declare(LActorType, ADefinitions);
   TD3EnemyListEvents.Declare(LActorType, ADefinitions, AGame);
-  LType := AClasses.Declare(SAIClass, SActorClass,
+  LCreateAI :=
     function: TD3Class
     var
       LAI: TD3AI;
@@ -104,7 +107,8 @@ begin
       if Assigned(LFigures) then
         LAI.SetFigureServices(LFigures, LGravity);
       Result := LAI;
-    end, TD3AI.SpawnClass);
+    end;
+  LType := AClasses.Declare(SAIClass, SActorClass, LCreateAI, TD3AI.SpawnClass);
   TD3AI.DeclareEvents(LType, AEvents);
   TD3AIEvents.Declare(LType, ADefinitions, AGame);
   TD3AIMissileEvents.Declare(LType, ADefinitions, AGame);
@@ -117,6 +121,9 @@ begin
   TD3AICoverEvents.Declare(LType, ADefinitions, AGame);
   TD3AIBurnEvents.Declare(LType, ADefinitions, AGame);
   TD3AIJumpEvents.Declare(LType, ADefinitions, AGame);
+  // the vagary has no member of its own: the spawn is the one of idAI, called once
+  TD3AIVagaryEvents.Declare(AClasses.Declare(SVagaryClass, SAIClass, LCreateAI, TD3AI.SpawnClass), ADefinitions,
+    AGame);
 end;
 
 end.

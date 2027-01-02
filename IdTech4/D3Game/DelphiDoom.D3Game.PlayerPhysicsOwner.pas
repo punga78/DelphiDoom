@@ -26,7 +26,7 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.PlayerPhysicsOwner.Intf;
+  DelphiDoom.D3Game.PlayerPhysicsOwner.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>The player entity and the game behind ID3PlayerPhysicsOwner</summary>
@@ -54,6 +54,10 @@ type
     procedure RemoveContactEntity(const AEntity: TObject);
     /// <summary>idPhysics_Base::ActivateContactEntities</summary>
     procedure ActivateContactEntities;
+    /// <summary>The contact entities of idPhysics_Base::Save</summary>
+    procedure SaveContactEntities(const ASave: ID3SaveGame);
+    /// <summary>The contact entities of idPhysics_Base::Restore</summary>
+    procedure RestoreContactEntities(const ARestore: ID3RestoreGame);
     /// <summary>gameLocal.Warning</summary>
     procedure Warning(const AText: AnsiString);
     /// <summary>The name of the player</summary>
@@ -63,7 +67,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.Types,
+  System.SysUtils, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ContactEntitiesSave,
   DelphiDoom.D3Game.Physics.Impact.Intf;
 
 const
@@ -177,6 +181,16 @@ begin
     else
       FContactEntities.Delete(LIndex);
   end;
+end;
+
+procedure TD3PlayerPhysicsOwner.SaveContactEntities(const ASave: ID3SaveGame);
+begin
+  TD3ContactEntitiesSave.SaveTo(FContactEntities, ASave);
+end;
+
+procedure TD3PlayerPhysicsOwner.RestoreContactEntities(const ARestore: ID3RestoreGame);
+begin
+  TD3ContactEntitiesSave.RestoreFrom(FContactEntities, ARestore);
 end;
 
 procedure TD3PlayerPhysicsOwner.Warning(const AText: AnsiString);

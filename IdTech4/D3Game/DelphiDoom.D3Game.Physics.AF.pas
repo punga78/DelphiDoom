@@ -410,8 +410,8 @@ type
     ///   that the joint friction of the next step reads) and the parameters of the figure (frictions, masses, the
     ///   rest and move thresholds, the time and friction scales, the flags). The structure (bodies, constraints,
     ///   trees) is the one of the figure loaded again with the map; the contacts and collisions are made again by the
-    ///   next step. Of a constraint also the steering and what is fixed to the world (or to the master); last the
-    ///   place of the master body.
+    ///   next step, the entities at rest on the figure are saved. Of a constraint also the
+    ///   steering and what is fixed to the world (or to the master); last the place of the master body.
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
     /// <summary>idPhysics_AF::Restore over the figure of the same declaration; the clip models are linked again</summary>
@@ -421,7 +421,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Conversions,
+  System.SysUtils, DelphiDoom.D3Game.ContactEntitiesSave,
+  DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.MathCore.Float.Lcp.Factory, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AF.PushSweep;
 
 const
@@ -2475,6 +2476,7 @@ var
   LConstraint: TD3AFConstraint;
   LIndex: Integer;
 begin
+  TD3ContactEntitiesSave.SaveTo(FContactEntities, ASave);
   // current and saved (the state idPush saved): atRest, noMoveTime, activateTime, lastTimeStep, pushVelocity
   ASave.WriteInt(FAtRest);
   ASave.WriteFloat(FNoMoveTimeElapsed);
@@ -2565,6 +2567,7 @@ begin
     BuildTrees;
     FChangedAF := False;
   end;
+  TD3ContactEntitiesSave.RestoreFrom(FContactEntities, ARestore);
   FAtRest := ARestore.ReadInt;
   FNoMoveTimeElapsed := ARestore.ReadFloat;
   FActivateTime := ARestore.ReadFloat;

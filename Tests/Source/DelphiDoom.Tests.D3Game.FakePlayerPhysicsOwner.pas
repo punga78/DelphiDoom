@@ -18,7 +18,7 @@ interface
 
 uses
   System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types,
-  DelphiDoom.D3Game.PlayerPhysicsOwner.Intf;
+  DelphiDoom.D3Game.PlayerPhysicsOwner.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>The entity of the harness: it writes what the physics tells it</summary>
@@ -42,6 +42,10 @@ type
     procedure RemoveContactEntity(const AEntity: TObject);
     /// <summary>Nothing</summary>
     procedure ActivateContactEntities;
+    /// <summary>Nothing</summary>
+    procedure SaveContactEntities(const ASave: ID3SaveGame);
+    /// <summary>Nothing</summary>
+    procedure RestoreContactEntities(const ARestore: ID3RestoreGame);
     /// <summary>WARNING text</summary>
     procedure Warning(const AText: AnsiString);
     /// <summary>player1</summary>
@@ -105,6 +109,14 @@ begin
 end;
 
 procedure TFakePlayerPhysicsOwner.ActivateContactEntities;
+begin
+end;
+
+procedure TFakePlayerPhysicsOwner.SaveContactEntities(const ASave: ID3SaveGame);
+begin
+end;
+
+procedure TFakePlayerPhysicsOwner.RestoreContactEntities(const ARestore: ID3RestoreGame);
 begin
 end;
 

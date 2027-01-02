@@ -603,6 +603,8 @@ uses
   DelphiDoom.Tests.D3Game.LevelWalkAdmin in 'Source\DelphiDoom.Tests.D3Game.LevelWalkAdmin.pas',
   DelphiDoom.Tests.D3Game.AlphaLabs1Walk in 'Source\DelphiDoom.Tests.D3Game.AlphaLabs1Walk.pas',
   DelphiDoom.Tests.D3Game.AlphaLabs3Walk in 'Source\DelphiDoom.Tests.D3Game.AlphaLabs3Walk.pas',
+  DelphiDoom.Tests.D3Game.AlphaLabs4Walk in 'Source\DelphiDoom.Tests.D3Game.AlphaLabs4Walk.pas',
+  DelphiDoom.Tests.D3Game.AIVagaryEvents in 'Source\DelphiDoom.Tests.D3Game.AIVagaryEvents.pas',
   DelphiDoom.Tests.D3Game.PhysicsAFMaster in 'Source\DelphiDoom.Tests.D3Game.PhysicsAFMaster.pas',
   DelphiDoom.Tests.D3Game.TriggerTouch in 'Source\DelphiDoom.Tests.D3Game.TriggerTouch.pas',
   DelphiDoom.Tests.D3Game.SysTraceEvents in 'Source\DelphiDoom.Tests.D3Game.SysTraceEvents.pas',
