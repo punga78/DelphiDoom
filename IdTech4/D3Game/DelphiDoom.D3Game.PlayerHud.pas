@@ -152,6 +152,10 @@ type
     procedure SetTalkCursor(const AValue: Integer);
     /// <summary>idFuncRadioChatter on the hud: <c>radioChatterUp</c>, or <c>radioChatterDown</c></summary>
     procedure RadioChatter(const AUp: Boolean);
+    /// <summary>idPlayer::UpdateAir, a player who goes out (<c>noAir</c>) or comes in (<c>Air</c>)</summary>
+    procedure AirChanged(const AAirless: Boolean);
+    /// <summary>The end of idPlayer::UpdateAir: <c>player_air</c>, 0 to 100</summary>
+    procedure SetAir(const APercent: Integer);
     /// <summary>
     ///   The hud part of idPlayer::GiveObjective: ShowObjective( "newObjective" ) and then the same event again
     /// </summary>
@@ -684,6 +688,20 @@ begin
     NamedEvent('radioChatterUp')
   else
     NamedEvent('radioChatterDown');
+end;
+
+procedure TD3PlayerHud.AirChanged(const AAirless: Boolean);
+begin
+  if AAirless then
+    NamedEvent('noAir')
+  else
+    NamedEvent('Air');
+end;
+
+procedure TD3PlayerHud.SetAir(const APercent: Integer);
+begin
+  if Assigned(FHud) then
+    FHud.SetStateInt('player_air', APercent);
 end;
 
 procedure TD3PlayerHud.GiveObjective;

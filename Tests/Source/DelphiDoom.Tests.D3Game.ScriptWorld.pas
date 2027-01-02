@@ -16,6 +16,7 @@ interface
 
 uses
   DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.DoomScript.Intf, DelphiDoom.D3Game.ScriptWorld,
+  DelphiDoom.D3Game.Entity,
   DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.D3Game.WorldRig;
 
 type
@@ -29,6 +30,7 @@ type
     FLog: TIdLibLogRecorder;
     FLogRef: IIdLibLog;
     function Spawn(const AName: AnsiString): Integer;
+    function SpawnThing: TD3Entity;
   public
     [Setup]
     procedure Setup;
@@ -45,9 +47,11 @@ type
     [Test]
     procedure CopiareDaUnNumeroOltreLaTabellaDovrebbeAvvisareENonCambiareNulla;
     [Test]
-    procedure UnSegnaleDovrebbeAvvisareCheNonESupportato;
+    procedure UnSegnaleDovrebbeAndareAllEntita;
     [Test]
-    procedure TogliereUnSegnaleNonDovrebbeScrivereNulla;
+    procedure TogliereUnSegnaleDovrebbeTogliereQuelloDelThread;
+    [Test]
+    procedure TroppiThreadSulloStessoSegnaleDovrebberoDareErrore;
     [Test]
     procedure SenzaGiocoUnaRicercaDovrebbeSollevareEccezione;
   end;
@@ -76,6 +80,11 @@ begin
   FWorldRef := nil;
   FLogRef := nil;
   FreeAndNil(FRig);
+end;
+
+function TTestD3GameScriptWorld.SpawnThing: TD3Entity;
+begin
+  Result := FRig.Game.GetEntityByNumber(Spawn('thing1'));
 end;
 
 function TTestD3GameScriptWorld.Spawn(const AName: AnsiString): Integer;
@@ -149,17 +158,48 @@ begin
   end;
 end;
 
-procedure TTestD3GameScriptWorld.UnSegnaleDovrebbeAvvisareCheNonESupportato;
+procedure TTestD3GameScriptWorld.UnSegnaleDovrebbeAndareAllEntita;
+var
+  LEntity: TD3Entity;
 begin
-  FWorldRef.SetSignal(0, 0, 1, 'func');
-  Assert.AreEqual(1, FLog.Entries.Count);
-  Assert.IsTrue(Copy(FLog.Entries[0], 1, 2) = 'W:');
+  LEntity := SpawnThing;
+  FWorldRef.SetSignal(LEntity.EntityNumber, D3_SIG_BLOCKED, 1, 'func');
+  Assert.IsTrue(LEntity.HasSignal(D3_SIG_BLOCKED));
+  Assert.IsFalse(LEntity.HasSignal(D3_SIG_TOUCH), 'only the signal asked for');
+  // a number with no entity: nothing
+  FWorldRef.SetSignal(LEntity.EntityNumber + 1, D3_SIG_BLOCKED, 1, 'func');
+  Assert.AreEqual(0, FLog.Entries.Count);
 end;
 
-procedure TTestD3GameScriptWorld.TogliereUnSegnaleNonDovrebbeScrivereNulla;
+procedure TTestD3GameScriptWorld.TogliereUnSegnaleDovrebbeTogliereQuelloDelThread;
+var
+  LEntity: TD3Entity;
 begin
-  FWorldRef.ClearSignalThread(0, 0, 1);
-  Assert.AreEqual(0, FLog.Entries.Count);
+  LEntity := SpawnThing;
+  // nobody asked for a signal yet
+  FWorldRef.ClearSignalThread(LEntity.EntityNumber, D3_SIG_BLOCKED, 1);
+  FWorldRef.SetSignal(LEntity.EntityNumber, D3_SIG_BLOCKED, 1, 'func');
+  FWorldRef.ClearSignalThread(LEntity.EntityNumber, D3_SIG_BLOCKED, 2);
+  Assert.IsTrue(LEntity.HasSignal(D3_SIG_BLOCKED), 'another thread');
+  FWorldRef.ClearSignalThread(LEntity.EntityNumber, D3_SIG_BLOCKED, 1);
+  Assert.IsFalse(LEntity.HasSignal(D3_SIG_BLOCKED));
+end;
+
+procedure TTestD3GameScriptWorld.TroppiThreadSulloStessoSegnaleDovrebberoDareErrore;
+var
+  LEntity: TD3Entity;
+  LThread: Integer;
+begin
+  LEntity := SpawnThing;
+  for LThread := 1 to D3_MAX_SIGNAL_THREADS do
+    FWorldRef.SetSignal(LEntity.EntityNumber, D3_SIG_BLOCKED, LThread, 'func');
+  // the same thread takes no more room
+  FWorldRef.SetSignal(LEntity.EntityNumber, D3_SIG_BLOCKED, 1, 'other');
+  Assert.WillRaise(
+    procedure
+    begin
+      FWorldRef.SetSignal(LEntity.EntityNumber, D3_SIG_BLOCKED, D3_MAX_SIGNAL_THREADS + 1, 'func');
+    end, ED3GameException);
 end;
 
 procedure TTestD3GameScriptWorld.SenzaGiocoUnaRicercaDovrebbeSollevareEccezione;

@@ -30,7 +30,6 @@ type
   ///   The handlers of the class of the threads for the events of <c>sys</c> that act on the game:
   ///   <c>trigger</c>, <c>cacheSoundShader</c>, <c>influenceActive</c> (the local player is under an influence) and
   ///   <c>fadeIn</c>, <c>fadeOut</c>, <c>fadeTo</c> (the fade of the view of the local player).
-  ///   Signals and the guis of the entity are not ported.
   /// </summary>
   TD3SysGameEvents = class
   public
@@ -46,7 +45,7 @@ implementation
 uses
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.Thread,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.SoundShaders.Intf,
-  DelphiDoom.D3Game.Player, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4;
+  DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4;
 
 const
   SEntityNotFound = 'Entity not found';
@@ -74,6 +73,10 @@ begin
       LEntity: TD3Entity;
     begin
       // the interpreter has already ended the thread for a name with no entity
+      LEntity := LGame.GetEntityByNumber(AArgs[0].IntValue);
+      if not Assigned(LEntity) then
+        Exit;
+      LEntity.Signal(D3_SIG_TRIGGER);
       LEntity := LGame.GetEntityByNumber(AArgs[0].IntValue);
       if not Assigned(LEntity) then
         Exit;

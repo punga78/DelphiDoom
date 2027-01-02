@@ -34,7 +34,7 @@ uses
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf,
   DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.EntityGuiSet,
-  DelphiDoom.D3Game.HudGuis.Intf;
+  DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.D3Game.EntitySignals;
 
 type
   TD3Entity = class;
@@ -261,6 +261,8 @@ type
     FWorldSound: ID3SoundEmitter;
     // renderEntity.gui: nil for an entity with no gui key or a game with no guis
     FGuis: TD3EntityGuiSet;
+    // nil until a script asks for a signal (onSignal)
+    FSignals: TD3EntitySignals;
     procedure ReadShaderParms;
     procedure SpawnGuis;
     function FindEntityGuis: ID3HudGuis;
@@ -271,6 +273,7 @@ type
     procedure ReturnSoundLength(const ALength: Integer);
     class procedure DeclareSoundEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     procedure SpawnEntity;
+    procedure RestoreSignals(const ARestore: ID3RestoreGame);
     function DoDormantTests: Boolean;
     procedure InitDefaultPhysics(const AOrigin: TIdVec3; const AAxis: TIdMat3);
     function ReadSpawnBounds(out AMins, AMaxs: TIdVec3): Boolean;
@@ -597,9 +600,19 @@ type
     function FindInventoryItem(const AName: AnsiString): Boolean; virtual;
     /// <summary>idPlayer::RemoveInventoryItem</summary>
     procedure RemoveInventoryItem(const AName: AnsiString); virtual;
-    /// <summary>idEntity::HasSignal: signals (<c>onSignal</c> of the scripts) are not ported: false</summary>
+    /// <summary>idEntity::HasSignal: a script thread waits for the signal (<c>onSignal</c> of the scripts)</summary>
     function HasSignal(const ASignal: Integer): Boolean; virtual;
-    /// <summary>idEntity::Signal: nothing (see <c>HasSignal</c>)</summary>
+    /// <summary>
+    ///   idEntity::SetSignal: the thread runs the function when the entity gets the signal (<c>D3_SIG_*</c>); an error
+    ///   of the game for more than <c>D3_MAX_SIGNAL_THREADS</c> threads
+    /// </summary>
+    procedure SetSignal(const ASignal, AThreadNum: Integer; const AFunctionName: AnsiString);
+    /// <summary>idEntity::ClearSignalThread: the thread does not wait for the signal any more</summary>
+    procedure ClearSignalThread(const ASignal, AThreadNum: Integer);
+    /// <summary>
+    ///   idEntity::Signal: the threads that wait for the signal leave what they do and run their function at once;
+    ///   they wait for it no more
+    /// </summary>
     procedure Signal(const ASignal: Integer); virtual;
     /// <summary>
     ///   What idWeapon::AlertMonsters does to the entity that the trace of a flashlight hits: nothing; an idAI wakes
@@ -648,7 +661,7 @@ type
     ///   <c>solidForTeam</c> is off meanwhile), then posts <c>&lt;reachedpos&gt;</c> and <c>&lt;reachedang&gt;</c> at the
     ///   end of a motion. A part that pushes and is blocked (gameLocal.push, <c>ID3GamePush</c> of the game) stops the
     ///   team: the parts before it go back, the pushed entities go back, and the team gets <c>&lt;teamblocked&gt;</c>
-    ///   and the part <c>&lt;partblocked&gt;</c> (SIG_BLOCKED is not ported). The pushed entities are told
+    ///   and the part <c>&lt;partblocked&gt;</c>, after <c>SIG_BLOCKED</c>. The pushed entities are told
     ///   (<c>SetPushed</c>).
     /// </summary>
     function RunPhysics: Boolean;
@@ -830,7 +843,7 @@ implementation
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.TraceModel, DelphiDoom.D3Game.PhysicsStatic,
   DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Push,
-  DelphiDoom.D3Game.GamePush.Intf, DelphiDoom.D3Game.EntityGuis.Intf;
+  DelphiDoom.D3Game.GamePush.Intf, DelphiDoom.D3Game.EntityGuis.Intf, DelphiDoom.D3Game.SignalThreads.Intf;
 
 const
   // STRTABLE_ID
@@ -847,6 +860,8 @@ const
   SShaderParmRange = 'shader parm index (%d) out of range';
   SSaveTargetCount = 'idEntity::Restore: invalid number of targets (%d)';
   SSavePhysics = 'idEntity::Restore: the physics of ''%s'' differ from the save';
+  SSaveSignalFunction = 'idEntity::Restore: Function ''%s'' not found';
+  STooManySignals: AnsiString = 'Exceeded maximum number of signals per object';
   SRestorePhysicsNil = 'idEntity::RestorePhysics: no physics';
 
 constructor TD3Entity.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller);
@@ -879,6 +894,7 @@ begin
   if FThinkFlags <> 0 then
     BecomeInactive(FThinkFlags);
   FActiveNode.Remove;
+  Signal(D3_SIG_REMOVED);
   // we have to set back the default physics object before unbinding because the entity specific physics object might
   // be an entity variable and as such could already be destroyed
   SetPhysics(nil);
@@ -900,6 +916,7 @@ begin
   FWorldSound := nil;
   FSoundEmitter.Free;
   FGuis.Free;
+  FSignals.Free;
   FActiveNode.Free;
   FSpawnNode.Free;
   FSpawnArgs.Free;
@@ -967,6 +984,9 @@ begin
   ASave.WriteBool(Assigned(LEntity.FGuis));
   if Assigned(LEntity.FGuis) then
     LEntity.FGuis.SaveTo(ASave);
+  ASave.WriteBool(Assigned(LEntity.FSignals));
+  if Assigned(LEntity.FSignals) then
+    LEntity.FSignals.SaveTo(ASave);
 end;
 
 class procedure TD3Entity.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -1057,6 +1077,24 @@ begin
     ARestore.Error(AnsiString(Format(SSavePhysics, [string(LEntity.FName)])));
   if ARestore.ReadBool then
     TD3EntityGuiSet.RestoreFrom(LEntity.FGuis, ARestore, LGameTime);
+  LEntity.RestoreSignals(ARestore);
+end;
+
+procedure TD3Entity.RestoreSignals(const ARestore: ID3RestoreGame);
+var
+  LThreads: ID3SignalThreads;
+  LFunctionName: AnsiString;
+begin
+  FreeAndNil(FSignals);
+  if not ARestore.ReadBool then
+    Exit;
+  FSignals := TD3EntitySignals.Create;
+  FSignals.RestoreFrom(ARestore);
+  if not Assigned(FGame) or not Supports(FGame.GetScriptThreads, ID3SignalThreads, LThreads) then
+    Exit;
+  for LFunctionName in FSignals.FunctionNames do
+    if not LThreads.HasSignalFunction(LFunctionName) then
+      ARestore.Error(AnsiString(Format(SSaveSignalFunction, [string(LFunctionName)])));
 end;
 
 function TD3Entity.UnsavedState: AnsiString;
@@ -2011,7 +2049,7 @@ begin
     // restore the positions of any pushed entities
     if Assigned(LPush) then
       LPush.RestorePushedEntityPositions;
-    // if the master pusher has a "blocked" function, call it (Signal does nothing: the signals are not ported)
+    // if the master pusher has a "blocked" function, call it
     Signal(D3_SIG_BLOCKED);
     LArgs := Default(TDoomScriptEventArgs);
     LArgs[0] := EntityArg(LBlockedPart);
@@ -2863,11 +2901,37 @@ end;
 
 function TD3Entity.HasSignal(const ASignal: Integer): Boolean;
 begin
-  Result := False;
+  Result := Assigned(FSignals) and FSignals.Has(ASignal);
+end;
+
+procedure TD3Entity.SetSignal(const ASignal, AThreadNum: Integer; const AFunctionName: AnsiString);
+begin
+  if not Assigned(FSignals) then
+    FSignals := TD3EntitySignals.Create;
+  if not FSignals.Add(ASignal, AThreadNum, AFunctionName) then
+    FWorld.Error(STooManySignals);
+end;
+
+procedure TD3Entity.ClearSignalThread(const ASignal, AThreadNum: Integer);
+begin
+  if Assigned(FSignals) then
+    FSignals.RemoveThread(ASignal, AThreadNum);
 end;
 
 procedure TD3Entity.Signal(const ASignal: Integer);
+var
+  LThreads: ID3SignalThreads;
+  LHandler: TD3SignalHandler;
+  LNumber: Integer;
 begin
+  if not HasSignal(ASignal) then
+    Exit;
+  if not Assigned(FGame) or not Supports(FGame.GetScriptThreads, ID3SignalThreads, LThreads) then
+    Exit;
+  // a function may remove this entity, and with it the signals: nothing of it is read in the loop
+  LNumber := FEntityNumber;
+  for LHandler in FSignals.Take(ASignal) do
+    LThreads.RunSignal(LHandler.ThreadNum, LNumber, LHandler.FunctionName);
 end;
 
 procedure TD3Entity.TouchedByFlashlight(const AOwner: TD3Entity; const ATrace: TCollisionTrace);

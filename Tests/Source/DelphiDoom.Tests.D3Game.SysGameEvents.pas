@@ -33,6 +33,9 @@ type
     /// <summary><c>sys.trigger</c> sends <c>activate</c> to the entity</summary>
     [Test]
     procedure DovrebbeAttivareLEntitaConSysTrigger;
+    /// <summary><c>sys.trigger</c> gives the signal of the trigger before <c>activate</c></summary>
+    [Test]
+    procedure DovrebbeDareIlSegnalePrimaDiAttivare;
     /// <summary>A script that triggers a speaker goes past the line</summary>
     [Test]
     procedure DovrebbeProseguireDopoIlTriggerDiUnoSpeaker;
@@ -44,7 +47,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.SysGameEvents;
+  System.SysUtils, DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.ScriptWorld, DelphiDoom.D3Game.LogPrinter;
 
 const
   SMapName = 's';
@@ -77,6 +80,22 @@ begin
   Load('void main() { sys.trigger( $static1 ); sys.println( "after trigger" ); }'#10, SStatic);
   Assert.IsFalse(FRig.Game.FindEntity('static1').IsHidden, FRig.Scripts.Warnings);
   Assert.Contains(FRig.Scripts.Printed, 'after trigger');
+end;
+
+procedure TTestD3SysGameEvents.DovrebbeDareIlSegnalePrimaDiAttivare;
+var
+  LWorld: TD3ScriptWorld;
+begin
+  LWorld := TD3ScriptWorld.Create(TD3GameLogPrinter.Create(FRig.Scripts.Log));
+  FRig.Scripts.Host.SignalWorld := LWorld;
+  LWorld.Attach(FRig.Game);
+  // the thread that waits for the signal is the one of the trigger: the function takes its place
+  Load('void handler() { sys.println( "signal ran" ); }'#10 +
+    'void main() { sys.onSignal( 2, $static1, "handler" ); sys.trigger( $static1 ); sys.println( "after trigger" ); }'#10,
+    SStatic);
+  Assert.Contains(FRig.Scripts.Printed, 'signal ran', FRig.Scripts.Warnings);
+  Assert.DoesNotContain(FRig.Scripts.Printed, 'after trigger');
+  Assert.IsFalse(FRig.Game.FindEntity('static1').IsHidden, 'activated after the signal');
 end;
 
 procedure TTestD3SysGameEvents.DovrebbeProseguireDopoIlTriggerDiUnoSpeaker;

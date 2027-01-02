@@ -19,7 +19,7 @@ interface
 
 uses
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local,
-  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.StaminaCVar.Intf;
+  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.StaminaCVar.Intf, DelphiDoom.D3Game.AirCVar.Intf;
 
 type
   /// <summary>The declaration of the entity classes of the library</summary>
@@ -27,11 +27,12 @@ type
   public
     /// <summary>
     ///   Declares the classes (call it before <c>TD3ClassSystem.Init</c>). The game owns the objects the classes
-    ///   make; the events are the ones of the registry that <c>AEvents</c> was made on. <c>AGravity</c> and
-    ///   <c>AStamina</c> go to the physics of the player (nil: g_gravity 1066, pm_stamina 24).
+    ///   make; the events are the ones of the registry that <c>AEvents</c> was made on. <c>AGravity</c>,
+    ///   <c>AStamina</c> and <c>AAir</c> go to the player (nil: g_gravity 1066, pm_stamina 24, pm_air 1800).
     /// </summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
-      const AGame: TD3GameLocal; const AGravity: ID3GravityCVar = nil; const AStamina: ID3StaminaCVar = nil); static;
+      const AGame: TD3GameLocal; const AGravity: ID3GravityCVar = nil; const AStamina: ID3StaminaCVar = nil;
+      const AAir: ID3AirCVar = nil); static;
   end;
 
 implementation
@@ -43,7 +44,7 @@ uses
   DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Mover;
 
 class procedure TD3WorldClasses.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
-  const AGame: TD3GameLocal; const AGravity: ID3GravityCVar; const AStamina: ID3StaminaCVar);
+  const AGame: TD3GameLocal; const AGravity: ID3GravityCVar; const AStamina: ID3StaminaCVar; const AAir: ID3AirCVar);
 begin
   // ABSTRACT_DECLARATION( idClass, idEntity )
   TD3Entity.DeclareEvents(AClasses.Declare('idEntity', 'idClass', nil, TD3Entity.SpawnClass, True), AEvents);
@@ -51,7 +52,7 @@ begin
   TD3Player.DeclareEvents(AClasses.Declare('idPlayer', 'idEntity',
     function: TD3Class
     begin
-      Result := TD3Player.Create(AGame, AGame, AGravity, AStamina);
+      Result := TD3Player.Create(AGame, AGame, AGravity, AStamina, AAir);
     end, TD3Player.SpawnClass), AEvents);
 
   TD3Worldspawn.DeclareEvents(AClasses.Declare('idWorldspawn', 'idEntity',

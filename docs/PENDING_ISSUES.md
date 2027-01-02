@@ -355,7 +355,7 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 
 - **Figure articolate non spingibili**: `TD3PhysicsAF` non implementa `ID3PushBody` (i mover attraversano ragdoll e `idAFEntity_Generic`; il ramo `EV_Gib` delle figure di `Push.cpp` resta irraggiungibile). Serve `idPhysics_AF::SaveState`/`RestoreState`/`Translate`/`Rotate`/`SetPushed`/`ClipTranslation`/`ClipRotation` (piu' corpi) con un oracolo. *Superato il 2026-12-24 (figure articolate spinte, qui sotto), salvo il gib.*
 - ~~**Delta view angles degli attori non giocatori**~~: fatte il 2026-12-24 dopo l'unione (`TD3Actor.DeltaViewAngles`, lette da `TD3AI.Think` come `idAI::Think`; la frase di prima, "nulla di `idAI` le legge", era falsa). Resta: `viewAxis` si rifa solo quando la spinta da' un'imbardata (il C++ a ogni think).
-- **Segnali**: `Signal( SIG_BLOCKED )` di `RunPhysics` e' chiamato ma i segnali (`onSignal`) non sono portati.
+- ~~**Segnali**: `Signal( SIG_BLOCKED )` di `RunPhysics` e' chiamato ma i segnali (`onSignal`) non sono portati.~~ (portati il 2027-01-02)
 - **Senza oracolo**: `TD3GamePushWorld.Explode`/`Gib`, `TD3AI.ApplyImpulse`, il blocco di `idElevator::Think` (compagne e suoni), la velocita' di spinta nell'`Evaluate` del mostro; le cifre di `mars_city1` (scatola spinta di 21,86 unita', porta bloccata da scatola e zombi) non sono confrontate con un eseguibile del C++.
 
 ## #255 T27 — gruppi di danno e morte dell'IA: cosa resta aperto (2026-12-24)
@@ -571,7 +571,7 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 
 - Fatto: `D3Game.EnproWalk` percorre la mappa e carica `game/commoutside` (`IdTech4\D3Game\CLAUDE.md`, "#299, settimo giro, parte B"). `idActivator`, il ragdoll di `idAnimated` e `allowHiddenMovement` ci sono.
 - ~~**Da portare: il volo di `idAI`** (`FlyMove`, `setFlySpeed`, `setFlyOffset`) e con lui `testChargeAttack`/`chargeAttack`: le anime perse non caricano.~~ (portato il 2027-01-02, "#299, ottavo giro, parte A") Cambia ogni mappa che ne ha: dopo vanno rifatti i percorsi.
-- **Da portare per `commoutside`**: l'evento `time` (`goofyarm_4`) e i segnali delle entita' (`onSignal`).
+- ~~**Da portare per `commoutside`**: l'evento `time` (`goofyarm_4`) e i segnali delle entita' (`onSignal`).~~ (segnali portati il 2027-01-02; `time` c'era gia' sui mover: su `goofyarm_4`, una `func_static`, l'avviso e' del dato)
 - **Gli altri sette percorsi non sono stati rifatti** dopo `allowHiddenMovement` e il ragdoll di `idAnimated`. Non dovrebbero cambiare: nessuno chiama l'evento (il loro controllo degli eventi senza gestore sarebbe fallito) e l'avviso del ragdoll c'era solo in `enpro` e `delta4`. I salvataggi scritti prima non si caricano (un booleano in piu' per `idAI`).
 - **Non provato**: l'attacco delle anime perse, la strada a piedi tra i trigger, `trigger_once_52`/`_53`, il magazzino col codice (`func_static_4945`), `monorail` e `site3` oltre la compilazione di `idActivator`, la parita' col C++.
 
@@ -597,3 +597,13 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Da verificare con il renderer**: i modelli dati dopo la nascita (traccianti, fumo dei proiettili, barili danneggiati) ora arrivano al presentatore; nessuna immagine e' stata guardata.
 - **Gli altri percorsi non sono stati rifatti** dopo `setModel`.
 - **Non provato**: il messaggio annullato (`bertchange2`), `recycling1` percorsa, la strada a piedi tra i trigger, un salvataggio a meta' mappa, la parita' col C++.
+
+### #299 - ottavo giro, parte B, `game/commoutside`: cosa resta aperto (2027-01-02)
+
+- Fatto: `D3Game.CommOutsideWalk` percorre la mappa e carica `game/comm1` (`IdTech4\D3Game\CLAUDE.md`, "#299, ottavo giro, parte B"). Portati i segnali delle entita' e l'aria del giocatore.
+- **Il formato dei salvataggi cambia per ogni mappa**: i file scritti prima non si caricano (`SAVEGAME_VERSION` 103).
+- **Da indagare**: con un cacodemone sui binari l'ascensore torna indietro; premuto di nuovo il pulsante della stazione 2, a 32 e a 64 bit e' andato alla stazione 1 (probabile mira del test sul pulsante sopra: il punto premuto si scrive solo da dopo). Col volo delle IA il caso non si e' ripresentato.
+- **Mappe con `info_vacuum` gia' percorse** (`mc_underground`, `alphalabs2`): sul codice unito, Win32, `alphalabs2` arriva all'uscita (fotogramma 22750); **`mc_underground` NO**: lo scontro "the corridors of the engines" (fotogramma 11869) non finisce in 4000 fotogrammi, col giocatore vivo (86). Su `0ce13e801` lo stesso punto si passa: le due corse sono uguali fino alla fine di uno scontro, 11865 contro 11866. Da capire se e' l'aria, `idPlayer::Collide` o solo il margine stretto gia' noto di quel percorso.
+- **Console e salvataggi**: dopo un `+script` il gioco si salva ma non si ricarica (`Couldn't load console`, o una violazione di accesso in `TDoomScriptThread.Pause` mentre il caricamento fallisce). C'era gia' su `master`. Anche il C++ fallisce (`idProgram::Restore` ricompila i file per nome e `console` non e' un file); del port resta da togliere la violazione di accesso.
+- **Non portati**: `idAI::Event_Touch`, `EV_SpectatorTouch`.
+- **Non provato**: `func_door_8`, `translift`, i trigger sui binari, un salvataggio all'esterno o con un segnale in attesa sulla mappa vera, la parita' col C++.

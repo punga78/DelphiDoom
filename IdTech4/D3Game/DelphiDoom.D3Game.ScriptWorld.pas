@@ -4,8 +4,8 @@
 {  reach                                                                       }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\script\Script_Thread.cpp (the use of the }
-{  game in Event_GetEntity, Event_Spawn and Event_CopySpawnArgs). The signals  }
-{  are not ported.                                                             }
+{  game in Event_GetEntity, Event_Spawn, Event_CopySpawnArgs, Event_OnSignal   }
+{  and Event_ClearSignalThread).                                               }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -48,9 +48,9 @@ type
     function SpawnEntity(const ASpawnArgs: TIdDict): Integer;
     /// <summary>spawnArgs.Copy( ent->spawnArgs ); a warning for no entity (the original crashes)</summary>
     procedure CopyEntitySpawnArgs(const AEntityNumber: Integer; const ATarget: TIdDict);
-    /// <summary>Not ported: a warning</summary>
+    /// <summary>ent->SetSignal( signal, thread, function )</summary>
     procedure SetSignal(const AEntityNumber, ASignal, AThreadNum: Integer; const AFunctionName: AnsiString);
-    /// <summary>Not ported: nothing was set</summary>
+    /// <summary>ent->ClearSignalThread( signal, thread )</summary>
     procedure ClearSignalThread(const AEntityNumber, ASignal, AThreadNum: Integer);
   end;
 
@@ -62,7 +62,6 @@ uses
 const
   SNoGame = 'TD3ScriptWorld: no game is attached';
   SNoEntityToCopy = 'copySpawnArgs: no entity' + #10;
-  SSignalsNotPorted = 'onSignal: the signals of the entities are not available' + #10;
 
 constructor TD3ScriptWorld.Create(const APrinter: ID3GamePrinter);
 begin
@@ -119,12 +118,22 @@ end;
 
 procedure TD3ScriptWorld.SetSignal(const AEntityNumber, ASignal, AThreadNum: Integer;
   const AFunctionName: AnsiString);
+var
+  LEntity: TD3Entity;
 begin
-  FPrinter.Warning(SSignalsNotPorted);
+  // the library has ended the thread for a name with no entity
+  LEntity := Game.GetEntityByNumber(AEntityNumber);
+  if Assigned(LEntity) then
+    LEntity.SetSignal(ASignal, AThreadNum, AFunctionName);
 end;
 
 procedure TD3ScriptWorld.ClearSignalThread(const AEntityNumber, ASignal, AThreadNum: Integer);
+var
+  LEntity: TD3Entity;
 begin
+  LEntity := Game.GetEntityByNumber(AEntityNumber);
+  if Assigned(LEntity) then
+    LEntity.ClearSignalThread(ASignal, AThreadNum);
 end;
 
 end.

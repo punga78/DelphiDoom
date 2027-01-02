@@ -54,10 +54,24 @@ const
 
   /// <summary>SIG_TOUCH: the signal of an entity that is touched (the first of the signals of Entity.h)</summary>
   D3_SIG_TOUCH = 0;
-  /// <summary>SIG_TRIGGER: the signal of an entity that is triggered (it was 0 here by mistake: signals are not ported)</summary>
+  /// <summary>SIG_TRIGGER: the signal of an entity that is triggered</summary>
   D3_SIG_TRIGGER = 2;
-  /// <summary>SIG_BLOCKED: the signal of a pusher whose team was blocked (signals are not ported)</summary>
+  /// <summary>SIG_REMOVED: the signal of an entity that goes away</summary>
+  D3_SIG_REMOVED = 3;
+  /// <summary>SIG_BLOCKED: the signal of a pusher whose team was blocked</summary>
   D3_SIG_BLOCKED = 5;
+  /// <summary>SIG_MOVER_POS1: a mover at position 1 (a closed door)</summary>
+  D3_SIG_MOVER_POS1 = 6;
+  /// <summary>SIG_MOVER_POS2: a mover at position 2 (an open door)</summary>
+  D3_SIG_MOVER_POS2 = 7;
+  /// <summary>SIG_MOVER_1TO2: a mover that goes from position 1 to 2</summary>
+  D3_SIG_MOVER_1TO2 = 8;
+  /// <summary>SIG_MOVER_2TO1: a mover that goes from position 2 to 1</summary>
+  D3_SIG_MOVER_2TO1 = 9;
+  /// <summary>NUM_SIGNALS</summary>
+  D3_NUM_SIGNALS = 10;
+  /// <summary>MAX_SIGNAL_THREADS: how many threads can wait for a signal of an entity</summary>
+  D3_MAX_SIGNAL_THREADS = 16;
   // gameSoundChannel_t: SND_CHANNEL_ANY
   D3_SND_CHANNEL_ANY = 0;
   // SND_CHANNEL_VOICE
@@ -117,6 +131,14 @@ type
   ///   exception (<c>common->Error</c> with ERP_DROP). The text is the message as printed.
   /// </summary>
   ED3GameException = class(Exception);
+
+  /// <summary>signal_t of Entity.h: the script thread to run for a signal and the function it enters</summary>
+  TD3SignalHandler = record
+    /// <summary>The number of the thread that asked for the signal</summary>
+    ThreadNum: Integer;
+    /// <summary>The function, as the script named it</summary>
+    FunctionName: AnsiString;
+  end;
 
 implementation
 

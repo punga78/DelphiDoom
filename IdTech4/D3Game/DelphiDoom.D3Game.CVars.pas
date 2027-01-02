@@ -27,7 +27,8 @@ interface
 uses
   DelphiDoom.Console.CVar.Intf, DelphiDoom.Console.CVar.Variable, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf, DelphiDoom.D3Game.NightmareCVar.Intf,
-  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.DormancyCVar.Intf, DelphiDoom.D3Game.StaminaCVar.Intf;
+  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.DormancyCVar.Intf, DelphiDoom.D3Game.StaminaCVar.Intf,
+  DelphiDoom.D3Game.AirCVar.Intf;
 
 type
   /// <summary>
@@ -36,7 +37,7 @@ type
   ///   multiplayer one is not a cvar: it is given at creation.
   /// </summary>
   TD3GameCVars = class(TInterfacedObject, ID3GameSettings, ID3WorldCVars, ID3ScriptCVars, ID3SkillCVar,
-    ID3NightmareCVar, ID3GravityCVar, ID3DormancyCVar, ID3StaminaCVar)
+    ID3NightmareCVar, ID3GravityCVar, ID3DormancyCVar, ID3StaminaCVar, ID3AirCVar)
   strict private
     // keeps the system, and with it the variables, alive
     FSystem: ICVarSystem;
@@ -46,6 +47,7 @@ type
     FCinematic: TCVar;
     FGravity: TCVar;
     FStamina: TCVar;
+    FAir: TCVar;
     FDeveloper: TCVar;
     FDebugScript: TCVar;
     FDisassemble: TCVar;
@@ -68,6 +70,8 @@ type
     procedure SetStamina(const AValue: Single);
     /// <summary>pm_stamina</summary>
     function GetStamina: Single;
+    /// <summary>pm_air</summary>
+    function GetAirTics: Integer;
     /// <summary>g_debugScript</summary>
     function GetDebugScript: Boolean;
     /// <summary>developer</summary>
@@ -101,6 +105,9 @@ begin
   FGravity := Declare('g_gravity', '1066', CVAR_GAME or CVAR_FLOAT, '');
   FStamina := Declare('pm_stamina', '24', CVAR_GAME or CVAR_NETWORKSYNC or CVAR_FLOAT,
     'length of time player can run');
+  // the text is the one of the original: the value counts frames, not milliseconds
+  FAir := Declare('pm_air', '1800', CVAR_GAME or CVAR_NETWORKSYNC or CVAR_INTEGER,
+    'how long in milliseconds the player can go without air before he starts taking damage');
   FDeveloper := Declare('developer', '0', CVAR_BOOL or CVAR_SYSTEM or CVAR_NOCHEAT, 'developer mode');
   FDebugScript := Declare('g_debugScript', '0', CVAR_GAME or CVAR_BOOL, '');
   // not in the original, where the entities always can go dormant: 0 keeps them awake
@@ -139,6 +146,11 @@ end;
 function TD3GameCVars.GetStamina: Single;
 begin
   Result := FStamina.GetFloat;
+end;
+
+function TD3GameCVars.GetAirTics: Integer;
+begin
+  Result := FAir.GetInteger;
 end;
 
 procedure TD3GameCVars.SetGravity(const AValue: Single);

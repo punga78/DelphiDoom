@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.DoomScript.Fakes;
 
+{$I DelphiDoom.DoomScript.inc}
+
 interface
 
 uses
@@ -24,6 +26,7 @@ type
     FCalls: TStringList;
     FNextSpawn: Integer;
     FFoundEntity: Integer;
+    FSignalWorld: IDoomScriptWorld;
   public
     Time: Integer;
     FrameMsec: Integer;
@@ -55,6 +58,8 @@ type
     property NextSpawn: Integer read FNextSpawn write FNextSpawn;
     /// <summary>What <c>FindEntity</c> answers</summary>
     property FoundEntity: Integer read FFoundEntity write FFoundEntity;
+    /// <summary>Who gets the signals too (nil: they are only written in <c>Calls</c>)</summary>
+    property SignalWorld: IDoomScriptWorld read FSignalWorld write FSignalWorld;
   end;
 
 implementation
@@ -160,11 +165,15 @@ procedure TDoomScriptFakeHost.SetSignal(const AEntityNumber, ASignal, AThreadNum
   const AFunctionName: AnsiString);
 begin
   FCalls.Add(Format('HOST SetSignal %d %d %d %s', [AEntityNumber, ASignal, AThreadNum, string(AFunctionName)]));
+  if Assigned(FSignalWorld) then
+    FSignalWorld.SetSignal(AEntityNumber, ASignal, AThreadNum, AFunctionName);
 end;
 
 procedure TDoomScriptFakeHost.ClearSignalThread(const AEntityNumber, ASignal, AThreadNum: Integer);
 begin
   FCalls.Add(Format('HOST ClearSignalThread %d %d %d', [AEntityNumber, ASignal, AThreadNum]));
+  if Assigned(FSignalWorld) then
+    FSignalWorld.ClearSignalThread(AEntityNumber, ASignal, AThreadNum);
 end;
 
 end.

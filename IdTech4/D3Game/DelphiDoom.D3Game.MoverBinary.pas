@@ -529,6 +529,9 @@ begin
 end;
 
 procedure TD3MoverBinary.SetMoverState(const ANewState: TD3MoverState; const ATime: Integer);
+const
+  MOVER_SIGNALS: array [TD3MoverState] of Integer = (D3_SIG_MOVER_POS1, D3_SIG_MOVER_POS2, D3_SIG_MOVER_1TO2,
+    D3_SIG_MOVER_2TO1);
 var
   LZero: TIdVec3;
   LSpeed: TIdVec3;
@@ -541,6 +544,7 @@ begin
   FStateStartTime := ATime;
   LDuration := FDuration;
 
+  Signal(MOVER_SIGNALS[ANewState]);
   case FMoverState of
     msPos1:
       FPhysicsObj.SetLinearExtrapolation(ID_EXTRAPOLATION_NONE, ATime, 0, FPos1, LZero, LZero);

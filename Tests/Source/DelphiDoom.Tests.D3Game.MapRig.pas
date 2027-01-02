@@ -152,6 +152,7 @@ const
     'entityDef light { "spawnclass" "idLight" }'#10 +
     'entityDef target_null { "spawnclass" "idTarget" }'#10 +
     'entityDef damage_generic { "damage" "10" }'#10 +
+    'entityDef damage_noair { "damage" "7" "delay" "2" "noarmor" "1" }'#10 +
     'entityDef damage_splash_test { "damage" "30" "radius" "100" "push" "0" }'#10 +
     'entityDef func_plat { "spawnclass" "idPlat" }'#10 +
     'entityDef path_corner { "spawnclass" "idPathCorner" }'#10 +

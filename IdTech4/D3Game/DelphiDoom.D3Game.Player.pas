@@ -47,7 +47,8 @@ uses
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerFocus, DelphiDoom.D3Game.PlayerInfluence,
   DelphiDoom.D3Game.PlayerPowerUps, DelphiDoom.D3Game.HudGui.Intf, DelphiDoom.D3Game.EntityGuiCommands,
   DelphiDoom.IdLib.Text.Lexer, DelphiDoom.D3Game.PlayerHealthPool, DelphiDoom.D3Game.PlayerHits,
-  DelphiDoom.D3Game.PlayerPda, DelphiDoom.D3Game.LevelTriggers;
+  DelphiDoom.D3Game.PlayerPda, DelphiDoom.D3Game.LevelTriggers, DelphiDoom.D3Game.AirCVar.Intf,
+  DelphiDoom.D3Game.PlayerAir, DelphiDoom.Collision.Types;
 
 type
   /// <summary>
@@ -98,6 +99,7 @@ type
     FHits: TD3PlayerHits;
     FPda: TD3PlayerPda;
     FLevelTriggers: TD3LevelTriggers;
+    FAir: TD3PlayerAir;
     FOldMouseX: Integer;
     FOldMouseY: Integer;
     function PdaLinks: TD3PlayerPdaLinks;
@@ -150,6 +152,8 @@ type
     procedure UpdateHudLocation;
     procedure AmmoPickup(const AStatName, AValue: AnsiString);
     procedure EventLevelTrigger;
+    function IsInVacuum: Boolean;
+    procedure UpdateAir;
   protected
     /// <summary>
     ///   idPlayer::GetPhysicsToVisualTransform: the model looks where the player looks (viewAxis, offsetModel)
@@ -157,11 +161,11 @@ type
     function GetPhysicsToVisualTransform(out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean; override;
   public
     /// <summary>
-    ///   A player with an empty inventory; the limits are read at the spawn. <c>AGravity</c> and <c>AStamina</c> are
-    ///   g_gravity and pm_stamina (nil: 1066 and 24).
+    ///   A player with an empty inventory; the limits are read at the spawn. <c>AGravity</c>, <c>AStamina</c> and
+    ///   <c>AAir</c> are g_gravity, pm_stamina and pm_air (nil: 1066, 24 and 1800).
     /// </summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller = nil;
-      const AGravity: ID3GravityCVar = nil; const AStamina: ID3StaminaCVar = nil);
+      const AGravity: ID3GravityCVar = nil; const AStamina: ID3StaminaCVar = nil; const AAir: ID3AirCVar = nil);
     destructor Destroy; override;
     /// <summary>
     ///   idPlayer::Spawn (reduced): the player takes damage and thinks every frame; its <c>health</c> is 100 if the
@@ -268,8 +272,8 @@ type
     /// <summary>
     ///   idPlayer::Give with idInventory::Give: <c>health</c>, <c>stamina</c>, <c>heartRate</c> (accepted, no state)
     ///   and <c>armor</c>; the <c>ammo_</c>, <c>inclip_</c> and <c>weapon</c> stats go to the inventory, <c>berserk</c>
-    ///   and <c>mega</c> are powerups for that many seconds. A dead player takes nothing. The air is not ported and is
-    ///   not taken; an unknown stat warns.
+    ///   and <c>mega</c> are powerups for that many seconds; <c>air</c> is a percentage of pm_air. A dead player takes
+    ///   nothing; an unknown stat warns.
     /// </summary>
     function Give(const AStatName, AValue: AnsiString): Boolean;
     /// <summary>
@@ -325,6 +329,12 @@ type
     procedure RemoveWeapon(const AKey: AnsiString);
     /// <summary>inventory.levelTriggers: what the spawn of the player in another map activates</summary>
     property LevelTriggers: TD3LevelTriggers read FLevelTriggers;
+    /// <summary>
+    ///   idPlayer::Collide: what the body runs into is touched by the player (a spectator gives it the signal only)
+    /// </summary>
+    function Collide(const ACollision: TCollisionTrace; const AVelocity: TIdVec3): Boolean; override;
+    /// <summary>The air left and whether the player is in the vacuum</summary>
+    property Air: TD3PlayerAir read FAir;
     /// <summary>The tips, PDAs, emails, videos and objectives</summary>
     property Journal: TD3PlayerJournal read FJournal;
     /// <summary>The PDA and the objective system (objectiveSystem)</summary>
@@ -457,11 +467,11 @@ uses
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.PlayerGame.Intf,
   DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.WeaponView.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PlayerMoveRules, DelphiDoom.D3Game.PlayerLanding,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Player, DelphiDoom.D3Game.EntityFloor,
+  DelphiDoom.D3Game.Physics.Player, DelphiDoom.D3Game.EntityFloor,
   DelphiDoom.D3Game.KillBox, DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.PlayerAnimationStates.Intf,
   DelphiDoom.D3Game.PlayerPhysics.Types, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.IdLib.Math.Math,
   DelphiDoom.IdLib.Text.Token, System.StrUtils, DelphiDoom.D3Game.ViewScreenSource.Intf, DelphiDoom.Decl.Intf,
-  DelphiDoom.Decl.Pda, DelphiDoom.D3Game.PlayerPda.Intf;
+  DelphiDoom.Decl.Pda, DelphiDoom.D3Game.PlayerPda.Intf, DelphiDoom.D3Game.Portals.Intf, DelphiDoom.D3Render.Types;
 
 const
   SProjectileClass: AnsiString = 'idProjectile';
@@ -514,9 +524,19 @@ const
   SDefaultClearanceId: AnsiString = '#str_00066';
   D3_PDA_LOAD_FRAMES = 10;
   D3_SND_CHANNEL_PDA = 9;
+  // idPlayer::UpdateAir; SSF_GLOBAL of sound.h
+  D3_SSF_GLOBAL = 1 shl 3;
+  SDecompressSound: AnsiString = 'snd_decompress';
+  SRecompressSound: AnsiString = 'snd_recompress';
+  SNoAirSound: AnsiString = 'snd_noAir';
+  SNoAirDamage: AnsiString = 'damage_noair';
+  SNoAirDelayKey: AnsiString = 'delay';
+  SNoAirDelay: AnsiString = '3.0';
+  // the seconds between two damages of the air, with no damage_noair
+  D3_NO_AIR_DELAY = 3.0;
 
 constructor TD3Player.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
-  const AGravity: ID3GravityCVar; const AStamina: ID3StaminaCVar);
+  const AGravity: ID3GravityCVar; const AStamina: ID3StaminaCVar; const AAir: ID3AirCVar);
 var
   LSelf: TD3Player;
 begin
@@ -554,6 +574,7 @@ begin
     end);
   FPda := TD3PlayerPda.Create(FJournal, FItems, PdaLinks);
   FLevelTriggers := TD3LevelTriggers.Create;
+  FAir := TD3PlayerAir.Create(AAir);
 end;
 
 destructor TD3Player.Destroy;
@@ -567,6 +588,7 @@ begin
   FAnimation := nil;
   FreeAndNil(FHud);
   FHits.Free;
+  FAir.Free;
   FLevelTriggers.Free;
   FPda.Free;
   FHealthPool.Free;
@@ -607,6 +629,7 @@ begin
   // the hud and the cursor of the local player, before the weapon (idPlayer::Spawn)
   LPlayer.SpawnHud;
   LPlayer.FHits.SetLastHitTime(0);
+  LPlayer.FAir.Reset;
   LPlayer.SpawnPda;
   if (LPlayer.FLevelTriggers.Count > 0) and Assigned(LPlayer.Game) then
     LPlayer.PostEventMS(LPlayer.Game.GetEvents.LevelTrigger, 0);
@@ -672,6 +695,8 @@ begin
     LPlayer.FAnimation.SaveTo(ASave);
   // the level triggers of idInventory::Save
   LPlayer.FLevelTriggers.SaveTo(ASave);
+  // airless, airTics, lastAirDamage
+  LPlayer.FAir.SaveTo(ASave);
 end;
 
 class procedure TD3Player.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -748,6 +773,7 @@ begin
   if Assigned(LPlayer.FAnimation) then
     LPlayer.FAnimation.RestoreFrom(ARestore);
   LPlayer.FLevelTriggers.RestoreFrom(ARestore);
+  LPlayer.FAir.RestoreFrom(ARestore);
   // the model looks where the player looks
   LPlayer.UpdateModelTransform;
 end;
@@ -1457,10 +1483,85 @@ begin
   CalculateRenderView;
   if (not FSpectating) and (Health > 0) then
     UpdateWeapon;
-  // the air (UpdateAir) is not ported
+  if Assigned(Game) then
+    UpdateAir;
   if Assigned(FHud) and Assigned(Game) then
     FHud.UpdateHud(Game.GetTime, FWeapons.ProjectilesFired, FHits.ProjectileHits);
   UpdatePowerUps;
+end;
+
+function TD3Player.Collide(const ACollision: TCollisionTrace; const AVelocity: TIdVec3): Boolean;
+var
+  LOther: TD3Entity;
+begin
+  Result := False;
+  if not Assigned(Game) then
+    Exit;
+  LOther := Game.GetEntityByNumber(ACollision.C.EntityNum);
+  if not Assigned(LOther) then
+    Exit;
+  // EV_SpectatorTouch is of the multiplayer
+  if Spectating then
+    LOther.Signal(D3_SIG_TOUCH)
+  else
+    LOther.TouchedBy(Self, ACollision);
+end;
+
+function TD3Player.IsInVacuum: Boolean;
+var
+  LPortals: ID3GamePortals;
+  LAreas: TArray<Integer>;
+  LCount, LArea: Integer;
+begin
+  // see if the player is connected to the info_vacuum
+  if not Supports(Game, ID3GamePortals, LPortals) or (LPortals.GetVacuumAreaNum = -1) then
+    Exit(False);
+  LCount := GetPVSAreas(LAreas);
+  if LCount <= 0 then
+    Exit(False);
+  // if the player box spans multiple areas, get the area from the origin point instead, otherwise a rotating player
+  // box may poke into an outside area
+  if LCount = 1 then
+    LArea := LAreas[0]
+  else
+    LArea := LPortals.PointInArea(GetPhysics.GetOrigin);
+  Result := LPortals.AreasAreConnected(LPortals.GetVacuumAreaNum, LArea, D3_PS_BLOCK_AIR);
+end;
+
+procedure TD3Player.UpdateAir;
+var
+  LChange: TD3PlayerAirChange;
+  LLength, LDelay: Integer;
+  LDef: ID3EntityDef;
+begin
+  if Health <= 0 then
+    Exit;
+  LChange := FAir.Update(IsInVacuum);
+  case LChange of
+    acDecompress:
+      begin
+        StartSound(SDecompressSound, D3_SND_CHANNEL_ANY, D3_SSF_GLOBAL, LLength);
+        StartSound(SNoAirSound, D3_SND_CHANNEL_BODY2, 0, LLength);
+      end;
+    acRecompress:
+      begin
+        StartSound(SRecompressSound, D3_SND_CHANNEL_ANY, D3_SSF_GLOBAL, LLength);
+        StopSound(D3_SND_CHANNEL_BODY2);
+      end;
+  end;
+  if Assigned(FHud) and (LChange <> acNone) then
+    FHud.AirChanged(FAir.Airless);
+  if FAir.OutOfAir then
+  begin
+    LDelay := Trunc(MILLISECONDS_PER_SECOND * D3_NO_AIR_DELAY);
+    LDef := World.FindEntityDef(SNoAirDamage);
+    if Assigned(LDef) then
+      LDelay := Trunc(Single(MILLISECONDS_PER_SECOND * LDef.GetDict.GetFloat(SNoAirDelayKey, SNoAirDelay)));
+    if FAir.TakeDamage(Game.GetTime, LDelay) then
+      Damage(nil, nil, TIdVec3.Create(0, 0, 0), SNoAirDamage, 1, 0);
+  end;
+  if Assigned(FHud) then
+    FHud.SetAir(FAir.Percent);
 end;
 
 procedure TD3Player.Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3;
@@ -2575,7 +2676,7 @@ end;
 procedure TD3Player.WarnUnknownStat(const AStatName: AnsiString);
 const
   // handled elsewhere (item, icon, name) or not ported: not taken, with no warning
-  SILENT_STATS: array[0..5] of AnsiString = ('item', 'icon', 'name', 'air', 'berserk', 'mega');
+  SILENT_STATS: array[0..4] of AnsiString = ('item', 'icon', 'name', 'berserk', 'mega');
 var
   LStat: AnsiString;
 begin
@@ -2601,6 +2702,8 @@ begin
     Exit(GiveStamina(AValue));
   if TIdStrings.Icmp(AStatName, 'heartRate') = 0 then
     Exit(True);
+  if TIdStrings.Icmp(AStatName, 'air') = 0 then
+    Exit(FAir.Give(TIdCNumbers.Atoi(AValue)));
   if TIdStrings.Icmp(AStatName, 'armor') = 0 then
     Exit(GiveArmor(AValue));
   if TIdStrings.Icmpn(AStatName, 'ammo_', 5) = 0 then

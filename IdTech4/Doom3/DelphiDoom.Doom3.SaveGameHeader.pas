@@ -58,7 +58,7 @@ type
       ///   WHAT ANY CLASS SAVES RAISES IT BY ONE: a save has no other mark of its format, and an old one would be read
       ///   wrong instead of being refused
       /// </summary>
-      SAVEGAME_VERSION = 102;
+      SAVEGAME_VERSION = 103;
       /// <summary>MAX_ASYNC_CLIENTS of framework\async\AsyncNetwork.h: the persistent infos written</summary>
       MAX_ASYNC_CLIENTS = 32;
     /// <summary>

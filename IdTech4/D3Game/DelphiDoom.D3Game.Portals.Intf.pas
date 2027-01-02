@@ -35,6 +35,11 @@ type
     function GetPortalState(const AHandle: Integer): Integer;
     /// <summary>gameRenderWorld->PointInArea: the area of a point, -1 in solid or with no render world</summary>
     function PointInArea(const APoint: TIdVec3): Integer;
+    /// <summary>
+    ///   gameRenderWorld->AreasAreConnected: two areas with a way between them through portals that do not block the
+    ///   connection (one D3_PS_BLOCK_* bit); false with no render world or for an area -1
+    /// </summary>
+    function AreasAreConnected(const AArea1, AArea2, AConnection: Integer): Boolean;
     /// <summary>gameLocal.vacuumAreaNum: the area outside the airtight ones, -1 if the map has none</summary>
     function GetVacuumAreaNum: Integer;
     /// <summary>Sets gameLocal.vacuumAreaNum</summary>

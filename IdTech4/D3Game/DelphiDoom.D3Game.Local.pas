@@ -435,6 +435,8 @@ type
     function GetPortalState(const AHandle: Integer): Integer;
     /// <summary>gameRenderWorld->PointInArea: -1 with no render world or in solid</summary>
     function PointInArea(const APoint: TIdVec3): Integer;
+    /// <summary>gameRenderWorld->AreasAreConnected; false with no render world</summary>
+    function AreasAreConnected(const AArea1, AArea2, AConnection: Integer): Boolean;
     /// <summary>gameLocal.vacuumAreaNum</summary>
     function GetVacuumAreaNum: Integer;
     /// <summary>Sets gameLocal.vacuumAreaNum</summary>
@@ -1173,6 +1175,12 @@ begin
   if not Assigned(FServices.RenderWorld) then
     Exit(0);
   Result := FServices.RenderWorld.Portals.GetPortalState(AHandle);
+end;
+
+function TD3GameLocal.AreasAreConnected(const AArea1, AArea2, AConnection: Integer): Boolean;
+begin
+  Result := Assigned(FServices.RenderWorld) and
+    FServices.RenderWorld.Portals.AreasAreConnected(AArea1, AArea2, AConnection);
 end;
 
 function TD3GameLocal.IsDormancyEnabled: Boolean;
