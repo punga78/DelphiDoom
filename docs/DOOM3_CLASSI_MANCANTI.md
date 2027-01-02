@@ -21,7 +21,7 @@ Win32, difficolta' di default, codice di `4b27d2e95` (le cinque classi che resta
 | `enpro` | `idActivator` (1), portato il 2027-01-02 | **rifiutato**: `idLight` nata da script; **accettato dal 2027-01-02** |
 | `commoutside` | nessuna | si' |
 | `comm1` | ~~`idTarget_LevelTrigger` (2)~~ nessuna (2027-01-02) | si' |
-| `recycling1` | `idDamagable` (1) | si' |
+| `recycling1` | `idDamagable` (1), portato il 2027-01-02 e provato in partita (`D3Game.Recycling1Walk`) | si' |
 | `recycling2` | nessuna | si' |
 | `monorail` | `idActivator` (2), portato il 2027-01-02 | si' |
 | `delta1`, `delta2a` | nessuna | si' |

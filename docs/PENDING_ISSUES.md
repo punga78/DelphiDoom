@@ -607,3 +607,10 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Console e salvataggi**: dopo un `+script` il gioco si salva ma non si ricarica (`Couldn't load console`, o una violazione di accesso in `TDoomScriptThread.Pause` mentre il caricamento fallisce). C'era gia' su `master`. Anche il C++ fallisce (`idProgram::Restore` ricompila i file per nome e `console` non e' un file); del port resta da togliere la violazione di accesso.
 - **Non portati**: `idAI::Event_Touch`, `EV_SpectatorTouch`.
 - **Non provato**: `func_door_8`, `translift`, i trigger sui binari, un salvataggio all'esterno o con un segnale in attesa sulla mappa vera, la parita' col C++.
+
+### #299 - nono giro, parte A, `game/recycling1`: cosa resta aperto (2027-01-02)
+
+- Fatto: `D3Game.Recycling1Walk` percorre la mappa e carica `game/recycling2` (`IdTech4\D3Game\CLAUDE.md`, "#299, nono giro, parte A"). Portati `launchMissiles` di `idAnimated` e i contatti dei corpi nel salvataggio.
+- **Il formato dei salvataggi cambia per ogni mappa**: i file scritti prima non si caricano (`SAVEGAME_VERSION` 104).
+- **Test mancante**: i contatti di un mostro vivo dopo la ricarica (nella mappa sintetica l'IA ferma non tocca il pavimento; il codice e' lo stesso di corpi rigidi e figure, che hanno il test).
+- **Non provato**: la strada a piedi tra i trigger, i razzi della cinematica visti a schermo, gli altri percorsi dopo il cambio dei salvataggi, la parita' col C++.
