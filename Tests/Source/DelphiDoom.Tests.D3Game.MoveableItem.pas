@@ -52,6 +52,18 @@ type
     /// <summary>The PDA spawns with no warning of a missing class</summary>
     [Test]
     procedure DovrebbeNascereSenzaAvvisoDiClasseMancante;
+    /// <summary>
+    ///   smoke_trail: one emission a think where the body is, also at rest; when the particle ends the item stops
+    ///   thinking of it
+    /// </summary>
+    [Test]
+    procedure DovrebbeLasciareIlFumoFinoAllaFineDellaParticella;
+    /// <summary>No smoke_trail, no emission</summary>
+    [Test]
+    procedure SenzaLaChiaveNonDovrebbeFareFumo;
+    /// <summary>gib: one puff of smoke_gib and the item goes away</summary>
+    [Test]
+    procedure GibDovrebbeFareLoSbuffoESparire;
   end;
 
 implementation
@@ -59,6 +71,7 @@ implementation
 uses
   System.SysUtils, DelphiDoom.Collision.Types, DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder,
   DelphiDoom.Collision.Factory, DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map,
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types,
   DelphiDoom.MapFile.Factory, DelphiDoom.D3Game.Item.MoveablePda, DelphiDoom.D3Game.Entity;
 
 const
@@ -201,6 +214,48 @@ begin
   Load(ItemText('item_moveable_pda', ''));
   Assert.IsTrue(FRig.Game.FindEntity('mi1') is TD3MoveablePdaItem);
   Assert.AreEqual(0, Pos('not found', FRig.Scripts.Warnings));
+end;
+
+procedure TTestD3GameMoveableItem.DovrebbeLasciareIlFumoFinoAllaFineDellaParticella;
+var
+  LEmissions: Integer;
+begin
+  FRig.Smoke.Alive := True;
+  Load(ItemText('item_moveable', '"density" "0.5"'#10'"smoke_trail" "gibwound.prt"'#10));
+  Assert.AreEqual('gibwound.prt;', string(FRig.Smoke.Names));
+  FRig.Frames(FRAMES_TO_DROP);
+  Assert.AreEqual(0, Item.ThinkFlags and D3_TH_PHYSICS, 'the body is at rest');
+  LEmissions := FRig.Smoke.Emissions;
+  FRig.Frames(10);
+  Assert.AreEqual(LEmissions + 10, FRig.Smoke.Emissions, 'one a think');
+  Assert.AreEqual(Double(Item.GetPhysics.GetOrigin.Z), Double(FRig.Smoke.Origin.Z), 0.001);
+  FRig.Smoke.Alive := False;
+  FRig.Frames(10);
+  Assert.AreEqual(LEmissions + 11, FRig.Smoke.Emissions, 'the one that says the end');
+  Assert.AreEqual(0, Item.SmokeTime);
+  Assert.AreEqual(0, Item.ThinkFlags and D3_TH_UPDATEPARTICLES);
+end;
+
+procedure TTestD3GameMoveableItem.SenzaLaChiaveNonDovrebbeFareFumo;
+begin
+  FRig.Smoke.Alive := True;
+  Load(ItemText('item_moveable', ''));
+  FRig.Frames(10);
+  Assert.AreEqual(0, FRig.Smoke.Emissions);
+end;
+
+procedure TTestD3GameMoveableItem.GibDovrebbeFareLoSbuffoESparire;
+var
+  LGib: TDoomScriptEventDef;
+begin
+  Load(ItemText('item_moveable', '"smoke_gib" "gibpuff.prt"'#10));
+  LGib := FRig.Scripts.Machine.Events.FindEvent('gib');
+  Assert.IsNotNull(LGib);
+  Item.ProcessEntityEvent(LGib, nil);
+  Assert.AreEqual('gibpuff.prt;', string(FRig.Smoke.Names));
+  Assert.AreEqual(1, FRig.Smoke.Emissions);
+  FRig.Frames(2);
+  Assert.IsNull(FRig.Game.FindEntity('mi1'));
 end;
 
 initialization

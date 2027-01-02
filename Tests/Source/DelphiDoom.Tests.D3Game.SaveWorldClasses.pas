@@ -189,7 +189,7 @@ const
     '{'#10'"classname" "moveable_box"'#10'"name" "box1"'#10'"model" "models/box.lwo"'#10 +
     '"origin" "300 -300 160"'#10'"density" "0.5"'#10'"angles" "20 30 10"'#10'}'#10 +
     '{'#10'"classname" "item_moveable"'#10'"name" "mitem1"'#10'"model" "models/box.lwo"'#10 +
-    '"origin" "-300 -300 120"'#10'"density" "0.5"'#10'}'#10 +
+    '"origin" "-300 -300 120"'#10'"density" "0.5"'#10'"smoke_trail" "trail.prt"'#10'}'#10 +
     '{'#10'"classname" "item_moveable_pda"'#10'"name" "mpda1"'#10'"model" "models/box.lwo"'#10 +
     '"origin" "-300 300 140"'#10'"density" "0.5"'#10'}'#10 +
     // the activator the mover carries through a trigger at every trip, and one that waits for a trigger (#299)

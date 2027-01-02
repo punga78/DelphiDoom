@@ -437,9 +437,8 @@ begin
   ClickGui('airlock_door2_gui');
   Walker.RunFrames(EXIT_FRAMES);
   Clear('the airlock of the exit');
-  // the lost souls do not charge: the flight of idAI (FlyMove) is not ported; the events after the click are of
-  // commoutside
-  AssertNoUnsupportedEventsBut(['testChargeAttack']);
+  // the events after the click are of commoutside
+  AssertNoUnsupportedEventsBut([]);
   LeaveBy('func_static_18', SCommOutside);
 end;
 

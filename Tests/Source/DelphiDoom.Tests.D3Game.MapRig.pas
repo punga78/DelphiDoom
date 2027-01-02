@@ -21,7 +21,8 @@ uses
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.MapRunner,
   DelphiDoom.Tests.DoomScript.Rig, DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.Tests.D3Game.FakeNightmareCVar,
   DelphiDoom.D3Game.RenderModelCollision.Intf, DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.D3Sound.Intf,
-  DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.DormancyCVar.Intf, DelphiDoom.D3Game.FxRenderModels.Intf;
+  DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.DormancyCVar.Intf, DelphiDoom.D3Game.FxRenderModels.Intf,
+  DelphiDoom.D3Game.SmokeEmitter.Intf, DelphiDoom.Tests.D3Game.FakeSmokeEmitter;
 
 type
   /// <summary>
@@ -46,6 +47,8 @@ type
     FNightmare: TD3FakeNightmareCVar;
     FNightmareRef: ID3NightmareCVar;
     FRenderWorld: ID3RenderWorld;
+    FSmoke: TD3FakeSmokeEmitter;
+    FSmokeRef: ID3SmokeEmitter;
   public
     /// <summary>
     ///   Everything but a map; the entities play their sounds in the sound world if there is one; with
@@ -81,6 +84,8 @@ type
     property Nightmare: TD3FakeNightmareCVar read FNightmare;
     /// <summary>The render world of the game, nil without</summary>
     property RenderWorld: ID3RenderWorld read FRenderWorld;
+    /// <summary>The smoke of the moveable items</summary>
+    property Smoke: TD3FakeSmokeEmitter read FSmoke;
     /// <summary>The manager of the declarations of the game</summary>
     property Declarations: IDeclManager read FManager;
   end;
@@ -323,8 +328,10 @@ begin
   TD3Item.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3ItemClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3Moveable.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels);
-  TD3MoveableItem.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels);
-  TD3MoveablePdaItem.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels);
+  FSmoke := TD3FakeSmokeEmitter.Create;
+  FSmokeRef := FSmoke;
+  TD3MoveableItem.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels, FSmokeRef);
+  TD3MoveablePdaItem.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels, FSmokeRef);
   TD3Projectile.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil);
   FGame.DamageEffects := TD3DamageEffects.Create(FGame);
   FGame.DamageStats := TD3DamageStats.Create;

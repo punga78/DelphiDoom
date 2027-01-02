@@ -17,7 +17,8 @@ uses
 type
   /// <summary>
   ///   The save of <c>-savegame</c> and the restore of <c>-loadgame</c>: the save of the game
-  ///   (<c>TD3GameComposition.CreateSaveGame</c>) in a file of the disk of the program. The file is written only
+  ///   (<c>TD3GameComposition.CreateSaveGame</c>) in a file of the disk of the program, after the name of the game and
+  ///   the version (the first two fields of <c>TD3SaveGameHeader</c>). The file is written only
   ///   when the whole save is made (a save that is refused writes nothing).
   /// </summary>
   TD3SaveGameFile = class
@@ -43,7 +44,7 @@ type
     function Save(const AGame: TD3GameComposition; const AFileName: string): Int64;
     /// <summary>
     ///   Restores the save of the file into the game that has just loaded the same map and spawned its player; raises
-    ///   ED3GameException when the file is missing, damaged or of another map
+    ///   ED3GameException when the file is missing, damaged, of another version or of another map
     /// </summary>
     procedure Restore(const AGame: TD3GameComposition; const AFileName: string);
   end;
@@ -51,12 +52,15 @@ type
 implementation
 
 uses
-  System.Classes, System.Generics.Collections, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.GameSaveGame;
+  System.Classes, System.Generics.Collections, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.GameSaveGame,
+  DelphiDoom.Doom3.SaveGameHeader;
 
 const
   SUnsavedLine = '%s %d';
   SCannotWrite = 'the save file ''%s'' cannot be written';
   SNotFound = 'the save file ''%s'' was not found';
+  SNotASave = 'the save file ''%s'' is not a save of this game, or it was written before the saves had a version';
+  SOtherVersion = 'the save file ''%s'' cannot be restored. %s';
 
 constructor TD3SaveGameFile.Create(const ADisk: IGameDisk; const AWriter: IGameDiskWriter);
 begin
@@ -134,7 +138,7 @@ var
   LBytes: TBytes;
   LFile: TStream;
 begin
-  LBytes := SaveBytes(AGame);
+  LBytes := TD3SaveGameHeader.WriteVersion + SaveBytes(AGame);
   LFile := FWriter.OpenWrite(AFileName, False);
   if not Assigned(LFile) then
     raise ED3GameException.CreateFmt(SCannotWrite, [AFileName]);
@@ -151,6 +155,7 @@ procedure TD3SaveGameFile.Restore(const AGame: TD3GameComposition; const AFileNa
 var
   LBytes: TBytes;
   LFile: TStream;
+  LFields: TD3SaveGameHeaderFields;
 begin
   LFile := FDisk.OpenRead(AFileName);
   if not Assigned(LFile) then
@@ -162,7 +167,12 @@ begin
   finally
     LFile.Free;
   end;
-  RestoreBytes(AGame, LBytes);
+  if not TD3SaveGameHeader.ReadVersion(LBytes, LFields) or (LFields.GameName <> TD3SaveGameHeader.GAME_NAME) then
+    raise ED3GameException.CreateFmt(SNotASave, [AFileName]);
+  if not TD3SaveGameHeader.CanRestoreVersion(LFields.Version) then
+    raise ED3GameException.CreateFmt(SOtherVersion, [AFileName,
+      TD3SaveGameHeader.VersionMismatchText(LFields.Version)]);
+  RestoreBytes(AGame, Copy(LBytes, LFields.BodyOffset, MaxInt));
 end;
 
 end.

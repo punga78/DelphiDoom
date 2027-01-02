@@ -23,7 +23,7 @@ interface
 uses
   DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local,
   DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.Item.Moveable,
-  DelphiDoom.D3Game.Player;
+  DelphiDoom.D3Game.SmokeEmitter.Intf, DelphiDoom.D3Game.Player;
 
 type
   /// <summary>idMoveablePDAItem: a moveable item that gives the player a PDA and its security clearance</summary>
@@ -35,7 +35,7 @@ type
     /// </summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const ARegistry: TDoomScriptEventRegistry;
       const AGame: TD3GameLocal; const AGravity: ID3GravityCVar;
-      const ACollisionModels: ID3CollisionModels); static;
+      const ACollisionModels: ID3CollisionModels; const ASmokeEmitter: ID3SmokeEmitter = nil); static;
     /// <summary>idMoveablePDAItem::GiveToPlayer: always true, the item is taken</summary>
     function GiveToPlayer(const APlayer: TD3Player): Boolean; override;
   end;
@@ -51,8 +51,9 @@ const
 
 class procedure TD3MoveablePdaItem.Declare(const AClasses: TD3ClassSystem;
   const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const AGravity: ID3GravityCVar;
-  const ACollisionModels: ID3CollisionModels);
+  const ACollisionModels: ID3CollisionModels; const ASmokeEmitter: ID3SmokeEmitter);
 var
+  LSmokeEmitter: ID3SmokeEmitter;
   LGame: TD3GameLocal;
   LRegistry: TDoomScriptEventRegistry;
   LGravity: ID3GravityCVar;
@@ -62,10 +63,11 @@ begin
   LRegistry := ARegistry;
   LGravity := AGravity;
   LCollisionModels := ACollisionModels;
+  LSmokeEmitter := ASmokeEmitter;
   AClasses.Declare(SMoveablePdaItemClass, SMoveableItemClass,
     function: TD3Class
     begin
-      Result := TD3MoveablePdaItem.Create(LGame, LRegistry, LGravity, LCollisionModels);
+      Result := TD3MoveablePdaItem.Create(LGame, LRegistry, LGravity, LCollisionModels, LSmokeEmitter);
     end, TD3MoveableItem.SpawnClass);
 end;
 

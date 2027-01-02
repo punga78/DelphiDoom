@@ -4,7 +4,8 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.h, AI.cpp, AI_events.cpp (idAI:    }
 {  Spawn, Think, SetChatSound, Hide, Show, Activate, UpdateAIScript, Turn,    }
-{  GetTalkState, SetAAS, AnimMove, StaticMove, DeadMove, Killed,             }
+{  GetTalkState, SetAAS, AnimMove, StaticMove, DeadMove, Killed, FlyMove,    }
+{  FlyTurn, AdjustFlyHeight, UpdateAnimationControllers for who flies,       }
 {  Event_RealKill, the script variables, the enemy in Think, StaticMove and   }
 {  AnimMove, the chatter of the combat in SetChatSound). The movement by      }
 {  animation, to an entity or a position, around the obstacles, the sight of  }
@@ -35,7 +36,8 @@ uses
   DelphiDoom.D3Game.AI.Kick, DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.D3Game.AI.Missile,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.Enemy,
   DelphiDoom.D3Game.AI.Melee, DelphiDoom.D3Game.AI.Cinematic, DelphiDoom.D3Game.SaveGame.Intf,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.SmokeEmitter.Intf, DelphiDoom.D3Game.AI.Particles;
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.SmokeEmitter.Intf, DelphiDoom.D3Game.AI.Particles,
+  DelphiDoom.D3Game.AI.Flight;
 
 type
   /// <summary>talkState_t, with the values the scripts give to <c>setTalkState</c></summary>
@@ -45,7 +47,8 @@ type
   ///   idAI: a monster or a character as a spawned, animated entity. It is hidden or visible and solid as the original
   ///   at the spawn. When visible or hidden it runs the script of its object (a hidden one without the animation
   ///   states), and a visible one walks to the goal of its move with the motion of its animation, around the
-  ///   obstacles, and turns toward its ideal yaw. A sliding or flying one walks too. It sees its enemy (the scripts
+  ///   obstacles, and turns toward its ideal yaw. A flying one is moved by its velocity (<c>FlyMove</c>); a sliding
+  ///   one walks. It sees its enemy (the scripts
   ///   find it and set it), shoots at it and hits it in melee.
   /// </summary>
   TD3AI = class(TD3Actor)
@@ -81,6 +84,9 @@ type
     FMelee: TD3AIMelee;
     // nil in a world that is not a game
     FParticles: TD3AIParticles;
+    FFlight: TD3AIFlight;
+    // flyTiltJoint: the joint that leans when the AI flies; without it the whole body does
+    FFlyTiltJoint: Integer;
     // missileLaunchOffset: one entry per animation and one for the number 0
     FAttackOffsets: TArray<TIdVec3>;
     FNoShadow: Boolean;
@@ -102,6 +108,21 @@ type
     /// </summary>
     function HitWithAttack: Boolean;
     procedure AnimMove;
+    /// <summary>
+    ///   idAI::FlyMove: the velocity seeks the point to go to, bobs, goes to the height of the enemy and to the speed
+    ///   of the move (a straight move keeps the one it has); what blocks the way for good makes the AI feel it for
+    ///   half a second
+    /// </summary>
+    procedure FlyMove;
+    function FlyVelocity: TIdVec3;
+    procedure AdjustFlyHeight(var AVelocity: TIdVec3; const AGoal: TIdVec3);
+    procedure FlyTurn;
+    procedure ReadFlightKeys;
+    /// <summary>Who is charged: the origin of the enemy, for a flying AI over its eyes by the fly offset</summary>
+    function ChargeDestination(const AEnemy: TD3Entity): TIdVec3;
+    function MoveOutOfRangeOf(const AEntity: TD3Entity; const ARange: Single): Boolean;
+    /// <summary>idAI::MoveToEnemyHeight</summary>
+    function GoToEnemyHeight: Boolean;
     procedure DeadMove;
     function GetMoveDelta(const AOldAxis, AAxis: TIdMat3): TIdVec3;
     procedure ReadTurnAndTalk;
@@ -139,6 +160,11 @@ type
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     /// <summary>idAI::Think: the scripts, the movement by animation, the blink, animation, presentation</summary>
     procedure Think; override;
+    /// <summary>
+    ///   idAI::UpdateAnimationControllers: what idActor does, and an AI that flies leans into its turns
+    ///   (AdjustFlyingAngles); the focus of the eyes and of the head is not ported
+    /// </summary>
+    function UpdateAnimationControllers: Boolean; override;
     /// <summary>idAI::GetEnemy: the entity of the enemy, nil without one</summary>
     function EnemyOf: TD3Entity;
     /// <summary>
@@ -290,6 +316,27 @@ type
     /// </summary>
     procedure MoveToCover;
     /// <summary>
+    ///   idAI::Event_MoveOutOfRange: the move stops, then idAI::MoveOutOfRange: the nearest area as far as the range
+    ///   from the entity (for the enemy, from where it was last seen) in the plane, in sight of there
+    /// </summary>
+    procedure MoveOutOfRange(const AEntity: TD3Entity; const ARange: Single);
+    /// <summary>idAI::Event_MoveToEnemyHeight: the move stops, then a flying AI goes to the height of its enemy</summary>
+    procedure MoveToEnemyHeight;
+    /// <summary>
+    ///   idAI::Event_ChargeAttack: the move stops, then (with an enemy) the AI goes straight to it and turns to it; on
+    ///   the way, near enough, the attack does its damage once
+    /// </summary>
+    procedure ChargeAttack(const ADamageDef: AnsiString);
+    /// <summary>
+    ///   idAI::Event_TestChargeAttack: the distance of the charge if nothing but the enemy stops it within its one
+    ///   second; 0 otherwise and without an enemy
+    /// </summary>
+    function TestChargeAttack: Single;
+    /// <summary>idAI::Event_ClearFlyOffset: the offset of the key <c>fly_offset</c></summary>
+    procedure ClearFlyOffset;
+    /// <summary>How it seeks, bobs and leans when it flies</summary>
+    property Flight: TD3AIFlight read FFlight;
+    /// <summary>
     ///   idAI::EntityCanSeePos: an actor whose origin is there would see the AI if it stood at the position: they
     ///   are in the same PVS and a trace from its eyes reaches the feet or the top of the box of the AI. As in the
     ///   original the PVS is that of where the two are now, not of the two positions
@@ -326,7 +373,7 @@ type
     property Particles: TD3AIParticles read FParticles;
     /// <summary>
     ///   idAI::Save (T33): the cinematics, activated, the chat time, the movement and joint flags, the turn, the talk
-    ///   state, the move and the saved move, the gravity and obstacle flags, the monster physics, the avoidance, the
+    ///   state, the move and the saved move, the flight (flyTiltJoint is that of the spawn), the gravity and obstacle flags, the monster physics, the avoidance, the
     ///   missiles (with the projectile made and not launched yet, as an entity pointer: projectile.Save of the
     ///   original), the enemy and the particles. The kick, the melee and the attack offsets are those of the spawn; the cinematics,
     ///   the eye focus and the parts of idAI that are not ported are not written.
@@ -353,13 +400,23 @@ uses
   DelphiDoom.D3Game.AI.AttackOffsets, DelphiDoom.D3Game.AI.AttackPosition, DelphiDoom.D3Game.AI.MeleeOwner,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.ProjectileHandle, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.Projectile.SoulCube, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.MapPvs.Intf,
-  DelphiDoom.D3Game.AI.AttackPosition.Intf, DelphiDoom.D3Game.AI.CoverPosition, DelphiDoom.D3Game.Entity.PlaceEvents;
+  DelphiDoom.D3Game.AI.AttackPosition.Intf, DelphiDoom.D3Game.AI.CoverPosition, DelphiDoom.D3Game.Entity.PlaceEvents,
+  DelphiDoom.D3Game.AI.OutOfRangeArea, DelphiDoom.D3Game.AI.PathPredictor,
+  DelphiDoom.MathCore.Float.Conversions;
 
 const
   SNoShadowsKey = 'noshadows';
   SAttackConeKey = 'attack_cone';
   // EntityCanSeePos looks a little above the floor
   POSITION_LIFT: Single = 1.0;
+  SFlyTiltJointKey = 'bone_flytilt';
+  SFlyOffsetKey = 'fly_offset';
+  SFlySpeedKey = 'fly_speed';
+  SNoFlyTiltJoint = 'Joint ''%s'' not found on ''%s''';
+  // idAI::FlyMove: how long the AI feels its way when it is blocked
+  BLOCK_MILLISECONDS = 500;
+  // idAI::AdjustFlyHeight: how far up it looks from its height for a way over the goal
+  FLY_LOOK_UP: Single = 128.0;
   SMissingCinematicAnim = 'missing ''%s'' key on %s';
   SCinematicNoHide = 'cinematic_no_hide';
   SSaveAI = 'idAI::Restore: the AI ''%s'' differs from the save';
@@ -418,6 +475,8 @@ begin
   inherited Create(AWorld, AEventCanceller, AAnimation);
   FGravity := AGravity;
   FTurning := TD3AITurn.Create;
+  FFlight := TD3AIFlight.Create;
+  FFlyTiltJoint := D3_INVALID_JOINT;
   FMovement := TD3AIMovement.Create(Game, CreateMoveBody);
   if Assigned(Game) then
   begin
@@ -615,6 +674,7 @@ begin
   FreeAndNil(FAvoidance);
   FAvoidBody := nil;
   FreeAndNil(FMovement);
+  FreeAndNil(FFlight);
   FreeAndNil(FTurning);
   FreeAndNil(FCinematic);
 end;
@@ -757,6 +817,7 @@ begin
   FAllowJointMod := True;
   FNoShadow := SpawnArgs.GetBool(SNoShadowsKey);
   ReadTurnAndTalk;
+  ReadFlightKeys;
 
   if Assigned(FMelee) then
     FMelee.MeleeRange := SpawnArgs.GetFloat('melee_range', '64');
@@ -801,6 +862,26 @@ begin
   BecomeActive(D3_TH_THINK);
   // init the move variables
   FMovement.StopMove(TD3MoveStatus.Done);
+end;
+
+procedure TD3AI.ReadFlightKeys;
+var
+  LJointName: AnsiString;
+begin
+  ClearFlyOffset;
+  FMovement.FlySpeed := SpawnArgs.GetFloat(SFlySpeedKey, '100');
+  FFlight.ReadKeys(SpawnArgs);
+  LJointName := SpawnArgs.GetString(SFlyTiltJointKey);
+  if LJointName = '' then
+    Exit;
+  FFlyTiltJoint := GetJointHandle(LJointName);
+  if (FFlyTiltJoint = D3_INVALID_JOINT) and Assigned(Game) then
+    Game.Warning(AnsiString(Format(SNoFlyTiltJoint, [string(LJointName), string(GetName)])));
+end;
+
+procedure TD3AI.ClearFlyOffset;
+begin
+  FMovement.FlyOffset := SpawnArgs.GetInt(SFlyOffsetKey, '0');
 end;
 
 // the monster physics of idAI::Spawn: false in a game with no clip or for an entity with no clip model
@@ -1065,6 +1146,95 @@ begin
   end;
 end;
 
+procedure TD3AI.MoveOutOfRange(const AEntity: TD3Entity; const ARange: Single);
+begin
+  FMovement.StopMove(TD3MoveStatus.DestinationNotFound);
+  MoveOutOfRangeOf(AEntity, ARange);
+end;
+
+// idAI::MoveOutOfRange
+function TD3AI.MoveOutOfRangeOf(const AEntity: TD3Entity; const ARange: Single): Boolean;
+var
+  LTarget: TIdVec3;
+  LBounds: TGeoBounds;
+  LFinder: IAasAreaCallback;
+begin
+  if not (Assigned(Game) and Assigned(AEntity)) then
+  begin
+    LTarget.Zero;
+    Exit(FMovement.MoveOutOfRange(nil, Default(TGeoBounds), LTarget, ARange, nil));
+  end;
+  if AEntity = EnemyOf then
+    LTarget := FEnemy.LastVisibleEnemyPos
+  else
+    LTarget := AEntity.GetPhysics.GetOrigin;
+  LBounds := TGeoBounds.Make(AEntity.GetPhysics.GetAbsBoundsMin, AEntity.GetPhysics.GetAbsBoundsMax);
+  LFinder := TD3AIOutOfRangeArea.Create(TD3GameSightWorld.Create(Game, World), LTarget, ARange);
+  Result := FMovement.MoveOutOfRange(AEntity, LBounds, LTarget, ARange, LFinder);
+end;
+
+procedure TD3AI.MoveToEnemyHeight;
+begin
+  FMovement.StopMove(TD3MoveStatus.DestinationNotFound);
+  GoToEnemyHeight;
+end;
+
+function TD3AI.GoToEnemyHeight: Boolean;
+var
+  LEnemy: TD3Entity;
+begin
+  LEnemy := EnemyOf;
+  if Assigned(LEnemy) then
+    Result := FMovement.MoveToEnemyHeight(LEnemy, FEnemy.LastVisibleEnemyPos.Z + TD3ActorEyes.EyeOffset(LEnemy).Z)
+  else
+    Result := FMovement.MoveToEnemyHeight(nil, 0);
+end;
+
+function TD3AI.ChargeDestination(const AEnemy: TD3Entity): TIdVec3;
+begin
+  if FMovement.State.MoveType = TD3MoveType.Fly then
+    // position destination so that we're in the enemy's view
+    Result := TD3ActorEyes.EyePosition(AEnemy) - TD3ActorEyes.GravityNormal(AEnemy) * FMovement.FlyOffset
+  else
+    Result := AEnemy.GetPhysics.GetOrigin;
+end;
+
+procedure TD3AI.ChargeAttack(const ADamageDef: AnsiString);
+var
+  LEnemy: TD3Entity;
+  LDestination: TIdVec3;
+begin
+  FMovement.StopMove(TD3MoveStatus.DestinationNotFound);
+  LEnemy := EnemyOf;
+  if not Assigned(LEnemy) then
+    Exit;
+  LDestination := ChargeDestination(LEnemy);
+  FMissile.BeginAttack(ADamageDef);
+  FMovement.DirectMoveToPosition(LDestination);
+  TurnTowardPoint(LDestination);
+end;
+
+function TD3AI.TestChargeAttack: Single;
+var
+  LEnemy: TD3Entity;
+  LCharge: TIdVec3;
+  LStopEvents: Integer;
+  LPath: TD3PredictedPath;
+begin
+  Result := 0;
+  LEnemy := EnemyOf;
+  if not Assigned(LEnemy) then
+    Exit;
+  LCharge := ChargeDestination(LEnemy) - GetPhysics.GetOrigin;
+  if FMovement.State.MoveType = TD3MoveType.Fly then
+    LStopEvents := D3_SE_BLOCKED
+  else
+    LStopEvents := D3_SE_ENTER_OBSTACLE or D3_SE_BLOCKED or D3_SE_ENTER_LEDGE_AREA;
+  FMovement.PredictPath(GetPhysics.GetOrigin, LCharge, LStopEvents, LPath);
+  if (LPath.EndEvent = 0) or (LPath.BlockingEntity = LEnemy) then
+    Result := LCharge.LengthFast;
+end;
+
 function TD3AI.EntityCanSeePosition(const AActor: TD3Entity; const AActorOrigin, APosition: TIdVec3): Boolean;
 var
   LPvs: ID3MapPvs;
@@ -1272,6 +1442,13 @@ begin
     if Assigned(Game) and Assigned(FEnemy) then
       MoveToCoverFrom(LSaved.GoalEntity.GetEntity(Game), FEnemy.LastVisibleEnemyPos);
   end
+  else if LSaved.Command = TD3MoveCommand.OutOfRange then
+  begin
+    if Assigned(Game) then
+      MoveOutOfRangeOf(LSaved.GoalEntity.GetEntity(Game), LSaved.Range);
+  end
+  else if LSaved.Command = TD3MoveCommand.ToEnemyHeight then
+    GoToEnemyHeight
   else
     FMovement.RestoreMove;
   // so that the script sees at once if the way is blocked
@@ -1389,6 +1566,131 @@ begin
   if (LOrigin.X <> LOldOrigin.X) or (LOrigin.Y <> LOldOrigin.Y) or (LOrigin.Z <> LOldOrigin.Z) then
     TouchTriggers;
   UpdateModelTransform;
+end;
+
+// idAI::AdjustFlyHeight
+procedure TD3AI.AdjustFlyHeight(var AVelocity: TIdVec3; const AGoal: TIdVec3);
+var
+  LOrigin, LAbove, LEnd: TIdVec3;
+  LPath: TD3PredictedPath;
+  LTrace: TCollisionTrace;
+begin
+  LOrigin := FBody.GetOrigin;
+  // make sure we're not flying too high to get through doors
+  if LOrigin.Z > AGoal.Z then
+  begin
+    LAbove := AGoal;
+    LAbove.Z := LOrigin.Z + FLY_LOOK_UP;
+    FMovement.PredictPath(AGoal, LAbove - LOrigin, D3_SE_BLOCKED, LPath);
+    if LPath.EndPos.Z < LOrigin.Z then
+    begin
+      AVelocity.Z := AVelocity.Z + TD3AIFlight.Seek(AVelocity, LOrigin, LPath.EndPos).Z;
+      Exit;
+    end;
+  end;
+
+  // make sure we don't fly too low
+  LEnd := LOrigin;
+  LEnd.Z := FEnemy.LastVisibleEnemyPos.Z + FEnemy.LastVisibleEnemyEyeOffset.Z + FMovement.FlyOffset;
+  Game.GetClip.Translation(LTrace, LOrigin, LEnd, FBody.GetClipModel, TIdMat3.Identity, MASK_MONSTERSOLID, Self);
+  AVelocity := AVelocity + TD3AIFlight.Seek(AVelocity, LOrigin, LTrace.EndPos);
+end;
+
+// the velocity of idAI::FlyMove for this frame
+function TD3AI.FlyVelocity: TIdVec3;
+var
+  LGoal: TIdVec3;
+begin
+  Result := FBody.GetLinearVelocity;
+  if FMovement.GetMovePos(LGoal) then
+    LGoal := AvoidObstacles(LGoal);
+  if FMovement.State.Speed <> 0 then
+    Result := FFlight.SeekGoal(Result, FBody.GetOrigin, LGoal);
+  Result := FFlight.Bob(Result, ViewAxis, Game.GetTime, EntityNumber);
+  if HasEnemy and (FMovement.State.Command <> TD3MoveCommand.ToPosition) then
+    AdjustFlyHeight(Result, LGoal);
+  Result := TD3AIFlight.AdjustSpeed(Result, FMovement.State.Speed);
+end;
+
+// idAI::FlyTurn
+procedure TD3AI.FlyTurn;
+var
+  LState: TD3MoveState;
+  LVelocity: TIdVec3;
+begin
+  LState := FMovement.State;
+  if LState.Command = TD3MoveCommand.FaceEnemy then
+    TurnTowardPoint(FEnemy.LastVisibleEnemyPos)
+  else if (LState.Command = TD3MoveCommand.FaceEntity) and Assigned(LState.GoalEntity.GetEntity(Game)) then
+    TurnTowardPoint(LState.GoalEntity.GetEntity(Game).GetPhysics.GetOrigin)
+  else if LState.Speed > 0 then
+  begin
+    LVelocity := FBody.GetLinearVelocity;
+    if LVelocity.ToVec2.LengthSqr > 0.1 then
+      FTurning.TurnToward(LVelocity.ToYaw);
+  end;
+  Turn;
+end;
+
+procedure TD3AI.FlyMove;
+var
+  LBlocking: TD3Entity;
+  LOldOrigin, LOrigin, LNoDelta: TIdVec3;
+begin
+  if not Assigned(FBody) then
+  begin
+    Turn;
+    RunPhysics;
+    Exit;
+  end;
+  SetFlag(SBlocked, False);
+  if (FMovement.State.Command <> TD3MoveCommand.None) and
+    FMovement.ReachedPos(FMovement.State.Destination, FMovement.State.Command) then
+    FMovement.StopMove(TD3MoveStatus.Done);
+  if FMovement.State.Command <> TD3MoveCommand.ToPositionDirect then
+    FBody.SetLinearVelocity(FlyVelocity);
+  FlyTurn;
+
+  // run the physics for this frame
+  LOldOrigin := FBody.GetOrigin;
+  FBody.UseFlyMove(True);
+  LNoDelta.Zero;
+  FBody.SetDelta(LNoDelta);
+  FBody.ForceDeltaMove(FDisableGravity);
+  RunPhysics;
+  if not HitWithAttack then
+  begin
+    LBlocking := FBody.GetSlideMoveEntity;
+    if Assigned(LBlocking) and Assigned(FKick) and TD3AIKick.IsPushable(LBlocking) then
+      FKick.KickObstacles(ViewAxis.Rows[0], KickForce, LBlocking)
+    else if FBody.GetMoveResult = TD3MonsterMoveResult.Blocked then
+    begin
+      FMovement.SetBlockTime(Game.GetTime + BLOCK_MILLISECONDS);
+      SetFlag(SBlocked, True);
+    end;
+  end;
+
+  LOrigin := FBody.GetOrigin;
+  if (LOrigin.X <> LOldOrigin.X) or (LOrigin.Y <> LOldOrigin.Y) or (LOrigin.Z <> LOldOrigin.Z) then
+    TouchTriggers;
+  UpdateModelTransform;
+end;
+
+function TD3AI.UpdateAnimationControllers: Boolean;
+begin
+  Result := inherited UpdateAnimationControllers;
+  // a dying entity has no movement any more
+  if not (Assigned(FMovement) and Assigned(FBody)) or (FMovement.State.MoveType <> TD3MoveType.Fly) or
+    GetFlag(SDead) then
+    Exit;
+  // lean into turns
+  FFlight.AdjustAngles(FBody.GetLinearVelocity, ViewAxis, FMovement.FlySpeed);
+  if FFlyTiltJoint <> D3_INVALID_JOINT then
+    Animator.SetJointAxis(FFlyTiltJoint, jmWorld,
+      TIdRotationConversions.AnglesToMat(TIdAngles.Create(FFlight.Pitch, 0, FFlight.Roll)))
+  else
+    SetViewAngles(TIdAngles.Create(FFlight.Pitch, FTurning.CurrentYaw, FFlight.Roll));
+  Result := True;
 end;
 
 // idAI::DeadMove
@@ -1611,7 +1913,7 @@ begin
     if Assigned(FEnemy) then
       FEnemy.CheckEnemyDead;
     // the turn of a rotating pusher (idPush); the original rebuilds viewAxis from current_yaw at every think, the
-    // port only when the yaw changes here (the turning of AnimMove sets it otherwise)
+    // port only when the yaw changes here (the turning of AnimMove sets it otherwise) and for who leans as it flies
     LPushedYaw := DeltaViewAngles.Yaw;
     LNoDelta.Zero;
     DeltaViewAngles := LNoDelta;
@@ -1619,7 +1921,9 @@ begin
     begin
       FTurning.AddPushedYaw(LPushedYaw);
       SetViewYaw(FTurning.CurrentYaw);
-    end;
+    end
+    else if FFlight.IsLeaning then
+      SetViewYaw(FTurning.CurrentYaw);
     // a cinematic AI plays its next animation when the one on the torso is done; a hidden AI only runs its script
     if FNumCinematics <> 0 then
     begin
@@ -1642,6 +1946,8 @@ begin
       begin
         if LMoveType = TD3MoveType.Static then
           StaticMove
+        else if LMoveType = TD3MoveType.Fly then
+          FlyMove
         else
           AnimMove;
         CheckBlink;
@@ -1727,9 +2033,11 @@ begin
 
   FDisableGravity := False;
   FMovement.SetMoveType(TD3MoveType.Dead);
-  // af_push_moveables and UseFlyMove are not ported
   if Assigned(FBody) then
+  begin
+    FBody.UseFlyMove(False);
     FBody.ForceDeltaMove(False);
+  end;
   // end our looping ambient sound
   StopSound(D3_SND_CHANNEL_AMBIENT);
   TD3AIAlert.Notify(Game, AAttacker);
@@ -1952,6 +2260,7 @@ begin
   // renderEntity.noShadow of idEntity::Save
   ASave.WriteBool(LAI.FNoShadow);
   LAI.FMovement.SaveTo(ASave);
+  LAI.FFlight.SaveTo(ASave);
   ASave.WriteBool(LAI.FDisableGravity);
   ASave.WriteBool(LAI.FIgnoreObstacles);
   // the parts the spawn made or not (a world that is not a game has none of them)
@@ -2011,6 +2320,7 @@ begin
   LAI.FWakeOnFlashlight := ARestore.ReadBool;
   LAI.FNoShadow := ARestore.ReadBool;
   LAI.FMovement.RestoreFrom(ARestore);
+  LAI.FFlight.RestoreFrom(ARestore);
   LAI.FDisableGravity := ARestore.ReadBool;
   LAI.FIgnoreObstacles := ARestore.ReadBool;
   if ARestore.ReadBool <> Assigned(LAI.FBody) then
