@@ -355,7 +355,7 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 
 - **Figure articolate non spingibili**: `TD3PhysicsAF` non implementa `ID3PushBody` (i mover attraversano ragdoll e `idAFEntity_Generic`; il ramo `EV_Gib` delle figure di `Push.cpp` resta irraggiungibile). Serve `idPhysics_AF::SaveState`/`RestoreState`/`Translate`/`Rotate`/`SetPushed`/`ClipTranslation`/`ClipRotation` (piu' corpi) con un oracolo. *Superato il 2026-12-24 (figure articolate spinte, qui sotto), salvo il gib.*
 - ~~**Delta view angles degli attori non giocatori**~~: fatte il 2026-12-24 dopo l'unione (`TD3Actor.DeltaViewAngles`, lette da `TD3AI.Think` come `idAI::Think`; la frase di prima, "nulla di `idAI` le legge", era falsa). Resta: `viewAxis` si rifa solo quando la spinta da' un'imbardata (il C++ a ogni think).
-- **Segnali**: `Signal( SIG_BLOCKED )` di `RunPhysics` e' chiamato ma i segnali (`onSignal`) non sono portati.
+- ~~**Segnali**: `Signal( SIG_BLOCKED )` di `RunPhysics` e' chiamato ma i segnali (`onSignal`) non sono portati.~~ (portati il 2027-01-02)
 - **Senza oracolo**: `TD3GamePushWorld.Explode`/`Gib`, `TD3AI.ApplyImpulse`, il blocco di `idElevator::Think` (compagne e suoni), la velocita' di spinta nell'`Evaluate` del mostro; le cifre di `mars_city1` (scatola spinta di 21,86 unita', porta bloccata da scatola e zombi) non sono confrontate con un eseguibile del C++.
 
 ## #255 T27 — gruppi di danno e morte dell'IA: cosa resta aperto (2026-12-24)
@@ -571,7 +571,7 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 
 - Fatto: `D3Game.EnproWalk` percorre la mappa e carica `game/commoutside` (`IdTech4\D3Game\CLAUDE.md`, "#299, settimo giro, parte B"). `idActivator`, il ragdoll di `idAnimated` e `allowHiddenMovement` ci sono.
 - **Da portare: il volo di `idAI`** (`FlyMove`, `setFlySpeed`, `setFlyOffset`) e con lui `testChargeAttack`/`chargeAttack`: le anime perse non caricano. Cambia ogni mappa che ne ha: dopo vanno rifatti i percorsi.
-- **Da portare per `commoutside`**: l'evento `time` (`goofyarm_4`) e i segnali delle entita' (`onSignal`).
+- ~~**Da portare per `commoutside`**: l'evento `time` (`goofyarm_4`) e i segnali delle entita' (`onSignal`).~~ (segnali portati il 2027-01-02; `time` c'era gia' sui mover: su `goofyarm_4`, una `func_static`, l'avviso e' del dato)
 - **Gli altri sette percorsi non sono stati rifatti** dopo `allowHiddenMovement` e il ragdoll di `idAnimated`. Non dovrebbero cambiare: nessuno chiama l'evento (il loro controllo degli eventi senza gestore sarebbe fallito) e l'avviso del ragdoll c'era solo in `enpro` e `delta4`. I salvataggi scritti prima non si caricano (un booleano in piu' per `idAI`).
 - **Non provato**: l'attacco delle anime perse, la strada a piedi tra i trigger, `trigger_once_52`/`_53`, il magazzino col codice (`func_static_4945`), `monorail` e `site3` oltre la compilazione di `idActivator`, la parita' col C++.
 
