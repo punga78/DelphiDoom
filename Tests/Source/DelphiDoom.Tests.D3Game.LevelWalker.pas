@@ -60,6 +60,11 @@ type
     function AimAtGui(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetX, ATargetY: Single;
       const AEye: TIdVec3; var AAngles: TIdAngles): Boolean;
     function SpotBehind(const ATrail: TList<TIdVec3>): TIdVec3;
+    /// <summary>
+    ///   The player leaves the way of a character that stands: its script (character::checkBlocked) says excuse me
+    ///   and waits for the obstacle to move. Back, to the right or to the left, by ATry
+    /// </summary>
+    procedure StepAside(const ACharacter: TD3Entity; const ATry: Integer);
     class function PlaceOffset(const AStep: Integer): Single; static;
     function FocusOnKey(const AName: AnsiString; const AGuiId: Integer; const ATargetY, ATargetX: Single): Boolean;
   public
@@ -208,7 +213,8 @@ uses
   System.IOUtils, System.StrUtils, System.Math, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk, DelphiDoom.Wad.Fs.DiskWriter, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Collision.Types, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.D3Host.Types, DelphiDoom.D3Host.Input.Types,
-  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.AI, DelphiDoom.D3Game.ClipModel,
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.Actor,
+  DelphiDoom.D3Game.AI, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Composition, DelphiDoom.D3Game.EntityGuiTrace.Intf,
   DelphiDoom.D3Render.GuiTrace.Intf, DelphiDoom.Doom3.Types;
 
@@ -254,6 +260,8 @@ const
   APPROACH_DISTANCE = 128.0;
   // farther than this the player has lost the character
   LEFT_BEHIND_DISTANCE = 160.0;
+  // steps of Follow that the character stands before a player who is in its way steps aside
+  STILL_STEPS = 4;
   WALK_MOVE = 127;
   // the grid of the places looked for in front of a gui
   GRID_STEP = 16;
@@ -267,6 +275,8 @@ const
   SETTLE_FRAMES = 30;
   AIM_STEPS = 16;
   AIM_STEP = 1.0;
+  SLostOnTheWay = '%s did not arrive: it is at %s in %s, the player at %s';
+  SEnemyOnTheWay = 'the player has the enemy %s, health %d, at %s';
   SNoPlaceInside = '%s: no place inside it for the player (%s)';
   SNoSuchEntity = '%s: no such entity';
   SNoGuiTrace = 'the game does not trace the guis';
@@ -1071,12 +1081,23 @@ begin
   Result := ATrail[LIndex];
 end;
 
+procedure TD3LevelWalker.StepAside(const ACharacter: TD3Entity; const ATry: Integer);
+begin
+  Aim(Center(ACharacter));
+  case ATry mod 3 of
+    0: FEngine.Game.TestUsercmds.SetMoves(0, -WALK_MOVE, 0);
+    1: FEngine.Game.TestUsercmds.SetMoves(-WALK_MOVE, 0, 0);
+  else
+    FEngine.Game.TestUsercmds.SetMoves(0, WALK_MOVE, 0);
+  end;
+end;
+
 function TD3LevelWalker.Follow(const AName: AnsiString; const AArrived: TFunc<Boolean>;
   const AMaxFrames: Integer): Boolean;
 var
   LTrail: TList<TIdVec3>;
   LCharacter, LMonster: TD3Entity;
-  LFrame, LBefore: Integer;
+  LFrame, LBefore, LStill: Integer;
   LSpot, LFloor, LFeet, LCharacterFeet: TIdVec3;
 begin
   LCharacter := Find(AName);
@@ -1085,6 +1106,7 @@ begin
   LTrail := TList<TIdVec3>.Create;
   try
     LFrame := 0;
+    LStill := 0;
     Result := AArrived();
     while not Result and (LFrame < AMaxFrames) do
     begin
@@ -1097,12 +1119,17 @@ begin
         // it stands and waits for a player who comes nearer (state_Wait of the sentry asks for his velocity)
         LFeet := Player.GetPhysics.GetOrigin;
         LCharacterFeet := LCharacter.GetPhysics.GetOrigin;
-        if (LTrail.Count > 0) and ((LTrail.Last - LCharacterFeet).Length < STILL_DISTANCE) and
-          ((LFeet - LCharacterFeet).Length > APPROACH_DISTANCE) then
+        if (LTrail.Count > 0) and ((LTrail.Last - LCharacterFeet).Length < STILL_DISTANCE) then
+          Inc(LStill)
+        else
+          LStill := 0;
+        if (LStill > 0) and ((LFeet - LCharacterFeet).Length > APPROACH_DISTANCE) then
         begin
           Aim(Center(LCharacter));
           FEngine.Game.TestUsercmds.SetMoves(WALK_MOVE, 0, 0);
-        end;
+        end
+        else if (LStill > 0) and (LStill mod STILL_STEPS = 0) then
+          StepAside(LCharacter, LStill div STILL_STEPS);
         RunFrames(FOLLOW_STEP);
         FEngine.Game.TestUsercmds.SetMoves(0, 0, 0);
       end;
@@ -1127,6 +1154,15 @@ begin
         end;
       end;
       Result := AArrived();
+    end;
+    if not Result then
+    begin
+      LMonster := EnemyOfPlayer;
+      Log(Format(SLostOnTheWay, [string(AName), string(LCharacter.GetPhysics.GetOrigin.ToString(0)),
+        string((LCharacter as TD3Actor).ScriptState), string(Player.GetPhysics.GetOrigin.ToString(0))]));
+      if Assigned(LMonster) then
+        Log(Format(SEnemyOnTheWay, [string(LMonster.GetName), LMonster.Health,
+          string(LMonster.GetPhysics.GetOrigin.ToString(0))]));
     end;
   finally
     LTrail.Free;

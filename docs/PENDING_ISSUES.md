@@ -554,13 +554,13 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 
 - Fatto: `D3Game.AlphaLabs3Walk` arriva a `game/alphalabs4` (`IdTech4\D3Game\CLAUDE.md`, "#299, sesto giro, parte B"). I test di `Tests.D3Host` senza dati veri sono ora 1366.
 - **Da portare per `alphalabs4`**: `idAI_Vagary` (`Class ... not found` su `monster_boss_vagary_1` e `vagaryaftercin`).
-- **Da rifare**: i percorsi delle altre mappe, perche' ogni figura articolata legata ha ora il corpo padrone. I salvataggi scritti prima non si caricano.
+- **Percorsi rifatti dopo l'unione dei tre rami** (2027-01-02): `mars_city1`, `mc_underground`, `mars_city2`, `admin`, `alphalabs1`, `alphalabs2` e `alphalabs3` arrivano all'uscita a Win32 e Win64; `alphalabs2` e `alphalabs3` salvate e ricaricate danno la stessa impronta. I salvataggi scritti prima non si caricano.
 - **Non portati**: il modello di combattimento delle figure (`SetCombatModel`), `AddBindConstraints`, `setConstraintPosition`.
 
 ### #299 - sesto giro, parte A, `game/alphalabs2`: cosa resta aperto (2027-01-01)
 
 - Fatto: `D3Game.AlphaLabs2Walk` percorre la mappa e carica `game/alphalabs3` (`IdTech4\D3Game\CLAUDE.md`, "#299, sesto giro, parte A"). `idDamagable` e `idSecurityCamera` ci sono; gli avvisi `af_pose` dei marine sono del dato.
-- **Salvataggio di `alphalabs2`**: serve anche `idVacuumSeparatorEntity` (fatto in un altro ramo della #299): senza, la mappa e' ancora rifiutata.
-- **`g_dormancy` 0 blocca chi guida il giocatore**: senza dormienza un mostro vivo e lontano resta nella lista dei nemici (`hasEnemies`) e lo scienziato di `alphalabs2` non riparte; nel C++ il mostro esce dalla lista (`idAI::DormantBegin`). Il test lo aggira con `TD3LevelWalker.Hunt`. Da decidere: `g_dormancy` 1 di default, rifacendo impronte e percorsi.
+- **Salvataggio di `alphalabs2`**: funziona sul codice unito (con `idVacuumSeparatorEntity` della parte C).
+- **`g_dormancy` 0 blocca chi guida il giocatore**: senza dormienza un mostro vivo e lontano resta nella lista dei nemici (`hasEnemies`) e lo scienziato di `alphalabs2` non riparte; nel C++ il mostro esce dalla lista (`idAI::DormantBegin`). Il test lo aggira con `TD3LevelWalker.Hunt`. Da fare: `g_dormancy` 1 di default, rifacendo impronte e percorsi. Prova del 2027-01-02 a Win32: sei mappe su sette arrivano all'uscita, in `alphalabs1` il giocatore del test muore dopo `trigger_once_54` (margine di vita del test, non indagato oltre).
 - **Non provato**: il fuoco della mitragliatrice pesante, la strada a piedi tra i trigger, la gui della telecamera di sorveglianza (`func_static_1335`), i bagni (`trigger_once_96`), la parita' col C++. Il giocatore e' rifornito dal test.
 - `idTrigger_Touch` e `idAFEntity_ClawFourFingers` per `alphalabs3`: portati con la parte B.

@@ -15,8 +15,8 @@ Win32, difficolta' di default, codice di `4b27d2e95` (le cinque classi che resta
 | Mappa | Classi non trovate | Salvataggio al fotogramma 3 |
 |---|---|---|
 | `mars_city1`, `mc_underground`, `mars_city2`, `admin`, `alphalabs1` | nessuna | si' |
-| `alphalabs2` | `idDamagable` (1), `idSecurityCamera` (6) | **rifiutato**: `idTarget` e `idLight` nati da script |
-| `alphalabs3` | `idAFEntity_ClawFourFingers` (`crane`), `idTrigger_Touch` (1) | si' |
+| `alphalabs2` | `idDamagable` (1), `idSecurityCamera` (6) | **rifiutato**: `idTarget` e `idLight` nati da script; **tutto portato il 2027-01-02** |
+| `alphalabs3` | `idAFEntity_ClawFourFingers` (`crane`), `idTrigger_Touch` (1), portati il 2027-01-02 | si' |
 | `alphalabs4` | `idAI_Vagary` (2) | si' |
 | `enpro` | `idActivator` (1) | **rifiutato**: `idLight` nata da script |
 | `commoutside` | nessuna | si' |
