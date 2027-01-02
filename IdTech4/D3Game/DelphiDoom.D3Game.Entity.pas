@@ -657,7 +657,7 @@ type
     ///   <c>solidForTeam</c> is off meanwhile), then posts <c>&lt;reachedpos&gt;</c> and <c>&lt;reachedang&gt;</c> at the
     ///   end of a motion. A part that pushes and is blocked (gameLocal.push, <c>ID3GamePush</c> of the game) stops the
     ///   team: the parts before it go back, the pushed entities go back, and the team gets <c>&lt;teamblocked&gt;</c>
-    ///   and the part <c>&lt;partblocked&gt;</c> (SIG_BLOCKED is not ported). The pushed entities are told
+    ///   and the part <c>&lt;partblocked&gt;</c>, after <c>SIG_BLOCKED</c>. The pushed entities are told
     ///   (<c>SetPushed</c>).
     /// </summary>
     function RunPhysics: Boolean;

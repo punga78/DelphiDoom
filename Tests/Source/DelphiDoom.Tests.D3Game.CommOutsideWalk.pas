@@ -42,8 +42,9 @@ type
     procedure ClosePda;
     procedure CycleAirlock(const AAirlock: string; const AState: Integer);
     procedure CallTheLift(const AStation: Integer; const ASpot: AnsiString);
+    function PointOnGui(const AName: AnsiString): string;
     procedure RideTo(const AButtonY: Single; const ASpot: AnsiString);
-    procedure WaitForTheLiftAt(const ASpot: AnsiString);
+    function LiftStopsAt(const ASpot: AnsiString): Boolean;
     procedure ReportTriggersLeft;
     procedure StartLevel;
     procedure WalkFirstAirlock;
@@ -75,7 +76,9 @@ implementation
 
 uses
   DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AI, DelphiDoom.D3Game.Door,
-  DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.MathCore.Float.Angles, DelphiDoom.Tests.D3Game.LevelWalker;
+  DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.D3Game.EntityGuiTrace.Intf, DelphiDoom.D3Render.GuiTrace.Intf,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Angles,
+  DelphiDoom.Tests.D3Game.LevelWalker;
 
 const
   SCommOutside = 'game/commoutside';
@@ -102,6 +105,11 @@ const
   // the longest way of the lift on the rails is of nine spots, 2 s each, with three turns of 2.5 s
   RAIL_FRAMES = 3600;
   SPOT_REACH = 2.0;
+  // the lift stands when it is in the same place after a while, longer than the waits of the scripts between two moves
+  STILL_FRAMES = 30;
+  STILL_REACH = 0.001;
+  LIFT_TRIES = 5;
+  GUI_REACH = 100.0;
   CAGE_REACH = 64.0;
   // the feet of a player in front of the button of the tunnel: between the rocks and the ceiling
   TUNNEL_PLACE: TIdVec3 = (X: -33; Y: 0; Z: -34);
@@ -310,49 +318,82 @@ begin
     end, AIRLOCK_FRAMES);
 end;
 
-procedure TTestD3GameCommOutsideWalk.WaitForTheLiftAt(const ASpot: AnsiString);
+// map_commoutside_lift.script: sys.onSignal( SIG_BLOCKED ) before every move, sys.clearSignalThread after it. What
+// stands on the rails (a dead monster) sends the lift back to the last spot, and the gui has to be used again.
+function TTestD3GameCommOutsideWalk.LiftStopsAt(const ASpot: AnsiString): Boolean;
 var
-  LSpot: TIdVec3;
-  LAlreadyThere, LWaitsForABlock: Boolean;
+  LBefore: TIdVec3;
+  LAxis: TIdMat3;
+  LFound, LWaitsForABlock: Boolean;
 begin
-  LSpot := PlaceOf(ASpot);
-  LAlreadyThere := (PlaceOf(SLift) - LSpot).Length < SPOT_REACH;
+  LFound := (PlaceOf(SLift) - PlaceOf(ASpot)).Length < SPOT_REACH;
   LWaitsForABlock := False;
-  WaitFighting('the lift at ' + string(ASpot),
+  WaitFighting('the lift stands',
     function: Boolean
     begin
+      LBefore := PlaceOf(SLift);
+      LAxis := Walker.Find(SLift).GetPhysics.GetAxis;
+      Walker.RunFrames(STILL_FRAMES);
       LWaitsForABlock := LWaitsForABlock or Walker.Find(SLift).HasSignal(D3_SIG_BLOCKED);
-      Result := (PlaceOf(SLift) - LSpot).Length < SPOT_REACH;
+      Result := not Walker.Find(SLift).HasSignal(D3_SIG_BLOCKED) and
+        ((PlaceOf(SLift) - LBefore).Length < STILL_REACH) and
+        ((Walker.Find(SLift).GetPhysics.GetAxis.Rows[0] - LAxis.Rows[0]).Length < STILL_REACH);
     end, RAIL_FRAMES);
-  // the last turn
-  Walker.RunFrames(DOOR_FRAMES);
-  // map_commoutside_lift.script: sys.onSignal( SIG_BLOCKED ) before a move, sys.clearSignalThread after it
-  Assert.IsTrue(LAlreadyThere or LWaitsForABlock, 'a thread waits for the lift to be blocked while it moves');
-  Assert.IsFalse(Walker.Find(SLift).HasSignal(D3_SIG_BLOCKED), 'no thread waits when the lift stands');
+  Assert.IsTrue(LFound or LWaitsForABlock, 'a thread waits for the lift to be blocked while it moves');
+  Result := (PlaceOf(SLift) - PlaceOf(ASpot)).Length < SPOT_REACH;
+  if Result then
+    Report('the lift at ' + string(ASpot))
+  else
+    Report(Format('the lift stands at (%.0f %.0f), not at %s', [PlaceOf(SLift).X, PlaceOf(SLift).Y, string(ASpot)]));
 end;
 
 procedure TTestD3GameCommOutsideWalk.CallTheLift(const AStation: Integer; const ASpot: AnsiString);
 var
   LPanel: AnsiString;
+  LTry: Integer;
 begin
   LPanel := AnsiString(Format('callspot%d_conpan', [AStation]));
   // the panel comes up for a player in front of it
   Walker.StandIn(LPanel + '_trigger_up', START_FRAMES);
-  ClickGui(LPanel, 0.78);
-  WaitForTheLiftAt(ASpot);
+  for LTry := 1 to LIFT_TRIES do
+  begin
+    ClickGui(LPanel, 0.78);
+    if LiftStopsAt(ASpot) then
+      Exit;
+  end;
+  Assert.Fail('the lift does not come to ' + string(ASpot));
+end;
+
+function TTestD3GameCommOutsideWalk.PointOnGui(const AName: AnsiString): string;
+var
+  LTrace: ID3EntityGuiTrace;
+  LPoint: TD3GuiPoint;
+  LEye: TIdVec3;
+begin
+  LEye := Walker.Player.View.FirstPersonViewOrigin;
+  Assert.IsTrue(Supports(Walker.Game, ID3EntityGuiTrace, LTrace), 'the trace of the guis');
+  LPoint := LTrace.GuiTrace(Walker.Find(AName).EntityNumber, LEye, LEye + Walker.Player.ViewAngles.ToForward *
+    GUI_REACH);
+  Result := Format('%.2f %.2f', [LPoint.X, LPoint.Y]);
 end;
 
 procedure TTestD3GameCommOutsideWalk.RideTo(const AButtonY: Single; const ASpot: AnsiString);
+var
+  LTry: Integer;
+  LWay: TIdVec3;
 begin
-  Assert.IsTrue(Walker.PressKey('func_static_4345', 1, AButtonY, 0.5), 'the button in the cage');
-  Report('the button for ' + string(ASpot));
-  Assert.IsTrue((Walker.Player.GetPhysics.GetOrigin - PlaceOf(SLiftCage)).Length < 2 * CAGE_REACH,
-    'the player is in the cage');
-  WaitForTheLiftAt(ASpot);
-  Assert.IsTrue(Abs(Walker.Player.GetPhysics.GetOrigin.X - PlaceOf(SLiftCage).X) < CAGE_REACH,
-    'the player went with the lift');
-  Assert.IsTrue(Abs(Walker.Player.GetPhysics.GetOrigin.Y - PlaceOf(SLiftCage).Y) < CAGE_REACH,
-    'the player went with the lift');
+  for LTry := 1 to LIFT_TRIES do
+  begin
+    Assert.IsTrue(Walker.PressKey('func_static_4345', 1, AButtonY, 0.5), 'the button in the cage');
+    Report('the button for ' + string(ASpot) + ', pressed at ' + PointOnGui('func_static_4345'));
+    if LiftStopsAt(ASpot) then
+    begin
+      LWay := Walker.Player.GetPhysics.GetOrigin - PlaceOf(SLiftCage);
+      Assert.IsTrue((Abs(LWay.X) < CAGE_REACH) and (Abs(LWay.Y) < CAGE_REACH), 'the player went with the lift');
+      Exit;
+    end;
+  end;
+  Assert.Fail('the lift does not go to ' + string(ASpot));
 end;
 
 procedure TTestD3GameCommOutsideWalk.ReportTriggersLeft;
