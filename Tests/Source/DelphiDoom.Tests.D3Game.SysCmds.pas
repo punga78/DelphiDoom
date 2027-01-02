@@ -37,6 +37,7 @@ type
     procedure RunGive(const ALine: AnsiString);
     procedure RunScript(const ALine: AnsiString);
     procedure RunNotarget;
+    procedure RunTrigger(const ALine: AnsiString);
     procedure RunFrames;
   public
     /// <summary>A map with a player, loaded</summary>
@@ -66,6 +67,10 @@ type
     [Test]
     procedure NotargetDovrebbeRifiutareUnGiocatoreMorto;
     [Test]
+    procedure TriggerDovrebbeAttivareLEntitaNominata;
+    [Test]
+    procedure TriggerDovrebbeStampareLUsoELEntitaMancante;
+    [Test]
     procedure ConNotargetIlGiocatoreNonDovrebbeEssereAttaccatoAVista;
     [Test]
     procedure FadeOutDiSysDovrebbeSfumareLaVistaVersoIlColore;
@@ -78,6 +83,7 @@ implementation
 uses
   System.SysUtils, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory,
   DelphiDoom.D3Game.SysCmds.Damage, DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.SysCmds.Notarget,
+  DelphiDoom.D3Game.SysCmds.Trigger, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.Sight, DelphiDoom.D3Game.AI.SightWorld,
   DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
 
@@ -310,6 +316,40 @@ begin
   RunNotarget;
   Assert.IsTrue(Logged('You must be alive'), 'message');
   Assert.IsFalse(LocalPlayer.NoTarget);
+end;
+
+procedure TTestD3GameSysCmds.RunTrigger(const ALine: AnsiString);
+var
+  LArgs: TIdCmdArgs;
+begin
+  LArgs := TIdCmdArgs.Create;
+  try
+    LArgs.TokenizeString(ALine, False);
+    TD3TriggerCommand.Execute(FComposition.Game, LArgs);
+  finally
+    LArgs.Free;
+  end;
+end;
+
+procedure TTestD3GameSysCmds.TriggerDovrebbeAttivareLEntitaNominata;
+var
+  LStart: TIdVec3;
+  LMoved: TIdVec3;
+begin
+  RunFrames;
+  LStart := FComposition.Game.FindEntity('door1').GetPhysics.GetOrigin;
+  RunTrigger('trigger door1');
+  RunFrames;
+  LMoved := FComposition.Game.FindEntity('door1').GetPhysics.GetOrigin - LStart;
+  Assert.IsTrue(LMoved.Length > 1, 'the door opens');
+end;
+
+procedure TTestD3GameSysCmds.TriggerDovrebbeStampareLUsoELEntitaMancante;
+begin
+  RunTrigger('trigger');
+  Assert.IsTrue(Logged('usage: trigger <name of entity to trigger>'), 'usage');
+  RunTrigger('trigger nobody');
+  Assert.IsTrue(Logged('entity not found'), 'missing');
 end;
 
 procedure TTestD3GameSysCmds.ConNotargetIlGiocatoreNonDovrebbeEssereAttaccatoAVista;

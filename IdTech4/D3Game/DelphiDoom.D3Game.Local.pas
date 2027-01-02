@@ -323,9 +323,11 @@ type
     ///   An entity born after the map, spawned again for a restore: SpawnEntityDef of the arguments of the save with
     ///   <c>spawn_entnum</c> at its number and the spawn count at its spawn id (an entity it spawns in turn takes the
     ///   ids that follow, as in the game that was saved). The number taken by another entity, an entityDef that does
-    ///   not spawn or an entity that does not land at its number and spawn id are errors of the game
+    ///   not spawn or an entity that does not land at its number and spawn id are errors of the game. Arguments with
+    ///   no <c>classname</c> are those of an entity spawned by its type (the effect of <c>startFx</c>): AClassName
     /// </summary>
-    function RespawnForRestore(const AArgs: TIdDict; const ANumber, ASpawnId: Integer): TD3Entity;
+    function RespawnForRestore(const AArgs: TIdDict; const AClassName: AnsiString; const ANumber,
+      ASpawnId: Integer): TD3Entity;
     { ID3EntityGame }
     /// <summary>gameLocal.time</summary>
     function GetTime: Integer;
@@ -704,6 +706,7 @@ const
   SLocationAreaOutOfRange = 'idGameLocal::LocationForPoint: areaNum >= gameRenderWorld->NumAreas()';
   SMultipleEntities = 'Multiple entities named ''%s''';
   SBadEntityNumber = 'idGameLocal::RegisterEntity: bad spawn_entnum %d';
+  SClassnameKey = 'classname';
   SRespawnBadNumber = 'idGameLocal::InitFromSaveGame: entity %d with spawn id %d cannot be spawned again';
   SRespawnTaken = 'idGameLocal::InitFromSaveGame: entity %d is born after the map and its number is taken';
   SRespawnFailed = 'idGameLocal::InitFromSaveGame: entity %d (spawn id %d) did not spawn again where it was saved';
@@ -2153,9 +2156,11 @@ begin
   FNextGibTime := AState.NextGibTime;
 end;
 
-function TD3GameLocal.RespawnForRestore(const AArgs: TIdDict; const ANumber, ASpawnId: Integer): TD3Entity;
+function TD3GameLocal.RespawnForRestore(const AArgs: TIdDict; const AClassName: AnsiString; const ANumber,
+  ASpawnId: Integer): TD3Entity;
 var
   LArgs: TIdDict;
+  LDefName: AnsiString;
 begin
   if not Assigned(AArgs) then
     raise EArgumentNilException.Create('AArgs');
@@ -2170,7 +2175,9 @@ begin
     LArgs.Assign(AArgs);
     LArgs.SetInt('spawn_entnum', ANumber);
     FSpawnCount := ASpawnId;
-    if not SpawnEntityDef(LArgs, Result) then
+    if not LArgs.GetString(SClassnameKey, '', LDefName) then
+      Result := SpawnEntityClass(AClassName, LArgs)
+    else if not SpawnEntityDef(LArgs, Result) then
       Result := nil;
   finally
     LArgs.Free;

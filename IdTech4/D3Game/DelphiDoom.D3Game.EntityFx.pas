@@ -107,6 +107,11 @@ type
     ///   number is drawn)
     /// </summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>
+    ///   True for idEntityFx itself: an effect of <c>startFx</c> is born after the map, its place, its binding and its
+    ///   actions are in the save. The subclasses are not proven
+    /// </summary>
+    function RespawnsForRestore: Boolean; override;
   end;
 
 implementation
@@ -606,6 +611,11 @@ begin
       LFx.FActions[LIndex].ModelHandle := LFx.FRenderModels.AddEntityDef(LParms);
     end;
   end;
+end;
+
+function TD3EntityFx.RespawnsForRestore: Boolean;
+begin
+  Result := ClassType = TD3EntityFx;
 end;
 
 end.

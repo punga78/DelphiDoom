@@ -604,7 +604,7 @@ begin
       LSaved := ASaved[LIndex];
       LEntity := FGame.Entities[LSaved.Number];
       if not Assigned(LEntity) then
-        LEntity := FGame.RespawnForRestore(LSaved.Args, LSaved.Number, LSaved.SpawnId);
+        LEntity := FGame.RespawnForRestore(LSaved.Args, LSaved.ClassName, LSaved.Number, LSaved.SpawnId);
       if (FGame.SpawnIds[LSaved.Number] <> LSaved.SpawnId) or (LEntity.GetClassname <> LSaved.ClassName) or
         (LEntity.GetName <> LSaved.Name) or not LEntity.RespawnsForRestore then
         ARestore.Error(AnsiString(Format(SNoMatch, [LSaved.Number, string(LSaved.ClassName), LSaved.SpawnId])));
