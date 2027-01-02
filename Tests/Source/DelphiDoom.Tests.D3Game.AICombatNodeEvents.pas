@@ -71,10 +71,17 @@ uses
   DelphiDoom.D3Game.AI.CombatNodeEvents, DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
 
 const
+  SFound = 'an enemy in the nodes';
+  SNotFound = 'nobody in the nodes';
+  // the PVS of the player that the search asks for is there only while the frame runs
   SScript =
     'scriptEvent void waitFrame();'#10 +
+    'scriptEvent entity findEnemyInCombatNodes();'#10 +
     'object watcher { boolean AI_ENEMY_VISIBLE; void init(); };'#10 +
-    'void watcher::init() { while( 1 ) { sys.waitFrame(); } }'#10;
+    'void watcher::init() { while( 1 ) {'#10 +
+    '  if ( findEnemyInCombatNodes() ) { sys.println( "' + SFound + '" ); }'#10 +
+    '  else { sys.println( "' + SNotFound + '" ); }'#10 +
+    '  sys.waitFrame(); } }'#10;
   SDefinitions =
     'model test_cube {'#10 +
     '  mesh models/test/cube.md5mesh'#10 +
@@ -202,8 +209,7 @@ procedure TTestD3GameAICombatNodeEvents.FindEnemyInCombatNodesDovrebbeTrovareIlG
 begin
   Compose(SAllNodes);
   Frames(2);
-  Assert.AreEqual<TObject>(FComposition.Game.GetLocalPlayer, TD3AICombatNodeEvents.FindEnemyInCombatNodes(Watcher),
-    FLog.Entries.Text);
+  Assert.IsTrue(FLog.Entries.Text.Contains(SFound), FLog.Entries.Text);
   // with no enemy of its own: the search does not need one
   Assert.IsNull(Watcher.Enemy.GetEnemy);
 end;
@@ -244,8 +250,10 @@ begin
   FreeAndNil(FConsole);
   // the disabled node and the one that looks away do not find the player
   Compose(SBlindNodes);
+  FLog.Entries.Clear;
   Frames(2);
-  Assert.IsNull(TD3AICombatNodeEvents.FindEnemyInCombatNodes(Watcher));
+  Assert.IsTrue(FLog.Entries.Text.Contains(SNotFound), FLog.Entries.Text);
+  Assert.IsFalse(FLog.Entries.Text.Contains(SFound), FLog.Entries.Text);
 end;
 
 initialization

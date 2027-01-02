@@ -23,6 +23,7 @@ type
   strict private
     FInitCount, FShutdownCount, FHeldCount: Integer;
     FHasAreas: Boolean;
+    FReady: Boolean;
     function Hold: TD3PVSHandle;
   public
     /// <summary>A PVS over a map with or without areas</summary>
@@ -91,16 +92,18 @@ end;
 procedure TD3FakePvs.Init;
 begin
   Inc(FInitCount);
+  FReady := FHasAreas;
 end;
 
 procedure TD3FakePvs.Shutdown;
 begin
   Inc(FShutdownCount);
+  FReady := False;
 end;
 
 function TD3FakePvs.IsReady: Boolean;
 begin
-  Result := FHasAreas and (FInitCount > 0);
+  Result := FReady;
 end;
 
 function TD3FakePvs.NumAreas: Integer;

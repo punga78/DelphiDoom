@@ -131,6 +131,8 @@ type
       const ALaunchPower: Single = 1.0; const ADamagePower: Single = 1.0); virtual;
     /// <summary>idProjectile::Think: the physics and the fly smoke (the thruster and the light are not ported)</summary>
     procedure Think; override;
+    /// <summary>All the projectiles go</summary>
+    function GoesForCinematic: Boolean; override;
     /// <summary>
     ///   idProjectile::Collide: on a surface that asks for no impact the projectile goes; on an actor or the world
     ///   it detonates if its keys say so (otherwise it bounces); it damages what takes damage, leaves the damage
@@ -609,6 +611,11 @@ begin
   FState := TD3ProjectileState.Launched;
   if Assigned(FStats) then
     FStats.NoteLaunched;
+end;
+
+function TD3Projectile.GoesForCinematic: Boolean;
+begin
+  Result := True;
 end;
 
 procedure TD3Projectile.Think;

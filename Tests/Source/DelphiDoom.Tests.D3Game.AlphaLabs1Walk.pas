@@ -34,6 +34,7 @@ type
   strict private
     procedure ClickGui(const AName: AnsiString; const AButtonY: Single = 0.5; const AButtonX: Single = 0.5);
     procedure RaiseBestWeapon;
+    procedure Resupply;
     procedure Clear(const AStep: string);
     procedure ClearAndRecover(const AStep: string);
     procedure WaitForDoorUnlocked(const ADoor: AnsiString; const AMaxFrames: Integer);
@@ -51,7 +52,8 @@ type
     /// <summary>
     ///   alphalabs1 from the start to the elevator, that loads game/alphalabs2. The player has the weapons and the PDA
     ///   that the map keeps for a game started on it (the entity <c>devmap</c>), ammunition and armor as from the
-    ///   levels before (<c>StartLevel</c>), then only what he finds on the way
+    ///   levels before (<c>StartLevel</c>), then what he finds on the way and, before each fight and when he is
+    ///   wounded in one, health, armor and ammunition (<c>Resupply</c>): he does not dodge nor retreat
     /// </summary>
     [Test]
     procedure SuAlphaLabs1DovrebbeArrivareAdAlphaLabs2SeguendoGliScript;
@@ -75,6 +77,10 @@ const
   MACHINEGUN_SLOT = 3;
   RAISE_FRAMES = 240;
   FIGHT_FRAMES = 4000;
+  QUIET_FRAMES = 90;
+  ROUND_FRAMES = 180;
+  LONG_FIGHT_ROUNDS = 40;
+  WOUNDED_HEALTH = 60;
   // trigger_relay_204 (10 s) after the blood of the control room
   INFLUENCE_FRAMES = 1200;
   // trigger_relay_190 (6 s)
@@ -110,9 +116,33 @@ begin
     Walker.RaiseWeapon(SHOTGUN_SLOT, RAISE_FRAMES);
 end;
 
-procedure TTestD3GameAlphaLabs1Walk.Clear(const AStep: string);
+// The player of the test does not dodge nor retreat: he gets what he would save by moving (as in AlphaLabs3Walk).
+procedure TTestD3GameAlphaLabs1Walk.Resupply;
+var
+  LItem: AnsiString;
 begin
-  Survive(AStep);
+  for LItem in TArray<AnsiString>.Create('health', 'item_armor_security', 'ammo_clip_large', 'ammo_shells_large') do
+    Walker.Give(LItem);
+end;
+
+procedure TTestD3GameAlphaLabs1Walk.Clear(const AStep: string);
+var
+  LRound: Integer;
+  LOver: Boolean;
+begin
+  Resupply;
+  LOver := False;
+  for LRound := 1 to LONG_FIGHT_ROUNDS do
+  begin
+    LOver := Walker.FightOff(QUIET_FRAMES, ROUND_FRAMES);
+    Assert.IsTrue(Walker.Player.Health > 0, AStep + ': the player survives');
+    if LOver then
+      Break;
+    if Walker.Player.Health < WOUNDED_HEALTH then
+      Resupply;
+  end;
+  Assert.IsTrue(LOver, AStep + ': the fight is over');
+  Report(AStep);
   Walker.PickUpDropped;
   RaiseBestWeapon;
 end;

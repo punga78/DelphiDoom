@@ -177,6 +177,8 @@ type
     procedure DormantBegin; override;
     /// <summary>idAI::DormantEnd: the AI goes back into the enemy list of its enemy and its particles start</summary>
     procedure DormantEnd; override;
+    /// <summary>A monster that thinks and has an enemy goes; without one it is safe to ignore</summary>
+    function GoesForCinematic: Boolean; override;
     /// <summary>idAI::Event_CanBecomeSolid: nothing that takes damage stands where the body would be</summary>
     function CanBecomeSolid: Boolean;
     /// <summary>idAI::Event_BecomeSolid</summary>
@@ -1845,6 +1847,16 @@ begin
   if Assigned(FParticles) then
     FParticles.DormantEnd;
   inherited DormantEnd;
+end;
+
+function TD3AI.GoesForCinematic: Boolean;
+var
+  LEnemy: TObject;
+begin
+  LEnemy := nil;
+  if Assigned(FEnemy) then
+    LEnemy := FEnemy.GetEnemy;
+  Result := IsActive and Assigned(LEnemy);
 end;
 
 procedure TD3AI.Hide;
