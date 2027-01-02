@@ -58,6 +58,8 @@ type
       out AFeet: TIdVec3; out AAngles: TIdAngles): Boolean;
     function AimAtGui(const AEntity: TD3Entity; const AGuiId: Integer; const ATargetX, ATargetY: Single;
       const AEye: TIdVec3; var AAngles: TIdAngles): Boolean;
+    /// <summary>Writes the monster that the player goes on shooting in vain, and what his shot hits</summary>
+    procedure LogTarget(const AMonster: TD3Entity);
     function SpotBehind(const ATrail: TList<TIdVec3>): TIdVec3;
     /// <summary>
     ///   The player leaves the way of a character that stands: its script (character::checkBlocked) says excuse me
@@ -264,6 +266,7 @@ const
   SETTLE_FRAMES = 30;
   AIM_STEPS = 16;
   AIM_STEP = 1.0;
+  SStillAlive = 'still alive: %s in %s, health %d, at %s; the player at %s shoots with %s and hits %s';
   SLostOnTheWay = '%s did not arrive: it is at %s in %s, the player at %s';
   SEnemyOnTheWay = 'the player has the enemy %s, health %d, at %s';
   SNoPlaceInside = '%s: no place inside it for the player (%s)';
@@ -660,6 +663,22 @@ begin
   end;
 end;
 
+procedure TD3LevelWalker.LogTarget(const AMonster: TD3Entity);
+var
+  LTrace: TCollisionTrace;
+  LHit: string;
+begin
+  LTrace := Default(TCollisionTrace);
+  Game.GetClip.TracePoint(LTrace, Player.View.FirstPersonViewOrigin, Center(AMonster),
+    CONTENTS_SOLID or CONTENTS_RENDERMODEL, Player);
+  LHit := 'nothing';
+  if (LTrace.Fraction < 1) and Assigned(Game.GetEntityByNumber(LTrace.C.EntityNum)) then
+    LHit := string(Game.GetEntityByNumber(LTrace.C.EntityNum).GetName);
+  Log(Format(SStillAlive, [string(AMonster.GetName), string((AMonster as TD3Actor).ScriptState), AMonster.Health,
+    string(AMonster.GetPhysics.GetOrigin.ToString(0)), string(Player.GetPhysics.GetOrigin.ToString(0)),
+    string(Player.Weapons.CurrentWeaponName), LHit]));
+end;
+
 function TD3LevelWalker.FightOff(const AQuietFrames, AMaxFrames: Integer): Boolean;
 var
   LMonster: TD3Entity;
@@ -694,6 +713,8 @@ begin
     Exit;
   Log(Format('fight off: %d frames, player %d, armor %d, weapon %s, clip %d', [LFrame, Player.Health, Player.Armor,
     string(Player.Weapons.CurrentWeaponName), Player.Weapons.GetWeapon.AmmoInClip]));
+  if not Result and (Player.Health > 0) and Assigned(LMonster) then
+    LogTarget(LMonster);
 end;
 
 function TD3LevelWalker.EnemyOfPlayer: TD3Entity;

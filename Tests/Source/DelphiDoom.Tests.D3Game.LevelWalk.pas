@@ -502,9 +502,10 @@ begin
   Touch('item_pda_4');
   Assert.IsTrue(Walker.ClosePda(START_FRAMES), 'the PDA of the engineer closed');
   Assert.IsTrue(Walker.Player.Journal.PdaSecurity.Contains(ENGINEER_PDA), 'the clearance of the PDA');
-  Survive('the corridors of the engines');
+  // monster_zombie_maint_bald_3 lies in sight, below the middle of its bounds where the player aims, until this
+  // trigger wakes it: a fight before the touch ends only if a stray bullet does
   Touch('trigger_once_113');
-  Survive('the zombie of the corridor');
+  Survive('the corridors of the engines');
   PickUpAll(['item_medkit_small_3', 'ammo_bullets_small_3', 'item_armor_shard_30', 'item_armor_shard_31',
     'item_armor_shard_32']);
   TouchIfThere('trigger_once_143');
@@ -604,7 +605,8 @@ begin
   // it only starts a sound (trigger_relay_259)
   TouchIfThere('trigger_once_105');
   Touch('trigger_once_91');
-  Touch('trigger_once_77');
+  // the shots push the player, who stands still, from trigger_once_71 into this one during the fight above
+  TouchIfThere('trigger_once_77');
   Survive('the ventilation room');
   OpenDoor('func_door_9');
   TouchIfThere('bctrigger_once_1');

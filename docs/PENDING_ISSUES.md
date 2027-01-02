@@ -586,7 +586,7 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 ### #299 - ottavo giro, parte A, volo delle IA, versione dei salvataggi, fumo dei pezzi: cosa resta aperto (2027-01-02)
 
 - **Chi cambia il formato dei salvataggi alza `SAVEGAME_VERSION`** (`IdTech4\Doom3\CLAUDE.md`, "Versione dei salvataggi"); all'unione di rami che l'hanno cambiato serve un numero nuovo.
-- **Da rifare: i percorsi delle mappe** diverse da `enpro`: volanti e pezzi lanciati spostano la sequenza casuale (margine stretto in `mc_underground`).
+- **Percorsi rifatti dopo l'unione delle tre parti** (2027-01-02, `4445eff06` e correzioni al solo test): undici livelli, da `mars_city1` a `comm1`, arrivano all'uscita a Win32 e Win64.
 - **Non portati**: `SlideMove` (Sabaoth), `UseVelocityMove`, `idMoveableItem::DropItems`.
 - **Non provato**: gli altri volanti (cacodemon, cherub) e `moveOutOfRange` sui dati veri, un salvataggio con un volante in carica (dati veri) o col fumo di un pezzo ancora acceso, il rifiuto di un salvataggio vecchio da console e da menu sui dati veri (da `-loadgame` si'), la parita' col C++.
 
@@ -603,7 +603,7 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - Fatto: `D3Game.CommOutsideWalk` percorre la mappa e carica `game/comm1` (`IdTech4\D3Game\CLAUDE.md`, "#299, ottavo giro, parte B"). Portati i segnali delle entita' e l'aria del giocatore.
 - **Il formato dei salvataggi cambia per ogni mappa**: i file scritti prima non si caricano (`SAVEGAME_VERSION` 103).
 - **Da indagare**: con un cacodemone sui binari l'ascensore torna indietro; premuto di nuovo il pulsante della stazione 2, a 32 e a 64 bit e' andato alla stazione 1 (probabile mira del test sul pulsante sopra: il punto premuto si scrive solo da dopo). Col volo delle IA il caso non si e' ripresentato.
-- **Mappe con `info_vacuum` gia' percorse** (`mc_underground`, `alphalabs2`): sul codice unito, Win32, `alphalabs2` arriva all'uscita (fotogramma 22750); **`mc_underground` NO**: lo scontro "the corridors of the engines" (fotogramma 11869) non finisce in 4000 fotogrammi, col giocatore vivo (86). Su `0ce13e801` lo stesso punto si passa: le due corse sono uguali fino alla fine di uno scontro, 11865 contro 11866. Da capire se e' l'aria, `idPlayer::Collide` o solo il margine stretto gia' noto di quel percorso.
+- **Mappe con `info_vacuum` gia' percorse** (`mc_underground`, `alphalabs2`): sul codice unito, Win32, `alphalabs2` arriva all'uscita (fotogramma 22750). `mc_underground` si fermava nei corridoi dei motori: era l'ordine del test (`monster_zombie_maint_bald_3` e' sdraiato finche' non si tocca `trigger_once_113`, prima lo svegliava un colpo per caso), corretto; arriva all'uscita a Win32 e Win64. Da confrontare col C++: nello scontro dopo `trigger_once_71` i colpi spingono il giocatore fermo di circa 400 unita'.
 - **Console e salvataggi**: dopo un `+script` il gioco si salva ma non si ricarica (`Couldn't load console`, o una violazione di accesso in `TDoomScriptThread.Pause` mentre il caricamento fallisce). C'era gia' su `master`. Anche il C++ fallisce (`idProgram::Restore` ricompila i file per nome e `console` non e' un file); del port resta da togliere la violazione di accesso.
 - **Non portati**: `idAI::Event_Touch`, `EV_SpectatorTouch`.
 - **Non provato**: `func_door_8`, `translift`, i trigger sui binari, un salvataggio all'esterno o con un segnale in attesa sulla mappa vera, la parita' col C++.
