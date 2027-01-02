@@ -565,6 +565,8 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Non provato**: il fuoco della mitragliatrice pesante, la strada a piedi tra i trigger, la gui della telecamera di sorveglianza (`func_static_1335`), i bagni (`trigger_once_96`), la parita' col C++. Il giocatore e' rifornito dal test.
 - `idTrigger_Touch` e `idAFEntity_ClawFourFingers` per `alphalabs3`: portati con la parte B.
 
+- **Percorsi rifatti dopo il settimo giro** (2027-01-02, `807fcdef5`): nove livelli, da `mars_city1` a `enpro`, arrivano all'uscita a Win32 e Win64 con `g_dormancy` 1.
+
 ### #299 - settimo giro, parte B, `game/enpro`: cosa resta aperto (2027-01-02)
 
 - Fatto: `D3Game.EnproWalk` percorre la mappa e carica `game/commoutside` (`IdTech4\D3Game\CLAUDE.md`, "#299, settimo giro, parte B"). `idActivator`, il ragdoll di `idAnimated` e `allowHiddenMovement` ci sono.
