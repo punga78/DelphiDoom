@@ -564,3 +564,11 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **`g_dormancy` 0 blocca chi guida il giocatore**: senza dormienza un mostro vivo e lontano resta nella lista dei nemici (`hasEnemies`) e lo scienziato di `alphalabs2` non riparte; nel C++ il mostro esce dalla lista (`idAI::DormantBegin`). Il test lo aggira con `TD3LevelWalker.Hunt`. Da fare: `g_dormancy` 1 di default, rifacendo impronte e percorsi. Prova del 2027-01-02 a Win32: sei mappe su sette arrivano all'uscita, in `alphalabs1` il giocatore del test muore dopo `trigger_once_54` (margine di vita del test, non indagato oltre).
 - **Non provato**: il fuoco della mitragliatrice pesante, la strada a piedi tra i trigger, la gui della telecamera di sorveglianza (`func_static_1335`), i bagni (`trigger_once_96`), la parita' col C++. Il giocatore e' rifornito dal test.
 - `idTrigger_Touch` e `idAFEntity_ClawFourFingers` per `alphalabs3`: portati con la parte B.
+
+### #299 - settimo giro, parte B, `game/enpro`: cosa resta aperto (2027-01-02)
+
+- Fatto: `D3Game.EnproWalk` percorre la mappa e carica `game/commoutside` (`IdTech4\D3Game\CLAUDE.md`, "#299, settimo giro, parte B"). `idActivator`, il ragdoll di `idAnimated` e `allowHiddenMovement` ci sono.
+- **Da portare: il volo di `idAI`** (`FlyMove`, `setFlySpeed`, `setFlyOffset`) e con lui `testChargeAttack`/`chargeAttack`: le anime perse non caricano. Cambia ogni mappa che ne ha: dopo vanno rifatti i percorsi.
+- **Da portare per `commoutside`**: l'evento `time` (`goofyarm_4`) e i segnali delle entita' (`onSignal`).
+- **Gli altri sette percorsi non sono stati rifatti** dopo `allowHiddenMovement` e il ragdoll di `idAnimated`. Non dovrebbero cambiare: nessuno chiama l'evento (il loro controllo degli eventi senza gestore sarebbe fallito) e l'avviso del ragdoll c'era solo in `enpro` e `delta4`. I salvataggi scritti prima non si caricano (un booleano in piu' per `idAI`).
+- **Non provato**: l'attacco delle anime perse, la strada a piedi tra i trigger, `trigger_once_52`/`_53`, il magazzino col codice (`func_static_4945`), `monorail` e `site3` oltre la compilazione di `idActivator`, la parita' col C++.

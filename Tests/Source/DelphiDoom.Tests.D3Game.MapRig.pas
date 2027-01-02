@@ -191,6 +191,7 @@ const
     'entityDef func_phantom_objects { "spawnclass" "idPhantomObjects" }'#10 +
     'entityDef func_damagable { "spawnclass" "idDamagable" }'#10 +
     'entityDef func_securitycamera { "spawnclass" "idSecurityCamera" }'#10 +
+    'entityDef func_activator { "spawnclass" "idActivator" }'#10 +
     'entityDef target_enableweapons { "spawnclass" "idTarget_EnableLevelWeapons" }'#10 +
     'entityDef ai_attackcone { "spawnclass" "idCombatNode" }'#10 +
     'entityDef ai_lostcombat { "spawnclass" "idSpawnableEntity" }'#10 +

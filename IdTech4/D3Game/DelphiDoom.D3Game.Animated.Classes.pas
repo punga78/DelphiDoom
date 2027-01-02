@@ -98,8 +98,12 @@ begin
     end, TD3AFEntityGeneric.SpawnClass), AEvents);
   TD3Animated.DeclareEvents(AClasses.Declare(SAnimatedClass, SGibbableClass,
     function: TD3Class
+    var
+      LAnimated: TD3Animated;
     begin
-      Result := TD3Animated.Create(LGame, LGame, LAnimation);
+      LAnimated := TD3Animated.Create(LGame, LGame, LAnimation);
+      LAnimated.SetFigureServices(LFigures, LGravity);
+      Result := LAnimated;
     end, TD3Animated.SpawnClass), AEvents, ADefinitions);
 end;
 

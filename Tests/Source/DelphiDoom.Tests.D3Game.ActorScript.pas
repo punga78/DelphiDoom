@@ -83,6 +83,12 @@ type
     /// </summary>
     [Test]
     procedure DovrebbeParlareSoloConTalkOkESvegliarsiConLaTorcia;
+    /// <summary>
+    ///   idAI::Event_AllowHiddenMovement (the invisible wraith of enpro): a hidden AI runs only its script, then with
+    ///   the event also the states of its animation, its movement and the clip of its animation
+    /// </summary>
+    [Test]
+    procedure DovrebbeAnimarsiNascostaSoloConAllowHiddenMovement;
   end;
 
 implementation
@@ -256,6 +262,22 @@ const
     '  sys.println( "arrived" );'#10 +
     '  while( 1 ) { waitFrame(); }'#10 +
     '}'#10 +
+    'scriptEvent void allowHiddenMovement( float enable );'#10 +
+    'object shade { void init(); void Torso_Shade(); };'#10 +
+    'void shade::Torso_Shade() {'#10 +
+    '  sys.println( "shade torso" );'#10 +
+    '  playAnim( 1, "idle" );'#10 +
+    '  while( !animDone( 1, 0 ) ) { waitFrame(); }'#10 +
+    '  sys.println( "shade done" );'#10 +
+    '  while( 1 ) { waitFrame(); }'#10 +
+    '}'#10 +
+    'void shade::init() {'#10 +
+    '  animState( 1, "Torso_Shade", 0 );'#10 +
+    '  sys.wait( 0.5 );'#10 +
+    '  sys.println( "shade allowed" );'#10 +
+    '  allowHiddenMovement( 1 );'#10 +
+    '  while( 1 ) { waitFrame(); }'#10 +
+    '}'#10 +
     'object turner { void init(); };'#10 +
     'void turner::init() {'#10 +
     '  setTalkState( 3 );'#10 +
@@ -292,7 +314,9 @@ const
     '// entity 11'#10'{'#10'"classname" "ai_thing"'#10'"name" "turner1"'#10'"origin" "0 1500 40"'#10 +
     '"npc_name" ""'#10'"talks" "1"'#10'"friend" "walker1"'#10'"scriptobject" "turner"'#10'}'#10 +
     '// entity 12'#10'{'#10'"classname" "ai_thing"'#10'"name" "goer1"'#10'"origin" "0 1800 40"'#10 +
-    '"scriptobject" "goer"'#10'}'#10;
+    '"scriptobject" "goer"'#10'}'#10 +
+    '// entity 13'#10'{'#10'"classname" "ai_thing"'#10'"name" "shade1"'#10'"origin" "300 300 40"'#10 +
+    '"hide" "1"'#10'"scriptobject" "shade"'#10'}'#10;
   // at 16 ms a frame: far more than the 83 ms of the three frames of the cube
   ANIM_FRAMES = 30;
 
@@ -602,6 +626,18 @@ begin
   LTrace := Default(TCollisionTrace);
   LKeeper.TouchedByFlashlight(LFriend, LTrace);
   Assert.IsTrue(LKeeper.Activated, 'woken by the flashlight');
+end;
+
+procedure TTestD3GameActorScript.DovrebbeAnimarsiNascostaSoloConAllowHiddenMovement;
+begin
+  Frames(ANIM_FRAMES - 5);
+  Assert.AreEqual(0, Printed('shade torso'), 'hidden: only the script');
+  Frames(ANIM_FRAMES);
+  Assert.IsTrue(AI('shade1').IsHidden, 'still hidden');
+  Assert.AreEqual(1, Printed('shade allowed'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('shade torso'), 'the state of the torso runs');
+  Assert.AreEqual(1, Printed('shade done'), 'and its animation ends');
+  Assert.IsFalse(AI('shade1').ScriptFailed, FLog.Entries.Text);
 end;
 
 procedure TTestD3GameActorScript.DovrebbeVedereComeOstacoliGliAltriAttoriVivi;

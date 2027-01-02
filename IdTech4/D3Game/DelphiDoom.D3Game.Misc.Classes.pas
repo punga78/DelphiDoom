@@ -21,8 +21,8 @@ type
   ///   The declaration of <c>idSpawnableEntity</c>, <c>idFuncPortal</c>, <c>idFuncAASObstacle</c>, <c>idShaking</c>,
   ///   <c>idFuncSmoke</c>, <c>idTarget_LockDoor</c>, <c>idTarget_EnableLevelWeapons</c>, <c>idCombatNode</c> and
   ///   <c>idItemPowerup</c> (#255, the classes that warned on mc_underground), then <c>idTarget_SetKeyVal</c>,
-  ///   <c>idExplodable</c>, <c>idBrittleFracture</c>, <c>idEarthQuake</c>, <c>idPhantomObjects</c> and
-  ///   <c>idDamagable</c>
+  ///   <c>idExplodable</c>, <c>idBrittleFracture</c>, <c>idEarthQuake</c>, <c>idPhantomObjects</c>,
+  ///   <c>idDamagable</c> and <c>idActivator</c>
   /// </summary>
   TD3MiscClasses = class sealed
   public
@@ -44,7 +44,7 @@ uses
   DelphiDoom.D3Game.FuncSmoke, DelphiDoom.D3Game.Target.LockDoor, DelphiDoom.D3Game.Target.EnableLevelWeapons,
   DelphiDoom.D3Game.CombatNode, DelphiDoom.D3Game.Item.Powerup, DelphiDoom.D3Game.Target.SetKeyVal,
   DelphiDoom.D3Game.Explodable, DelphiDoom.D3Game.BrittleFracture, DelphiDoom.D3Game.EarthQuake,
-  DelphiDoom.D3Game.PhantomObjects, DelphiDoom.D3Game.Damagable;
+  DelphiDoom.D3Game.PhantomObjects, DelphiDoom.D3Game.Damagable, DelphiDoom.D3Game.Activator;
 
 const
   SSpawnableEntityClass = 'idSpawnableEntity';
@@ -89,6 +89,8 @@ begin
   TD3PhantomObjects.Declare(AClasses, AEvents, AGame);
   // #299: the breakable floor of alphalabs2
   TD3Damagable.Declare(AClasses, AEvents, ARegistry, AGame);
+  // #299: the lift of enpro opens its hatches with one
+  TD3Activator.Declare(AClasses, AEvents, AGame);
 end;
 
 end.
