@@ -627,7 +627,9 @@ uses
   DelphiDoom.Tests.D3Game.AlphaLabs2Walk in 'Source\DelphiDoom.Tests.D3Game.AlphaLabs2Walk.pas',
   DelphiDoom.D3Game.Activator in '..\IdTech4\D3Game\DelphiDoom.D3Game.Activator.pas',
   DelphiDoom.Tests.D3Game.Activator in 'Source\DelphiDoom.Tests.D3Game.Activator.pas',
-  DelphiDoom.Tests.D3Game.EnproWalk in 'Source\DelphiDoom.Tests.D3Game.EnproWalk.pas';
+  DelphiDoom.Tests.D3Game.EnproWalk in 'Source\DelphiDoom.Tests.D3Game.EnproWalk.pas',
+  DelphiDoom.Tests.D3Game.Comm1Walk in 'Source\DelphiDoom.Tests.D3Game.Comm1Walk.pas',
+  DelphiDoom.Tests.D3Game.EntityModelEvent in 'Source\DelphiDoom.Tests.D3Game.EntityModelEvent.pas';
 
 var
   Runner: ITestRunner;

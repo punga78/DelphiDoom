@@ -71,7 +71,9 @@ type
     PostRestore, EnableSplineAngles, DisableSplineAngles, RemoveInitialSplineAngles, StartSpline,
     StopSpline,
     // idPlayer (the level triggers)
-    LevelTrigger: TDoomScriptEventDef;
+    LevelTrigger,
+    // idEntity (the model of the scripts)
+    SetModel: TDoomScriptEventDef;
     /// <summary>Defines the events in the registry (or shares the ones that are there)</summary>
     constructor Create(const AEvents: TDoomScriptEventRegistry);
   end;
@@ -169,6 +171,7 @@ begin
   StartSpline := AEvents.Define('startSpline', 'e');
   StopSpline := AEvents.Define('stopSpline');
   LevelTrigger := AEvents.Define('levelTrigger');
+  SetModel := AEvents.Define('setModel', 's');
 end;
 
 end.

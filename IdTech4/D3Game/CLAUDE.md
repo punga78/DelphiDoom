@@ -2244,3 +2244,18 @@ Censimento delle 33 mappe `game/*` (classi non trovate, salvataggi rifiutati): `
 - **Giro di salvataggio allo spawn** (60 fotogrammi, salvataggio al 30): `saved`/`restored` e impronta finale uguali a Win32 (`295e372a3e701deb`, `4cbded77037b422a`) e a Win64 (`48da3600a2588456`, `d0efb4ba8cd06c5a`), 2532 entita'.
 - **Verifica** su `4a1e86c4b` (con `g_dormancy` 1): il percorso arriva a `game/enpro` a Win32 (fotogramma 24319) e a Win64 (23884), un caso su uno; `Tests.D3Host` senza dati veri 1444 su 1444, `Tests.D3Game` 420 su 420, Win32 e Win64. Nuovi: `D3Game.AIVagaryEvents` (9) e, in `SaveWorldClasses`, il risveglio di chi poggiava su un corpo (fallisce se la lista non si ripristina).
 - **Non provato**: la strada a piedi tra i trigger, la cinematica della Vagary guardata per intero, la mitragliatrice pesante, un salvataggio durante lo scontro con la Vagary, `caverns2` (l'altra mappa con la Vagary), gli altri percorsi e salvataggi dopo il cambio di formato.
+
+### #299, ottavo giro, parte C: comm1 fino all'uscita, `setModel` (2027-01-02)
+
+`Tests.D3Game.Comm1Walk` (progetto `Tests.D3Host`, dati veri, categoria `D3Game,RealData`) percorre `game/comm1`, la mappa che `commoutside` carica, dalla partenza alla gui che carica `game/recycling1`: camera stagna, garage, passerella, atrio, Swann, Engineering, condotti, trivelle, macchine, sentinella, torre, messaggio, ritorno dal piano -672, uscita.
+
+| C++ | Pascal |
+|---|---|
+| `idEntity::SetModel`, `Event_SetModel` | `TD3Entity.SetModel`, `RenderModel`, evento `setModel`; `TD3RenderPresenter.ModelName` usa quel nome prima della chiave `model` |
+
+- **Difetto corretto**: `setModel` non aveva gestore (`map_comm1::setup_objects` e `move_hallpipes` danno il modello ai mover `pipe1`..`pipe6` nati dallo script: restavano invisibili). Lo stesso vale per i `SetModel` del gioco dopo la nascita (tracciante e fumo dei proiettili, barile danneggiato), che prima il presentatore non vedeva.
+- **Formato dei salvataggi: cambia per ogni mappa** (una stringa in piu' per entita', il modello, dopo la skin): i file scritti prima non si caricano.
+- **Una sola uscita** (`target_endlevel_1`). Le due scelte al terminale lasciano al giocatore un trigger diverso per `recycling2`: il test trasmette (`bertchange1`). **`idTarget_LevelTrigger` in una partita vera**: il trigger passa per `recycling1` (del quale si attiva solo il fine livello) e in `recycling2` `map_recycling2::change2` toglie `btrigger1` e lascia `btrigger2`. Annullare (`bertchange2`) non e' percorso.
+- **Cancelli**: il PDA di Blake apre Engineering; la gui `func_static_4764` fa nascere `comm1_sentry_1_0`, che va seguita e sblocca quattro porte; l'uscita si apre solo dopo il messaggio (controllato prima e dopo); il piano -672 dell'ascensore chiede `item_pda_2`.
+- **Aiuti del test**: armi di `devmap`; `Resupply` nei combattimenti; il giocatore spara fermo. Contro `monster_zsec_shield` mira anche alla testa (`damage_scale shield` e' 0). Un mostro che vede ma non riesce a ferire, e che non lo ferisce, per tre giri di fuoco viene lasciato: sono quelli che aspettano ancora il loro trigger (`monster_zsec_shield_4` dietro lo scudo, `monster_zombie_maint_bald_1` sdraiato, sotto il centro del suo volume). `func_door_1703` (`triggersize` 16) e `trigger_once_41` (sopra la fossa di `oval_main`) hanno un posto calcolato dal test.
+- **Avvisi**: del dato `guisounds.wav`; **del port** `gibwound.prt`, gia' noto.

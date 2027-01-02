@@ -582,3 +582,11 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Gli altri percorsi non sono stati rifatti** sul codice unito: il cambio riguarda solo la scrittura e la lettura dei salvataggi.
 - **Da indagare**: un pezzo lanciato (`idMoveableItem_moveable_item_skull_pork`) esce dai limiti del mondo, come in `alphalabs1`.
 - **Non provato**: un salvataggio durante lo scontro con la Vagary, `caverns2`, la mitragliatrice pesante, la strada a piedi tra i trigger, la parita' col C++.
+
+### #299 - ottavo giro, parte C, `game/comm1`: cosa resta aperto (2027-01-02)
+
+- Fatto: `D3Game.Comm1Walk` percorre la mappa e carica `game/recycling1` (`IdTech4\D3Game\CLAUDE.md`, "#299, ottavo giro, parte C"). L'evento `setModel` c'e'; `idTarget_LevelTrigger` e' provato fino a `recycling2`.
+- **Il formato dei salvataggi cambia per ogni mappa** (il modello di ogni entita'): i file scritti prima non si caricano.
+- **Da verificare con il renderer**: i modelli dati dopo la nascita (traccianti, fumo dei proiettili, barili danneggiati) ora arrivano al presentatore; nessuna immagine e' stata guardata.
+- **Gli altri percorsi non sono stati rifatti** dopo `setModel`.
+- **Non provato**: il messaggio annullato (`bertchange2`), `recycling1` percorsa, la strada a piedi tra i trigger, un salvataggio a meta' mappa, la parita' col C++.
