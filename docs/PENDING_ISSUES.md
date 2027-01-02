@@ -607,3 +607,10 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Console e salvataggi**: dopo un `+script` il gioco si salva ma non si ricarica (`Couldn't load console`, o una violazione di accesso in `TDoomScriptThread.Pause` mentre il caricamento fallisce). C'era gia' su `master`. Anche il C++ fallisce (`idProgram::Restore` ricompila i file per nome e `console` non e' un file); del port resta da togliere la violazione di accesso.
 - **Non portati**: `idAI::Event_Touch`, `EV_SpectatorTouch`.
 - **Non provato**: `func_door_8`, `translift`, i trigger sui binari, un salvataggio all'esterno o con un segnale in attesa sulla mappa vera, la parita' col C++.
+
+### #299 - nono giro, parte C, `game/monorail`: cosa resta aperto (2027-01-02)
+
+- Fatto: `D3Game.MonorailWalk` percorre la mappa e carica `game/delta1` (`IdTech4\D3Game\CLAUDE.md`, "#299, nono giro, parte C"). Nessun difetto del port; formato dei salvataggi invariato.
+- **Da portare per `delta1`**: `sys.setShaderParm` (`gameLocal.globalShaderParms`, da dare alla vista e ai salvataggi).
+- **Da confrontare col C++**: il giocatore scivola di 7-8 unita' nelle curve del treno; dopo un caricamento in curva il treno resta un fotogramma senza la curva (nel sorgente l'ordine e' lo stesso).
+- **Non provato**: la strada a piedi tra i trigger, la parita' col C++.
