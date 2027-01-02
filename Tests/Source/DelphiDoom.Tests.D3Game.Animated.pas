@@ -55,6 +55,12 @@ type
     /// <summary>The key <c>wait</c>: the entity activates itself after it (the wires of delta2b and delta3)</summary>
     [Test]
     procedure DovrebbeAttivarsiDaSolaDopoLAttesa;
+    /// <summary>
+    ///   The key <c>ragdoll</c> (enpro_cin_female of enpro): the figure is loaded and waits; the frame command
+    ///   <c>event startRagdoll</c> starts it and it falls
+    /// </summary>
+    [Test]
+    procedure DovrebbeAfflosciarsiConLEventoStartRagdoll;
   end;
 
 implementation
@@ -74,6 +80,9 @@ const
     '  anim af_pose models/test/cube.md5anim'#10 +
     '  anim touch models/test/cube.md5anim {'#10 +
     '    frame 2 trigger thing2'#10 +
+    '  }'#10 +
+    '  anim drop models/test/cube.md5anim {'#10 +
+    '    frame 2 event startRagdoll'#10 +
     '  }'#10 +
     '}'#10 +
     'entityDef anim_thing { "spawnclass" "idAnimated" "model" "test_cube" }'#10 +
@@ -130,6 +139,15 @@ const
     '"anim" "idle"'#10 +
     '"cycle" "-1"'#10 +
     '"wait" "0.25"'#10 +
+    '}'#10 +
+    '// entity 9'#10 +
+    '{'#10 +
+    '"classname" "anim_thing"'#10 +
+    '"name" "thing6"'#10 +
+    '"origin" "200 200 128"'#10 +
+    '"anim" "drop"'#10 +
+    '"ragdoll" "test_figure"'#10 +
+    '"velocityTime" "100"'#10 +
     '}'#10;
 
 procedure TTestD3GameAnimated.SetDataFile(const AName, AFile: string);
@@ -270,6 +288,22 @@ begin
   // 0.25 s at 16 ms a frame
   Frames(20);
   Assert.IsTrue(Animated('thing5').Activated, 'after the wait');
+end;
+
+procedure TTestD3GameAnimated.DovrebbeAfflosciarsiConLEventoStartRagdoll;
+var
+  LThing: TD3Animated;
+  LHeight: Single;
+begin
+  LThing := Animated('thing6');
+  Assert.IsNotNull(LThing.GetAFPhysics, 'the figure is loaded: ' + FLog.Entries.Text);
+  Assert.IsFalse(LThing.IsActiveAF, 'and waits');
+  LHeight := LThing.GetPhysics.GetOrigin.Z;
+  Activate('thing6');
+  Frames(ANIM_FRAMES);
+  Assert.IsTrue(LThing.IsActiveAF, 'the frame command started it');
+  Assert.IsTrue(LThing.GetPhysics.GetOrigin.Z < LHeight - 16, 'and it falls');
+  Assert.IsTrue(LThing.StartRagdoll, 'a second start does nothing');
 end;
 
 procedure TTestD3GameAnimated.DovrebbeRestituireLeArticolazioni;

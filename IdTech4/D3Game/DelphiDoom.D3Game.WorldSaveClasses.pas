@@ -56,7 +56,7 @@ uses
   DelphiDoom.D3Game.Projectile.Guided, DelphiDoom.D3Game.Projectile.SoulCube, DelphiDoom.D3Game.Projectile.Bfg,
   DelphiDoom.D3Game.Beam, DelphiDoom.D3Game.Trigger.EntityName, DelphiDoom.D3Game.Trigger.Timer,
   DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.VacuumSeparator, DelphiDoom.D3Game.Damagable,
-  DelphiDoom.D3Game.SecurityCamera;
+  DelphiDoom.D3Game.SecurityCamera, DelphiDoom.D3Game.Activator;
 
 class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
 
@@ -166,6 +166,8 @@ begin
   // alphalabs2 (#299)
   RegisterIfDeclared('idDamagable', TD3Damagable.SaveClass, TD3Damagable.RestoreClass);
   RegisterIfDeclared('idSecurityCamera', TD3SecurityCamera.SaveClass, TD3SecurityCamera.RestoreClass);
+  // enpro (#299)
+  RegisterIfDeclared('idActivator', TD3Activator.SaveClass, TD3Activator.RestoreClass);
   RegisterIfDeclared('idTarget_EnableLevelWeapons', nil, nil);
   RegisterIfDeclared('idCombatNode', TD3CombatNode.SaveClass, TD3CombatNode.RestoreClass);
   RegisterIfDeclared('idItemPowerup', TD3ItemPowerup.SaveClass, TD3ItemPowerup.RestoreClass);

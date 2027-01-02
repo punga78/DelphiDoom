@@ -78,6 +78,9 @@ const
     '  mesh models/test/cube.md5mesh'#10 +
     '  anim idle models/test/cube.md5anim'#10 +
     '  anim af_pose models/test/cube.md5anim'#10 +
+    '  anim drop models/test/cube.md5anim {'#10 +
+    '    frame 2 event startRagdoll'#10 +
+    '  }'#10 +
     '}'#10 +
     'entityDef anim_thing { "spawnclass" "idAnimated" "model" "test_cube" }'#10 +
     'entityDef ragdoll_thing { "spawnclass" "idAFEntity_Generic" "model" "test_cube" }'#10 +
@@ -91,6 +94,18 @@ const
     'scriptEvent void waitMove();'#10 +
     'scriptEvent void turnTo( float yaw );'#10 +
     'scriptEvent float facingIdeal();'#10 +
+    // hidden, it walks all the same (the invisible wraith of enpro, #299)
+    'scriptEvent void allowHiddenMovement( float enable );'#10 +
+    'object lurker { void init(); };'#10 +
+    'void lurker::init() {'#10 +
+    '  allowHiddenMovement( 1 );'#10 +
+    '  while( 1 ) {'#10 +
+    '    turnTo( 90 );'#10 +
+    '    while( !facingIdeal() ) { waitFrame(); }'#10 +
+    '    turnTo( -90 );'#10 +
+    '    while( !facingIdeal() ) { waitFrame(); }'#10 +
+    '  }'#10 +
+    '}'#10 +
     'object pacer { void init(); void Torso_Idle(); };'#10 +
     'void pacer::Torso_Idle() {'#10 +
     '  playCycle( 1, "idle" );'#10 +
@@ -125,6 +140,11 @@ const
     '{'#10'"classname" "anim_thing"'#10'"name" "thing3"'#10'"start_anim" "idle"'#10'"origin" "-200 0 0"'#10'}'#10 +
     '{'#10'"classname" "ragdoll_thing"'#10'"name" "body1"'#10'"articulatedFigure" "test_figure"'#10 +
     '"origin" "0 100 96"'#10'"angles" "30 45 10"'#10'}'#10 +
+    // an animation that starts the ragdoll of its entity (enpro_cin_female of enpro, #299)
+    '{'#10'"classname" "anim_thing"'#10'"name" "thing4"'#10'"anim" "drop"'#10'"origin" "-250 0 96"'#10 +
+    '"ragdoll" "test_figure"'#10'"velocityTime" "100"'#10'}'#10 +
+    '{'#10'"classname" "ai_thing"'#10'"name" "lurker1"'#10'"origin" "300 -300 40"'#10'"hide" "1"'#10 +
+    '"scriptobject" "lurker"'#10'}'#10 +
     '{'#10'"classname" "ai_thing"'#10'"name" "pacer1"'#10'"origin" "0 300 40"'#10'"scriptobject" "pacer"'#10'}'#10;
 
 function Bits(const AValue: Single): string;
@@ -302,6 +322,7 @@ begin
   Result.Frames(3);
   Result.Activate('thing1');
   Result.Activate('thing2');
+  Result.Activate('thing4');
   Result.Frames(AFrames - 3);
 end;
 

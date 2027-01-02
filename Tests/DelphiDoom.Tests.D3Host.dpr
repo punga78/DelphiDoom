@@ -619,7 +619,10 @@ uses
   DelphiDoom.Tests.D3Game.Damagable in 'Source\DelphiDoom.Tests.D3Game.Damagable.pas',
   DelphiDoom.D3Game.SecurityCamera in '..\IdTech4\D3Game\DelphiDoom.D3Game.SecurityCamera.pas',
   DelphiDoom.Tests.D3Game.SecurityCamera in 'Source\DelphiDoom.Tests.D3Game.SecurityCamera.pas',
-  DelphiDoom.Tests.D3Game.AlphaLabs2Walk in 'Source\DelphiDoom.Tests.D3Game.AlphaLabs2Walk.pas';
+  DelphiDoom.Tests.D3Game.AlphaLabs2Walk in 'Source\DelphiDoom.Tests.D3Game.AlphaLabs2Walk.pas',
+  DelphiDoom.D3Game.Activator in '..\IdTech4\D3Game\DelphiDoom.D3Game.Activator.pas',
+  DelphiDoom.Tests.D3Game.Activator in 'Source\DelphiDoom.Tests.D3Game.Activator.pas',
+  DelphiDoom.Tests.D3Game.EnproWalk in 'Source\DelphiDoom.Tests.D3Game.EnproWalk.pas';
 
 var
   Runner: ITestRunner;

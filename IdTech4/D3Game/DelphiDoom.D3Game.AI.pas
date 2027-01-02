@@ -58,6 +58,7 @@ type
     FWakeOnFlashlight: Boolean;
     FChatTime: Integer;
     FAllowMovement: Boolean;
+    FAllowHiddenMovement: Boolean;
     FAllowJointMod: Boolean;
     FTurning: TD3AITurn;
     FTalkState: TD3TalkState;
@@ -213,6 +214,10 @@ type
     property Turning: TD3AITurn read FTurning;
     /// <summary>idAI::allowMove</summary>
     property AllowMovement: Boolean read FAllowMovement write FAllowMovement;
+    /// <summary>
+    ///   allowHiddenMovement: a hidden AI thinks, animates and moves like a visible one (the invisible wraith)
+    /// </summary>
+    property AllowHiddenMovement: Boolean read FAllowHiddenMovement write FAllowHiddenMovement;
     /// <summary>idAI::allowJointMod</summary>
     property AllowJointMod: Boolean read FAllowJointMod write FAllowJointMod;
     /// <summary>
@@ -746,6 +751,7 @@ begin
   TakeDamage := not SpawnArgs.GetBool('noDamage');
   Animator.SetRemoveOriginOffset(True);
   FAllowMovement := True;
+  FAllowHiddenMovement := False;
   FAllowJointMod := True;
   FNoShadow := SpawnArgs.GetBool(SNoShadowsKey);
   ReadTurnAndTalk;
@@ -1568,7 +1574,8 @@ end;
 procedure TD3AI.UpdateAIScript;
 begin
   UpdateScript;
-  if not IsHidden then
+  // update the animstate if we're not hidden
+  if FAllowHiddenMovement or not IsHidden then
     UpdateAnimState;
 end;
 
@@ -1618,7 +1625,7 @@ begin
         PlayCinematic;
       RunPhysics;
     end
-    else if IsHidden then
+    else if IsHidden and not FAllowHiddenMovement then
       UpdateAIScript
     else
     begin
@@ -1642,6 +1649,9 @@ begin
   end
   else if (ThinkFlags and D3_TH_PHYSICS) <> 0 then
     RunPhysics;
+  // UpdateAnimation does not call the frame commands of a hidden entity
+  if IsHidden and FAllowHiddenMovement and Assigned(Animator) then
+    Animator.ServiceAnims(Game.GetPreviousTime, Game.GetTime);
   UpdateAnimation;
   if Assigned(FParticles) then
     FParticles.Update;
@@ -1919,6 +1929,7 @@ begin
   ASave.WriteBool(LAI.FActivated);
   ASave.WriteInt(LAI.FChatTime);
   ASave.WriteBool(LAI.FAllowMovement);
+  ASave.WriteBool(LAI.FAllowHiddenMovement);
   ASave.WriteBool(LAI.FAllowJointMod);
   LAI.FTurning.SaveTo(ASave);
   ASave.WriteInt(Ord(LAI.FTalkState));
@@ -1973,6 +1984,7 @@ begin
   LAI.FActivated := ARestore.ReadBool;
   LAI.FChatTime := ARestore.ReadInt;
   LAI.FAllowMovement := ARestore.ReadBool;
+  LAI.FAllowHiddenMovement := ARestore.ReadBool;
   LAI.FAllowJointMod := ARestore.ReadBool;
   LAI.FTurning.RestoreFrom(ARestore);
   LTalkState := ARestore.ReadInt;
