@@ -589,3 +589,11 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Da rifare: i percorsi delle mappe** diverse da `enpro`: volanti e pezzi lanciati spostano la sequenza casuale (margine stretto in `mc_underground`).
 - **Non portati**: `SlideMove` (Sabaoth), `UseVelocityMove`, `idMoveableItem::DropItems`.
 - **Non provato**: gli altri volanti (cacodemon, cherub) e `moveOutOfRange` sui dati veri, un salvataggio con un volante in carica (dati veri) o col fumo di un pezzo ancora acceso, il rifiuto di un salvataggio vecchio da console e da menu sui dati veri (da `-loadgame` si'), la parita' col C++.
+
+### #299 - ottavo giro, parte C, `game/comm1`: cosa resta aperto (2027-01-02)
+
+- Fatto: `D3Game.Comm1Walk` percorre la mappa e carica `game/recycling1` (`IdTech4\D3Game\CLAUDE.md`, "#299, ottavo giro, parte C"). L'evento `setModel` c'e'; `idTarget_LevelTrigger` e' provato fino a `recycling2`.
+- **Il formato dei salvataggi cambia per ogni mappa** (il modello di ogni entita'): i file scritti prima non si caricano.
+- **Da verificare con il renderer**: i modelli dati dopo la nascita (traccianti, fumo dei proiettili, barili danneggiati) ora arrivano al presentatore; nessuna immagine e' stata guardata.
+- **Gli altri percorsi non sono stati rifatti** dopo `setModel`.
+- **Non provato**: il messaggio annullato (`bertchange2`), `recycling1` percorsa, la strada a piedi tra i trigger, un salvataggio a meta' mappa, la parita' col C++.
